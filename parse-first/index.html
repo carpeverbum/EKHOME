@@ -698,7 +698,101 @@ const PW_HASH = 8252416234682460;
 const CODE_WORDS = ['Augustus','Tacitus','Cicero','Caesar','Livia','Agrippina','Nero','Hadrianus','Traianus','Vergilius','Horatius','Ovidius','Seneca','Plinius','Cato','Brutus','Romulus','Remus','Claudius','Tiberius','Caligula','Vespasianus','Titus','Domitianus','Marcus','Cincinnatus','Scipio','Agricola','Livius','Sulla','Pompeius','Crassus','Antonius','Octavia','Cornelia','Lucretia','Cloelia'];
 function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function todaysCode(){ return CODE_WORDS[cyrb53(PW_HASH+':'+today()) % CODE_WORDS.length]; }
-function accelUnlocked(){ try{ return localStorage.getItem('parseFirst-accel')===today(); }catch(e){ return false; } }
+function accelUnlocked(){ try{ const v = localStorage.getItem('parseFirst-accel'); return v===today() || (v==='R:'+today() && !schoolTime()); }catch(e){ return false; } }
+function riddleUnlock(){ try{ localStorage.setItem('parseFirst-accel', 'R:'+today()); }catch(e){} }
+
+/* ---------- school time and holidays ----------
+   School hours: Mon, Tue, Thu, Fri 8.00-17.30; Wed 8.00-16.30; Sat 8.00-13.30; Sunday free.
+   Holidays (inclusive). 2026-27 dates are the school's own; later years use a standard prep-school pattern. */
+const HOLS_FIXED = [
+  ['2026-12-19','2027-01-12'], // Christmas
+  ['2027-02-13','2027-02-21'], // half term
+  ['2027-03-26','2027-04-20'], // Easter
+  ['2027-05-03','2027-05-03'], // bank holiday
+  ['2027-05-29','2027-06-06'], // half term
+  ['2027-07-10','2027-09-01']  // summer
+];
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addD(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function onAfter(y,m,day,wd){ const d = new Date(y,m-1,day); while(d.getDay()!==wd) d.setDate(d.getDate()+1); return d; }
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
+function holsFor(Y){ // academic year starting September Y (Y >= 2027)
+  const out = [], push = (a,b)=>out.push([ymd(a),ymd(b)]);
+  const oct = onAfter(Y,10,17,6); push(oct, addD(oct,15));                         // October half term (two weeks)
+  const xs = onAfter(Y,12,13,6), xe = onAfter(Y+1,1,6,2); push(xs, xe);              // Christmas
+  const fh = onAfter(Y+1,2,10,6); push(fh, addD(fh,8));                               // February half term
+  const E = easter(Y+1), es0 = onAfter(Y+1,3,22,5), gf = addD(E,-2); const es = gf<es0?gf:es0;
+  const ee = new Date(Math.max(addD(es,25), addD(E,8))); push(es, ee);              // Easter
+  const bh = onAfter(Y+1,5,1,1); push(bh, bh);                                       // early May bank holiday
+  const lastMon = addD(onAfter(Y+1,5,25,1),0), mh = addD(lastMon,-2); push(mh, addD(mh,8)); // May half term
+  const ss = onAfter(Y+1,7,4,6), se = onAfter(Y+1,9,1,3); push(ss, se);              // summer
+  return out;
+}
+function holidays(){ let h = HOLS_FIXED.slice(); for(let y=2027; y<=new Date().getFullYear()+1; y++) h = h.concat(holsFor(y)); return h; }
+function onHoliday(d){ const k = ymd(d); return holidays().some(([a,b])=>k>=a && k<=b); }
+function schoolTime(d){
+  d = d || new Date(); const wd = d.getDay(), mins = d.getHours()*60 + d.getMinutes();
+  if(wd===0 || onHoliday(d)) return false;
+  const end = wd===3 ? 16*60+30 : wd===6 ? 13*60+30 : 17*60+30;
+  return mins >= 8*60 && mins < end;
+}
+
+/* ---------- daily riddles (answers: any listed form is accepted) ---------- */
+const RIDDLES = [
+  ['I founded a city and named it after myself, after a quarrel with my twin brother. Who am I?', ['romulus']],
+  ['I fed two baby twins beside the river Tiber. What animal am I? (English or Latin)', ['wolf','shewolf','lupa']],
+  ['My honking woke the Romans when the Gauls climbed the Capitol at night. What am I? (English or Latin)', ['goose','geese','anser']],
+  ['The Greeks call me Zeus. What do the Romans call me?', ['jupiter','iuppiter','juppiter']],
+  ['I killed the Minotaur and found my way out of the labyrinth with a ball of thread. Who am I?', ['theseus']],
+  ['I have snakes for hair, and one look at me turns you to stone. Who am I?', ['medusa']],
+  ['The Greeks call me Poseidon. What do the Romans call me?', ['neptune','neptunus']],
+  ['unus, duo, tres, quattuor ... which Latin number comes next?', ['quinque']],
+  ['I am the Latin word hiding inside “navy”, “naval” and “navigate”. What am I? (dictionary form)', ['navis']],
+  ['I crossed the river Rubicon and said “the die is cast”. Who am I?', ['caesar','juliuscaesar','iuliuscaesar']],
+  ['I erupted in AD 79 and buried Pompeii. What am I?', ['vesuvius']],
+  ['Veni, vidi, ... ? Finish the famous saying in Latin.', ['vici']],
+  ['I was made of wood and full of Greek soldiers, and I tricked the Trojans. What animal was I? (English or Latin)', ['horse','equus','woodenhorse','trojanhorse']],
+  ['I crossed the Alps with elephants to attack Rome. Who am I?', ['hannibal']],
+  ['I am the Latin for “king”. What am I?', ['rex']],
+  ['The Greeks call me Hermes, and I wear winged sandals. What do the Romans call me?', ['mercury','mercurius']],
+  ['I hold the sky on my shoulders, and a book of maps is named after me. Who am I?', ['atlas']],
+  ['I took ten years to sail home to Ithaca after the Trojan War. Who am I? (Greek or Roman name)', ['odysseus','ulysses','ulixes']],
+  ['I have three heads and guard the gates of the Underworld. Who am I?', ['cerberus']],
+  ['I am the Roman numeral for one hundred. What am I?', ['c']],
+  ['The Greeks call me Athena, goddess of wisdom. What do the Romans call me?', ['minerva']],
+  ['I am the Latin for “war”. What am I?', ['bellum']],
+  ['I flew too close to the sun, and my wings of wax melted. Who am I?', ['icarus']],
+  ['Which case is the subject of a Latin sentence in?', ['nominative','nom']],
+  ['Which case is the direct object of a Latin sentence in?', ['accusative','acc']],
+  ['I carried my father out of burning Troy and sailed to Italy. Who am I?', ['aeneas']],
+  ['I am the Latin for “girl”. What am I?', ['puella']],
+  ['I am the river that flows through Rome. What am I?', ['tiber','tiberis','rivertiber']],
+  ['I performed twelve labours. Who am I? (Greek or Roman name)', ['hercules','heracles']],
+  ['I am the Roman god of war, and a planet and a month are named after me. Who am I?', ['mars']],
+  ['I have two faces, one looking forward and one looking back, and January is named after me. Who am I?', ['janus','ianus']],
+  ['“Cave ...!” say the mosaics at Pompeii. I am the Latin for “dog”. What am I?', ['canis','canem']],
+  ['I was the first Roman emperor. Who am I?', ['augustus','octavian','octavianus']],
+  ['I built a great wall across the north of Britain. Which emperor am I?', ['hadrian','hadrianus']],
+  ['I opened a jar and let all the troubles out into the world. Who am I?', ['pandora']],
+  ['How many hills was Rome built on? Answer in Latin.', ['septem']],
+  ['I am the Latin for “I am”. What am I?', ['sum']],
+  ['I was the queen of Carthage who loved Aeneas. Who am I?', ['dido']],
+  ['I am the Roman numeral for one thousand. What am I?', ['m']],
+  ['I answered the Sphinx’s riddle. Who am I?', ['oedipus']],
+  ['I am the Latin for “island”. What am I?', ['insula']],
+  ['The Greeks call me Aphrodite, goddess of love. What do the Romans call me?', ['venus']],
+  ['I am the Latin for “water”. What am I?', ['aqua']],
+  ['I am the Roman numeral for fifty. What am I?', ['l']],
+  ['I am the Latin for “master”, and my vocative is “domine”. What am I?', ['dominus']],
+  ['Ad astra! The Latin word “astra” means what in English?', ['stars','thestars']],
+  ['I am the Greek hero who searched for the Golden Fleece on the ship Argo. Who am I?', ['jason','iason']],
+  ['I am the Latin for “I love”. What am I?', ['amo']],
+  ['I am the short Latin word for “and”. What am I?', ['et']],
+  ['The Greeks call me Ares. What do the Romans call me?', ['mars']]
+];
+function dayNum(){ const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000); }
+function todaysRiddle(){ return RIDDLES[dayNum() % RIDDLES.length]; }
+function riddleOK(v){ const a = (v||'').toLowerCase().replace(/^\s*(the|a|an)\s+/,'').replace(/[^a-z]/g,''); return !!a && todaysRiddle()[1].includes(a); }
 function unlockAccel(){ try{ localStorage.setItem('parseFirst-accel', today()); }catch(e){} }
 let teacherOK = false, lockMsg = '';
 if(state.diff==null) state.diff = {};
@@ -1052,6 +1146,7 @@ function sectionStatus(k){
 }
 function viewHome(){
   const unlocked = accelUnlocked();
+  if(state.accel && !unlocked && state.level) switchTo(state.level, false);
   let h = `<div class="card"><h2>Salve!</h2><p>This trainer works like the real Common Entrance paper, but you have to <b>parse before you answer</b>. Every Latin word needs a label before you can translate it.</p>
     <div class="namerow"><div style="flex:1;min-width:220px;max-width:340px"><h3>Your name</h3><input type="text" id="nm" value="${esc(state.name)}" placeholder="Type your name" data-input="name"></div>
       <div><h3>Full mock paper</h3><div class="tbtns">${state.timer && state.timer.scope==='paper'
@@ -1070,16 +1165,19 @@ function viewHome(){
   h += `<div class="card"><h2>Mode</h2>`;
   if(unlocked){
     h += `<div class="tiles"><div class="tile ${!state.accel?'sel':''}" data-act="mode" data-v="parse"><h3>Parse first</h3><div class="muted" style="font-size:15px">The full trainer: parse every word before you answer.</div></div>
-      <div class="tile ${state.accel?'sel':''}" data-act="mode" data-v="acc"><h3>Accelerated</h3><div class="muted" style="font-size:15px">Just the exam questions, with no parsing steps. Unlocked for today.</div></div></div>`;
+      <div class="tile ${state.accel?'sel':''}" data-act="mode" data-v="acc"><h3>Accelerated</h3><div class="muted" style="font-size:15px">Just the exam questions, with no parsing steps. ${(()=>{try{return localStorage.getItem('parseFirst-accel')}catch(e){return ''}})()==='R:'+today()?'Unlocked until school starts again.':'Unlocked for today.'}</div></div></div>`;
   } else {
     h += `<p>You are in <b>Parse first</b> mode. <b>Accelerated mode</b> (just the questions, no parsing) needs today’s code from your teacher.</p>
       <div class="row"><input type="text" id="pcode" placeholder="Today’s code" style="max-width:220px"><button data-act="pupilcode">Unlock</button></div>`;
+    if(!schoolTime()) h += `<div class="marknote" style="font-weight:400;margin-top:12px"><b>School’s out! Solve today’s riddle to unlock Accelerated mode.</b><br>${esc(todaysRiddle()[0])}</div>
+      <div class="row"><input type="text" id="riddle" placeholder="Your answer" style="max-width:220px"><button data-act="riddle">Try my answer</button></div>`;
+    else h += `<p class="muted" style="font-size:14px">After school (from 5.30pm, 4.30pm on Wednesdays, 1.30pm on Saturdays), on Sundays and in the holidays you can unlock it yourself by solving the daily riddle.</p>`;
   }
   if(lockMsg) h += `<p class="muted">${esc(lockMsg)}</p>`;
   h += `<p style="margin-top:12px"><button data-act="showteacher" style="font-size:14px;min-height:32px">${state.showTeacher?'Hide teacher options':'Teacher options'}</button></p>`;
   if(state.showTeacher){
     if(!teacherOK) h += `<div class="row"><input type="password" id="tpw" placeholder="Teacher password" style="max-width:260px"><button data-act="teacher">Enter</button></div>`;
-    else h += `<div class="result ok">Today’s pupil code is <b class="latin">${todaysCode()}</b>. It changes at midnight.</div><div class="row"><button data-act="teacherunlock">Unlock accelerated mode on this device</button>${state.level?`<button data-act="key">📘 Answer key (${LEVELS[state.level].name})</button>`:''}</div>`;
+    else h += `<div class="result ok">Today’s pupil code is <b class="latin">${todaysCode()}</b>. It changes at midnight.<br><span style="font-size:14px">Today’s riddle: ${esc(todaysRiddle()[0])} <b>Answer: ${esc(todaysRiddle()[1][0])}</b>. Right now it is ${schoolTime()?'school time, so the riddle is hidden from pupils':'outside school time, so pupils can see the riddle'}.</span></div><div class="row"><button data-act="teacherunlock">Unlock accelerated mode on this device</button>${state.level?`<button data-act="key">📘 Answer key (${LEVELS[state.level].name})</button>`:''}</div>`;
   }
   h += `</div>`;
   return h;
@@ -1466,6 +1564,7 @@ document.addEventListener('click', ev=>{
     case 'diff': state.diff[d.k] = d.v; state.sel = null; break;
     case 'pupilcode': { const v = norm(document.getElementById('pcode').value); if(v && v===norm(todaysCode())){ unlockAccel(); lockMsg='Accelerated mode unlocked for today.'; } else lockMsg='That code isn’t right. Ask your teacher for today’s code.'; break; }
     case 'teacher': { const v = (document.getElementById('tpw').value||'').trim().toLowerCase(); if(cyrb53(v)===PW_HASH){ teacherOK=true; lockMsg=''; } else lockMsg='Wrong password.'; break; }
+    case 'riddle': { const v = document.getElementById('riddle').value; if(schoolTime()){ lockMsg='It’s school time now, so ask your teacher for today’s code.'; } else if(riddleOK(v)){ riddleUnlock(); lockMsg='Optime! Accelerated mode is unlocked until school starts again.'; } else lockMsg='Not quite. Have another think!'; break; }
     case 'teacherunlock': if(teacherOK){ unlockAccel(); lockMsg='Accelerated mode unlocked on this device for today.'; } break;
     case 'showteacher': state.showTeacher = !state.showTeacher; break;
     case 'go': state.view=d.v; state.sel=null; window.scrollTo(0,0); break;
