@@ -20,6 +20,8 @@ header.top{background:#2a2116;color:#f3eddc;padding:10px 18px;display:flex;align
 header.top h1{font-family:var(--f-display);font-size:22px;margin:0;letter-spacing:.04em}
 header.top .who{margin-left:auto;font-size:15px;opacity:.85}
 header.top button{background:transparent;color:#f3eddc;border:1px solid #6b5c43}
+header.top a.domum{display:inline-flex;align-items:center;gap:6px;color:#f3eddc;text-decoration:none;border:1px solid var(--brass);border-radius:8px;padding:6px 12px;font-family:var(--f-latin);font-style:italic;font-size:17px;min-height:40px}
+header.top a.domum:hover{background:var(--brass);color:#fff}
 main{max-width:1000px;margin:0 auto;padding:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
 h2{font-family:var(--f-display);font-size:22px;margin:0 0 8px}
@@ -132,6 +134,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-a
   <h1>Parse First</h1><span style="opacity:.8">Latin exam trainer</span>
   <span class="who" id="who"></span>
   <button data-act="home">Menu</button>
+  <a class="domum" href="../" title="Back to the home page"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 12 4l9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 11.5h20" stroke="currentColor" stroke-width="1.2"/></svg><span>domum</span></a>
 </header>
 <main id="app"></main>
 
@@ -498,10 +501,10 @@ const STAGES = {
   ],
   EL:[
     {name:'Cross out', roles:['X'], help:'Tap to <b>cross out</b> the words you don’t need to translate: <i>a, the, some, any</i>, and the <i>is/are/am</i> in “-ing” verbs. Don’t cross out the main part of the verb!'},
-    {name:'Verb', roles:['V'], help:'Find the <b>verb</b> (every word that belongs to it) and give its person, tense and number.'},
+    {name:'Verb', roles:['V'], help:'Find the <b>verb</b> and give its person, tense and number. If the verb is more than one English word (like <i>was building</i>), tap the first word and press <b>Join</b> to select them together.'},
     {name:'Subject', roles:['S'], help:'Find the <b>subject</b>. If it will be hidden in the Latin verb, say so. If not, parse it: case and number (and gender if you know it, or if an adjective goes with it).'},
     {name:'Objects', roles:['O'], help:'Find any <b>object</b> nouns and parse them.'},
-    {name:'Prepositions', roles:['P','N'], help:'Find any <b>prepositions</b> and the case they take, then parse the noun that follows. Other nouns (like “of the …”) can go here too.'},
+    {name:'Prepositions', roles:['P','N'], help:'Find any <b>prepositions</b> and the case they take, then parse the noun that follows. If a preposition is two English words (like <i>out of</i>), press <b>Join</b> to select them together. Other nouns (like “of the …”) can go here too.'},
     {name:'Adjectives', roles:['A'], help:'Find any <b>adjectives</b>, link each to its noun and parse it.'},
     {name:'Everything else', roles:['C','D','Q','N'], help:'Label <b>every word left</b> with its part of speech.'}
   ]
@@ -603,8 +606,8 @@ function switchTo(lv, acc){
 }
 /* ---------- accelerated-mode lock ---------- */
 function cyrb53(str, seed=0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed; for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
-const PW_HASH = 393220511465850;
-const CODE_WORDS = ['aqua','bellum','cena','dea','equus','femina','gladius','hasta','insula','liber','murus','nauta','oppidum','puella','regina','silva','templum','unda','via','villa','vinum','ventus','terra','socius','scutum','sagitta','pecunia','patria','nuntius','locus','ira','hortus','forum','filia','epistula','domina','cibus','caelum','aurum','ager'];
+const PW_HASH = 8252416234682460;
+const CODE_WORDS = ['Augustus','Tacitus','Cicero','Caesar','Livia','Agrippina','Nero','Hadrianus','Traianus','Vergilius','Horatius','Ovidius','Seneca','Plinius','Cato','Brutus','Romulus','Remus','Claudius','Tiberius','Caligula','Vespasianus','Titus','Domitianus','Marcus','Cincinnatus','Scipio','Agricola','Livius','Sulla','Pompeius','Crassus','Antonius','Octavia','Cornelia','Lucretia','Cloelia'];
 function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function todaysCode(){ return CODE_WORDS[cyrb53(PW_HASH+':'+today()) % CODE_WORDS.length]; }
 function accelUnlocked(){ try{ return localStorage.getItem('parseFirst-accel')===today(); }catch(e){ return false; } }
@@ -672,6 +675,16 @@ function reveal(id, mode){
   if(a.role==='S' && mode==='LE') delete a.f.hid;
   if(a.f.mood==='inf'){ delete a.f.person; delete a.f.number; }
 }
+function unitsOf(t){
+  const seen = new Set(), out = [];
+  t.ids.forEach(id=>{ if(seen.has(id)) return; const g = (t.groups||[]).find(g=>g.includes(id)) || [id]; g.forEach(x=>seen.add(x)); out.push(g); });
+  return out;
+}
+function unitOf(t, id){ return (t.groups||[]).find(g=>g.includes(id)) || [id]; }
+function unitText(t, id){ return unitOf(t,id).map(x=>TOK[x].bare).join(' '); }
+function copyAns(src, dst){ const a = state.tok[src] || {role:null,f:{},agree:null}; state.tok[dst] = {role:a.role, f:Object.assign({},a.f), agree:a.agree}; }
+function syncGroups(t){ (t.groups||[]).forEach(g=>g.slice(1).forEach(x=>copyAns(g[0], x))); }
+function syncFor(id){ const tid = findTask(id); if(tid) syncGroups(state.tasks[tid]); }
 function secOf(tid){ return {c:'s1',t:'s2',g:'s3',e:'s4'}[(tid.split('-')[1]||'')[0]]; }
 function diffBar(k){
   if(state.accel) return '';
@@ -728,7 +741,7 @@ function chipHTML(id, mode, opts={}){
   if(opts.flag) cls.push('flag');
   if(opts.endsel) cls.push('endsel');
   const act = opts.clickable ? `data-act="${opts.act||'pick'}" data-id="${id}"` : '';
-  return `<div class="${cls.join(' ')}" ${act}><span class="w">${esc(TOK[id].text)}</span><span class="lab">${opts.nolab?'':esc(chipLabel(id,mode))}</span></div>`;
+  return `<div class="${cls.join(' ')}" ${act}><span class="w">${esc(opts.text||TOK[id].text)}</span><span class="lab">${opts.nolab?'':esc(chipLabel(id,mode))}</span></div>`;
 }
 function legend(mode){
   const items = mode==='EL'
@@ -751,8 +764,8 @@ function renderTask(tid){
   if(t.status==='parse') h += `<div class="stagehelp">${stages[t.stage].help}${(state.diff||{})[secOf(tid)]==='normal'?' <i>(Normal: every label is available, so choose carefully.)</i>':''}</div>`;
   if(fixing) h += `<div class="stagehelp"><b>Find and fix your mistakes.</b> You can now change any word. Tap a word to edit it, then press <b>Check again</b>.</div>`;
   // strip
-  const flagged = fixing && t.help>=1 && res ? id => { const r=res.by[id]; return r && (r.roleWrong||r.wrong.length||r.missing.length); } : ()=>false;
-  h += `<div class="strip">${t.ids.map(id=>chipHTML(id, mode, {clickable:t.status==='parse'||fixing, act:'pick', flag:flagged(id), showUnmarked: res && res.unmarked>0})).join('')}</div>`;
+  const flagged = fixing && t.help>=1 && res ? id => unitOf(t,id).some(x=>{ const r=res.by[x]; return r && (r.roleWrong||r.wrong.length||r.missing.length); }) : ()=>false;
+  h += `<div class="strip">${unitsOf(t).map(g=>chipHTML(g[0], mode, {clickable:t.status==='parse'||fixing, act:'pick', flag:flagged(g[0]), showUnmarked: res && res.unmarked>0, text:g.map(x=>TOK[x].text).join(' ')})).join('')}</div>`;
   // panel
   if(state.sel && t.ids.includes(state.sel) && (t.status==='parse'||fixing)) h += renderPanel(tid, state.sel);
   // actions
@@ -794,7 +807,9 @@ function renderPanel(tid, id){
     : Array.from(new Set(STAGES[mode].slice(0,t.stage+1).flatMap(s=>s.roles)))).filter(lvRoles);
   if(mode==='EL' && !allowed.includes('X')) allowed.unshift('X');
   const r = (t.status==='fix' && t.help>=2 && t.res) ? t.res.by[id] : null;
-  let h = `<div class="panel"><div class="head"><span class="latin">${esc(TOK[id].bare)}</span><span class="spacer"></span>
+  const unit = unitOf(t, id), ui = t.ids.indexOf(unit[unit.length-1]), nextId = t.ids[ui+1];
+  const joinBtns = mode==='EL' ? `${nextId?`<button data-act="join" data-tid="${tid}" data-id="${id}" title="Use this when two English words become one Latin word">Join with “${esc(TOK[nextId].bare)}” →</button>`:''}${unit.length>1?`<button data-act="split" data-tid="${tid}" data-id="${id}">Split words</button>`:''}` : '';
+  let h = `<div class="panel"><div class="head"><span class="latin">${esc(unitText(t,id))}</span><span class="spacer"></span>${joinBtns}
     ${t.status==='fix'?`<button data-act="reveal" data-tid="${tid}" data-id="${id}">Show me the answer</button>`:''}
     <button data-act="clear" data-id="${id}">Clear</button><button data-act="close">Done ✓</button></div>`;
   if(r && r.roleWrong) h += `<div class="result no" style="margin:4px 0 8px">This word is the wrong <b>type</b>. Think again about what it is.</div>`;
@@ -815,7 +830,7 @@ function renderPanel(tid, id){
       if(f==='gender' && a.role!=='A' && a.role!=='T') name = 'Gender' + (mode==='EL'?' (if needed)':'');
       h += `<div class="frow ${cls}"><span class="fl">${name}</span>${opts.map(o=>`<button class="${String(a.f[f])===o?'on':''}" data-act="field" data-id="${id}" data-f="${f}" data-v="${o}">${LAB[f][o]}</button>`).join('')}</div>`;
     });
-    if(a.role==='V' && mode==='EL') h += `<p class="muted" style="font-size:14px">If a verb is more than one word (like <i>was praising</i>), label each word as part of the verb.</p>`;
+    if(mode==='EL' && unit.length===1 && (a.role==='V' || a.role==='P')) h += `<p class="muted" style="font-size:14px">If this is more than one English word but only one Latin word (like <i>was praising</i> or <i>out of</i>), press <b>Join</b> to select them together.</p>`;
   }
   return h + `</div>`;
 }
@@ -1031,15 +1046,17 @@ function viewS4(){
     task(tid, ids, 'EL');
     if(!isDone(tid)) return h + renderTask(tid) + `</div>`;
     if(s.step==='parse') s.step='vocab';
-    h += `<div class="strip">${ids.map(id=>chipHTML(id,'EL',{})).join('')}</div>`;
+    h += `<div class="strip">${unitsOf(state.tasks[tid]).map(g=>chipHTML(g[0],'EL',{text:g.map(x=>TOK[x].text).join(' ')})).join('')}</div>`;
   }
-  const need = ids.filter(id=>!(state.tok[id] && state.tok[id].role==='X'));
+  const T4 = state.tasks[tid];
+  const need = (T4 ? unitsOf(T4) : ids.map(x=>[x])).filter(g=>!(state.tok[g[0]] && state.tok[g[0]].role==='X')).map(g=>g[0]);
+  const lab = id => T4 ? unitText(T4, id) : TOK[id].bare;
   const vs = s.vstat[s.i] || {status:'enter'};
   if(s.step==='vocab'){
     h += `<h3>Now add the vocab</h3><p class="muted">Write the Latin dictionary word for each English word (e.g. <i>puella</i>, <i>voco</i>). Leave it blank if the word is part of a verb you’ve already given, or a subject hidden in the verb.</p>
       <div class="vocabgrid">${need.map(id=>{
         let c=''; if(vs.res){ const r=vs.res[id]; if(r==='bad') c='bad'; else if(r==='good') c='good'; }
-        return `<div class="${c}"><label>${esc(TOK[id].bare)}</label><input type="text" class="latin" data-input="vocab" data-id="${id}" value="${esc(s.vocab[id]||'')}" ${vs.status==='checked'?'disabled':''}></div>`;
+        return `<div class="${c}"><label>${esc(lab(id))}</label><input type="text" class="latin" data-input="vocab" data-id="${id}" value="${esc(s.vocab[id]||'')}" ${vs.status==='checked'?'disabled':''}></div>`;
       }).join('')}</div>`;
     if(vs.status==='enter' || vs.status==='fix'){
       h += `<div class="row" style="margin-top:10px">${vs.status==='fix'?`<button data-act="vreveal">Show me the answers</button><button data-act="vgo">Continue anyway</button>`:''}<span class="spacer"></span><button class="primary" data-act="vcheck">Check my vocab</button></div>`;
@@ -1050,7 +1067,7 @@ function viewS4(){
     }
     return h + `</div>`;
   }
-  if(!state.accel) h += `<h3>Your vocab</h3><p class="latin">${need.map(id=>s.vocab[id]?`<span class="slot y">${esc(TOK[id].bare)}: ${esc(s.vocab[id])}</span>`:'').join(' ')}</p>`;
+  if(!state.accel) h += `<h3>Your vocab</h3><p class="latin">${need.map(id=>s.vocab[id]?`<span class="slot y">${esc(lab(id))}: ${esc(s.vocab[id])}</span>`:'').join(' ')}</p>`;
   if(s.step==='latin'){
     h += `<h3>Now write the Latin sentence</h3>${sent.slots.some(x=>x.v)?'<p class="muted">Remember: the verb goes at the end!</p>':''}<input type="text" class="latin" data-input="latin" value="${esc(s.latin[s.i]||'')}" placeholder="Type your Latin here">
       <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="lmark">Mark my sentence</button></div>`;
@@ -1074,11 +1091,14 @@ function markLatin(sent, txt){
   const notes = (sent.notes||[]).filter(n=>words.includes(n.w)).map(n=>n.msg);
   return {slots, total: slots.reduce((a,x)=>a+x.got,0), verbNotLast, notes};
 }
+function vocabUnits(i){ const T = state.tasks[state.level+'-e'+i]; return T ? unitsOf(T) : P.s4[i].map(x=>[x]); }
+function unitVocab(g){ for(const x of g){ if(TOK[x].exp.vocab) return TOK[x].exp.vocab; } return null; }
 function vocabCheck(i){
-  const s = state.s4, ids = P.s4[i]; const res = {}; let bad = 0;
-  ids.forEach(id=>{
+  const s = state.s4; const res = {}; let bad = 0;
+  vocabUnits(i).forEach(g=>{
+    const id = g[0];
     if(state.tok[id] && state.tok[id].role==='X') return;
-    const exp = TOK[id].exp.vocab, given = norm(s.vocab[id]).split(' ')[0] || '';
+    const exp = unitVocab(g), given = norm(s.vocab[id]).split(' ')[0] || '';
     if(!exp){ res[id] = given ? 'neutral' : 'neutral'; return; }
     if(exp.includes(given)) res[id]='good'; else { res[id]='bad'; bad++; }
   });
@@ -1124,7 +1144,7 @@ document.addEventListener('click', ev=>{
     case 'level': if(state.level!==d.v) switchTo(d.v, state.accel && accelUnlocked()); break;
     case 'mode': if(state.level && (d.v==='acc') !== !!state.accel){ if(d.v==='acc' && !accelUnlocked()) break; switchTo(state.level, d.v==='acc'); } break;
     case 'diff': state.diff[d.k] = d.v; state.sel = null; break;
-    case 'pupilcode': { const v = norm(document.getElementById('pcode').value); if(v && v===todaysCode()){ unlockAccel(); lockMsg='Accelerated mode unlocked for today.'; } else lockMsg='That code isn’t right. Ask your teacher for today’s code.'; break; }
+    case 'pupilcode': { const v = norm(document.getElementById('pcode').value); if(v && v===norm(todaysCode())){ unlockAccel(); lockMsg='Accelerated mode unlocked for today.'; } else lockMsg='That code isn’t right. Ask your teacher for today’s code.'; break; }
     case 'teacher': { const v = (document.getElementById('tpw').value||'').trim().toLowerCase(); if(cyrb53(v)===PW_HASH){ teacherOK=true; lockMsg=''; } else lockMsg='Wrong password.'; break; }
     case 'teacherunlock': if(teacherOK){ unlockAccel(); lockMsg='Accelerated mode unlocked on this device for today.'; } break;
     case 'showteacher': state.showTeacher = !state.showTeacher; break;
@@ -1134,15 +1154,21 @@ document.addEventListener('click', ev=>{
     case 'pick': {
       const tid = findTask(d.id); const t = state.tasks[tid];
       if(t && t.mode==='EL' && t.status==='parse' && t.stage===0){
-        const a = ans(d.id); if(!a.role || a.role==='X'){ a.role = a.role==='X' ? null : 'X'; a.f={}; a.agree=null; state.sel=null; break; }
+        const a = ans(d.id); if(!a.role || a.role==='X'){ a.role = a.role==='X' ? null : 'X'; a.f={}; a.agree=null; state.sel=null; syncGroups(t); break; }
       }
       state.sel = state.sel===d.id ? null : d.id; break;
     }
     case 'close': state.sel=null; break;
-    case 'clear': { const a=ans(d.id); a.role=null; a.f={}; a.agree=null; break; }
-    case 'role': { const a=ans(d.id); if(a.role!==d.v){ a.role=d.v; a.f={}; a.agree=null; } if(d.v==='X') state.sel=null; break; }
-    case 'field': { const a=ans(d.id); a.f[d.f] = a.f[d.f]===d.v ? null : d.v; if(d.f==='mood' && d.v==='inf'){ a.f.person=null; a.f.number=null; } break; }
-    case 'agree': { const a=ans(d.id); a.agree = a.agree===d.v ? null : d.v; break; }
+    case 'clear': { const a=ans(d.id); a.role=null; a.f={}; a.agree=null; syncFor(d.id); break; }
+    case 'join': { const g = unitOf(T, d.id), last = T.ids.indexOf(g[g.length-1]), nx = T.ids[last+1]; if(!nx) break;
+      const g2 = unitOf(T, nx); const merged = g.concat(g2);
+      T.groups = (T.groups||[]).filter(x=>x!==g && x!==g2); T.groups.push(merged);
+      const src = merged.filter(x=>state.tok[x]&&state.tok[x].role).sort((a,b)=>Object.keys(state.tok[b].f||{}).length-Object.keys(state.tok[a].f||{}).length)[0];
+      if(src && src!==merged[0]) copyAns(src, merged[0]); syncGroups(T); state.sel = merged[0]; break; }
+    case 'split': { const g = unitOf(T, d.id); T.groups = (T.groups||[]).filter(x=>x!==g); break; }
+    case 'role': { const a=ans(d.id); if(a.role!==d.v){ a.role=d.v; a.f={}; a.agree=null; } if(d.v==='X') state.sel=null; syncFor(d.id); break; }
+    case 'field': { const a=ans(d.id); a.f[d.f] = a.f[d.f]===d.v ? null : d.v; if(d.f==='mood' && d.v==='inf'){ a.f.person=null; a.f.number=null; } syncFor(d.id); break; }
+    case 'agree': { const a=ans(d.id); a.agree = a.agree===d.v ? null : d.v; syncFor(d.id); break; }
     case 'stage': T.stage = +d.n; state.sel=null; break;
     case 'check': {
       const r = checkTask(d.tid); T.res = r;
@@ -1153,7 +1179,9 @@ document.addEventListener('click', ev=>{
     }
     case 'fix': T.status='fix'; break;
     case 'help': T.help = Math.max(T.help, +d.n); break;
-    case 'reveal': reveal(d.id, T.mode); T.reveals++; T.help=Math.max(T.help,1); break;
+    case 'reveal': { const g = unitOf(T, d.id); g.forEach(x=>reveal(x, T.mode));
+      if(g.length>1){ const best = g.slice().sort((a,b)=>Object.keys(state.tok[b].f).length-Object.keys(state.tok[a].f).length)[0]; if(best!==g[0]) copyAns(best, g[0]); syncGroups(T); }
+      T.reveals++; T.help=Math.max(T.help,1); break; }
     case 'taskdone': T.status='done'; state.sel=null; break;
     case 'endtoggle': { const k = endsKeyFor(d.id); const e=state.ends[k]; const i=e.marks.indexOf(d.id); if(i>=0) e.marks.splice(i,1); else e.marks.push(d.id); break; }
     case 'endscheck': { const e=state.ends[d.k]; const tr=new Set(P[d.k].map(s=>s[s.length-1])); const found=e.marks.filter(m=>tr.has(m)).length; e.res={found, missed:tr.size-found, extra:e.marks.length-found}; e.status = (e.res.missed===0&&e.res.extra===0)?'checked':'checked'; break; }
@@ -1170,7 +1198,7 @@ document.addEventListener('click', ev=>{
     case 's3submit': state.s3.submitted=true; break;
     case 'vcheck': { const s=state.s4; const r=vocabCheck(s.i); s.vstat[s.i]={status:'checked', res:r.res, bad:r.bad}; break; }
     case 'vfix': state.s4.vstat[state.s4.i].status='fix'; break;
-    case 'vreveal': { const s=state.s4; P.s4[s.i].forEach(id=>{ const v=TOK[id].exp.vocab; if(v && !(state.tok[id]&&state.tok[id].role==='X')) s.vocab[id]=v[0]; }); const r=vocabCheck(s.i); s.vstat[s.i]={status:'fix',res:r.res,bad:r.bad,revealed:true}; break; }
+    case 'vreveal': { const s=state.s4; vocabUnits(s.i).forEach(g=>{ const id=g[0], v=unitVocab(g); if(v && !(state.tok[id]&&state.tok[id].role==='X')) s.vocab[id]=v[0]; }); const r=vocabCheck(s.i); s.vstat[s.i]={status:'fix',res:r.res,bad:r.bad,revealed:true}; break; }
     case 'vgo': state.s4.step='latin'; break;
     case 'lmark': { const s=state.s4; s.score[s.i]=markLatin(CONTENT[state.level].s4.sents[s.i], s.latin[s.i]||''); s.step='marked'; break; }
     case 's4next': { const s=state.s4; if(s.i<P.s4.length-1){ s.i++; s.step='parse'; } else s.done=true; window.scrollTo(0,0); break; }
