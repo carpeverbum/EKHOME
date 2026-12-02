@@ -19,6 +19,7 @@
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 18px/1.5 var(--f-body); }
 header { text-align: center; padding: 56px 20px 28px; border-bottom: 1px solid var(--line); }
 h1 { font-family: var(--f-display); font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: .06em; color: var(--brass-2); margin: 0; }
+header .ldate { display: inline-block; margin-top: 14px; font-family: var(--f-latin); font-style: italic; color: var(--brass); font-size: 1.1rem; }
 header p { margin: 8px 0 0; color: var(--muted); font-family: var(--f-latin); font-style: italic; font-size: 1.15rem; }
 main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
@@ -45,6 +46,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 <header>
   <h1>Latin Games</h1>
   <p>Lūdite et discite: play and learn</p>
+  <div class="ldate" id="ldate" title="Today’s date in Latin"></div>
 </header>
 <main>
   <nav class="filters" aria-label="Filter games">
@@ -61,7 +63,8 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
         data-type   - any of: solo  multi  teacher  (space-separated)
         the emoji, title, Latin subtitle, description and tags
       Every game must also have a "Domum" button (villa icon) linking to "../" so pupils can get back here.
-      Copy the .domum CSS and DOMUM snippet from roman-roads/index.html.
+      Every game must also show today's date in Latin (e.g. "a.d. IV Non. Dec. MMXXVI") in its top bar.
+      Copy the .domum and .ldate CSS and the DOMUM, latinDate and LDATE snippets from roman-roads/index.html.
     -->
 
     <a class="tile" href="roman-roads/" data-type="solo multi">
@@ -97,6 +100,24 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 </main>
 <footer>More games will appear here as they are made.</footer>
 <script>
+/* Today's date in Latin (Kalends/Nones/Ides): standard across all games */
+function romanNumeral(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
+function latinDate(dt){
+  const M = ['Ian.','Feb.','Mart.','Apr.','Mai.','Iun.','Iul.','Aug.','Sept.','Oct.','Nov.','Dec.'];
+  const d = dt.getDate(), m = dt.getMonth(), y = dt.getFullYear();
+  const nones = [2,4,6,9].includes(m) ? 7 : 5, ides = nones + 8;
+  const dim = new Date(y, m+1, 0).getDate();
+  const count = (target, label, mon) => { const n = target - d + 1; return (n===2 ? 'prid. ' : 'a.d. ' + romanNumeral(n) + ' ') + label + ' ' + mon; };
+  let s;
+  if(d===1) s = 'Kal. ' + M[m];
+  else if(d<nones) s = count(nones, 'Non.', M[m]);
+  else if(d===nones) s = 'Non. ' + M[m];
+  else if(d<ides) s = count(ides, 'Id.', M[m]);
+  else if(d===ides) s = 'Id. ' + M[m];
+  else s = count(dim+1, 'Kal.', M[(m+1)%12]);
+  return s + ' ' + romanNumeral(y);
+}
+document.getElementById('ldate').textContent = latinDate(new Date());
 const buttons = document.querySelectorAll('.filters button');
 const tiles = document.querySelectorAll('.tile');
 buttons.forEach(b => b.addEventListener('click', () => {

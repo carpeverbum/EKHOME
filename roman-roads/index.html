@@ -47,7 +47,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, .card:focus-vis
 .domum { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 10px; border: 1px solid var(--brass); border-radius: 999px; color: var(--brass-2); text-decoration: none; font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: .85rem; background: transparent; transition: background .15s, color .15s; }
 .domum:hover, .domum:focus-visible { background: var(--brass); color: #1b1408; outline: none; }
 .domum svg { width: 22px; height: 22px; flex: none; }
-.setup .domum { justify-self: start; }
+.setup-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ldate { font-family: var(--f-latin); font-style: italic; color: var(--brass); font-size: 1.05rem; padding-left: 12px; border-left: 1px solid var(--line); white-space: nowrap; }
 .btn { border: 1px solid var(--line); background: var(--ink-3); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
 .btn:hover:not(:disabled) { border-color: var(--brass); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -813,6 +814,24 @@ function ticketHtml(id, extra = '', done = false) {
   const t = MAP.tickets[id];
   return `<div class="ticket${done ? ' done' : ''} ${extra}" data-ticket="${id}"><span class="route">${esc(disp(t[0]))} → ${esc(disp(t[1]))}</span><span class="pts">${t[2]}</span><span class="fact">${esc(factFor(t[0], t[1]))}</span></div>`;
 }
+/* Today's date in Latin (Kalends/Nones/Ides): standard across all games */
+function romanNumeral(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
+function latinDate(dt){
+  const M = ['Ian.','Feb.','Mart.','Apr.','Mai.','Iun.','Iul.','Aug.','Sept.','Oct.','Nov.','Dec.'];
+  const d = dt.getDate(), m = dt.getMonth(), y = dt.getFullYear();
+  const nones = [2,4,6,9].includes(m) ? 7 : 5, ides = nones + 8;
+  const dim = new Date(y, m+1, 0).getDate();
+  const count = (target, label, mon) => { const n = target - d + 1; return (n===2 ? 'prid. ' : 'a.d. ' + romanNumeral(n) + ' ') + label + ' ' + mon; };
+  let s;
+  if(d===1) s = 'Kal. ' + M[m];
+  else if(d<nones) s = count(nones, 'Non.', M[m]);
+  else if(d===nones) s = 'Non. ' + M[m];
+  else if(d<ides) s = count(ides, 'Id.', M[m]);
+  else if(d===ides) s = 'Id. ' + M[m];
+  else s = count(dim+1, 'Kal.', M[(m+1)%12]);
+  return s + ' ' + romanNumeral(y);
+}
+const LDATE = () => `<span class="ldate" title="Today’s date in Latin">${latinDate(new Date())}</span>`;
 const DOMUM = `<a class="domum" href="../" title="Back to the games homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
 function render() {
   if (!S) return renderSetup();
@@ -847,7 +866,7 @@ function render() {
   const scores = S.players.map((q, i) => `<tr class="${i === S.current ? 'cur' : ''}"><td><span class="chip" style="display:inline-block;width:11px;height:11px;border-width:1px;background:${q.colour};vertical-align:-1px"></span> ${esc(q.name)}</td><td>${LEVELS[q.level].short}</td><td class="num">${q.score}</td><td class="num">${q.stones}</td><td class="num">${q.hand.length}</td><td class="num">${q.tickets.length}</td></tr>`).join('');
 
   $app().innerHTML = `
-  <header class="topbar">${DOMUM}<h1 class="brand">Roman Roads<small>Viae Britanniae · a word-building road game</small></h1><div class="spacer"></div>
+  <header class="topbar">${DOMUM}<h1 class="brand">Roman Roads<small>Viae Britanniae · a word-building road game</small></h1>${LDATE()}<div class="spacer"></div>
     ${S.phase === 'viewed' ? '<button class="btn small primary" id="showResults">Show results</button>' : ''}<button class="btn small" id="rulesBtn">How to play</button><button class="btn small" id="quitBtn">New game</button></header>
   <div class="main">
     <div class="board-wrap" id="boardWrap">${drawBoard()}</div>
@@ -937,7 +956,7 @@ function renderSetup() {
     <select id="plevel${i}" aria-label="Player ${i + 1} level">${LEVELS.map(l => `<option value="${l.id}"${l.id === p.level ? ' selected' : ''}>${l.name}</option>`).join('')}</select>
     ${SETUP.n > 1 ? `<button class="btn small" data-rm="${i}" aria-label="Remove player ${i + 1}">✕</button>` : '<span></span>'}</div>`).join('');
   $app().innerHTML = `<div class="setup">
-    ${DOMUM}
+    <div class="setup-top">${DOMUM}${LDATE()}</div>
     <div class="hero"><h1>ROMAN ROADS</h1><p>Build the roads of Roman Britain with Latin words. Each road needs a certain type of word, and the cards only show the Latin, so you have to know what you are holding.</p></div>
     ${saved && saved.phase !== 'over' ? `<div class="status row" style="justify-content:space-between">A game is in progress on this computer (turn ${saved.turn}). <button class="btn primary small" id="resume">Resume it</button></div>` : ''}
     <section class="panel"><h2>Players <span>1 to 5, each at their own level</span></h2><div class="players">${rows}</div>
