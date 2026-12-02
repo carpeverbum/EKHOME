@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Latin Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<style>
+:root {
+  --bg: #18201f; --panel: #222c2a; --raised: #2d3936; --line: #3b4a46;
+  --text: #ece6d6; --muted: #a8b0a3; --brass: #d8a84a; --brass-2: #f1c86e;
+  --solo: #6fbf73; --multi: #7fb2e0; --teacher: #e09a6f;
+  --f-display: 'Cinzel', Georgia, serif;
+  --f-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-latin: 'Alegreya', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 18px/1.5 var(--f-body); }
+header { text-align: center; padding: 56px 20px 28px; border-bottom: 1px solid var(--line); }
+h1 { font-family: var(--f-display); font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: .06em; color: var(--brass-2); margin: 0; }
+header p { margin: 8px 0 0; color: var(--muted); font-family: var(--f-latin); font-style: italic; font-size: 1.15rem; }
+main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
+.filters button { font: inherit; font-size: .95rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #1b1408; font-weight: 700; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.tile { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: transform .15s, border-color .15s; }
+.tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
+.tile .art { height: 120px; display: grid; place-items: center; font-size: 3.2rem; background: linear-gradient(135deg, var(--raised), #3a3424); border-bottom: 1px solid var(--line); }
+.tile .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.tile h2 { font-family: var(--f-display); font-size: 1.3rem; margin: 0; color: var(--brass-2); }
+.tile .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); margin: -4px 0 0; }
+.tile p { margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.tag { font-size: .8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.solo { color: var(--solo); border-color: var(--solo); }
+.tag.multi { color: var(--multi); border-color: var(--multi); }
+.tag.teacher { color: var(--teacher); border-color: var(--teacher); }
+.empty { text-align: center; color: var(--muted); display: none; }
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Latin Games</h1>
+  <p>Lūdite et discite: play and learn</p>
+</header>
+<main>
+  <nav class="filters" aria-label="Filter games">
+    <button type="button" data-filter="all" aria-pressed="true">All games</button>
+    <button type="button" data-filter="solo" aria-pressed="false">Solo</button>
+    <button type="button" data-filter="multi" aria-pressed="false">2-player / multiplayer</button>
+    <button type="button" data-filter="teacher" aria-pressed="false">Teacher-led revision</button>
+  </nav>
+
+  <div class="grid" id="games">
+    <!--
+      TO ADD A NEW GAME: copy one <a class="tile"> block below and change:
+        href        - the game's folder name, e.g. "noun-snap/"
+        data-type   - any of: solo  multi  teacher  (space-separated)
+        the emoji, title, Latin subtitle, description and tags
+    -->
+
+    <a class="tile" href="roman-roads/" data-type="solo multi">
+      <div class="art" aria-hidden="true">🛣️</div>
+      <div class="body">
+        <h2>Roman Roads</h2>
+        <div class="latin">Viae Britanniae</div>
+        <p>Build roads across Roman Britain by identifying Latin word forms. Each player chooses their own level, so mixed classes can play together.</p>
+        <div class="tags">
+          <span class="tag solo">Solo</span>
+          <span class="tag multi">1–5 players</span>
+          <span class="tag">Years 5–8</span>
+        </div>
+      </div>
+    </a>
+
+  </div>
+  <p class="empty" id="empty">No games of this type yet. More coming soon!</p>
+</main>
+<footer>More games will appear here as they are made.</footer>
+<script>
+const buttons = document.querySelectorAll('.filters button');
+const tiles = document.querySelectorAll('.tile');
+buttons.forEach(b => b.addEventListener('click', () => {
+  const f = b.dataset.filter;
+  buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
+  let shown = 0;
+  tiles.forEach(t => {
+    const ok = f === 'all' || t.dataset.type.split(' ').includes(f);
+    t.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  });
+  document.getElementById('empty').style.display = shown ? 'none' : 'block';
+}));
+</script>
+</body>
+</html>

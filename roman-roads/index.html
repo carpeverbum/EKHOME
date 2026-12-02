@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roman Roads</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<style>
+/* Layout: map board on the left, the player's camp table (market, hand, routes) on the right; stacks on narrow screens.
+   One committed look: a lamp-lit tent table (deep olive-slate) around a limestone-and-sea map. */
+:root {
+  --ink: #18201f;          /* table */
+  --ink-2: #222c2a;        /* panels */
+  --ink-3: #2d3936;        /* raised */
+  --line: #3b4a46;
+  --text: #ece6d6;
+  --muted: #a8b0a3;
+  --brass: #d8a84a;        /* accent: brass fittings */
+  --brass-2: #f1c86e;
+  --sea: #b7cdd0;
+  --land: #ece5d2;
+  --coast: #c9bc9b;
+  --tablet: #f3eddc;       /* word card */
+  --tablet-ink: #2a2116;
+  --good: #6fbf73;
+  --bad: #e2655a;
+  --f-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --f-body: 'Alegreya Sans', 'Gill Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-latin: 'Alegreya', Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--ink); color: var(--text); font-family: var(--f-body); font-size: 16px; line-height: 1.4; }
+button { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible, .card:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+
+/* ---------- app shell ---------- */
+#app { min-height: 100%; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); background: var(--ink-2); }
+.brand { font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: 1.25rem; color: var(--brass-2); margin: 0; }
+.brand small { display: block; font-family: var(--f-body); font-weight: 400; letter-spacing: .02em; font-size: .78rem; color: var(--muted); }
+.topbar .spacer { flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--ink-3); border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--brass); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--brass); color: #1b1408; border-color: var(--brass); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { background: var(--brass-2); }
+.btn.small { padding: 4px 9px; font-size: .88rem; }
+
+.main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 400px; min-height: 0; }
+.board-wrap { position: relative; min-width: 0; background: var(--sea); overflow: auto; }
+#board { display: block; width: 100%; height: auto; max-height: calc(100vh - 60px); min-height: 520px; }
+.side { border-left: 1px solid var(--line); background: var(--ink-2); padding-block: 14px; padding-inline: 14px; display: flex; flex-direction: column; gap: 14px; overflow: auto; max-height: calc(100vh - 60px); }
+@media (max-width: 960px) {
+  .main { grid-template-columns: 1fr; }
+  .side { border-left: 0; border-top: 1px solid var(--line); max-height: none; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #board { max-height: none; min-height: 0; }
+}
+
+.panel h2 { font-family: var(--f-display); font-size: .82rem; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); margin: 0 0 8px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.panel h2 span { font-family: var(--f-body); letter-spacing: 0; text-transform: none; font-size: .85rem; color: var(--muted); font-weight: 400; }
+
+/* current player banner */
+.whose { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 8px; background: var(--ink-3); border: 1px solid var(--line); }
+.chip { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--text); }
+.whose .name { font-weight: 700; font-size: 1.1rem; }
+.whose .lvl { color: var(--muted); font-size: .85rem; }
+.whose .stat { text-align: right; font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--muted); }
+.whose .stat b { color: var(--text); font-size: 1.05rem; }
+.status { font-size: .95rem; color: var(--text); background: rgba(216,168,74,.12); border: 1px solid rgba(216,168,74,.35); border-radius: 6px; padding: 8px 10px; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.card { position: relative; background: var(--tablet); color: var(--tablet-ink); border-radius: 6px; padding: 10px 8px 8px; min-height: 66px; text-align: center; cursor: pointer; border: 2px solid transparent; box-shadow: 0 1px 0 rgba(0,0,0,.35), inset 0 0 0 1px rgba(42,33,22,.18); display: flex; flex-direction: column; justify-content: center; gap: 2px; transition: transform .12s ease; }
+.card .lat { font-family: var(--f-latin); font-weight: 700; font-size: 1.08rem; line-height: 1.15; overflow-wrap: anywhere; }
+.card .eng { font-size: .74rem; color: #6b5d48; line-height: 1.15; }
+.card:hover { transform: translateY(-2px); }
+.card.sel { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(216,168,74,.45); transform: translateY(-3px); }
+.card.wild { background: repeating-linear-gradient(135deg, #e6dcc2 0 8px, #ddd1b3 8px 16px); }
+.card.wild .lat { font-family: var(--f-display); font-size: .9rem; letter-spacing: .06em; }
+.card.deck { background: var(--ink-3); color: var(--text); border: 1px dashed var(--brass); box-shadow: none; }
+.card.deck .lat { font-family: var(--f-display); font-size: .82rem; letter-spacing: .08em; }
+.card.deck .eng { color: var(--muted); }
+.card.disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.card .milestone { width: 22px; height: 26px; margin: 0 auto 2px; }
+.empty { color: var(--muted); font-size: .9rem; font-style: italic; }
+
+/* road key */
+.key { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, auto); grid-auto-flow: column; gap: 4px 10px; font-size: .86rem; }
+.key div { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.sw { flex: 0 0 auto; width: 22px; height: 8px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+
+/* selected road */
+.roadbox { background: var(--ink-3); border: 1px solid var(--brass); border-radius: 8px; padding: 10px 12px; display: grid; gap: 8px; }
+.roadbox .title { font-family: var(--f-latin); font-weight: 700; font-size: 1.05rem; }
+.roadbox .need { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.roadbox select { background: var(--ink); color: var(--text); border: 1px solid var(--line); border-radius: 5px; padding: 5px 6px; font: inherit; max-width: 100%; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+/* tickets */
+.tickets { display: grid; gap: 6px; }
+.ticket { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 10px; border-radius: 6px; background: #efe4c7; color: var(--tablet-ink); border-left: 4px solid #8a6b2e; cursor: default; }
+.ticket .route { font-family: var(--f-latin); font-weight: 700; }
+.ticket .pts { font-family: var(--f-display); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ticket .fact { grid-column: 1 / -1; font-size: .8rem; color: #5b4c35; }
+.ticket.done { border-left-color: #2e7d32; background: #dfe9cf; }
+.ticket.done .pts::after { content: ' ✓'; color: #2e7d32; }
+.ticket.pick { cursor: pointer; }
+.ticket.pick.on { outline: 3px solid var(--brass); }
+
+/* scoreboard + log */
+table.scores { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.scores th { text-align: left; font-weight: 400; color: var(--muted); border-bottom: 1px solid var(--line); padding: 3px 4px; }
+.scores td { padding: 4px; border-bottom: 1px solid rgba(59,74,70,.5); }
+.scores td.num, .scores th.num { text-align: right; }
+.scores tr.cur td { color: var(--brass-2); }
+.log { font-size: .84rem; color: var(--muted); display: grid; gap: 3px; max-height: 140px; overflow: auto; }
+.log div:first-child { color: var(--text); }
+
+/* overlays */
+.overlay { position: fixed; inset: 0; background: rgba(10,14,13,.86); display: flex; align-items: center; justify-content: center; z-index: 50; padding-block: 16px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); overflow: auto; }
+.dialog { background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; padding: 22px; width: min(640px, 100%); max-height: 100%; overflow: auto; display: grid; gap: 14px; }
+.dialog h3 { font-family: var(--f-display); color: var(--brass-2); margin: 0; font-size: 1.3rem; letter-spacing: .05em; text-wrap: balance; }
+.dialog p { margin: 0; }
+.dialog .big { font-size: 1.15rem; }
+.result { display: grid; gap: 6px; }
+.result .ok, .result .no { padding: 7px 10px; border-radius: 6px; font-size: .92rem; }
+.result .ok { background: rgba(111,191,115,.15); border-left: 3px solid var(--good); }
+.result .no { background: rgba(226,101,90,.15); border-left: 3px solid var(--bad); }
+
+/* setup */
+.setup { max-width: 860px; margin: 0 auto; padding-block: 28px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+.hero h1 { font-family: var(--f-display); font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: .1em; margin: 0; color: var(--brass-2); line-height: 1.05; }
+.hero p { color: var(--muted); max-width: 60ch; margin: 8px 0 0; font-size: 1.05rem; }
+.players { display: grid; gap: 8px; }
+.prow { display: grid; grid-template-columns: 28px minmax(0, 1fr) minmax(0, 190px) auto; gap: 8px; align-items: center; }
+.prow input, .prow select, .opt select { background: var(--ink-3); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 9px; font: inherit; width: 100%; min-width: 0; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.lv { background: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: .88rem; color: var(--muted); }
+.lv b { display: block; color: var(--text); font-size: .98rem; }
+.opt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.howto { columns: 2 260px; column-gap: 28px; color: var(--muted); font-size: .95rem; }
+.howto p { margin: 0 0 8px; break-inside: avoid; }
+.howto b { color: var(--text); }
+@media (max-width: 560px) { .prow { grid-template-columns: 24px minmax(0, 1fr) auto; } .prow select { grid-column: 2 / 3; } }
+
+/* svg board */
+.zoom { position: sticky; top: 8px; left: 8px; z-index: 2; display: flex; gap: 6px; width: max-content; margin-bottom: -34px; padding: 0 0 0 8px; }
+.zoom .btn { width: 32px; font-weight: 700; background: var(--ink-2); }
+.road-hit { stroke: transparent; stroke-width: 12; fill: none; cursor: pointer; }
+.road.claimed .road-hit { cursor: default; }
+.road.sel .stone-bg { stroke: #fff6d8; }
+.road:hover .stone-bg { stroke: #fff; }
+.place-label { font-family: var(--f-body); font-size: 10.5px; fill: #2e2a22; paint-order: stroke; stroke: var(--land); stroke-width: 2.6px; stroke-linejoin: round; pointer-events: none; }
+.place-label.big { font-weight: 700; font-size: 11px; }
+.place-label.hl { fill: #8a1c10; font-weight: 700; }
+.sea-label { font-family: var(--f-display); font-size: 13px; letter-spacing: .25em; fill: #6d8a90; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const MAP = {"stations":[{"id":"Corinium","name":"Corinium","x":374.7,"y":884.9,"big":true,"lx":357.7,"ly":898.6},{"id":"Verulamium","name":"Verulamium","x":516.9,"y":865.0,"big":true,"lx":514.3,"ly":857.4},{"id":"Sulloniacis","name":"Sulloniacis","x":543.9,"y":892.0,"big":false,"lx":495.5,"ly":895.1},{"id":"Bannaventa","name":"Bannaventa","x":454.3,"y":801.8,"big":false,"lx":463.8,"ly":804.6},{"id":"Lactodurum","name":"Lactodurum","x":484.4,"y":832.8,"big":false,"lx":431.0,"ly":835.4},{"id":"Londinium","name":"Londinium","x":579.0,"y":927.0,"big":true,"lx":593.2,"ly":938.0},{"id":"Venonis","name":"Venonis","x":432.0,"y":781.3,"big":true,"lx":441.6,"ly":783.6},{"id":"Camulodunum","name":"Camulodunum","x":665.2,"y":871.8,"big":true,"lx":673.3,"ly":874.9},{"id":"Durovernum","name":"Durovernum","x":661.4,"y":985.0,"big":true,"lx":610.0,"ly":995.6},{"id":"Lindum","name":"Lindum","x":539.3,"y":674.6,"big":true,"lx":544.3,"ly":669.5},{"id":"Calleva","name":"Calleva","x":484.3,"y":942.7,"big":true,"lx":494.1,"ly":945.8},{"id":"Noviomagus","name":"Noviomagus","x":534.1,"y":1035.0,"big":false,"lx":510.3,"ly":1047.4},{"id":"Portus Lemanus","name":"Portus Lemanus","x":683.7,"y":1008.3,"big":false,"lx":615.7,"ly":1012.2},{"id":"Regulbium","name":"Regulbium","x":679.7,"y":939.7,"big":false,"lx":688.1,"ly":942.3},{"id":"Rutupiae","name":"Rutupiae","x":729.0,"y":962.2,"big":false,"lx":737.1,"ly":965.1},{"id":"Novus Portus","name":"Novus Portus","x":599.0,"y":1035.0,"big":false,"lx":573.6,"ly":1047.4},{"id":"Isca Dumnoniorum","name":"Isca Dumnoniorum","x":281.6,"y":1036.0,"big":true,"lx":199.6,"ly":1038.6},{"id":"Venta Silurum","name":"Venta Silurum","x":307.2,"y":912.0,"big":true,"lx":315.7,"ly":915.4},{"id":"Vindodadia","name":"Vindodadia","x":399.4,"y":1027.6,"big":false,"lx":348.8,"ly":1029.9},{"id":"Durnonovaria","name":"Durnonovaria","x":342.5,"y":1038.0,"big":false,"lx":316.7,"ly":1049.1},{"id":"Sorbiodoni","name":"Sorbiodoni","x":423.6,"y":1002.9,"big":true,"lx":372.9,"ly":1004.8},{"id":"Venta Belgarum","name":"Venta Belgarum","x":484.8,"y":1002.7,"big":true,"lx":494.1,"ly":1005.5},{"id":"Durocornovium","name":"Durocornovium","x":413.6,"y":884.9,"big":true,"lx":418.9,"ly":879.8},{"id":"Spinae","name":"Spinae","x":452.8,"y":911.3,"big":true,"lx":461.7,"ly":914.5},{"id":"Aquae Sulis","name":"Aquae Sulis","x":375.0,"y":958.4,"big":true,"lx":380.5,"ly":941,"l2":1},{"id":"Leucomagus","name":"Leucomagus","x":454.3,"y":972.4,"big":true,"lx":398.2,"ly":974.9},{"id":"Cunetio","name":"Cunetio","x":423.0,"y":941.0,"big":true,"lx":431.1,"ly":944.2},{"id":"Abona","name":"Abona","x":342.7,"y":958.4,"big":false,"lx":312.3,"ly":960.5},{"id":"Pontes","name":"Pontes","x":527.2,"y":927.0,"big":false,"lx":514.3,"ly":921.3},{"id":"Lindinis","name":"Lindinis","x":342.7,"y":1007.4,"big":false,"lx":305.3,"ly":1009.8},{"id":"Glevum","name":"Glevum","x":342.7,"y":884.6,"big":false,"lx":328.2,"ly":879.0},{"id":"Moridunum","name":"Moridunum","x":183.3,"y":920.5,"big":true,"lx":161.2,"ly":934.4},{"id":"Eboracum","name":"Eboracum","x":488.8,"y":567.8,"big":true,"lx":495.8,"ly":570.7},{"id":"Venta Icenorum","name":"Venta Icenorum","x":700.3,"y":772.1,"big":false,"lx":705.9,"ly":774.9},{"id":"Combretovium","name":"Combretovium","x":691.2,"y":845.7,"big":false,"lx":698.5,"ly":848.1},{"id":"Villa Faustini","name":"Villa Faustini","x":700.3,"y":809.9,"big":false,"lx":706.0,"ly":812.4},{"id":"Canovium","name":"Canovium","x":242.6,"y":674.6,"big":true,"lx":223.6,"ly":666.2},{"id":"Viroconium","name":"Viroconium","x":307.2,"y":759.0,"big":true,"lx":255.5,"ly":761.3},{"id":"Deva","name":"Deva","x":327.9,"y":674.6,"big":true,"lx":303.8,"ly":668.6},{"id":"Ratae","name":"Ratae","x":458.3,"y":754.8,"big":true,"lx":463.3,"ly":766.1},{"id":"Letocetum","name":"Letocetum","x":390.4,"y":757.1,"big":true,"lx":394.6,"ly":750.6},{"id":"Pennocrucium","name":"Pennocrucium","x":346.6,"y":757.1,"big":true,"lx":323.1,"ly":747.8},{"id":"Bourton","name":"Bourton","x":390.4,"y":823.0,"big":true,"lx":351.6,"ly":825.5},{"id":"Mediolanum","name":"Mediolanum","x":309.1,"y":709.7,"big":true,"lx":253.1,"ly":712.1},{"id":"Caesaromagus","name":"Caesaromagus","x":625.9,"y":911.0,"big":true,"lx":633.4,"ly":914.9},{"id":"Braintree","name":"Braintree","x":625.9,"y":872.0,"big":true,"lx":585.6,"ly":882.2},{"id":"Holme","name":"Holme","x":625.9,"y":723.2,"big":false,"lx":632.4,"ly":726.1},{"id":"Causennae","name":"Causennae","x":539.3,"y":711.0,"big":false,"lx":546.0,"ly":713.5},{"id":"Durobrivae_N","name":"Durobrivae","x":539.3,"y":746.4,"big":false,"lx":546.0,"ly":749.2},{"id":"Durovigutum","name":"Durovigutum","x":547.0,"y":787.1,"big":true,"lx":554.8,"ly":787.0},{"id":"Braughing","name":"Braughing","x":579.2,"y":865.0,"big":true,"lx":583.1,"ly":859.2},{"id":"Duroliponte","name":"Duroliponte","x":576.8,"y":821.9,"big":true,"lx":522.2,"ly":824.8},{"id":"Sitomagus","name":"Sitomagus","x":625.9,"y":809.9,"big":false,"lx":632.4,"ly":812.4},{"id":"Seguntium","name":"Seguntium","x":189.7,"y":674.6,"big":false,"lx":141.3,"ly":676.6},{"id":"Bravonium","name":"Bravonium","x":307.2,"y":797.7,"big":false,"lx":259.6,"ly":800.0},{"id":"Magnis_S","name":"Magnis","x":307.2,"y":835.5,"big":false,"lx":273.4,"ly":837.9},{"id":"Blestium","name":"Blestium","x":307.2,"y":873.2,"big":false,"lx":267.5,"ly":875.4},{"id":"Margidunum","name":"Margidunum","x":485.7,"y":727.6,"big":false,"lx":430.3,"ly":729.6},{"id":"Crococalana","name":"Crococalana","x":512.3,"y":701.3,"big":false,"lx":458.4,"ly":703.5},{"id":"Maglona","name":"Maglona","x":242.6,"y":759.0,"big":false,"lx":203.4,"ly":761.3},{"id":"Anderitum","name":"Anderitum","x":648.0,"y":1035.0,"big":false,"lx":656.6,"ly":1037.9},{"id":"Alauna_S","name":"Alauna","x":390.4,"y":790.0,"big":false,"lx":357.9,"ly":792.6},{"id":"Petuaria","name":"Petuaria","x":525.3,"y":604.4,"big":true,"lx":533.9,"ly":606.3},{"id":"Lagentium","name":"Lagentium","x":466.9,"y":643.2,"big":false,"lx":419.5,"ly":645.0},{"id":"Calcaria","name":"Calcaria","x":488.8,"y":604.4,"big":false,"lx":452.0,"ly":606.6},{"id":"Isurium","name":"Isurium","x":463.8,"y":542.9,"big":false,"lx":427.2,"ly":544.6},{"id":"Vinovia","name":"Vinovia","x":416.2,"y":457.3,"big":false,"lx":381.5,"ly":459.7},{"id":"Bremenium","name":"Bremenium","x":401.8,"y":381.7,"big":false,"lx":408.5,"ly":384.4},{"id":"Derventio Brigantum","name":"Derventio Brigantum","x":517.3,"y":534.9,"big":false,"lx":525.3,"ly":537.4},{"id":"Concangis","name":"Concangis","x":453.9,"y":457.3,"big":false,"lx":460.2,"ly":460.4},{"id":"Luguvalium","name":"Luguvalium","x":342.7,"y":419.7,"big":true,"lx":320.1,"ly":411.2},{"id":"Isca Silurum","name":"Isca Silurum","x":265.9,"y":920.5,"big":true,"lx":242.3,"ly":934.7},{"id":"Bornium","name":"Bornium","x":224.6,"y":920.4,"big":false,"lx":208.3,"ly":914.5},{"id":"Burrium","name":"Burrium","x":265.9,"y":886.6,"big":false,"lx":229.4,"ly":888.9},{"id":"Bremia","name":"Bremia","x":187.3,"y":835.5,"big":true,"lx":151.9,"ly":837.9},{"id":"Cicucium","name":"Cicucium","x":224.6,"y":835.5,"big":false,"lx":207.1,"ly":829.7},{"id":"Gobannium","name":"Gobannium","x":265.9,"y":853.8,"big":false,"lx":216.1,"ly":856.2},{"id":"Mamucium","name":"Mamucium","x":388.4,"y":611.4,"big":true,"lx":396.8,"ly":613.1},{"id":"Segelocum","name":"Segelocum","x":487.4,"y":674.6,"big":false,"lx":466.2,"ly":668.6},{"id":"Bannovallum","name":"Bannovallum","x":582.2,"y":694.5,"big":false,"lx":588.8,"ly":697.1},{"id":"Derbentio","name":"Derbentio","x":405.2,"y":705.0,"big":true,"lx":412.2,"ly":714.6},{"id":"Aquae","name":"Aquae","x":405.2,"y":654.6,"big":false,"lx":374.7,"ly":656.8},{"id":"Maia","name":"Maia","x":285.3,"y":419.7,"big":false,"lx":259.1,"ly":422.0},{"id":"Segedunum","name":"Segedunum","x":478.1,"y":419.7,"big":false,"lx":484.8,"ly":422.0},{"id":"Gabrosentum","name":"Gabrosentum","x":263.2,"y":499.2,"big":false,"lx":206.8,"ly":501.5},{"id":"Pons Aelius","name":"Pons Aelius","x":453.9,"y":419.7,"big":true,"lx":432.0,"ly":411.2},{"id":"Coria","name":"Coria","x":416.2,"y":419.7,"big":true,"lx":421.3,"ly":430.6},{"id":"Magnis_N","name":"Magnis","x":379.4,"y":419.7,"big":false,"lx":365.6,"ly":430.6},{"id":"Derventio","name":"Derventio","x":289.9,"y":472.3,"big":false,"lx":244.7,"ly":474.6},{"id":"Maglona Carvetiorvm","name":"Maglona Carvetiorvm","x":316.9,"y":445.4,"big":false,"lx":227.5,"ly":447.5},{"id":"Cataractonium","name":"Cataractonium","x":427.9,"y":509.8,"big":true,"lx":364.0,"ly":514.5},{"id":"Brocavum","name":"Brocavum","x":342.7,"y":462.2,"big":true,"lx":297.5,"ly":463.7},{"id":"Galacum","name":"Galacum","x":342.7,"y":513.0,"big":false,"lx":302.4,"ly":514.7},{"id":"Bravoniacum","name":"Bravoniacum","x":393.5,"y":478.1,"big":false,"lx":338.1,"ly":483.0},{"id":"Pinnata Castra","name":"Pinnata Castra","x":334.1,"y":240.5,"big":false,"lx":271.3,"ly":242.4},{"id":"Alauna_N","name":"Alauna","x":314.0,"y":293.8,"big":false,"lx":280.6,"ly":295.7},{"id":"Veluniate","name":"Veluniate","x":342.7,"y":322.3,"big":true,"lx":352.3,"ly":325.7},{"id":"Trimontium","name":"Trimontium","x":370.5,"y":350.3,"big":false,"lx":377.4,"ly":352.9},{"id":"Blatobulgium","name":"Blatobulgium","x":342.7,"y":373.5,"big":false,"lx":286.0,"ly":369.4},{"id":"Tarvenna","name":"Tarvenna","x":805.2,"y":1047.5,"big":false,"lx":787.8,"ly":1041.7},{"id":"Samarobriva","name":"Samarobriva","x":805.2,"y":1126.5,"big":false,"lx":750.0,"ly":1128.7},{"id":"Gesoriacum","name":"Gesoriacum","x":726.2,"y":1047.5,"big":true,"lx":675.3,"ly":1055.0},{"id":"Bremetennacum","name":"Bremetennacum","x":368.1,"y":567.8,"big":true,"lx":334.1,"ly":560.3},{"id":"Olenacum","name":"Olenacum","x":408.4,"y":567.8,"big":false,"lx":389.0,"ly":578.6},{"id":"Verbeia","name":"Verbeia","x":447.8,"y":567.8,"big":false,"lx":433.6,"ly":578.6},{"id":"Danum","name":"Danum","x":435.4,"y":674.6,"big":true,"lx":439.6,"ly":686.4},{"id":"Condate","name":"Condate","x":358.0,"y":641.8,"big":true,"lx":319.0,"ly":644.6},{"id":"Salinae","name":"Salinae","x":358.0,"y":679.6,"big":false,"lx":364.4,"ly":682.3},{"id":"Calunium","name":"Calunium","x":320.4,"y":560.4,"big":false,"lx":277.5,"ly":562.7},{"id":"Coccium","name":"Coccium","x":358.0,"y":608.3,"big":false,"lx":319.7,"ly":610.6},{"id":"Durobrivae_S","name":"Durobrivae","x":615.2,"y":963.4,"big":false,"lx":622.3,"ly":966.3},{"id":"Dubris","name":"Dubris","x":707.0,"y":985.0,"big":true,"lx":716.1,"ly":988.0}],"roads":[{"a":"Verulamium","b":"Corinium","via":[],"col":"lime","len":2,"pts":[[516.9,865.0],[399.3,865.2],[394.7,866.5],[390.6,868.9],[374.7,884.9]]},{"a":"Viroconium","b":"Pennocrucium","via":[],"col":"blue","len":2,"pts":[[307.2,759.0],[346.5,759.0],[346.6,757.1]]},{"a":"Pennocrucium","b":"Letocetum","via":[],"col":"blue","len":2,"pts":[[346.6,757.1],[346.5,759.0],[390.4,759.0],[390.4,757.1]]},{"a":"Letocetum","b":"Venonis","via":[],"col":"blue","len":2,"pts":[[390.4,757.1],[390.4,759.0],[405.4,759.1],[412.5,761.4],[432.8,781.0],[432.0,781.3]]},{"a":"Venonis","b":"Verulamium","via":["Bannaventa","Lactodurum"],"col":"blue","len":4,"pts":[[432.0,781.3],[432.8,781.0],[516.9,865.0]]},{"a":"Verulamium","b":"Londinium","via":["Sulloniacis"],"col":"blue","len":3,"pts":[[516.9,865.0],[579.0,927.0]]},{"a":"Londinium","b":"Durovernum","via":["Durobrivae_S"],"col":"blue","len":3,"pts":[[579.0,927.0],[634.0,981.7],[642.2,984.9],[661.4,985.0]]},{"a":"Durovernum","b":"Dubris","via":[],"col":"blue","len":2,"pts":[[661.4,985.0],[707.0,985.0]]},{"a":"Londinium","b":"Braughing","via":[],"col":"green","len":2,"pts":[[579.0,927.0],[579.2,865.0]]},{"a":"Braughing","b":"Duroliponte","via":[],"col":"green","len":2,"pts":[[579.2,865.0],[578.9,822.4],[578.8,821.8],[576.8,821.9]]},{"a":"Duroliponte","b":"Durovigutum","via":[],"col":"green","len":2,"pts":[[576.8,821.9],[578.8,821.8],[578.5,819.8],[574.6,811.8],[548.5,785.6],[547.0,787.1]]},{"a":"Durovigutum","b":"Lindum","via":["Durobrivae_N","Causennae"],"col":"green","len":4,"pts":[[547.0,787.1],[548.5,785.6],[541.8,778.1],[539.4,770.1],[539.3,674.6]]},{"a":"Lindum","b":"Petuaria","via":[],"col":"green","len":2,"pts":[[539.3,674.6],[539.0,622.3],[535.6,614.8],[525.3,604.4]]},{"a":"Petuaria","b":"Eboracum","via":[],"col":"green","len":2,"pts":[[525.3,604.4],[488.8,567.8]]},{"a":"Eboracum","b":"Cataractonium","via":["Isurium"],"col":"yellow","len":3,"pts":[[488.8,567.8],[429.4,508.4],[427.9,509.8]]},{"a":"Cataractonium","b":"Coria","via":["Vinovia"],"col":"yellow","len":3,"pts":[[427.9,509.8],[429.4,508.4],[419.5,498.2],[416.4,490.1],[416.2,419.7]]},{"a":"Coria","b":"Veluniate","via":["Bremenium","Trimontium"],"col":"yellow","len":4,"pts":[[416.2,419.7],[416.0,401.0],[412.6,392.5],[342.7,322.3]]},{"a":"Veluniate","b":"Pinnata Castra","via":["Alauna_N"],"col":"yellow","len":3,"pts":[[342.7,322.3],[309.3,288.9],[306.4,284.3],[305.0,279.0],[305.5,272.3],[308.5,266.3],[334.1,240.5]]},{"a":"Deva","b":"Canovium","via":[],"col":"grey","len":2,"pts":[[327.9,674.6],[242.6,674.6]]},{"a":"Canovium","b":"Seguntium","via":[],"col":"grey","len":2,"pts":[[242.6,674.6],[189.7,674.6]]},{"a":"Bourton","b":"Letocetum","via":["Alauna_S"],"col":"cyan","len":3,"pts":[[390.4,823.0],[390.4,757.1]]},{"a":"Letocetum","b":"Derbentio","via":[],"col":"cyan","len":2,"pts":[[390.4,757.1],[391.1,722.1],[394.5,715.6],[405.2,705.0]]},{"a":"Derbentio","b":"Danum","via":[],"col":"cyan","len":2,"pts":[[405.2,705.0],[435.4,674.6]]},{"a":"Danum","b":"Eboracum","via":["Lagentium","Calcaria"],"col":"cyan","len":4,"pts":[[435.4,674.6],[483.7,626.3],[486.9,621.8],[488.8,614.4],[488.8,567.8]]},{"a":"Calleva","b":"Leucomagus","via":[],"col":"green","len":2,"pts":[[484.3,942.7],[454.3,972.4]]},{"a":"Leucomagus","b":"Sorbiodoni","via":[],"col":"green","len":2,"pts":[[454.3,972.4],[423.6,1002.9]]},{"a":"Sorbiodoni","b":"Isca Dumnoniorum","via":["Vindodadia","Durnonovaria"],"col":"green","len":4,"pts":[[423.6,1002.9],[393.7,1033.3],[385.6,1037.5],[282.0,1038.0],[281.6,1036.0]]},{"a":"Camulodunum","b":"Venta Icenorum","via":["Combretovium","Villa Faustini"],"col":"lime","len":4,"pts":[[665.2,871.8],[695.5,841.5],[699.3,835.2],[700.3,829.6],[700.3,772.1]]},{"a":"Venta Silurum","b":"Viroconium","via":["Blestium","Magnis_S","Bravonium"],"col":"pink","len":5,"pts":[[307.2,912.0],[307.2,759.0]]},{"a":"Viroconium","b":"Mediolanum","via":[],"col":"pink","len":2,"pts":[[307.2,759.0],[307.2,709.6],[309.1,709.7]]},{"a":"Mediolanum","b":"Deva","via":[],"col":"pink","len":2,"pts":[[309.1,709.7],[307.2,709.6],[307.2,699.9],[309.3,691.6],[312.0,687.7],[326.5,673.3],[327.9,674.6]]},{"a":"Deva","b":"Condate","via":[],"col":"pink","len":2,"pts":[[327.9,674.6],[326.5,673.3],[358.0,641.8]]},{"a":"Condate","b":"Mamucium","via":[],"col":"pink","len":2,"pts":[[358.0,641.8],[388.4,611.4]]},{"a":"Mamucium","b":"Bremetennacum","via":[],"col":"pink","len":2,"pts":[[388.4,611.4],[391.1,606.8],[392.5,602.0],[392.4,597.0],[390.9,592.1],[387.7,587.4],[368.1,567.8]]},{"a":"Bremetennacum","b":"Brocavum","via":["Galacum"],"col":"pink","len":3,"pts":[[368.1,567.8],[347.1,546.7],[343.2,539.1],[342.7,462.2]]},{"a":"Brocavum","b":"Luguvalium","via":[],"col":"pink","len":2,"pts":[[342.7,462.2],[342.7,419.7]]},{"a":"Luguvalium","b":"Veluniate","via":["Blatobulgium"],"col":"pink","len":3,"pts":[[342.7,419.7],[342.7,322.3]]},{"a":"Deva","b":"Mediolanum","via":[],"col":"orange","len":2,"pts":[[327.9,674.6],[329.0,676.4],[312.9,693.4],[311.2,698.8],[311.1,709.7],[309.1,709.7]]},{"a":"Mediolanum","b":"Pennocrucium","via":[],"col":"orange","len":2,"pts":[[309.1,709.7],[311.1,709.7],[311.3,739.7],[312.6,744.2],[315.0,748.2],[319.2,752.0],[324.3,754.4],[346.7,755.0],[346.6,757.1]]},{"a":"Pennocrucium","b":"Letocetum","via":[],"col":"orange","len":2,"pts":[[346.6,757.1],[346.7,755.0],[390.7,755.0],[390.4,757.1]]},{"a":"Letocetum","b":"Ratae","via":[],"col":"orange","len":2,"pts":[[390.4,757.1],[390.7,755.0],[458.3,754.8]]},{"a":"Ratae","b":"Durovigutum","via":[],"col":"orange","len":2,"pts":[[458.3,754.8],[505.4,755.0],[511.1,756.1],[517.2,759.9],[545.7,788.4],[547.0,787.1]]},{"a":"Durovigutum","b":"Duroliponte","via":[],"col":"orange","len":2,"pts":[[547.0,787.1],[545.7,788.4],[571.4,814.1],[573.8,817.9],[575.0,822.2],[576.8,821.9]]},{"a":"Duroliponte","b":"Braughing","via":[],"col":"orange","len":2,"pts":[[576.8,821.9],[575.0,822.2],[575.1,855.0],[576.4,860.8],[579.2,865.0]]},{"a":"Braughing","b":"Braintree","via":[],"col":"orange","len":2,"pts":[[579.2,865.0],[583.8,869.4],[590.4,871.8],[625.9,872.0]]},{"a":"Braintree","b":"Camulodunum","via":[],"col":"orange","len":2,"pts":[[625.9,872.0],[665.2,871.8]]},{"a":"Rutupiae","b":"Durovernum","via":[],"col":"grey","len":2,"pts":[[729.0,962.2],[691.3,962.2],[686.0,963.2],[679.8,966.8],[661.4,985.0]]},{"a":"Durovernum","b":"Portus Lemanus","via":[],"col":"grey","len":2,"pts":[[661.4,985.0],[661.0,985.5],[683.7,1008.3]]},{"a":"Durovernum","b":"Regulbium","via":[],"col":"grey","len":2,"pts":[[661.4,985.0],[661.4,964.6],[662.7,958.7],[666.0,953.5],[679.7,939.7]]},{"a":"Londinium","b":"Noviomagus","via":[],"col":"cyan","len":2,"pts":[[579.0,927.0],[539.1,966.9],[535.5,972.4],[534.1,979.0],[534.1,1035.0]]},{"a":"Londinium","b":"Anderitum","via":["Novus Portus"],"col":"grey","len":3,"pts":[[579.0,927.0],[579.0,1017.5],[579.8,1022.3],[581.8,1026.6],[587.3,1032.2],[594.7,1034.8],[648.0,1035.0]]},{"a":"Lindum","b":"Ratae","via":["Crococalana","Margidunum"],"col":"red","len":4,"pts":[[539.3,674.6],[458.3,754.8]]},{"a":"Ratae","b":"Venonis","via":[],"col":"red","len":2,"pts":[[458.3,754.8],[432.0,781.3]]},{"a":"Venonis","b":"Bourton","via":[],"col":"red","len":2,"pts":[[432.0,781.3],[390.4,823.0]]},{"a":"Bourton","b":"Corinium","via":[],"col":"red","len":2,"pts":[[390.4,823.0],[379.0,834.4],[375.6,841.3],[374.7,884.9]]},{"a":"Corinium","b":"Aquae Sulis","via":[],"col":"red","len":2,"pts":[[374.7,884.9],[375.0,958.4]]},{"a":"Aquae Sulis","b":"Isca Dumnoniorum","via":["Lindinis"],"col":"red","len":3,"pts":[[375.0,958.4],[374.7,970.8],[371.3,978.5],[320.2,1029.7],[316.2,1032.2],[311.6,1033.6],[281.6,1033.8],[281.6,1036.0]]},{"a":"Calleva","b":"Spinae","via":[],"col":"yellow","len":2,"pts":[[484.3,942.7],[452.8,911.3]]},{"a":"Spinae","b":"Durocornovium","via":[],"col":"yellow","len":2,"pts":[[452.8,911.3],[428.9,887.7],[422.0,884.9],[413.6,884.9]]},{"a":"Durocornovium","b":"Corinium","via":[],"col":"yellow","len":2,"pts":[[413.6,884.9],[374.7,884.9]]},{"a":"Corinium","b":"Venta Silurum","via":["Glevum"],"col":"yellow","len":3,"pts":[[374.7,884.9],[341.4,884.6],[335.1,885.9],[329.5,889.5],[307.2,912.0]]},{"a":"Venta Silurum","b":"Isca Silurum","via":[],"col":"yellow","len":2,"pts":[[307.2,912.0],[300.8,917.6],[294.6,920.1],[265.9,920.5]]},{"a":"Isca Silurum","b":"Moridunum","via":["Bornium"],"col":"yellow","len":3,"pts":[[265.9,920.5],[183.3,920.5]]},{"a":"Calleva","b":"Venta Belgarum","via":[],"col":"grey","len":2,"pts":[[484.3,942.7],[503.4,962.0],[506.1,967.1],[507.1,972.7],[506.2,978.4],[503.5,983.6],[484.8,1002.7]]},{"a":"Venta Belgarum","b":"Sorbiodoni","via":[],"col":"grey","len":2,"pts":[[484.8,1002.7],[464.6,1022.5],[459.5,1025.2],[453.8,1026.2],[447.9,1025.2],[442.8,1022.5],[423.6,1002.9]]},{"a":"Venta Belgarum","b":"Leucomagus","via":[],"col":"grey","len":2,"pts":[[484.8,1002.7],[454.3,972.4]]},{"a":"Leucomagus","b":"Cunetio","via":[],"col":"grey","len":2,"pts":[[454.3,972.4],[423.0,941.0]]},{"a":"Cunetio","b":"Durocornovium","via":[],"col":"grey","len":2,"pts":[[423.0,941.0],[416.5,933.9],[413.9,927.0],[413.6,884.9]]},{"a":"Spinae","b":"Cunetio","via":[],"col":"grey","len":2,"pts":[[452.8,911.3],[423.0,941.0]]},{"a":"Cunetio","b":"Aquae Sulis","via":[],"col":"grey","len":2,"pts":[[423.0,941.0],[410.0,954.0],[404.3,957.3],[398.9,958.4],[375.0,958.4]]},{"a":"Aquae Sulis","b":"Abona","via":[],"col":"grey","len":2,"pts":[[375.0,958.4],[342.7,958.4]]},{"a":"Londinium","b":"Calleva","via":["Pontes"],"col":"orange","len":3,"pts":[[579.0,927.0],[504.4,927.2],[496.4,930.7],[484.3,942.7]]},{"a":"Londinium","b":"Caesaromagus","via":[],"col":"purple","len":2,"pts":[[579.0,927.0],[603.2,927.0],[608.3,926.0],[614.3,922.6],[625.9,911.0]]},{"a":"Caesaromagus","b":"Camulodunum","via":[],"col":"purple","len":2,"pts":[[625.9,911.0],[665.2,871.8]]},{"a":"Canovium","b":"Bremia","via":["Maglona"],"col":"purple","len":3,"pts":[[242.6,674.6],[242.6,773.0],[241.6,778.7],[237.6,785.3],[187.3,835.5]]},{"a":"Bremia","b":"Moridunum","via":[],"col":"purple","len":2,"pts":[[187.3,835.5],[184.5,840.7],[183.4,846.1],[183.3,920.5]]},{"a":"Caesaromagus","b":"Braintree","via":[],"col":"grey","len":2,"pts":[[625.9,911.0],[625.9,872.0]]},{"a":"Braintree","b":"Holme","via":["Sitomagus"],"col":"grey","len":3,"pts":[[625.9,872.0],[625.9,723.2]]},{"a":"Verulamium","b":"Braughing","via":[],"col":"grey","len":2,"pts":[[516.9,865.0],[579.2,865.0]]},{"a":"Petuaria","b":"Pons Aelius","via":["Derventio Brigantum","Concangis"],"col":"blue","len":4,"pts":[[525.3,604.4],[525.3,549.9],[524.1,543.8],[520.3,537.8],[459.1,476.6],[456.2,472.8],[453.9,464.7],[453.9,419.7]]},{"a":"Isca Silurum","b":"Bremia","via":["Burrium","Gobannium","Cicucium"],"col":"grey","len":5,"pts":[[265.9,920.5],[265.9,852.4],[264.5,846.4],[261.2,841.3],[255.8,837.3],[249.4,835.5],[187.3,835.5]]},{"a":"Segedunum","b":"Pons Aelius","via":[],"col":"red","len":2,"pts":[[478.1,419.7],[453.9,419.7]]},{"a":"Pons Aelius","b":"Coria","via":[],"col":"red","len":2,"pts":[[453.9,419.7],[416.2,419.7]]},{"a":"Coria","b":"Luguvalium","via":["Magnis_N"],"col":"red","len":3,"pts":[[416.2,419.7],[342.7,419.7]]},{"a":"Luguvalium","b":"Maia","via":[],"col":"red","len":2,"pts":[[342.7,419.7],[285.3,419.7]]},{"a":"Luguvalium","b":"Gabrosentum","via":["Maglona Carvetiorvm","Derventio"],"col":"grey","len":4,"pts":[[342.7,419.7],[263.2,499.2]]},{"a":"Cataractonium","b":"Brocavum","via":["Bravoniacum"],"col":"grey","len":3,"pts":[[427.9,509.8],[424.8,509.4],[382.8,467.4],[379.0,464.5],[371.3,462.2],[342.7,462.2]]},{"a":"Gesoriacum","b":"Samarobriva","via":[],"col":"grey","len":2,"pts":[[726.2,1047.5],[805.2,1126.5]]},{"a":"Gesoriacum","b":"Tarvenna","via":[],"col":"grey","len":2,"pts":[[726.2,1047.5],[805.2,1047.5]]},{"a":"Eboracum","b":"Bremetennacum","via":["Verbeia","Olenacum"],"col":"grey","len":4,"pts":[[488.8,567.8],[368.1,567.8]]},{"a":"Mamucium","b":"Derbentio","via":["Aquae"],"col":"grey","len":3,"pts":[[388.4,611.4],[401.4,624.5],[405.0,632.5],[405.2,705.0]]},{"a":"Danum","b":"Lindum","via":["Segelocum"],"col":"grey","len":3,"pts":[[435.4,674.6],[539.3,674.6]]},{"a":"Lindum","b":"Bannovallum","via":[],"col":"grey","len":2,"pts":[[539.3,674.6],[556.2,674.6],[562.4,676.2],[567.1,679.3],[582.2,694.5]]},{"a":"Calunium","b":"Condate","via":["Coccium"],"col":"grey","len":3,"pts":[[320.4,560.4],[353.0,593.0],[356.3,597.9],[358.0,604.8],[358.0,641.8]]},{"a":"Condate","b":"Derbentio","via":["Salinae"],"col":"grey","len":3,"pts":[[358.0,641.8],[358.1,687.8],[359.1,692.8],[361.6,697.3],[366.6,701.9],[372.9,704.3],[405.2,705.0]]},{"a":"Dubris","b":"Gesoriacum","via":[],"col":"grey","len":2,"pts":[[707.0,985.0],[726.2,1047.5]],"sea":true}],"tickets":[["Londinium","Eboracum",14],["Camulodunum","Deva",18],["Aquae Sulis","Eboracum",15],["Isca Silurum","Lindum",15],["Rutupiae","Viroconium",18],["Dubris","Eboracum",19],["Segedunum","Luguvalium",7],["Londinium","Isca Dumnoniorum",10],["Venta Icenorum","Londinium",8],["Verulamium","Venta Silurum",5],["Calleva","Ratae",11],["Noviomagus","Corinium",7],["Gesoriacum","Londinium",7],["Moridunum","Aquae Sulis",10],["Veluniate","Eboracum",10],["Pons Aelius","Mamucium",12],["Lindum","Camulodunum",12],["Durovernum","Venta Belgarum",8],["Anderitum","Calleva",6],["Pinnata Castra","Luguvalium",6],["Petuaria","Deva",12],["Danum","Viroconium",8],["Isca Dumnoniorum","Corinium",5],["Regulbium","Verulamium",8],["Isca Dumnoniorum","Eboracum",18],["Samarobriva","Deva",24],["Venta Icenorum","Isca Silurum",17],["Maia","Segedunum",9],["Seguntium","Rutupiae",24],["Pinnata Castra","Londinium",25],["Moridunum","Venta Icenorum",20],["Gabrosentum","Eboracum",12],["Venonis","Petuaria",8],["Bremia","Viroconium",9],["Portus Lemanus","Camulodunum",9],["Mediolanum","Aquae Sulis",11],["Tarvenna","Noviomagus",11],["Calunium","Eboracum",11],["Seguntium","Londinium",19],["Holme","Deva",19]]};
+/* ===== Vocabulary and Latin morphology (ISEB CE 13+ / CASE prescribed lists) ===== */
+const LEVELS = [
+  { id: 0, short: 'CE1', name: 'CE Level 1', about: 'Parts of speech',
+    cats: ['Noun','Verb','Adjective','Adverb','Preposition','Conjunction','Pronoun','Number','Question word'] },
+  { id: 1, short: 'CE2', name: 'CE Level 2', about: 'Declensions and conjugations',
+    cats: ['1st declension noun','2nd declension noun','3rd declension noun','1st conjugation verb','2nd conjugation verb','3rd conjugation verb','4th conjugation verb','Mixed conjugation verb','3rd declension adjective'] },
+  { id: 2, short: 'CE3', name: 'CE Level 3', about: 'Cases and tenses',
+    cats: ['Nominative','Accusative','Genitive','Dative','Ablative','Present tense','Imperfect tense','Future tense','Perfect tense'] },
+  { id: 3, short: 'Schol', name: 'Scholarship', about: 'Participles, moods and constructions',
+    cats: ['Present participle','Perfect participle','Future participle','Infinitive','Imperative','Imperfect subjunctive','Pluperfect subjunctive','Pluperfect indicative','Ablative absolute'] }
+];
+
+/* helper: 'word|meaning; word|meaning' -> [[w,m],...] */
+const L = s => s.split(';').map(x => x.trim()).filter(Boolean).map(x => x.split('|').map(y => y.trim()));
+
+/* ---------- Level 1: parts of speech (Level 1 list only) ---------- */
+const N1_1 = L('agricola|farmer; ancilla|slave-girl; aqua|water; cena|dinner; dea|goddess; domina|mistress; epistula|letter; femina|woman; filia|daughter; hasta|spear; incola|inhabitant; insula|island; ira|anger; nauta|sailor; patria|country; pecunia|money; poeta|poet; puella|girl; regina|queen; sagitta|arrow; silva|wood; terra|land; turba|crowd; unda|wave; via|road; villa|villa');
+const N1_2 = L('ager|field; amicus|friend; aurum|gold; auxilium|help; bellum|war; caelum|sky; captivus|prisoner; cibus|food; consilium|plan; deus|god; dominus|master; equus|horse; filius|son; forum|forum; gladius|sword; hortus|garden; liber|book; libertus|freedman; locus|place; magister|teacher; maritus|husband; murus|wall; nuntius|messenger; oppidum|town; periculum|danger; proelium|battle; puer|boy; scutum|shield; servus|slave; socius|ally; templum|temple; ventus|wind; verbum|word; vinum|wine; vir|man');
+const V1_1 = L('aedifico|build; ambulo|walk; amo|love; canto|sing; clamo|shout; do|give; festino|hurry; habito|live; intro|enter; laboro|work; laudo|praise; navigo|sail; neco|kill; oppugno|attack; paro|prepare; porto|carry; pugno|fight; rogo|ask; specto|watch; sto|stand; supero|overcome; voco|call');
+const V1_2 = L('deleo|destroy; habeo|have; iubeo|order; maneo|remain; moneo|warn; moveo|move; respondeo|reply; rideo|laugh; teneo|hold; terreo|frighten; timeo|fear; video|see');
+const V1_3 = L('bibo|drink; constituo|decide; consumo|eat; curro|run; dico|say; discedo|depart; duco|lead; lego|read; ludo|play; mitto|send; ostendo|show; pono|place; rego|rule; scribo|write');
+const V1_4 = L('audio|hear; dormio|sleep; venio|come');
+const V1_5 = L('capio|take; cupio|want; facio|make, do; iacio|throw');
+const V1_IRR = L('sum|be; absum|be absent; adsum|be present');
+const LEVEL1 = [
+  [...N1_1, ...N1_2],
+  [...V1_1, ...V1_2, ...V1_3, ...V1_4, ...V1_5, ...V1_IRR],
+  L('altus|high, deep; bonus|good; clarus|famous; fessus|tired; Graecus|Greek; iratus|angry; laetus|happy; magnus|big; malus|bad; meus|my; miser|miserable; multus|much, many; noster|our; notus|well-known; novus|new; parvus|small; pulcher|beautiful; Romanus|Roman; sacer|sacred; saevus|savage; suus|his/her/their own; Troianus|Trojan; tutus|safe; tuus|your (of you, sg.); validus|strong; vester|your (of you, pl.)'),
+  L('bene|well; deinde|then; diu|for a long time; etiam|also, even; fortiter|bravely; hic|here; iam|now, already; ibi|there; iterum|again; magnopere|greatly; mox|soon; non|not; numquam|never; olim|once upon a time; saepe|often; semper|always; sic|thus, so; statim|immediately; subito|suddenly; tandem|at last'),
+  L('a / ab|from, by; ad|to, towards; contra|against; cum|with; de|down from, about; e / ex|out of; in|in, on, into; per|through; prope|near; trans|across'),
+  L('et|and; sed|but; quod|because; ubi|when; itaque|and so; igitur|therefore'),
+  L('ego|I; tu|you (sg.); nos|we; vos|you (pl.); me|me; te|you (sg., accusative)'),
+  L('unus|one; duo|two; tres|three; quattuor|four; quinque|five; sex|six; septem|seven; octo|eight; novem|nine; decem|ten'),
+  L('quis?|who?; quid?|what?; cur?|why?; ubi?|where?; -ne?|(asks a question)')
+];
+
+/* ---------- Level 2: declensions / conjugations (Levels 1-2 lists) ---------- */
+const LEVEL2 = [
+  [...N1_1, ...L('copiae|forces; mora|delay')],
+  [...N1_2, ...L('arma|weapons; donum|gift; liberi|children')],
+  L('civis|citizen; clamor|shout; comes|companion; corpus|body; dux|leader; flumen|river; frater|brother; homo|man, person; hostes|enemy; iter|journey; iuvenis|young man; lux|light; mare|sea; mater|mother; miles|soldier; mons|mountain; mors|death; mulier|woman; navis|ship; nomen|name; parens|parent; pars|part; pater|father; rex|king; senex|old man; soror|sister; urbs|city; uxor|wife; virtus|courage; vox|voice; vulnus|wound'),
+  [...V1_1, ...L('appropinquo|approach; erro|wander; exspecto|wait for; libero|free; narro|tell; nuntio|announce; occupo|seize; saluto|greet; servo|save; vulnero|wound')],
+  [...V1_2, ...L('debeo|ought, owe')],
+  [...V1_3, ...L('colligo|collect; defendo|defend; gero|wage, wear; occido|kill; reduco|lead back; ruo|rush; trado|hand over; vinco|conquer')],
+  [...V1_4, ...L('advenio|arrive; invenio|find; punio|punish')],
+  [...V1_5, ...L('accipio|receive; conspicio|catch sight of; effugio|escape; fugio|flee')],
+  L('audax|bold; crudelis|cruel; difficilis|difficult; facilis|easy; felix|lucky; fortis|brave; ingens|huge; nobilis|noble; omnis|all, every; sapiens|wise; tristis|sad')
+];
+
+/* ---------- Nouns for case work: [nom, gen, decl, gender, meaning, flags] ---------- */
+/* flags: i = i-stem gen. pl. -ium; pl = plural only; sg = singular only; n_i = neuter i-stem */
+const NOUNS = [
+  ['puella','puellae',1,'f','girl'],['nauta','nautae',1,'m','sailor'],['regina','reginae',1,'f','queen'],['femina','feminae',1,'f','woman'],
+  ['agricola','agricolae',1,'m','farmer'],['insula','insulae',1,'f','island'],['via','viae',1,'f','road'],['epistula','epistulae',1,'f','letter'],
+  ['silva','silvae',1,'f','wood'],['hora','horae',1,'f','hour'],['copiae','copiarum',1,'f','forces','pl'],
+  ['servus','servi',2,'m','slave'],['dominus','domini',2,'m','master'],['amicus','amici',2,'m','friend'],['equus','equi',2,'m','horse'],
+  ['gladius','gladii',2,'m','sword'],['murus','muri',2,'m','wall'],['nuntius','nuntii',2,'m','messenger'],['annus','anni',2,'m','year'],
+  ['puer','pueri',2,'m','boy'],['ager','agri',2,'m','field'],['magister','magistri',2,'m','teacher'],['vir','viri',2,'m','man'],
+  ['bellum','belli',2,'n','war'],['oppidum','oppidi',2,'n','town'],['templum','templi',2,'n','temple'],['verbum','verbi',2,'n','word'],
+  ['donum','doni',2,'n','gift'],['periculum','periculi',2,'n','danger'],['praemium','praemii',2,'n','reward'],['telum','teli',2,'n','spear'],
+  ['arma','armorum',2,'n','weapons','pl'],
+  ['rex','regis',3,'m','king'],['dux','ducis',3,'m','leader'],['miles','militis',3,'m','soldier'],['pater','patris',3,'m','father'],
+  ['mater','matris',3,'f','mother'],['frater','fratris',3,'m','brother'],['homo','hominis',3,'m','man, person'],['uxor','uxoris',3,'f','wife'],
+  ['vox','vocis',3,'f','voice'],['clamor','clamoris',3,'m','shout'],['custos','custodis',3,'m','guard'],['princeps','principis',3,'m','chief'],
+  ['tempestas','tempestatis',3,'f','storm'],['senex','senis',3,'m','old man'],['iuvenis','iuvenis',3,'m','young man'],
+  ['civis','civis',3,'m','citizen','i'],['navis','navis',3,'f','ship','i'],['urbs','urbis',3,'f','city','i'],['mons','montis',3,'m','mountain','i'],
+  ['pars','partis',3,'f','part','i'],['nox','noctis',3,'f','night','i'],['gens','gentis',3,'f','tribe','i'],['hostes','hostium',3,'m','enemy','pl'],
+  ['corpus','corporis',3,'n','body'],['nomen','nominis',3,'n','name'],['flumen','fluminis',3,'n','river'],['vulnus','vulneris',3,'n','wound'],
+  ['iter','itineris',3,'n','journey'],['opus','operis',3,'n','work'],['mare','maris',3,'n','sea','n_i'],['animal','animalis',3,'n','animal','n_i'],
+  ['res','rei',5,'f','thing'],['dies','diei',5,'m','day'],['spes','spei',5,'f','hope','sg'],['fides','fidei',5,'f','faith','sg']
+];
+const CASES = ['nom','acc','gen','dat','abl'];
+const CASE_NAME = { nom: 'nominative', acc: 'accusative', gen: 'genitive', dat: 'dative', abl: 'ablative' };
+function decline(n) {
+  const [nom, gen, d, g, , fl] = n;
+  let sg, pl;
+  if (d === 1) { const s = gen.endsWith('arum') ? gen.slice(0, -4) : gen.slice(0, -2);
+    sg = [nom, s+'am', s+'ae', s+'ae', s+'a']; pl = [s+'ae', s+'as', s+'arum', s+'is', s+'is']; }
+  else if (d === 2) { const s = gen.endsWith('orum') ? gen.slice(0, -4) : gen.slice(0, -1);
+    if (g === 'n') { sg = [nom, nom, s+'i', s+'o', s+'o']; pl = [s+'a', s+'a', s+'orum', s+'is', s+'is']; }
+    else { sg = [nom, s+'um', s+'i', s+'o', s+'o']; pl = [s+'i', s+'os', s+'orum', s+'is', s+'is']; } }
+  else if (d === 3) {
+    if (fl === 'pl') { const s = gen.slice(0, -3); pl = [s+'es', s+'es', gen, s+'ibus', s+'ibus']; sg = null; }
+    else { const s = gen.slice(0, -2); const gp = (fl === 'i' || fl === 'n_i') ? s+'ium' : s+'um';
+      if (g === 'n') { const ni = fl === 'n_i';
+        sg = [nom, nom, s+'is', s+'i', ni ? s+'i' : s+'e']; pl = [ni ? s+'ia' : s+'a', ni ? s+'ia' : s+'a', gp, s+'ibus', s+'ibus']; }
+      else { sg = [nom, s+'em', s+'is', s+'i', s+'e']; pl = [s+'es', s+'es', gp, s+'ibus', s+'ibus']; } } }
+  else { const s = nom.slice(0, -2);
+    sg = [nom, s+'em', s+'ei', s+'ei', s+'e']; pl = [s+'es', s+'es', s+'erum', s+'ebus', s+'ebus']; }
+  if (fl === 'pl') sg = null;
+  if (fl === 'sg') pl = null;
+  return { sg, pl };
+}
+
+/* ---------- Verbs: [principal parts, conj, meaning, flags] ----------
+   conj 5 = mixed (capio). flags: t = transitive (has passive + perfect participle) */
+const VERBS = [
+  ['amo amare amavi amatum',1,'love','t'],['porto portare portavi portatum',1,'carry','t'],['voco vocare vocavi vocatum',1,'call','t'],
+  ['paro parare paravi paratum',1,'prepare','t'],['laudo laudare laudavi laudatum',1,'praise','t'],['neco necare necavi necatum',1,'kill','t'],
+  ['oppugno oppugnare oppugnavi oppugnatum',1,'attack','t'],['supero superare superavi superatum',1,'overcome','t'],['specto spectare spectavi spectatum',1,'watch','t'],
+  ['aedifico aedificare aedificavi aedificatum',1,'build','t'],['rogo rogare rogavi rogatum',1,'ask','t'],['libero liberare liberavi liberatum',1,'free','t'],
+  ['servo servare servavi servatum',1,'save','t'],['occupo occupare occupavi occupatum',1,'seize','t'],['vulnero vulnerare vulneravi vulneratum',1,'wound','t'],
+  ['narro narrare narravi narratum',1,'tell','t'],['exspecto exspectare exspectavi exspectatum',1,'wait for','t'],['saluto salutare salutavi salutatum',1,'greet','t'],
+  ['do dare dedi datum',1,'give','t'],['iuvo iuvare iuvi iutum',1,'help','t'],
+  ['ambulo ambulare ambulavi ambulatum',1,'walk'],['clamo clamare clamavi clamatum',1,'shout'],['festino festinare festinavi festinatum',1,'hurry'],
+  ['laboro laborare laboravi laboratum',1,'work'],['navigo navigare navigavi navigatum',1,'sail'],['pugno pugnare pugnavi pugnatum',1,'fight'],
+  ['canto cantare cantavi cantatum',1,'sing'],['habito habitare habitavi habitatum',1,'live'],['appropinquo appropinquare appropinquavi appropinquatum',1,'approach'],
+  ['erro errare erravi erratum',1,'wander'],['sto stare steti statum',1,'stand'],['impero imperare imperavi imperatum',1,'order'],
+  ['moneo monere monui monitum',2,'warn','t'],['deleo delere delevi deletum',2,'destroy','t'],['habeo habere habui habitum',2,'have','t'],
+  ['iubeo iubere iussi iussum',2,'order','t'],['moveo movere movi motum',2,'move','t'],['teneo tenere tenui tentum',2,'hold','t'],
+  ['terreo terrere terrui territum',2,'frighten','t'],['video videre vidi visum',2,'see','t'],
+  ['maneo manere mansi mansum',2,'remain'],['respondeo respondere respondi responsum',2,'reply'],['rideo ridere risi risum',2,'laugh'],
+  ['timeo timere timui -',2,'fear'],['debeo debere debui debitum',2,'ought'],['persuadeo persuadere persuasi persuasum',2,'persuade'],
+  ['rego regere rexi rectum',3,'rule','t'],['duco ducere duxi ductum',3,'lead','t'],['dico dicere dixi dictum',3,'say','t'],
+  ['mitto mittere misi missum',3,'send','t'],['scribo scribere scripsi scriptum',3,'write','t'],['lego legere legi lectum',3,'read','t'],
+  ['pono ponere posui positum',3,'place','t'],['ostendo ostendere ostendi ostentum',3,'show','t'],['defendo defendere defendi defensum',3,'defend','t'],
+  ['vinco vincere vici victum',3,'conquer','t'],['trado tradere tradidi traditum',3,'hand over','t'],['occido occidere occidi occisum',3,'kill','t'],
+  ['colligo colligere collegi collectum',3,'collect','t'],['reduco reducere reduxi reductum',3,'lead back','t'],['gero gerere gessi gestum',3,'wage','t'],
+  ['consumo consumere consumpsi consumptum',3,'eat','t'],['relinquo relinquere reliqui relictum',3,'leave','t'],['peto petere petivi petitum',3,'seek','t'],
+  ['cogo cogere coegi coactum',3,'force','t'],['pello pellere pepuli pulsum',3,'drive','t'],
+  ['curro currere cucurri cursum',3,'run'],['discedo discedere discessi discessum',3,'depart'],['ludo ludere lusi lusum',3,'play'],
+  ['bibo bibere bibi -',3,'drink'],['constituo constituere constitui constitutum',3,'decide'],['ruo ruere rui rutum',3,'rush'],
+  ['contendo contendere contendi contentum',3,'hurry'],['credo credere credidi creditum',3,'believe'],
+  ['audio audire audivi auditum',4,'hear','t'],['punio punire punivi punitum',4,'punish','t'],['invenio invenire inveni inventum',4,'find','t'],
+  ['custodio custodire custodivi custoditum',4,'guard','t'],
+  ['venio venire veni ventum',4,'come'],['dormio dormire dormivi dormitum',4,'sleep'],['advenio advenire adveni adventum',4,'arrive'],
+  ['convenio convenire conveni conventum',4,'meet'],
+  ['capio capere cepi captum',5,'take','t'],['facio facere feci factum',5,'make, do','t'],['iacio iacere ieci iactum',5,'throw','t'],
+  ['accipio accipere accepi acceptum',5,'receive','t'],['conspicio conspicere conspexi conspectum',5,'catch sight of','t'],
+  ['interficio interficere interfeci interfectum',5,'kill','t'],['cupio cupere cupivi cupitum',5,'want','t'],
+  ['fugio fugere fugi fugitum',5,'flee'],['effugio effugere effugi -',5,'escape']
+];
+/* Deponents (Scholarship list): [lemma infinitive perfect-participle, conj, meaning, future participle override] */
+const DEPONENTS = [
+  ['conor conari conatus',1,'try'],['hortor hortari hortatus',1,'encourage'],
+  ['loquor loqui locutus',3,'speak'],['sequor sequi secutus',3,'follow'],['proficiscor proficisci profectus',3,'set out'],
+  ['patior pati passus',5,'suffer'],['morior mori mortuus',5,'die','moriturus'],['ingredior ingredi ingressus',5,'enter'],
+  ['egredior egredi egressus',5,'go out'],['progredior progredi progressus',5,'advance']
+];
+const IMPV_IRREG = { dico: 'dic', duco: 'duc', reduco: 'reduc', facio: 'fac' };
+const PERS = ['1st person singular','2nd person singular','3rd person singular','1st person plural','2nd person plural','3rd person plural'];
+const ACT = ['m','s','t','mus','tis','nt'], PAS = ['r','ris','tur','mur','mini','ntur'];
+const SUM_PRES = ['sum','es','est','sumus','estis','sunt'], SUM_IMPF = ['eram','eras','erat','eramus','eratis','erant'];
+const SUM_SUBJ = ['essem','esses','esset','essemus','essetis','essent'];
+
+function mkVerb(row, dep) {
+  const p = row[0].split(' ');
+  const v = { lemma: p[0], inf: p[1], conj: row[1], mean: row[2], dep: !!dep };
+  if (dep) { v.ppp = p[2]; v.fap = row[3] || p[2].slice(0, -2) + 'urus'; v.t = false;
+    v.stem = v.conj === 1 ? v.inf.slice(0, -2) : v.inf.slice(0, -1); }
+  else { v.perf = p[2].slice(0, -1); v.sup = p[3] === '-' ? null : p[3]; v.t = row[3] === 't' && !!v.sup;
+    v.stem = (v.conj === 3 || v.conj === 5) ? v.inf.slice(0, -3) : v.inf.slice(0, -2);
+    v.ppp = v.sup ? v.sup.slice(0, -2) + 'us' : null; v.fap = v.sup ? v.sup.slice(0, -2) + 'urus' : null;
+    if (v.lemma === 'fugio') v.fap = 'fugiturus'; }
+  return v;
+}
+const VLIST = VERBS.map(r => mkVerb(r, false));
+const DLIST = DEPONENTS.map(r => mkVerb(r, true));
+const plOf = ppp => ppp.slice(0, -2) + 'i';
+
+/* All indicative forms of a regular verb, by tense; each entry [form, description] */
+function presAct(v) { const s = v.stem, c = v.conj;
+  if (c === 1) return [v.lemma, s+'s', s+'t', s+'mus', s+'tis', s+'nt'];
+  if (c === 2) return [v.lemma, s+'s', s+'t', s+'mus', s+'tis', s+'nt'];
+  if (c === 3) return [v.lemma, s+'is', s+'it', s+'imus', s+'itis', s+'unt'];
+  if (c === 4) return [v.lemma, s+'s', s+'t', s+'mus', s+'tis', s+'unt'];
+  return [v.lemma, s+'is', s+'it', s+'imus', s+'itis', s+'iunt']; }
+function presPas(v) { const s = v.stem, c = v.conj;
+  if (c === 1) return [s.slice(0, -1)+'or', s+'ris', s+'tur', s+'mur', s+'mini', s+'ntur'];
+  if (c === 2) return [s+'or', s+'ris', s+'tur', s+'mur', s+'mini', s+'ntur'];
+  if (c === 3) return [s+'or', s+'eris', s+'itur', s+'imur', s+'imini', s+'untur'];
+  if (c === 4) return [s+'or', s+'ris', s+'tur', s+'mur', s+'mini', s+'untur'];
+  return [s+'ior', s+'eris', s+'itur', s+'imur', s+'imini', s+'iuntur']; }
+function impfBase(v) { const s = v.stem, c = v.conj; return c <= 2 ? s+'ba' : c === 5 ? s+'ieba' : s+'eba'; }
+function futAct(v) { const s = v.stem, c = v.conj;
+  if (c <= 2) return ['bo','bis','bit','bimus','bitis','bunt'].map(e => s+e);
+  const b = c === 5 ? s+'i' : s; return ['am','es','et','emus','etis','ent'].map(e => b+e); }
+function futPas(v) { const s = v.stem, c = v.conj;
+  if (c <= 2) return ['bor','beris','bitur','bimur','bimini','buntur'].map(e => s+e);
+  const b = c === 5 ? s+'i' : s; return ['ar','eris','etur','emur','emini','entur'].map(e => b+e); }
+const perfAct = v => ['i','isti','it','imus','istis','erunt'].map(e => v.perf+e);
+const auxForms = (ppp, aux) => aux.map((a, i) => (i < 3 ? ppp : plOf(ppp)) + ' ' + a);
+function presPart(v) { const s = v.stem, c = v.conj; return c === 1 ? s+'ns' : c === 5 ? s+'iens' : s+'ens'; }
+function presPartStem(v) { const s = v.stem, c = v.conj; return c === 1 ? s+'nt' : c === 5 ? s+'ient' : s+'ent'; }
+function infPas(v) { return (v.conj === 3 || v.conj === 5) ? v.stem+'i' : v.stem+'ri'; }
+function subjBase(v) { /* the 'active-looking' present infinitive used to build the imperfect subjunctive */
+  if (!v.dep) return v.inf; return v.conj === 1 ? v.stem+'re' : v.stem+'ere'; }
+
+const IRREG_L3 = {
+  sum: { mean: 'be', t: [SUM_PRES, SUM_IMPF, ['ero','eris','erit','erimus','eritis','erunt'], ['fui','fuisti','fuit','fuimus','fuistis','fuerunt']] },
+  possum: { mean: 'be able', t: [['possum','potes','potest','possumus','potestis','possunt'], ['poteram','poteras','poterat','poteramus','poteratis','poterant'], ['potero','poteris','poterit','poterimus','poteritis','poterunt'], ['potui','potuisti','potuit','potuimus','potuistis','potuerunt']] }
+};
+
+/* Build every Level 3 tense form of a verb: returns list of {f, cat (5..8), desc} */
+const TENSES = ['present','imperfect','future','perfect'];
+function l3Forms(v) {
+  const out = [];
+  const add = (arr, cat, voice) => arr.forEach((f, i) => out.push({ f, cat, desc: `${PERS[i]}, ${TENSES[cat - 5]} ${voice}` }));
+  if (v.irr) { v.irr.t.forEach((arr, k) => add(arr, 5 + k, 'tense')); return out; }
+  add(presAct(v), 5, 'active'); add(ACT.map(e => impfBase(v)+e).map((f, i) => i === 0 ? impfBase(v)+'m' : f), 6, 'active');
+  add(futAct(v), 7, 'active'); add(perfAct(v), 8, 'active');
+  if (v.t) { add(presPas(v), 5, 'passive'); add(PAS.map(e => impfBase(v)+e), 6, 'passive'); add(futPas(v), 7, 'passive');
+    add(auxForms(v.ppp, SUM_PRES), 8, 'passive'); }
+  return out;
+}
+
+/* Scholarship forms: list of {f, cat (0..7), desc} */
+function schForms(v) {
+  const out = [], add = (f, cat, desc) => out.push({ f, cat, desc });
+  const pp = presPart(v), ps = presPartStem(v);
+  add(pp, 0, 'present participle, nominative singular'); add(ps+'em', 0, 'present participle, accusative singular');
+  add(ps+'es', 0, 'present participle, nominative/accusative plural');
+  if (v.ppp && (v.t || v.dep)) { const b = v.ppp.slice(0, -2);
+    add(b+'us', 1, 'perfect participle, masculine nominative singular'); add(b+'a', 1, 'perfect participle, feminine nominative singular');
+    add(b+'i', 1, 'perfect participle, masculine nominative plural'); add(b+'ae', 1, 'perfect participle, feminine nominative plural'); }
+  if (v.fap) { const b = v.fap.slice(0, -2);
+    add(b+'us', 2, 'future participle, masculine nominative singular'); add(b+'a', 2, 'future participle, feminine nominative singular');
+    add(b+'i', 2, 'future participle, masculine nominative plural'); }
+  if (v.dep) {
+    add(v.inf, 3, 'present infinitive (deponent)'); add(v.ppp+' esse', 3, 'perfect infinitive (deponent)'); add(v.fap+' esse', 3, 'future infinitive');
+    PAS.forEach((e, i) => add(subjBase(v)+e, 5, `${PERS[i]}, imperfect subjunctive (deponent)`));
+    auxForms(v.ppp, SUM_SUBJ).forEach((f, i) => add(f, 6, `${PERS[i]}, pluperfect subjunctive (deponent)`));
+    auxForms(v.ppp, SUM_IMPF).forEach((f, i) => add(f, 7, `${PERS[i]}, pluperfect indicative (deponent)`));
+    return out;
+  }
+  add(v.inf, 3, 'present infinitive active'); add(v.perf+'isse', 3, 'perfect infinitive active');
+  if (v.fap) add(v.fap+' esse', 3, 'future infinitive active');
+  if (v.t) { add(infPas(v), 3, 'present infinitive passive'); add(v.ppp+' esse', 3, 'perfect infinitive passive'); }
+  const c = v.conj, s = v.stem;
+  const isg = IMPV_IRREG[v.lemma] || (c === 3 || c === 5 ? s+'e' : s);
+  const ipl = (c === 3 || c === 5) ? s+'ite' : s+'te';
+  add(isg, 4, 'imperative singular'); add(ipl, 4, 'imperative plural');
+  ACT.forEach((e, i) => add(v.inf+e, 5, `${PERS[i]}, imperfect subjunctive active`));
+  if (v.t) PAS.forEach((e, i) => add(v.inf+e, 5, `${PERS[i]}, imperfect subjunctive passive`));
+  ACT.forEach((e, i) => add(v.perf+'isse'+e, 6, `${PERS[i]}, pluperfect subjunctive active`));
+  if (v.t) auxForms(v.ppp, SUM_SUBJ).forEach((f, i) => add(f, 6, `${PERS[i]}, pluperfect subjunctive passive`));
+  ['eram','eras','erat','eramus','eratis','erant'].forEach((e, i) => add(v.perf+e, 7, `${PERS[i]}, pluperfect indicative active`));
+  if (v.t) auxForms(v.ppp, SUM_IMPF).forEach((f, i) => add(f, 7, `${PERS[i]}, pluperfect indicative passive`));
+  return out;
+}
+
+const ABL_ABS = L('urbe capta|the city having been captured; oppido oppugnato|the town having been attacked; militibus conspectis|the soldiers having been spotted; hostibus victis|the enemy having been conquered; rege necato|the king having been killed; epistula scripta|the letter having been written; nuntio audito|the messenger having been heard; cena parata|dinner having been prepared; consilio capto|the plan having been adopted; donis datis|the gifts having been given; verbis auditis|the words having been heard; servo liberato|the slave having been freed; navibus paratis|the ships having been prepared; muro aedificato|the wall having been built; armis traditis|the weapons having been handed over; duce interfecto|the leader having been killed; pecunia accepta|the money having been received; puero invento|the boy having been found; templo deleto|the temple having been destroyed; captivis ductis|the prisoners having been led; rege dormiente|while the king was sleeping; militibus pugnantibus|while the soldiers were fighting; matre ridente|while mother was laughing; hostibus fugientibus|as the enemy fled; puella cantante|while the girl was singing; nautis navigantibus|while the sailors were sailing; duce loquente|while the leader was speaking; amicis venientibus|as the friends were coming; nocte veniente|as night was coming; hostibus progredientibus|as the enemy advanced');
+
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- Card generator: returns {latin, eng, tags:[cat...], why} ---------- */
+function makeCard(level, cat) {
+  if (level === 0 || level === 1) {
+    const pool = (level === 0 ? LEVEL1 : LEVEL2)[cat];
+    const [w, m] = pick(pool);
+    return { latin: w, eng: m, tags: [cat], why: `${w} (${m}) is ${article(LEVELS[level].cats[cat])}.` };
+  }
+  if (level === 2) {
+    if (cat <= 4) { /* a case: choose noun + number giving this case */
+      for (let tries = 0; tries < 40; tries++) {
+        const n = pick(NOUNS), t = decline(n), nums = [];
+        if (t.sg) nums.push(['singular', t.sg]); if (t.pl) nums.push(['plural', t.pl]);
+        const [numName, arr] = pick(nums), f = arr[cat];
+        const parses = [];
+        for (const [nn, a] of nums) a.forEach((x, ci) => { if (x === f) parses.push([ci, `${CASE_NAME[CASES[ci]]} ${nn}`]); });
+        const tags = [...new Set(parses.map(p => p[0]))];
+        return { latin: f, eng: `from ${n[0]}, ${n[4]}`, tags, why: `${f} (from ${n[0]}, ${n[4]}) can be: ${parses.map(p => p[1]).join('; ')}.` };
+      }
+    }
+    const verbs = [...VLIST, { lemma: 'sum', mean: 'be', irr: IRREG_L3.sum }, { lemma: 'possum', mean: 'be able', irr: IRREG_L3.possum }];
+    const v = Math.random() < 0.12 ? pick(verbs.slice(-2)) : pick(VLIST);
+    const all = l3Forms(v), choices = all.filter(x => x.cat === cat);
+    const ch = pick(choices), same = all.filter(x => x.f === ch.f);
+    return { latin: ch.f, eng: `from ${v.lemma}, ${v.mean}`, tags: [...new Set(same.map(x => x.cat))],
+      why: `${ch.f} (from ${v.lemma}, ${v.mean}) is: ${[...new Set(same.map(x => x.desc))].join('; ')}.` };
+  }
+  /* Scholarship */
+  if (cat === 8) { const [f, m] = pick(ABL_ABS);
+    return { latin: f, eng: m, tags: [8], why: `${f} is an ablative absolute: a noun and a participle in the ablative ("${m}").` }; }
+  for (let tries = 0; tries < 60; tries++) {
+    const useDep = cat !== 4 && Math.random() < 0.3;
+    const v = useDep ? pick(DLIST) : pick(VLIST);
+    const all = schForms(v), choices = all.filter(x => x.cat === cat);
+    if (!choices.length) continue;
+    const ch = pick(choices), same = all.filter(x => x.f === ch.f);
+    return { latin: ch.f, eng: `from ${v.lemma}, ${v.mean}`, tags: [...new Set(same.map(x => x.cat))],
+      why: `${ch.f} (from ${v.lemma}, ${v.mean}) is: ${[...new Set(same.map(x => x.desc))].join('; ')}.` };
+  }
+}
+function article(s) { return (/^[aeiou]/i.test(s) ? 'an ' : 'a ') + s.toLowerCase().replace('1st','1st').replace(/^(\d)/, '$1'); }
+
+if (typeof module !== 'undefined' && module.exports) module.exports = { makeCard, LEVELS, decline, NOUNS, VLIST, DLIST, l3Forms, schForms };
+
+/* ===== Roman Roads: game engine and interface ===== */
+const COLOURS = ['red','orange','yellow','lime','green','cyan','blue','purple','pink'];
+const HEX = { red:'#e8344f', orange:'#f2852f', yellow:'#f6c12a', lime:'#a9cc3a', green:'#37a84a', cyan:'#19b9e6', blue:'#1a6fb8', purple:'#9b5ea3', pink:'#f3a9bf', grey:'#9a9a94' };
+const PLAYER_COLOURS = [
+  { name: 'Carbo', hex: '#1b1b1b' }, { name: 'Purpura', hex: '#7a1450' }, { name: 'Caeruleus', hex: '#183a8c' },
+  { name: 'Bronze', hex: '#8a4b0f' }, { name: 'Viridis', hex: '#0f5a36' }
+];
+const ROAD_POINTS = { 1: 1, 2: 2, 3: 4, 4: 7, 5: 10, 6: 15 };
+const STONES = 35, PER_CAT = 12, WILDS = 14, LONGEST_BONUS = 10;
+const ST = Object.fromEntries(MAP.stations.map(s => [s.id, s]));
+const disp = id => ST[id].name;
+
+const FACTS = {
+  'Londinium': 'Founded soon after the invasion of AD 43 beside a bridge over the Thames; it became the largest town in the province.',
+  'Eboracum': 'A legionary fortress. Septimius Severus died here in AD 211, and Constantine was proclaimed emperor here in AD 306.',
+  'Camulodunum': 'The first Roman capital of Britain, with a temple to the Emperor Claudius. Boudica destroyed it in AD 60/61.',
+  'Deva': 'A legionary fortress on the River Dee, home of Legio XX Valeria Victrix.',
+  'Aquae Sulis': 'A spa town built around hot springs and the temple of Sulis Minerva. Visitors threw curse tablets into the sacred spring.',
+  'Isca Silurum': 'Fortress of Legio II Augusta, with an amphitheatre that still survives.',
+  'Lindum': 'A legionary fortress that became a colonia, a town for retired soldiers.',
+  'Rutupiae': 'Probably where the Claudian invasion landed in AD 43; a huge monumental arch later stood here.',
+  'Dubris': 'Base for the British fleet (Classis Britannica). A Roman lighthouse still stands in Dover Castle.',
+  'Segedunum': 'The fort at the eastern end of Hadrian\'s Wall. Its name lives on in "Wallsend".',
+  'Luguvalium': 'A fort and town near the western end of Hadrian\'s Wall.',
+  'Pons Aelius': 'Named after Hadrian, whose family name was Aelius. Pons means bridge.',
+  'Verulamium': 'One of the largest towns in Britain, burned by Boudica\'s army in AD 60/61.',
+  'Corinium': 'The second largest town in Roman Britain after Londinium.',
+  'Calleva': 'A walled town of the Atrebates tribe that was never rebuilt on after the Romans left.',
+  'Viroconium': 'The fourth largest town in Roman Britain, with large public baths.',
+  'Venta Icenorum': 'The tribal capital of the Iceni, the people of Queen Boudica.',
+  'Isca Dumnoniorum': 'The tribal capital of the Dumnonii in the far south-west.',
+  'Noviomagus': 'Tribal capital of the Regni; the great palace at Fishbourne stands nearby.',
+  'Gesoriacum': 'The main port for crossing to Britain from Gaul, and a base of the British fleet.',
+  'Moridunum': 'A town in south-west Wales with its own small amphitheatre.',
+  'Seguntium': 'A fort guarding north Wales and the island of Mona (Anglesey).',
+  'Mamucium': 'A fort whose name became "Manchester". Castra (fort) became the "-chester" ending.',
+  'Ratae': 'Tribal capital of the Corieltauvi; part of its public bath-house wall still stands.',
+  'Anderitum': 'A late Saxon Shore fort built to defend the coast against raiders.',
+  'Portus Lemanus': 'A Saxon Shore fort on the Kent coast.',
+  'Regulbium': 'A Saxon Shore fort guarding the entrance to the Thames.',
+  'Petuaria': 'A town on the Humber; an inscription records a theatre stage given by a local magistrate.',
+  'Pinnata Castra': 'A northern fort beyond the frontier, far into Caledonia.',
+  'Venta Silurum': 'Tribal capital of the Silures, a tribe who fought hard against Rome.',
+  'Danum': 'A fort on the road between Lindum and Eboracum.',
+  'Mediolanum': 'Its name means "the place in the middle of the plain".',
+  'Veluniate': 'A fort on the Antonine Wall, the frontier built further north under Antoninus Pius.',
+  'Gabrosentum': 'A coastal fort in the north-west.',
+  'Bremia': 'A fort in the hills of central Wales.',
+  'Holme': 'A settlement on the Norfolk coast at the end of a long straight road.',
+  'Samarobriva': 'A town in Gaul whose name means "bridge over the Samara (Somme)".',
+  'Tarvenna': 'A town in northern Gaul.',
+  'Calunium': 'A fort in the north-west.',
+  'Venonis': 'Where Watling Street crosses the Fosse Way, close to the centre of Roman Britain.',
+  'Venta Belgarum': 'Tribal capital of the Belgae; later the royal city of Winchester.',
+  'Durovernum': 'Tribal capital of the Cantiaci; later Canterbury.'
+};
+const factFor = (a, b) => FACTS[b] || FACTS[a] || '';
+
+/* ---------- state ---------- */
+let S = null;
+let UI = { sel: null, picked: new Set(), greyCat: '', ticketPick: null, overlay: null, zoom: 1 };
+const rnd = n => Math.floor(Math.random() * n);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const cur = () => S.players[S.current];
+const lv = p => LEVELS[p.level];
+
+function newGame(cfg) {
+  const deck = [];
+  for (let c = 0; c < 9; c++) for (let i = 0; i < PER_CAT; i++) deck.push(c);
+  for (let i = 0; i < WILDS; i++) deck.push('W');
+  S = {
+    players: cfg.players.map((p, i) => ({ name: p.name || `Player ${i + 1}`, level: p.level, colour: PLAYER_COLOURS[i].hex, hand: [], tickets: [], stones: STONES, score: 0, right: 0, wrong: 0, missed: [] })),
+    showEng: cfg.showEng, deck: shuffle(deck), discard: [], market: [], tickets: shuffle(MAP.tickets.map((t, i) => i)),
+    claimed: {}, current: 0, drawn: 0, phase: 'setupTickets', setupIdx: 0, finalLeft: null, log: [], turn: 1
+  };
+  S.players.forEach(p => { for (let i = 0; i < 4; i++) p.hand.push(cardFor(p, drawCat())); });
+  refillMarket();
+  UI = { sel: null, picked: new Set(), greyCat: '', ticketPick: null, overlay: null, zoom: 1 };
+  S.pending = { type: 'pass', who: 0, msg: 'Each player now chooses their first routes. Keep at least two of the three you are offered.' };
+  save(); render();
+}
+function drawCat() {
+  if (!S.deck.length) { S.deck = shuffle(S.discard); S.discard = []; }
+  return S.deck.length ? S.deck.pop() : null;
+}
+function cardFor(p, cat) {
+  if (cat === 'W') return { wild: true, latin: 'Milliarium', eng: 'milestone: counts as any type', tags: [] };
+  return { cat, ...makeCard(p.level, cat) };
+}
+function refillMarket() {
+  let guard = 0;
+  while (S.market.length < 5) { const c = drawCat(); if (c === null) break; S.market.push({ cat: c, words: {} }); }
+  while (S.market.filter(m => m.cat === 'W').length >= 3 && guard++ < 5) {
+    S.market.forEach(m => S.discard.push(m.cat)); S.market = [];
+    if (S.deck.length + S.discard.length < 6) break;
+    while (S.market.length < 5) { const c = drawCat(); if (c === null) break; S.market.push({ cat: c, words: {} }); }
+    log('Three milestones turned up in the market, so it was reshuffled.');
+  }
+}
+function marketCard(i, p) {
+  const m = S.market[i];
+  if (m.cat === 'W') return cardFor(p, 'W');
+  if (!m.words[p.level]) m.words[p.level] = cardFor(p, m.cat);
+  return m.words[p.level];
+}
+function log(t) { S.log.unshift(t); S.log = S.log.slice(0, 40); }
+
+/* ---------- graph helpers ---------- */
+function doubles(ri) { const r = MAP.roads[ri];
+  return MAP.roads.map((x, i) => i).filter(i => i !== ri && ((MAP.roads[i].a === r.a && MAP.roads[i].b === r.b) || (MAP.roads[i].a === r.b && MAP.roads[i].b === r.a))); }
+function canClaim(ri, pi) {
+  if (S.claimed[ri] !== undefined) return 'This road has already been built.';
+  for (const d of doubles(ri)) {
+    if (S.claimed[d] === pi) return 'You already own the parallel road between these places.';
+    if (S.claimed[d] !== undefined && S.players.length <= 3) return 'With three or fewer players only one of a pair of parallel roads can be built.';
+  }
+  if (S.players[pi].stones < MAP.roads[ri].len) return `You need ${MAP.roads[ri].len} road stones but have only ${S.players[pi].stones}.`;
+  return '';
+}
+function playerRoads(pi) { return Object.keys(S.claimed).filter(k => S.claimed[k] === pi).map(Number); }
+function connected(pi, a, b) {
+  const adj = {}; playerRoads(pi).forEach(ri => { const r = MAP.roads[ri]; (adj[r.a] ||= []).push(r.b); (adj[r.b] ||= []).push(r.a); });
+  const seen = new Set([a]), q = [a];
+  while (q.length) { const u = q.pop(); if (u === b) return true; (adj[u] || []).forEach(v => { if (!seen.has(v)) { seen.add(v); q.push(v); } }); }
+  return false;
+}
+function longestRoad(pi) {
+  const rs = playerRoads(pi), adj = {};
+  rs.forEach(ri => { const r = MAP.roads[ri]; (adj[r.a] ||= []).push(ri); (adj[r.b] ||= []).push(ri); });
+  let best = 0;
+  const dfs = (node, used, len) => { best = Math.max(best, len);
+    for (const ri of adj[node] || []) if (!used.has(ri)) { used.add(ri); const r = MAP.roads[ri]; dfs(r.a === node ? r.b : r.a, used, len + r.len); used.delete(ri); } };
+  Object.keys(adj).forEach(n => dfs(n, new Set(), 0));
+  return best;
+}
+
+/* ---------- actions ---------- */
+function takeMarket(i) {
+  if (S.phase !== 'turn' || UI.overlay) return;
+  const p = cur(), m = S.market[i];
+  if (m.cat === 'W' && S.drawn === 1) return flash('A face-up milestone takes your whole turn, so it cannot be your second card.');
+  const card = marketCard(i, p);
+  p.hand.push(card); S.market.splice(i, 1); refillMarket();
+  UI.sel = null; UI.picked.clear();
+  if (m.cat === 'W') { log(`${p.name} took a milestone from the market.`); return endTurn(`${p.name} took a milestone.`); }
+  S.drawn++; log(`${p.name} took ${card.latin} from the market.`);
+  if (S.drawn >= 2 || !anyDrawable()) return endTurn(`${p.name} drew two cards.`);
+  save(); render();
+}
+function takeDeck() {
+  if (S.phase !== 'turn' || UI.overlay) return;
+  const p = cur(), c = drawCat();
+  if (c === null) return flash('The deck is empty.');
+  const card = cardFor(p, c); p.hand.push(card); S.drawn++;
+  UI.sel = null; UI.picked.clear();
+  log(`${p.name} drew a card from the deck.`);
+  UI.lastDraw = card;
+  if (S.drawn >= 2 || !anyDrawable()) return endTurn(`${p.name} drew two cards.`);
+  save(); render();
+}
+function anyDrawable() { return S.deck.length + S.discard.length > 0 || S.market.some(m => m.cat !== 'W'); }
+
+function selectRoad(ri) {
+  if (S.phase !== 'turn' || UI.overlay) return;
+  if (S.drawn > 0) return flash('You have started drawing cards, so take your second card to finish your turn.');
+  const why = canClaim(ri, S.current);
+  if (why && S.claimed[ri] === undefined) { UI.sel = ri; UI.picked.clear(); UI.greyCat = ''; render(); return; }
+  if (why) return flash(why);
+  UI.sel = UI.sel === ri ? null : ri; UI.picked.clear(); UI.greyCat = ''; render();
+}
+function togglePick(i) {
+  if (UI.sel === null) return flash('Choose a road on the map first, then pick the cards to build it with.');
+  const need = MAP.roads[UI.sel].len;
+  if (UI.picked.has(i)) UI.picked.delete(i); else if (UI.picked.size < need) UI.picked.add(i);
+  render();
+}
+function build() {
+  const ri = UI.sel, r = MAP.roads[ri], p = cur();
+  const why = canClaim(ri, S.current); if (why) return flash(why);
+  const cat = r.col === 'grey' ? Number(UI.greyCat) : COLOURS.indexOf(r.col);
+  if (r.col === 'grey' && UI.greyCat === '') return flash('Choose which type of word you are using for this grey road.');
+  const idx = [...UI.picked]; if (idx.length !== r.len) return;
+  const cards = idx.map(i => p.hand[i]);
+  const bad = cards.filter(c => !c.wild && !c.tags.includes(cat)), good = cards.filter(c => c.wild || c.tags.includes(cat));
+  const catName = lv(p).cats[cat];
+  cards.forEach(c => { if (!c.wild) { if (c.tags.includes(cat)) p.right++; else { p.wrong++; p.missed.push(c.why); } } });
+  if (!bad.length) {
+    p.hand = p.hand.filter((c, i) => !UI.picked.has(i));
+    cards.forEach(c => S.discard.push(c.wild ? 'W' : c.cat));
+    S.claimed[ri] = S.current; p.stones -= r.len; p.score += ROAD_POINTS[r.len];
+    log(`${p.name} built ${disp(r.a)} to ${disp(r.b)} (+${ROAD_POINTS[r.len]}).`);
+    const lines = good.map(c => `<div class="ok"><b>${esc(c.latin)}</b> ${c.wild ? 'is a milestone, which counts as any type.' : '✓ ' + esc(c.why)}</div>`).join('');
+    UI.sel = null; UI.picked.clear();
+    return endTurn(`${p.name} built the road from ${disp(r.a)} to ${disp(r.b)} and scored ${ROAD_POINTS[r.len]}.`, `<p>Every word was ${esc(article(catName))}.</p><div class="result">${lines}</div>`, 'Road built');
+  }
+  /* failed: wrong cards are discarded, correct ones stay in hand */
+  const badIdx = new Set(idx.filter(i => !p.hand[i].wild && !p.hand[i].tags.includes(cat)));
+  p.hand = p.hand.filter((c, i) => !badIdx.has(i));
+  bad.forEach(c => S.discard.push(c.cat));
+  log(`${p.name} tried to build ${disp(r.a)} to ${disp(r.b)} but ${bad.length} word${bad.length > 1 ? 's were' : ' was'} not ${article(catName)}.`);
+  const lines = bad.map(c => `<div class="no">✗ ${esc(c.why)}</div>`).join('') + good.map(c => `<div class="ok"><b>${esc(c.latin)}</b> ${c.wild ? 'counts as any type.' : 'was right.'}</div>`).join('');
+  UI.sel = null; UI.picked.clear();
+  endTurn(`${p.name}'s road from ${disp(r.a)} to ${disp(r.b)} collapsed.`, `<p>This road needed ${r.len} × ${esc(catName.toLowerCase())}. The wrong words go to the discard pile; the right ones stay in your hand.</p><div class="result">${lines}</div>`, 'The road collapsed');
+}
+function offerTickets(min) {
+  const n = Math.min(3, S.tickets.length);
+  if (!n) return flash('There are no route cards left.');
+  UI.ticketPick = { ids: S.tickets.splice(-n), min: Math.min(min, n), on: new Set() };
+  UI.overlay = 'tickets'; render();
+}
+function confirmTickets() {
+  const tp = UI.ticketPick, p = cur();
+  if (tp.on.size < tp.min) return;
+  tp.ids.forEach(id => { if (tp.on.has(id)) p.tickets.push(id); else S.tickets.unshift(id); });
+  UI.ticketPick = null; UI.overlay = null;
+  if (S.phase === 'setupTickets') {
+    log(`${p.name} chose ${tp.on.size} route${tp.on.size > 1 ? 's' : ''}.`);
+    S.setupIdx++;
+    if (S.setupIdx >= S.players.length) { S.phase = 'turn'; S.current = 0; S.pending = { type: 'pass', who: 0, msg: 'Everyone has their routes. The building begins!' }; }
+    else { S.current = S.setupIdx; S.pending = { type: 'pass', who: S.current, msg: `${p.name} has chosen. Next to choose routes:` }; }
+    save(); return render();
+  }
+  log(`${p.name} took ${tp.on.size} new route${tp.on.size > 1 ? 's' : ''}.`);
+  endTurn(`${p.name} took new routes.`);
+}
+function endTurn(summary, detailHtml, heading) {
+  const p = cur();
+  if (S.finalLeft !== null) S.finalLeft--;
+  else if (p.stones <= 2) { S.finalLeft = S.players.length; log(`${p.name} has ${p.stones} road stones left. Everyone, including ${p.name}, has one final turn.`); }
+  S.drawn = 0;
+  const over = S.finalLeft === 0;
+  const next = (S.current + 1) % S.players.length;
+  S.pending = { type: over ? 'over' : 'pass', who: next, msg: summary, detail: detailHtml || '', heading: heading || 'Turn complete', from: S.current,
+    last: S.finalLeft !== null && !over ? `Final round: ${S.finalLeft} turn${S.finalLeft === 1 ? '' : 's'} left.` : '' };
+  if (over) { S.phase = 'over'; finalScore(); }
+  else { S.current = next; S.turn++; }
+  save(); render();
+}
+function finalScore() {
+  const longs = S.players.map((p, i) => longestRoad(i)), max = Math.max(...longs);
+  S.final = S.players.map((p, i) => {
+    let plus = 0, minus = 0; const done = [], failed = [];
+    p.tickets.forEach(id => { const t = MAP.tickets[id]; if (connected(i, t[0], t[1])) { plus += t[2]; done.push(t); } else { minus += t[2]; failed.push(t); } });
+    const bonus = max > 0 && longs[i] === max ? LONGEST_BONUS : 0;
+    return { name: p.name, roads: p.score, plus, minus, bonus, long: longs[i], total: p.score + plus - minus + bonus, right: p.right, wrong: p.wrong, missed: p.missed, done, failed, colour: p.colour };
+  });
+}
+let flashTimer = null;
+function flash(t) { UI.flash = t; clearTimeout(flashTimer); flashTimer = setTimeout(() => { UI.flash = null; render(); }, 3500); render(); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ---------- persistence ---------- */
+const SAVE_KEY = 'roman-roads-save-v1';
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+function loadSaved() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function clearSaved() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+/* ---------- board drawing ---------- */
+const VB = { x: 122, y: 222, w: 718, h: 920 };
+function polyLen(pts) { let L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return L; }
+function subPoly(pts, L, d0, d1) {
+  const at = d => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const t = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1);
+    return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t, i]; };
+  const a = at(d0), b = at(d1), out = [[a[0], a[1]]];
+  for (let i = a[2]; i < b[2]; i++) out.push(pts[i]);
+  out.push([b[0], b[1]]); return out;
+}
+const pstr = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+function offsetPts(pts, off) {
+  return pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [p[0] - dy / l * off, p[1] + dx / l * off]; });
+}
+let BOARD_STATIC = null;
+function boardStatic() {
+  if (BOARD_STATIC) return BOARD_STATIC;
+  /* land: soft blobs around every place, fused with a threshold filter */
+  const pts = [];
+  MAP.roads.forEach(r => { const L = polyLen(r.pts), n = Math.ceil(L[L.length - 1] / 14); for (let k = 0; k <= n; k++) { const q = subPoly(r.pts, L, 0, L[L.length - 1] * k / n); pts.push(q[q.length - 1]); } });
+  const isGaul = p => p[1] > 1030 && p[0] > 700;
+  const bs = MAP.stations.filter(s => !isGaul([s.x, s.y]));
+  bs.forEach((a, i) => bs.slice(i + 1).forEach(b => { if (Math.hypot(a.x - b.x, a.y - b.y) < 80) pts.push([(a.x + b.x) / 2, (a.y + b.y) / 2]); }));
+  const blobs = (r, extra) => pts.filter(p => !isGaul(p)).map(p => `<circle cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${r + extra}"/>`).join('');
+  const gaul = `M688 1150 L694 1072 Q700 1040 740 1034 L770 1030 Q800 1022 850 1018 L850 1150 Z`;
+  BOARD_STATIC = `
+  <defs>
+    <filter id="goo" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -12"/></filter>
+    <pattern id="waves" width="26" height="12" patternUnits="userSpaceOnUse"><path d="M0 8 Q6.5 3 13 8 T26 8" fill="none" stroke="#a5bfc3" stroke-width="1"/></pattern>
+  </defs>
+  <rect x="${VB.x - 50}" y="${VB.y - 50}" width="${VB.w + 100}" height="${VB.h + 100}" fill="#b7cdd0"/>
+  <rect x="${VB.x - 50}" y="${VB.y - 50}" width="${VB.w + 100}" height="${VB.h + 100}" fill="url(#waves)" opacity=".55"/>
+  <g filter="url(#goo)" fill="#c9bc9b">${blobs(26, 3)}</g>
+  <path d="${gaul}" fill="#c9bc9b" transform="translate(-2 -2)"/>
+  <g filter="url(#goo)" fill="#ece5d2">${blobs(26, 0)}</g>
+  <path d="${gaul}" fill="#ece5d2"/>
+  <text class="sea-label" x="640" y="660">MARE GERMANICUM</text>
+  <text class="sea-label" x="136" y="392">MARE</text><text class="sea-label" x="136" y="409">HIBERNICUM</text>
+  <text class="sea-label" x="360" y="1118">MARE BRITANNICUM</text>
+  <text class="sea-label" x="392" y="268" style="font-size:15px">CALEDONIA</text>
+  <text class="sea-label" x="772" y="1086" style="fill:#8e7f5e">GALLIA</text>`;
+  return BOARD_STATIC;
+}
+function drawBoard() {
+  const p = S.players[S.current];
+  const hlTickets = new Set(); if (S.phase === 'turn' || S.phase === 'over') p.tickets.forEach(id => { hlTickets.add(MAP.tickets[id][0]); hlTickets.add(MAP.tickets[id][1]); });
+  let roads = '';
+  const doneDouble = new Set();
+  MAP.roads.forEach((r, ri) => {
+    let pts = r.pts;
+    const d = doubles(ri);
+    if (d.length) { pts = offsetPts(pts, ri < d[0] ? -3.2 : 3.2); }
+    const L = polyLen(pts), tot = L[L.length - 1];
+    const ra = ST[r.a].big ? 6.5 : 4.5, rb = ST[r.b].big ? 6.5 : 4.5;
+    const usable = tot - ra - rb, seg = usable / r.len, gap = Math.min(2.2, seg * 0.22);
+    const owner = S.claimed[ri];
+    const fill = owner !== undefined ? S.players[owner].colour : HEX[r.col];
+    let stones = '';
+    if (owner !== undefined) {
+      const sp = subPoly(pts, L, ra, tot - rb);
+      stones += `<polyline class="stone-bg" points="${pstr(sp)}" fill="none" stroke="#fffaf0" stroke-width="10.5"/><polyline points="${pstr(sp)}" fill="none" stroke="${fill}" stroke-width="7.5"/>`;
+      for (let k = 0; k < r.len; k++) { const c = subPoly(pts, L, 0, ra + (k + 0.5) * seg).pop(); stones += `<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="1.7" fill="#fffaf0"/>`; }
+    }
+    for (let k = 0; k < r.len && owner === undefined; k++) {
+      const sp = subPoly(pts, L, ra + k * seg + gap / 2, ra + (k + 1) * seg - gap / 2);
+      stones += `<polyline class="stone-bg" points="${pstr(sp)}" fill="none" stroke="${owner !== undefined ? '#fff8e6' : '#3a342a'}" stroke-width="${owner !== undefined ? 8.4 : 7.4}" stroke-linecap="butt"/>`;
+      stones += `<polyline points="${pstr(sp)}" fill="none" stroke="${fill}" stroke-width="${owner !== undefined ? 6 : 5.4}" stroke-linecap="butt"/>`;
+    }
+    if (r.col === 'grey' && r.a === 'Dubris') stones = `<polyline points="${pstr(pts)}" fill="none" stroke="#7fa6ab" stroke-width="1.5" stroke-dasharray="3 3"/>` + stones;
+    const cls = ['road', owner !== undefined ? 'claimed' : '', UI.sel === ri ? 'sel' : ''].join(' ');
+    const catName = r.col === 'grey' ? 'any one type' : lv(p).cats[COLOURS.indexOf(r.col)];
+    const title = `${disp(r.a)} – ${disp(r.b)}: ${r.len} stones, ${catName}${owner !== undefined ? ' (built by ' + S.players[owner].name + ')' : ''}`;
+    roads += `<g class="${cls}" data-road="${ri}"><title>${esc(title)}</title>${stones}<polyline class="road-hit" points="${pstr(pts)}"/></g>`;
+    if (UI.sel === ri) roads += `<polyline points="${pstr(pts)}" fill="none" stroke="#fff3c4" stroke-width="13" stroke-opacity=".55" stroke-linecap="round" pointer-events="none"/>`;
+  });
+  let places = '', labels = '';
+  MAP.stations.forEach(s => {
+    if (s.big) places += `<circle cx="${s.x}" cy="${s.y}" r="${s.id === 'Londinium' ? 8 : 5}" fill="#fffdf6" stroke="#1d1a14" stroke-width="2"/>`;
+    else places += `<circle cx="${s.x}" cy="${s.y}" r="2.6" fill="#fffdf6" stroke="#4a4234" stroke-width="1.3"/>`;
+    const hl = hlTickets.has(s.id) ? ' hl' : '';
+    if (s.l2) labels += `<text class="place-label${hl}" x="${s.lx}" y="${s.ly}">Aquae</text><text class="place-label${hl}" x="${s.lx}" y="${s.ly + 10}">Sulis</text>`;
+    else labels += `<text class="place-label${s.big ? ' big' : ''}${hl}" x="${s.lx}" y="${s.ly}"${s.id === 'Londinium' ? ' style="font-size:13px"' : ''}>${esc(s.name)}</text>`;
+  });
+  return `<div class="zoom"><button class="btn small" id="zoomOut" aria-label="Zoom out" ${UI.zoom <= 1 ? 'disabled' : ''}>−</button><button class="btn small" id="zoomIn" aria-label="Zoom in" ${UI.zoom >= 2.5 ? 'disabled' : ''}>+</button></div><svg id="board" style="${UI.zoom > 1 ? `width:${UI.zoom * 100}%;max-height:none` : ''}" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" role="img" aria-label="Map of Roman roads in Britain">${boardStatic()}${roads}${places}${labels}</svg>`;
+}
+
+/* ---------- rendering ---------- */
+const $app = () => document.getElementById('app');
+const milestoneSvg = `<svg class="milestone" viewBox="0 0 22 26" aria-hidden="true"><path d="M4 25 V8 Q4 2 11 2 Q18 2 18 8 V25 Z" fill="#b8ab8a" stroke="#5b503c" stroke-width="1.5"/><text x="11" y="17" text-anchor="middle" font-family="Cinzel, serif" font-size="7" font-weight="700" fill="#3b3326">M</text></svg>`;
+function cardHtml(c, opts = {}) {
+  const eng = S.showEng && c.eng ? `<span class="eng">${esc(c.eng)}</span>` : (c.wild ? `<span class="eng">any type</span>` : '');
+  return `<div class="card${c.wild ? ' wild' : ''}${opts.sel ? ' sel' : ''}${opts.disabled ? ' disabled' : ''}" tabindex="0" role="button" ${opts.attr || ''}>${c.wild ? milestoneSvg : ''}<span class="lat">${esc(c.latin)}</span>${eng}</div>`;
+}
+function ticketHtml(id, extra = '', done = false) {
+  const t = MAP.tickets[id];
+  return `<div class="ticket${done ? ' done' : ''} ${extra}" data-ticket="${id}"><span class="route">${esc(disp(t[0]))} → ${esc(disp(t[1]))}</span><span class="pts">${t[2]}</span><span class="fact">${esc(factFor(t[0], t[1]))}</span></div>`;
+}
+function render() {
+  if (!S) return renderSetup();
+  const p = cur();
+  const showPrivate = !S.pending && S.phase === 'turn';
+  let status;
+  if (S.phase !== 'turn') status = '';
+  else if (S.drawn === 1) status = 'Take one more card: from the market (not a milestone) or the deck.';
+  else if (UI.sel !== null) status = 'Pick the cards from your hand that match this road, then press Build.';
+  else status = 'Your turn: draw two cards, build a road (click it on the map), or take new routes.';
+  const r = UI.sel !== null ? MAP.roads[UI.sel] : null;
+  let roadBox = '';
+  if (r && showPrivate) {
+    const why = canClaim(UI.sel, S.current);
+    const catIdx = COLOURS.indexOf(r.col);
+    const need = r.col === 'grey'
+      ? `<label for="greycat">Grey road: choose one type</label><select id="greycat"><option value="">Choose…</option>${lv(p).cats.map((c, i) => `<option value="${i}"${String(i) === UI.greyCat ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>`
+      : `<span class="sw" style="background:${HEX[r.col]}"></span><span>${r.len} × <b>${esc(lv(p).cats[catIdx])}</b></span>`;
+    roadBox = `<div class="roadbox"><div class="title">${esc(disp(r.a))} → ${esc(disp(r.b))}</div>
+      <div class="need">${r.col === 'grey' ? `<span>${r.len} cards of the same type.</span>` : ''}${need}</div>
+      ${r.via.length ? `<div class="empty">Via ${r.via.map(disp).map(esc).join(', ')}</div>` : ''}
+      ${why ? `<div class="no" style="color:var(--bad)">${esc(why)}</div>` : `<div class="row"><button class="btn primary" id="build" ${UI.picked.size === r.len && (r.col !== 'grey' || UI.greyCat !== '') ? '' : 'disabled'}>Build road (${UI.picked.size}/${r.len})</button><button class="btn" id="cancel">Cancel</button></div>
+      <div class="empty">Worth ${ROAD_POINTS[r.len]} points. A milestone counts as any type.</div>`}</div>`;
+  }
+  const hand = showPrivate ? p.hand.map((c, i) => ({ c, i })).sort((x, y) => (x.c.wild - y.c.wild) || x.c.latin.localeCompare(y.c.latin))
+    .map(({ c, i }) => cardHtml(c, { sel: UI.picked.has(i), attr: `data-hand="${i}" aria-pressed="${UI.picked.has(i)}"` })).join('') : '';
+  const market = S.market.map((m, i) => { const c = marketCard(i, p); return cardHtml(c, { disabled: S.drawn === 1 && c.wild, attr: `data-market="${i}"` }); }).join('')
+    + `<div class="card deck" tabindex="0" role="button" data-deck="1"><span class="lat">DECK</span><span class="eng">${S.deck.length} cards</span></div>`;
+  const key = lv(p).cats.map((c, i) => `<div><span class="sw" style="background:${HEX[COLOURS[i]]}"></span><span>${esc(c)}</span></div>`).join('')
+    + `<div><span class="sw" style="background:${HEX.grey}"></span><span>Any one type</span></div>`;
+  const tickets = p.tickets.map(id => ticketHtml(id, '', connected(S.current, MAP.tickets[id][0], MAP.tickets[id][1]))).join('') || '<div class="empty">No routes yet.</div>';
+  const scores = S.players.map((q, i) => `<tr class="${i === S.current ? 'cur' : ''}"><td><span class="chip" style="display:inline-block;width:11px;height:11px;border-width:1px;background:${q.colour};vertical-align:-1px"></span> ${esc(q.name)}</td><td>${LEVELS[q.level].short}</td><td class="num">${q.score}</td><td class="num">${q.stones}</td><td class="num">${q.hand.length}</td><td class="num">${q.tickets.length}</td></tr>`).join('');
+
+  $app().innerHTML = `
+  <header class="topbar"><h1 class="brand">Roman Roads<small>Viae Britanniae · a word-building road game</small></h1><div class="spacer"></div>
+    ${S.phase === 'viewed' ? '<button class="btn small primary" id="showResults">Show results</button>' : ''}<button class="btn small" id="rulesBtn">How to play</button><button class="btn small" id="quitBtn">New game</button></header>
+  <div class="main">
+    <div class="board-wrap" id="boardWrap">${drawBoard()}</div>
+    <aside class="side">
+      <div class="whose"><span class="chip" style="background:${p.colour}"></span><div><div class="name">${esc(p.name)}</div><div class="lvl">${lv(p).name} · ${lv(p).about}</div></div>
+        <div class="stat"><b>${p.score}</b> pts<br><b>${p.stones}</b> stones</div></div>
+      ${UI.flash ? `<div class="status" style="border-color:var(--bad);background:rgba(226,101,90,.14)">${esc(UI.flash)}</div>` : status ? `<div class="status">${status}</div>` : ''}
+      ${roadBox}
+      <section class="panel"><h2>Your hand <span>${showPrivate ? p.hand.length + ' cards' : 'hidden'}</span></h2><div class="cards" id="hand">${hand || '<div class="empty">No cards.</div>'}</div></section>
+      <section class="panel"><h2>Market <span>take two, or one face-up milestone</span></h2><div class="cards" id="market">${market}</div></section>
+      <section class="panel"><h2>Road key <span>${lv(p).short}</span></h2><div class="key">${key}</div></section>
+      <section class="panel"><h2>Your routes <span><button class="btn small" id="moreTickets" ${S.drawn || S.phase !== 'turn' ? 'disabled' : ''}>Take new routes</button></span></h2><div class="tickets">${showPrivate ? tickets : ''}</div></section>
+      <section class="panel"><h2>Players</h2><table class="scores"><thead><tr><th>Name</th><th>Level</th><th class="num">Pts</th><th class="num">Stones</th><th class="num">Cards</th><th class="num">Routes</th></tr></thead><tbody>${scores}</tbody></table></section>
+      <section class="panel"><h2>Log</h2><div class="log">${S.log.map(l => `<div>${esc(l)}</div>`).join('')}</div></section>
+    </aside>
+  </div>
+  ${overlayHtml()}`;
+  bind();
+}
+function overlayHtml() {
+  if (UI.overlay === 'rules') return `<div class="overlay" id="ov"><div class="dialog"><h3>How to play</h3>${RULES_HTML}<div class="row"><button class="btn primary" id="closeOv">Back to the game</button></div></div></div>`;
+  if (UI.overlay === 'quit') return `<div class="overlay" id="ov"><div class="dialog"><h3>Start a new game?</h3><p>The current game will be lost.</p><div class="row"><button class="btn primary" id="quitYes">Yes, start again</button><button class="btn" id="closeOv">Keep playing</button></div></div></div>`;
+  if (UI.overlay === 'tickets') {
+    const tp = UI.ticketPick;
+    return `<div class="overlay" id="ov"><div class="dialog"><h3>${esc(cur().name)}: choose your routes</h3><p>Keep at least ${tp.min}. A completed route adds its points at the end of the game; an unfinished one takes them away.</p>
+      <div class="tickets">${tp.ids.map(id => ticketHtml(id, 'pick' + (tp.on.has(id) ? ' on' : ''))).join('')}</div>
+      <div class="row"><button class="btn primary" id="ticketsOk" ${tp.on.size >= tp.min ? '' : 'disabled'}>Keep ${tp.on.size} route${tp.on.size === 1 ? '' : 's'}</button></div></div></div>`;
+  }
+  if (S.pending && S.pending.type === 'pass') {
+    const pd = S.pending, nxt = S.players[pd.who];
+    const solo = S.players.length === 1;
+    return `<div class="overlay" id="ov"><div class="dialog">${pd.detail ? `<h3>${esc(pd.heading)}</h3><p class="big">${esc(pd.msg)}</p>${pd.detail}` : `<h3>${esc(pd.msg)}</h3>`}
+      ${pd.last ? `<p class="status">${esc(pd.last)}</p>` : ''}
+      <p>${solo ? '' : `Pass the computer to <b style="color:${'var(--brass-2)'}">${esc(nxt.name)}</b> (${LEVELS[nxt.level].name}).`}</p>
+      <div class="row"><button class="btn primary" id="ready">${solo ? 'Continue' : `I am ${esc(nxt.name)}: show my cards`}</button></div></div></div>`;
+  }
+  if (S.phase === 'over') return finalHtml();
+  return '';
+}
+function finalHtml() {
+  const f = [...S.final].sort((a, b) => b.total - a.total);
+  const rows = f.map(x => `<tr><td><span class="chip" style="display:inline-block;width:11px;height:11px;border-width:1px;background:${x.colour}"></span> ${esc(x.name)}</td><td class="num">${x.roads}</td><td class="num">+${x.plus}</td><td class="num">−${x.minus}</td><td class="num">${x.bonus ? '+' + x.bonus : '0'}</td><td class="num"><b>${x.total}</b></td><td class="num">${x.right + x.wrong ? Math.round(100 * x.right / (x.right + x.wrong)) + '%' : '–'}</td></tr>`).join('');
+  const revise = f.filter(x => x.missed.length).map(x => `<p><b>${esc(x.name)}</b>: ${x.missed.slice(0, 12).map(esc).join(' ')}</p>`).join('');
+  const winners = f.filter(x => x.total === f[0].total).map(x => x.name);
+  const head = f.length === 1 ? `You scored ${f[0].total} points` : winners.length > 1 ? `${winners.join(' and ')} share the victory!` : `${f[0].name} wins!`;
+  return `<div class="overlay" id="ov"><div class="dialog"><h3>${esc(head)}</h3>
+    ${S.pending && S.pending.detail ? `<p>${esc(S.pending.msg)}</p>` : ''}
+    <div style="overflow-x:auto"><table class="scores"><thead><tr><th>Player</th><th class="num">Roads</th><th class="num">Routes done</th><th class="num">Routes missed</th><th class="num">Longest road</th><th class="num">Total</th><th class="num">Words right</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="empty">The longest continuous road bonus (+${LONGEST_BONUS}) went to whoever had the longest unbroken chain of their own roads.</p>
+    ${revise ? `<div><h3 style="font-size:1rem">Words to revise</h3>${revise}</div>` : '<p>Every word was identified correctly. Optime!</p>'}
+    <div class="row"><button class="btn primary" id="again">Play again</button><button class="btn" id="viewBoard">Look at the board</button></div></div></div>`;
+}
+function bind() {
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  document.querySelectorAll('[data-road]').forEach(g => g.addEventListener('click', () => selectRoad(Number(g.dataset.road))));
+  const act = (sel, fn) => document.querySelectorAll(sel).forEach(el => { el.onclick = () => fn(el); el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(el); } }; });
+  act('[data-hand]', el => togglePick(Number(el.dataset.hand)));
+  act('[data-market]', el => takeMarket(Number(el.dataset.market)));
+  act('[data-deck]', () => takeDeck());
+  act('.ticket.pick', el => { const id = Number(el.dataset.ticket), s = UI.ticketPick.on; s.has(id) ? s.delete(id) : s.add(id); render(); });
+  const gc = document.getElementById('greycat'); if (gc) gc.onchange = () => { UI.greyCat = gc.value; render(); };
+  on('build', build); on('cancel', () => { UI.sel = null; UI.picked.clear(); render(); });
+  on('moreTickets', () => offerTickets(1));
+  on('zoomIn', () => { UI.zoom = Math.min(2.5, (UI.zoom || 1) + 0.5); render(); });
+  on('zoomOut', () => { UI.zoom = Math.max(1, (UI.zoom || 1) - 0.5); render(); });
+  on('ticketsOk', confirmTickets);
+  on('rulesBtn', () => { UI.overlay = 'rules'; render(); });
+  on('quitBtn', () => { UI.overlay = 'quit'; render(); });
+  on('closeOv', () => { UI.overlay = null; render(); });
+  on('quitYes', () => { clearSaved(); S = null; UI.overlay = null; render(); });
+  on('again', () => { clearSaved(); S = null; render(); });
+  on('viewBoard', () => { S.phase = 'viewed'; render(); });
+  on('showResults', () => { S.phase = 'over'; render(); });
+  on('ready', () => {
+    const pd = S.pending; S.pending = null; UI.sel = null; UI.picked.clear();
+    if (S.phase === 'setupTickets') { S.current = pd.who; offerTickets(2); }
+    save(); render();
+  });
+}
+
+/* ---------- setup screen ---------- */
+let SETUP = { n: 2, players: [0, 1, 2, 3, 4].map(i => ({ name: '', level: 0 })), showEng: true };
+function renderSetup() {
+  const saved = loadSaved();
+  const rows = SETUP.players.slice(0, SETUP.n).map((p, i) => `<div class="prow"><span class="chip" style="background:${PLAYER_COLOURS[i].hex}"></span>
+    <input id="pname${i}" placeholder="Player ${i + 1} name" value="${esc(p.name)}" maxlength="18" aria-label="Player ${i + 1} name">
+    <select id="plevel${i}" aria-label="Player ${i + 1} level">${LEVELS.map(l => `<option value="${l.id}"${l.id === p.level ? ' selected' : ''}>${l.name}</option>`).join('')}</select>
+    ${SETUP.n > 1 ? `<button class="btn small" data-rm="${i}" aria-label="Remove player ${i + 1}">✕</button>` : '<span></span>'}</div>`).join('');
+  $app().innerHTML = `<div class="setup">
+    <div class="hero"><h1>ROMAN ROADS</h1><p>Build the roads of Roman Britain with Latin words. Each road needs a certain type of word, and the cards only show the Latin, so you have to know what you are holding.</p></div>
+    ${saved && saved.phase !== 'over' ? `<div class="status row" style="justify-content:space-between">A game is in progress on this computer (turn ${saved.turn}). <button class="btn primary small" id="resume">Resume it</button></div>` : ''}
+    <section class="panel"><h2>Players <span>1 to 5, each at their own level</span></h2><div class="players">${rows}</div>
+      <div class="row" style="margin-top:8px">${SETUP.n < 5 ? '<button class="btn small" id="addP">Add a player</button>' : ''}</div></section>
+    <section class="panel"><h2>What each level sorts</h2><div class="levels">${LEVELS.map(l => `<div class="lv"><b>${l.name}</b>${l.about}: ${l.cats.slice(0, 4).join(', ').toLowerCase()} and more</div>`).join('')}</div></section>
+    <section class="panel"><h2>Options</h2><div class="opt"><label><input type="checkbox" id="showEng" ${SETUP.showEng ? 'checked' : ''}> Show English meanings on the cards</label></div></section>
+    <div class="row"><button class="btn primary" id="start">Start the game</button><button class="btn" id="rulesBtn2">How to play</button></div>
+    <section class="panel"><h2>How to play</h2><div class="howto">${RULES_HTML}</div></section>
+    <p class="empty">Road network based on the Roman Roads of Britain map by Sasha Trubetskoy. Vocabulary from the ISEB Common Entrance and CASE Latin prescribed lists.</p>
+  </div>`;
+  const keep = () => SETUP.players.slice(0, SETUP.n).forEach((p, i) => { p.name = document.getElementById('pname' + i).value; p.level = Number(document.getElementById('plevel' + i).value); });
+  document.getElementById('start').onclick = () => { keep(); SETUP.showEng = document.getElementById('showEng').checked; newGame({ players: SETUP.players.slice(0, SETUP.n), showEng: SETUP.showEng }); };
+  const add = document.getElementById('addP'); if (add) add.onclick = () => { keep(); SETUP.n++; renderSetup(); };
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); const i = Number(b.dataset.rm); const [x] = SETUP.players.splice(i, 1); SETUP.players.push({ name: '', level: 0 }); SETUP.n--; renderSetup(); });
+  const rs = document.getElementById('resume'); if (rs) rs.onclick = () => { S = saved; UI = { sel: null, picked: new Set(), greyCat: '', ticketPick: null, overlay: null, zoom: 1 }; if (S.phase === 'setupTickets' && !S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Resuming: choose your routes.' }; else if (!S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Game resumed.' }; render(); };
+  document.getElementById('rulesBtn2').onclick = () => document.querySelector('.howto').scrollIntoView({ behavior: 'smooth' });
+}
+
+const RULES_HTML = `
+<p><b>Aim.</b> Score the most points by building Roman roads between towns, finishing your secret routes, and owning the longest continuous road.</p>
+<p><b>Word cards.</b> Every card shows a Latin word or phrase. Its type (for example noun, 3rd declension, ablative or perfect participle) is hidden: you have to work it out. Your level decides which types are in play. The road key shows which colour needs which type.</p>
+<p><b>Milestones.</b> A milestone (milliarium) card counts as any type.</p>
+<p><b>On your turn, do one thing.</b> (1) Draw two cards from the five face-up cards or the deck. Taking a face-up milestone uses your whole turn. (2) Build a road: click it on the map and play cards of the right type, one for every stone. (3) Take three new routes and keep at least one.</p>
+<p><b>Road length.</b> A road runs from one large circle to the next. The shortest roads have 2 stones; every small dot along the way adds another stone.</p>
+<p><b>Grey roads</b> can be built with any type, but all the cards must be the same type. You say which type you are using.</p>
+<p><b>Wrong words.</b> If any card does not match, the road collapses and your turn ends. The wrong cards are discarded and you are shown why; your correct cards stay in your hand.</p>
+<p><b>Points for roads.</b> 2 stones: 2 points. 3 stones: 4. 4 stones: 7. 5 stones: 10.</p>
+<p><b>Routes.</b> Each route card names two places. Join them with your own roads before the end to gain the points on the card. If you fail, you lose them.</p>
+<p><b>The end.</b> Everyone starts with 35 road stones. When a player has 2 or fewer left, everyone (including that player) has one final turn. The longest continuous road scores a 10-point bonus.</p>`;
+
+/* ---------- boot ---------- */
+function start(data) { if (data && data.S) { S = data.S; } render(); }
+window.claude?.hot?.snapshot?.(() => ({ S }));
+document.addEventListener('DOMContentLoaded', () => { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); });
+
+</script>
+</body>
+</html>
