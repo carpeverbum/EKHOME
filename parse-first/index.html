@@ -208,7 +208,7 @@ const CONTENT = {
       {s:4,from:0,to:7,q:'Give two things the sailor said.',pts:['he was Lucius / his name was Lucius','he wanted food'],keys:["ego sum Lucius", "cibum cupio"]}
     ]
   },
-  s2:{ title:'Section 2: Translation', marks:30,
+  s2:{ title:'Section 2: Translation', marks:30, nameMark:1,
     intro:'Marcus helps the sailor, but there is danger.',
     gloss:[['inquit','he/she says'],['Iulia, -ae f.','Julia']],
     sents:[
@@ -437,7 +437,7 @@ const CONTENT = {
       {s:3,from:0,to:5,q:'Why was this?',pts:['a thorn','was stuck','in its foot'],keys:["spina", "haerebat", "in pede"]}
     ]
   },
-  s2:{ title:'Section 2: Translation', marks:40,
+  s2:{ title:'Section 2: Translation', marks:40, nameMark:1,
     intro:'Androcles helps the lion, and they meet again in Rome.',
     gloss:[['Androcles, -is m.','Androcles'],['spina, -ae f.','thorn'],['pes, pedis m.','foot'],['leo, leonis m.','lion'],['extraho, -ere, extraxi, extractum','I pull out'],['spelunca, -ae f.','cave'],['laedo, -ere, laesi','I harm'],['harena, -ae f.','arena'],['bestia, -ae f.','wild beast'],['agnosco, -ere','I recognise'],['lambo, -ere','I lick']],
     sents:[
@@ -1141,7 +1141,7 @@ function s2Edit(C){
 function s2Review(C){
   const s = state.s2;
   if(s.reviewStep!=='mark') return s2Edit(C);
-  let h = `<div class="card"><h2>Mark your translation</h2><div class="marknote" style="font-weight:400"><b>Model translation</b><br>${esc(getModel(state.level))}</div><p class="muted">Compare each sentence with the model. Tick every word you translated correctly (other good English wordings count too). Verbs earn two marks: one for the meaning and one for the grammar (tense, person, voice). Glossed words only score their grammar. Names score nothing, but you lose a mark if you did not put a name back into its English or nominative form. Hover over or tap a part of the model to see the Latin it translates.</p>`;
+  let h = `<div class="card"><h2>Mark your translation</h2><div class="marknote" style="font-weight:400"><b>Model translation</b><br>${esc(getModel(state.level))}</div><p class="muted">Compare each sentence with the model. Tick every word you translated correctly (other good English wordings count too). Verbs earn two marks: one for the meaning and one for the grammar (tense, person, voice). Glossed words only score their grammar. ${C.nameMark?'Names score a mark if you put them back into their English or nominative form.':'Names score nothing, but you lose a mark if you did not put a name back into its English or nominative form.'} Hover over or tap a part of the model to see the Latin it translates.</p>`;
   C.model.forEach((chunks, si)=>{
     const wt = (s.wt||{})[si] || {};
     h += `<h3>Sentence ${si+1}</h3><p class="latin rvlat">${P.s2[si].map(id=>`<span data-tok="${id}">${latHTML(id)}</span>`).join(' ')}</p>
@@ -1190,7 +1190,7 @@ function wordScheme(si){
     const vocab = (pts)=>out.push({id, k:id+':v', pts, txt: mean ? (isV && lem.toLowerCase()!==t.bare.toLowerCase() ? `${t.bare} (from ${lem} = ${mean})` : `${t.bare} = ${mean}`) : t.bare, kind:'vocab'});
     const gram = (lab)=>out.push({id, k:id+':g', pts:1, txt:`${t.bare}: ${lab}`, kind:'gram'});
     if(e.roles.includes('V') || e.roles.includes('T')){ if(!gl) vocab(1); gram(gramLabel(e)); return; }
-    if(isName(id)){ out.push({id, k:id+':n', pts:0, txt:`${t.bare}: name in the right form`, kind:'name'}); return; }
+    if(isName(id)){ if(CONTENT[state.level].s2.nameMark) out.push({id, k:id+':n', pts:1, txt:`${t.bare}: name in the right form`, kind:'vocab'}); else out.push({id, k:id+':n', pts:0, txt:`${t.bare}: name in the right form`, kind:'name'}); return; }
     const deg = e.roles.includes('A') ? degreeOf(t.bare) : null;
     if(deg){ if(!gl) vocab(1); gram(deg); return; }
     if(gl) return;
