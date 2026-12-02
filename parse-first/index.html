@@ -84,6 +84,13 @@ textarea{min-height:80px;resize:vertical}
 @media (max-width:520px){.passage .text{font-size:17px}.lnum{width:24px}}
 .markpill{display:inline-block;background:var(--brass);color:#fff;font-family:var(--f-body);font-weight:700;font-size:18px;padding:3px 14px;border-radius:16px;margin-left:10px;vertical-align:middle;letter-spacing:0}
 mark.keyw{background:#ffe36e;padding:0 3px;border-radius:4px;font-weight:700}
+.rvlat{background:#fbf3dc;border-radius:8px;padding:6px 10px}
+.rvlat span{border-radius:4px;padding:0 2px;transition:background .1s}
+.rvlat span.lit{background:#ffe36e;font-weight:700;box-shadow:0 0 0 2px #d4b52c}
+.points .pt{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.points .pt input{width:20px;height:20px;margin-top:3px}
+.hlsrc{cursor:pointer;border-bottom:1px dashed var(--brass);padding:0 2px;border-radius:4px}
+.hlsrc.lit{background:#ffe36e}
 .marknote{background:#fbf3dc;border:2px solid var(--brass);border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
 .modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
 .modebar button{min-height:32px;padding:4px 12px;font-size:15px}
@@ -198,13 +205,13 @@ const CONTENT = {
       "Marcus@S.nom.s.m non@D timebat@V.3.s.impf sed@C gladium@O.acc.s.m suum@A-1.acc.s.m cepit.@V.3.s.perf"
     ],
     model:[
-      [['Marcus led',1],['the miserable/unhappy sailor',2],['into the house/villa',1],['and gave',1],['food and wine',2],['to the sailor.',1]],
-      [['Then',1],['he called',1],['his daughter.',1]],
-      [['“Julia,” he said,',1],['“carry/fetch',1],['the water',1],['at once/immediately!”',1]],
-      [['Julia, happy/happily,',1],['carried',1],['the water.',1]],
-      [['Suddenly',1],['the slave ran into the house',1],['and shouted:',1],['“Master,',1],['I see',1],['many sailors',1],['in the wood!',1]],
-      [['“They have',1],['swords and spears.”',1]],
-      [['Marcus was not afraid',1],['but took/picked up',1],['his sword.',1]]
+      [['Marcus led',1,"Marcus duxit"],['the miserable/unhappy sailor',2,"nautam miserum"],['into the house/villa',1,"in villam"],['and gave',1,"et dedit"],['food and wine',2,"cibum et#2 vinum"],['to the sailor.',1,"nautae"]],
+      [['Then',1,"deinde"],['he called',1,"vocavit"],['his daughter.',1,"filiam suam"]],
+      [['“Julia,” he said,',1,"Iulia inquit"],['“carry/fetch',1,"porta"],['the water',1,"aquam"],['at once/immediately!”',1,"statim"]],
+      [['Julia, happy/happily,',1,"Iulia laeta"],['carried',1,"portavit"],['the water.',1,"aquam"]],
+      [['Suddenly',1,"subito"],['the slave ran into the house',1,"servus in villam cucurrit"],['and shouted:',1,"et clamavit"],['“Master,',1,"domine"],['I see',1,"video"],['many sailors',1,"nautas multos"],['in the wood!',1,"in#2 silva"]],
+      [['“They have',1,"habent"],['swords and spears.”',1,"gladios et hastas"]],
+      [['Marcus was not afraid',1,"Marcus non timebat"],['but took/picked up',1,"sed cepit"],['his sword.',1,"gladium suum"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:10,
@@ -274,13 +281,13 @@ const CONTENT = {
       "tandem@D navis@S.nom.s.f ad@P.acc insulam@N.acc.s.f advenit.@V.3.s.perf|pres"
     ],
     model:[
-      [['At night',1],['the young man hurried',1],['with his companions',2],['to the ship.',2]],
-      [['“Don’t shout,”',2],['he said,',1],['“for',1],['my father',1],['will hear us.”',1]],
-      [['The companions,',1],['although they were afraid,',2],['quickly prepared',1],['the ship.',1]],
-      [['Soon',1],['the ship was sailing',1],['through the waves',1],['to/towards a small island.',2]],
-      [['Suddenly',1],['a huge storm',1],['attacked the ship.',1]],
-      [['The young man shouted to his companions:',1],['“The gods',1],['will save us!”',1]],
-      [['At last the ship',1],['arrived at the island.',1]]
+      [['At night',1,"nocte"],['the young man hurried',1,"iuvenis festinavit"],['with his companions',2,"cum comitibus suis"],['to the ship.',2,"ad navem"]],
+      [['“Don’t shout,”',2,"nolite clamare"],['he said,',1,"inquit"],['“for',1,"nam"],['my father',1,"pater meus"],['will hear us.”',1,"nos audiet"]],
+      [['The companions,',1,"comites"],['although they were afraid,',2,"quamquam timebant"],['quickly prepared',1,"celeriter paraverunt"],['the ship.',1,"navem"]],
+      [['Soon',1,"mox"],['the ship was sailing',1,"navis navigabat"],['through the waves',1,"per undas"],['to/towards a small island.',2,"ad insulam parvam"]],
+      [['Suddenly',1,"subito"],['a huge storm',1,"tempestas ingens"],['attacked the ship.',1,"navem oppugnavit"]],
+      [['The young man shouted to his companions:',1,"iuvenis comitibus clamavit"],['“The gods',1,"dei"],['will save us!”',1,"nos servabunt"]],
+      [['At last the ship',1,"tandem navis"],['arrived at the island.',1,"ad insulam advenit"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:10,
@@ -352,12 +359,12 @@ const CONTENT = {
       "Romani@S.nom.p.m igitur@C|D anseribus@N.dat.p.m praemia@O.acc.p.n magna@A-1.acc.p.n dabant.@V.3.p.impf"
     ],
     model:[
-      [['On the Capitol',1],['there were geese',1],['which',1],['were sacred',1],['to Juno.',1]],
-      [['These geese,',1],['when they heard',1],['the Gauls,',1],['made',1],['a great noise.',1]],
-      [['Manlius,',1],['a brave man,',1],['immediately',1],['ran to the walls',1],['and',1],['drove',1],['the first Gaul',1],['off / down from the hill.',1]],
-      [['The other / remaining Gauls,',1],['because',1],['they had been / were terrified,',2],['fled.',1]],
-      [['The Capitol',1],['was saved',2],['by the geese.',1]],
-      [['Therefore the Romans',1],['used to give / were giving the geese',1],['great rewards.',1]]
+      [['On the Capitol',1,"in Capitolio"],['there were geese',1,"erant anseres"],['which',1,"qui"],['were sacred',1,"sacri erant#2"],['to Juno.',1,"Iunoni"]],
+      [['These geese,',1,"hi anseres"],['when they heard',1,"ubi audiverunt"],['the Gauls,',1,"Gallos"],['made',1,"fecerunt"],['a great noise.',1,"magnum clamorem"]],
+      [['Manlius,',1,"Manlius"],['a brave man,',1,"vir fortis"],['immediately',1,"statim"],['ran to the walls',1,"ad muros cucurrit"],['and',1,"et"],['drove',1,"pepulit"],['the first Gaul',1,"primum Gallum"],['off / down from the hill.',1,"de monte"]],
+      [['The other / remaining Gauls,',1,"ceteri Galli"],['because',1,"quod"],['they had been / were terrified,',2,"territi sunt"],['fled.',1,"fugerunt"]],
+      [['The Capitol',1,"Capitolium"],['was saved',2,"servatum est"],['by the geese.',1,"ab anseribus"]],
+      [['Therefore the Romans',1,"igitur Romani"],['used to give / were giving the geese',1,"anseribus dabant"],['great rewards.',1,"praemia magna"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:10,
@@ -427,13 +434,13 @@ const CONTENT = {
       "leo@S.nom.s.m tamen,@C|D Androclem@O.acc.s.m agnoscens,@T-3.pres.act.nom.s.m manus@O.acc.p.f eius@N.gen.s.m lambebat.@V.3.s.impf"
     ],
     model:[
-      [['Androcles,',1],['when the thorn had been pulled / having pulled the thorn',2],['out of the lion’s foot',2],['slowly,',1],['went out of the cave.',1]],
-      [['The lion, however,',1],['followed him',2],['and did not',1],['harm him.',1]],
-      [['Many years later,',2],['Androcles,',1],['having been captured / captured',1],['by soldiers,',1],['was taken / led',1],['to Rome.',1]],
-      [['For his master had ordered',2],['the soldiers',1],['to send the slave',2],['to the wild beasts in the arena.',1]],
-      [['When Androcles entered the arena,',2],['a huge lion',2],['quickly',1],['ran towards him.',2]],
-      [['Everyone believed',1],['that the lion',1],['would eat the slave',1],['immediately.',1]],
-      [['The lion, however, recognising Androcles,',2],['was licking / licked',1],['his hands.',1]]
+      [['Androcles,',1,"Androcles"],['when the thorn had been pulled / having pulled the thorn',2,"spina extracta"],['out of the lion’s foot',2,"e pede leonis"],['slowly,',1,"lente"],['went out of the cave.',1,"e#2 spelunca egressus est"]],
+      [['The lion, however,',1,"leo tamen"],['followed him',2,"eum secutus est"],['and did not',1,"neque"],['harm him.',1,"eum#2 laesit"]],
+      [['Many years later,',2,"multos post annos"],['Androcles,',1,"Androcles"],['having been captured / captured',1,"captus"],['by soldiers,',1,"a militibus"],['was taken / led',1,"ductus est"],['to Rome.',1,"Romam"]],
+      [['For his master had ordered',2,"nam dominus imperaverat"],['the soldiers',1,"milites"],['to send the slave',2,"ut servum mitterent"],['to the wild beasts in the arena.',1,"ad bestias in harenam"]],
+      [['When Androcles entered the arena,',2,"ubi Androcles in harenam ingressus est"],['a huge lion',2,"leo ingens"],['quickly',1,"celeriter"],['ran towards him.',2,"ad eum cucurrit"]],
+      [['Everyone believed',1,"omnes credebant"],['that the lion',1,"leonem"],['would eat the slave',1,"servum consumpturum esse"],['immediately.',1,"statim"]],
+      [['The lion, however, recognising Androcles,',2,"leo tamen Androclem agnoscens"],['was licking / licked',1,"lambebat"],['his hands.',1,"manus eius"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:12,
@@ -999,11 +1006,21 @@ function s2Review(C){
   let h = `<div class="card"><h2>Mark your translation</h2><p class="muted">Compare each sentence with the model. Tick every part you got right (other good English wordings count too).</p>`;
   C.model.forEach((chunks, si)=>{
     const ticks = s.ticks[si] || [];
-    h += `<h3>Sentence ${si+1}</h3><p><b>You wrote:</b> ${esc(s.tr[si]||'(blank)')}</p><div class="points">${chunks.map((c,ci)=>`<label><input type="checkbox" data-input="s2tick" data-s="${si}" data-i="${ci}" ${ticks[ci]?'checked':''}> ${esc(c[0])} <span class="muted">(${c[1]})</span></label>`).join('')}</div>`;
+    h += `<h3>Sentence ${si+1}</h3><p class="latin rvlat">${P.s2[si].map(id=>`<span data-tok="${id}">${esc(TOK[id].text)}</span>`).join(' ')}</p>
+      <p><b>You wrote:</b> ${esc(s.tr[si]||'(blank)')}</p><div class="points">${chunks.map((c,ci)=>`<div class="pt"><label><input type="checkbox" data-input="s2tick" data-s="${si}" data-i="${ci}" ${ticks[ci]?'checked':''}></label> <span class="hlsrc" data-hl="${chunkIds(si,c[2]).join(',')}">${esc(c[0])}</span> <span class="muted">(${c[1]})</span></div>`).join('')}</div>`;
   });
   h += `<p class="big">Total: ${s2Score()} / ${C.marks}</p><div class="row"><button data-act="s2back">← Back to the sentences</button><span class="spacer"></span><button class="primary" data-act="s2done">Save and finish</button></div></div>`;
   return h;
 }
+function chunkIds(si, words){
+  if(!words) return [];
+  const toks = P.s2[si];
+  return words.split(' ').map(w=>{ const [base,n] = w.split('#'); let k = +(n||1); return toks.find(id=>TOK[id].bare.toLowerCase()===base.toLowerCase() && --k===0); }).filter(Boolean);
+}
+function litOn(el){ document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); if(!el) return; el.classList.add('lit'); (el.dataset.hl||'').split(',').filter(Boolean).forEach(id=>{ const t=document.querySelector(`[data-tok="${id}"]`); if(t) t.classList.add('lit'); }); }
+document.addEventListener('mouseover', e=>{ const el=e.target.closest('.hlsrc'); if(el) litOn(el); });
+document.addEventListener('mouseout', e=>{ const el=e.target.closest('.hlsrc'); if(el) litOn(document.querySelector('.hlsrc.pinned')); });
+document.addEventListener('click', e=>{ const el=e.target.closest('.hlsrc'); document.querySelectorAll('.pinned').forEach(x=>x.classList.remove('pinned')); if(el){ el.classList.add('pinned'); litOn(el); el.classList.add('pinned'); } });
 function s2Score(){ const M = CONTENT[state.level].s2.model; return Object.entries(state.s2.ticks).reduce((a,[si,t])=>a+t.reduce((b,v,ci)=>b+(v?M[si][ci][1]:0),0),0); }
 
 /* ---------- Section 3: grammar ---------- */
