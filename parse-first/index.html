@@ -91,6 +91,21 @@ mark.keyw{background:#ffe36e;padding:0 3px;border-radius:4px;font-weight:700}
 .points .pt input{width:20px;height:20px;margin-top:3px}
 .hlsrc{cursor:pointer;border-bottom:1px dashed var(--brass);padding:0 2px;border-radius:4px}
 .hlsrc.lit{background:#ffe36e}
+u.glu{text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:4px}
+.glw{text-decoration:underline double;text-decoration-color:var(--brass);text-underline-offset:6px}
+.timerbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2a2116;color:#f3eddc;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.timerbar button{min-height:34px;padding:4px 12px;font-size:15px}
+.timerbar button.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.timerbar .tnote{font-size:14px;opacity:.85}
+#tmr{font-family:var(--f-body);font-weight:700;font-size:17px;padding:4px 10px;border-radius:8px;background:#3b3022;color:#f3eddc}
+#tmr.over{background:var(--bad);color:#fff}
+#tmr:empty{display:none}
+.namerow{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.namerow .tbtns{display:flex;gap:8px;flex-wrap:wrap}
+.lookup{background:#eef5ff;border:1px solid #a9cdfc;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:16px}
+.nextsteps li{margin:6px 0}
+.keyblock{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.wordmarks{display:flex;flex-wrap:wrap;gap:6px 14px}.wordmarks .pt{cursor:pointer}.wordmarks .gram .latin{font-style:italic}.modelline .hlsrc{margin-right:2px}
 .marknote{background:#fbf3dc;border:2px solid var(--brass);border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
 .modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
 .modebar button{min-height:32px;padding:4px 12px;font-size:15px}
@@ -142,6 +157,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-a
 <header class="top">
   <h1>Parse First</h1><span style="opacity:.8">Latin exam trainer</span>
   <span class="ldate" id="ldate" title="Today’s date in Latin"></span>
+  <span id="tmr"></span>
   <span class="who" id="who"></span>
   <button data-act="home">Menu</button>
   <a class="domum" href="../" title="Back to the home page"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 12 4l9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 11.5h20" stroke="currentColor" stroke-width="1.2"/></svg><span>domum</span></a>
@@ -592,9 +608,61 @@ function resolveLines(txt, key){
     return ia ? '(' + lineRef([ia, ib||ia]) + ')' : '';
   });
 }
+const GLOSSW = {"ce1": {"s1": ["lucius"], "s2": ["inquit", "iulia"], "s3": []}, "ce2": {"s1": [], "s2": ["nocte", "inquit", "tempestas"], "s3": []}, "ce3": {"s1": ["galli", "gallis", "capitolium"], "s2": ["anseres", "anseribus", "iunoni", "manlius", "clamorem"], "s3": ["manlio", "manlius", "anseres"]}, "sch": {"s1": ["androcles", "africa", "speluncam", "leonem", "leonis", "leoni", "dolebat", "spina", "pede", "haerebat"], "s2": ["androcles", "androclem", "spina", "pede", "leonis", "leo", "leonem", "extracta", "spelunca", "laesit", "harenam", "bestias", "agnoscens", "lambebat"], "s3": ["imperator", "androclem", "androcles", "acciderant", "africa", "leonem"]}};
+/* ---------- vocabulary look-up (Easy mode) ---------- */
+const LEX = {
+ a:['a/ab + abl.','from, by'], accido:['accido, -ere, accidi','I happen'], ad:['ad + acc.','to, towards'], advenio:['advenio, -ire, adveni, adventum','I arrive'],
+ Africa:['Africa, -ae f.','Africa'], agnosco:['agnosco, -ere, agnovi, agnitum','I recognise'], agricola:['agricola, -ae m.','farmer'], ager:['ager, agri m.','field'],
+ ambulo:['ambulo, -are, -avi, -atum','I walk'], Androcles:['Androcles, -is m.','Androcles'], annus:['annus, -i m.','year'], anser:['anser, anseris m.','goose'],
+ appropinquo:['appropinquo, -are, -avi, -atum','I approach'], aqua:['aqua, -ae f.','water'], audio:['audio, -ire, -ivi, -itum','I hear, listen to'],
+ bestia:['bestia, -ae f.','wild beast'], Capitolium:['Capitolium, -i n.','the Capitol (a hill in Rome)'], capio:['capio, -ere, cepi, captum','I take, capture'],
+ celeriter:['celeriter','quickly'], ceteri:['ceteri, -ae, -a','the rest, the others'], cibus:['cibus, -i m.','food'], civis:['civis, civis m./f.','citizen'],
+ clamo:['clamo, -are, -avi, -atum','I shout'], clamor:['clamor, -oris m.','shout, noise'], comes:['comes, comitis m./f.','companion'], consilium:['consilium, -i n.','plan, idea'],
+ conspicio:['conspicio, -ere, conspexi, conspectum','I catch sight of'], constituo:['constituo, -ere, constitui, constitutum','I decide'], consumo:['consumo, -ere, consumpsi, consumptum','I eat'],
+ contendo:['contendo, -ere, contendi, contentum','I hurry, march'], copiae:['copiae, -arum f. pl.','forces, troops'], credo:['credo, -ere, credidi, creditum','I believe, trust'],
+ crudelis:['crudelis, -e','cruel'], curro:['curro, -ere, cucurri, cursum','I run'], cum:['cum + abl. / cum + subj.','with / when, since'], cupio:['cupio, -ere, cupivi, cupitum','I want'],
+ cur:['cur?','why?'], de:['de + abl.','down from, about'], do:['do, dare, dedi, datum','I give'], defendo:['defendo, -ere, defendi, defensum','I defend'], deus:['deus, -i m.','god'],
+ deinde:['deinde','then, next'], dies:['dies, diei m.','day'], diu:['diu','for a long time'], doleo:['doleo, -ere, dolui','I am in pain'], dominus:['dominus, -i m.','master'],
+ donum:['donum, -i n.','gift, present'], duco:['duco, -ere, duxi, ductum','I lead, take'], e:['e/ex + abl.','out of, from'], effugio:['effugio, -ere, effugi','I escape'],
+ ego:['ego, mei','I, me'], egredior:['egredior, egredi, egressus sum','I go out'], is:['is, ea, id','he, she, it; that'], erro:['erro, -are, -avi, -atum','I wander'],
+ sum:['sum, esse, fui','I am'], et:['et','and'], extraho:['extraho, -ere, extraxi, extractum','I pull out'], facio:['facio, -ere, feci, factum','I make, do'],
+ fessus:['fessus, -a, -um','tired'], festino:['festino, -are, -avi, -atum','I hurry'], filia:['filia, -ae f.','daughter'], filius:['filius, -i m.','son'], flumen:['flumen, fluminis n.','river'],
+ fortis:['fortis, -e','brave, strong'], fortiter:['fortiter','bravely'], fugio:['fugio, -ere, fugi','I flee'], Galli:['Galli, -orum m. pl.','the Gauls'], gens:['gens, gentis f.','race, tribe, people'],
+ gladius:['gladius, -i m.','sword'], Graecus:['Graecus, -a, -um','Greek'], habeo:['habeo, -ere, -ui, -itum','I have'], habito:['habito, -are, -avi, -atum','I live'],
+ haereo:['haereo, -ere, haesi','I stick'], harena:['harena, -ae f.','arena'], hasta:['hasta, -ae f.','spear'], hic:['hic, haec, hoc','this'], hostis:['hostis, hostis m.','enemy'],
+ iacio:['iacio, -ere, ieci, iactum','I throw'], iam:['iam','now, already'], ibi:['ibi','there'], igitur:['igitur','therefore'], imperator:['imperator, -oris m.','emperor, general'],
+ impero:['impero, -are, -avi, -atum + dat.','I order'], in:['in + acc. / in + abl.','into, onto / in, on'], ingens:['ingens, ingentis','huge'], ingredior:['ingredior, ingredi, ingressus sum','I enter'],
+ inquit:['inquit','he/she says, said'], insula:['insula, -ae f.','island'], Iulia:['Iulia, -ae f.','Julia'], Iuno:['Iuno, Iunonis f.','Juno'], iuvenis:['iuvenis, iuvenis m.','young man'],
+ laboro:['laboro, -are, -avi, -atum','I work, struggle'], laedo:['laedo, -ere, laesi, laesum','I harm'], laetus:['laetus, -a, -um','happy'], lambo:['lambo, -ere','I lick'],
+ laudo:['laudo, -are, -avi, -atum','I praise'], lente:['lente','slowly'], leo:['leo, leonis m.','lion'], libero:['libero, -are, -avi, -atum','I free, set free'], liberi:['liberi, -orum m. pl.','children'],
+ Lucius:['Lucius, -i m.','Lucius'], magnus:['magnus, -a, -um','big, great'], magnopere:['magnopere','greatly, very much'], Manlius:['Manlius, -i m.','Manlius'], manus:['manus, -us f.','hand; band of men'],
+ Marcus:['Marcus, -i m.','Marcus'], mare:['mare, maris n.','sea'], meus:['meus, -a, -um','my'], miles:['miles, militis m.','soldier'], miser:['miser, misera, miserum','miserable, wretched'],
+ mitto:['mitto, -ere, misi, missum','I send'], mons:['mons, montis m.','mountain, hill'], moneo:['moneo, -ere, -ui, -itum','I warn, advise'], mox:['mox','soon'], multus:['multus, -a, -um','much, many'],
+ murus:['murus, -i m.','wall'], nam:['nam','for'], narro:['narro, -are, -avi, -atum','I tell, relate'], nauta:['nauta, -ae m.','sailor'], navis:['navis, navis f.','ship'], navigo:['navigo, -are, -avi, -atum','I sail'],
+ neque:['nec/neque','and not, nor'], nihil:['nihil','nothing'], nox:['nox, noctis f.','night (nocte = at night)'], noli:['noli/nolite + inf.','do not …!'], non:['non','not'], nos:['nos, nostrum','we, us'],
+ num:['num?','surely … not?'], olim:['olim','once, once upon a time'], omnis:['omnis, -e','all, every'], oppugno:['oppugno, -are, -avi, -atum','I attack'], paro:['paro, -are, -avi, -atum','I prepare'],
+ parvus:['parvus, -a, -um','small'], pater:['pater, patris m.','father'], pes:['pes, pedis m.','foot'], pello:['pello, -ere, pepuli, pulsum','I drive (away)'], per:['per + acc.','through'],
+ porto:['porto, -are, -avi, -atum','I carry'], post:['post + acc.','after'], postea:['postea','afterwards'], praemium:['praemium, -i n.','reward, prize'], primus:['primus, -a, -um','first'],
+ prope:['prope + acc.','near'], qui:['qui, quae, quod','who, which'], quam:['quam','than; how'], quamquam:['quamquam','although'], quis:['quis? quid?','who? what?'], quod:['quod','because'],
+ redeo:['redeo, redire, redii, reditum','I go back, return'], rex:['rex, regis m.','king'], respondeo:['respondeo, -ere, respondi, responsum','I reply'], rideo:['rideo, -ere, risi, risum','I laugh, smile'],
+ rogo:['rogo, -are, -avi, -atum','I ask'], Roma:['Roma, -ae f.','Rome'], Romanus:['Romanus, -a, -um','Roman; a Roman'], sacer:['sacer, sacra, sacrum','sacred'], saevus:['saevus, -a, -um','savage, cruel'],
+ sagitta:['sagitta, -ae f.','arrow'], se:['se','himself, herself, themselves'], sequor:['sequor, sequi, secutus sum','I follow'], sed:['sed','but'], senex:['senex, senis m.','old man'],
+ servo:['servo, -are, -avi, -atum','I save, protect'], servus:['servus, -i m.','slave'], silva:['silva, -ae f.','wood, forest'], sine:['sine + abl.','without'], specto:['specto, -are, -avi, -atum','I look at, watch'],
+ spelunca:['spelunca, -ae f.','cave'], spina:['spina, -ae f.','thorn'], sto:['sto, stare, steti, statum','I stand'], statim:['statim','immediately'], subito:['subito','suddenly'], suus:['suus, -a, -um','his/her/their (own)'],
+ tamen:['tamen','however'], tandem:['tandem','at last, finally'], tempestas:['tempestas, -atis f.','storm'], terreo:['terreo, -ere, -ui, -itum','I frighten'], timeo:['timeo, -ere, -ui','I fear, am afraid'],
+ trans:['trans + acc.','across'], ubi:['ubi','when; where'], unda:['unda, -ae f.','wave'], urbs:['urbs, urbis f.','city'], ut:['ut + subj.','in order to, so that, that'], uxor:['uxor, uxoris f.','wife'],
+ venio:['venio, -ire, veni, ventum','I come'], verbum:['verbum, -i n.','word'], via:['via, -ae f.','road, street'], video:['video, -ere, vidi, visum','I see'], villa:['villa, -ae f.','house, villa'],
+ vinum:['vinum, -i n.','wine'], vir:['vir, viri m.','man'], voco:['voco, -are, -avi, -atum','I call'], volo:['volo, velle, volui','I want, wish'], ab:['a/ab + abl.','from, by']
+};
+const FORMS = `a>a ab>ab acciderant>accido ad>ad advenit>advenio africa>Africa agnoscens>agnosco agricola>agricola agros>ager ambulavit>ambulo androclem>Androcles androcles>Androcles annos>annus anseres>anser anseribus>anser appropinquabant>appropinquo appropinquare>appropinquo aquam>aqua audiet>audio auditis>audio audiverunt>audio bestias>bestia capitolio>Capitolium capitolium>Capitolium capta>capio captus>capio celeriter>celeriter ceperat>capio cepit>capio ceteri>ceteri cibum>cibus cives>civis clamare>clamo clamavit>clamo clamorem>clamor comites>comes comitibus>comes consilium>consilium conspexit>conspicio constituit>constituo consumpturum>consumo contenderunt>contendo copias>copiae credebant>credo crudeli>crudelis cucurrit>curro cum>cum cupiebat>cupio cupio>cupio cur>cur currebant>curro dabant>do de>de dederunt>do dedit>do defendebant>defendo dei>deus deinde>deinde dies>dies diu>diu dolebat>doleo domine>dominus domino>dominus dominus>dominus dona>donum ducebat>duco ductus>duco duxit>duco e>e effugit>effugio ego>ego egressus>egredior eius>is erant>sum erat>sum erravisset>erro es>sum esse>sum est>sum et>et eum>is extracta>extraho fecerunt>facio fessus>fessus festinaverunt>festino festinavit>festino filiam>filia filius>filius flumen>flumen fortiores>fortis fortis>fortis fortiter>fortiter fugerunt>fugio galli>Galli gallis>Galli gallos>Galli gallum>Galli gens>gens gladios>gladius gladium>gladius graecus>Graecus habent>habeo habitabat>habito haerebat>haereo harenam>harena hastas>hasta hi>hic hostium>hostis iaciebant>iacio iam>iam ibi>ibi igitur>igitur imperator>imperator imperaverat>impero in>in ingens>ingens ingentem>ingens ingressus>ingredior inquit>inquit insula>insula insulam>insula is>is iulia>Iulia iunoni>Iuno iuvenis>iuvenis laboravit>laboro laesit>laedo laeta>laetus laetissimus>laetus lambebat>lambo laudare>laudo lente>lente leo>leo leonem>leo leoni>leo leonis>leo liberavit>libero liberis>liberi lucius>Lucius magna>magnus magnis>magnus magnopere>magnopere magnum>magnus manlio>Manlius manlius>Manlius manus>manus marci>Marcus marcus>Marcus mare>mare me>ego meam>meus meus>meus milites>miles militibus>miles miser>miser miserum>miser mitterent>mitto monte>mons monuit>moneo mox>mox multa>multus multos>multus muro>murus muros>murus nam>nam narravit>narro nauta>nauta nautae>nauta nautam>nauta nautas>nauta navem>navis navigabat>navigo navigabis>navigo navigare>navigo navis>navis neque>neque nihil>nihil nocte>nox nolite>noli non>non nos>nos num>num olim>olim omnes>omnis omnia>omnis oppugnabant>oppugno oppugnavit>oppugno paraverunt>paro parvam>parvus pater>pater pede>pes pepulit>pello per>per porta>porto portavit>porto post>post postea>postea praemia>praemium primum>primus prope>prope quae>qui quam>quam quamquam>quamquam qui>qui quis>quis quod>quod rediit>redeo regis>rex respondit>respondeo rex>rex ridebat>rideo rogavit>rogo romam>Roma romani>Romanus romanus>Romanus sacri>sacer saeva>saevus saevum>saevus sagittas>sagitta se>se secutus>sequor sed>sed senem>senex senex>senex servabunt>servo servatum>servo servaverat>servo servi>servus servum>servus servus>servus silva>silva sine>sine spectavit>specto spelunca>spelunca speluncam>spelunca spina>spina stabant>sto stabat>sto statim>statim subito>subito suam>suus suis>suus sum>sum sunt>sum suum>suus tamen>tamen tandem>tandem tempestas>tempestas territi>terreo territus>terreo timebant>timeo timebat>timeo trans>trans ubi>ubi undas>unda undis>unda urbe>urbs urbem>urbs urbis>urbs urbs>urbs ut>ut uxore>uxor venisti>venio verbis>verbum vias>via video>video viderent>video vidisset>video vidit>video villam>villa vinum>vinum vir>vir vocavit>voco volunt>volo`;
+const FORM_MAP = Object.fromEntries(FORMS.split(' ').map(x=>x.split('>')));
+function lookUp(bare){ const k = FORM_MAP[bare.toLowerCase()]; return k && LEX[k] ? LEX[k] : null; }
+
+function latHTML(id){ const t = esc(TOK[id].text); return TOK[id].gl ? `<u class="glu">${t}</u>` : t; }
 function buildLevel(lv){
   const C = CONTENT[lv]; if(!C) return;
-  ['s1','s2','s3'].forEach(k=>{ P[k] = C[k].sents.map((s,i)=>buildSentence(lv+k+'s'+i, s)); layoutLines(k); });
+  ['s1','s2','s3'].forEach(k=>{ P[k] = C[k].sents.map((s,i)=>buildSentence(lv+k+'s'+i, s)); layoutLines(k);
+    const gw = new Set(((GLOSSW[lv]||{})[k])||[]); P[k].flat().forEach(id=>{ TOK[id].gl = gw.has(TOK[id].bare.toLowerCase()); }); });
   P.s4 = C.s4.sents.map((s,i)=>buildSentence(lv+'s4s'+i, s.en));
 }
 
@@ -603,7 +671,7 @@ function buildLevel(lv){
    ===================================================================== */
 const KEY = 'parseFirst-v1';
 let state = load() || fresh();
-function fresh(){ return {name:'', level:null, accel:false, diff:{}, view:'home', tok:{}, tasks:{}, ends:{}, s1:{q:0,step:'parse',ans:{},ticks:{}}, s2:{i:0,step:'parse',tr:{},ticks:{},review:false}, s3:{i:0,phase:'parse',ans:{},submitted:false}, s4:{i:0,step:'parse',vocab:{},vstat:{},latin:{},score:{}}, sel:null}; }
+function fresh(){ return {name:'', level:null, accel:false, diff:{}, timer:null, express:{}, times:{}, view:'home', tok:{}, tasks:{}, ends:{}, s1:{q:0,step:'parse',ans:{},ticks:{}}, s2:{i:0,step:'parse',tr:{},ticks:{},wt:{},review:false}, s3:{i:0,phase:'parse',ans:{},submitted:false}, s4:{i:0,step:'parse',vocab:{},vstat:{},latin:{},score:{}}, sel:null}; }
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
 function slotKey(lv, acc){ return KEY+'-'+lv+(acc?'-acc':''); }
 function save(){ try{ const j = JSON.stringify(state); localStorage.setItem(KEY, j); if(state.level) localStorage.setItem(slotKey(state.level, state.accel), j); }catch(e){} }
@@ -665,6 +733,7 @@ function checkTok(id, mode){
   });
   return r;
 }
+function fieldCounts(r){ const c = {}; Object.values(r.by).forEach(x=>{ if(x.roleWrong) c.type=(c.type||0)+1; x.wrong.forEach(f=>c[f]=(c[f]||0)+1); x.missing.forEach(f=>c['m_'+f]=(c['m_'+f]||0)+1); }); return c; }
 function checkTask(tid){
   const t = state.tasks[tid];
   const res = t.ids.map(id=>checkTok(id, t.mode));
@@ -695,6 +764,48 @@ function unitText(t, id){ return unitOf(t,id).map(x=>TOK[x].bare).join(' '); }
 function copyAns(src, dst){ const a = state.tok[src] || {role:null,f:{},agree:null}; state.tok[dst] = {role:a.role, f:Object.assign({},a.f), agree:a.agree}; }
 function syncGroups(t){ (t.groups||[]).forEach(g=>g.slice(1).forEach(x=>copyAns(g[0], x))); }
 function syncFor(id){ const tid = findTask(id); if(tid) syncGroups(state.tasks[tid]); }
+/* ---------- timers ---------- */
+const SEC_MIN = {s1:15, s2:20, s3:15, s4:20};
+const SEC_NAME = {s1:'Comprehension', s2:'Translation', s3:'Grammar', s4:'English into Latin', paper:'Whole paper'};
+function timedActive(sec){ const t = state.timer; return !!t && (t.scope==='paper' || t.scope===sec); }
+function examActive(sec){ return timedActive(sec) && state.timer.kind==='exam'; }
+function noParse(sec){ return state.accel || (!!(state.express||{})[sec] && timedActive(sec)); }
+function secLimit(sec){ return (['s1','s3'].includes(sec) && (state.express||{})[sec]) ? 10 : SEC_MIN[sec]; }
+function startTimer(scope, kind){
+  if(state.timer) stopTimer(false);
+  state.timer = {scope, kind, start: Date.now(), limit: kind==='exam' ? (scope==='paper' ? 60 : secLimit(scope))*60000 : null};
+}
+function stopTimer(record=true){
+  const t = state.timer; if(!t) return;
+  if(record){ state.times = state.times || {}; state.times[t.scope] = {ms: Date.now()-t.start, kind: t.kind, limit: t.limit}; }
+  state.timer = null; state.express = {};
+}
+const fmt = ms => { ms = Math.max(0, Math.round(ms/1000)); const m = Math.floor(ms/60), s = ms%60; return m + ':' + String(s).padStart(2,'0'); };
+function tick(){
+  const el = document.getElementById('tmr'); if(!el) return;
+  const t = state.timer; if(!t){ el.textContent=''; el.className=''; return; }
+  const el2 = Date.now()-t.start;
+  if(t.limit){ const left = t.limit-el2; el.textContent = left>=0 ? `⏳ ${fmt(left)} left · ${SEC_NAME[t.scope]}` : `⏰ Time’s up! +${fmt(-left)}`; el.className = left<0 ? 'over' : ''; }
+  else { el.textContent = `⏱ ${fmt(el2)} · ${SEC_NAME[t.scope]}`; el.className=''; }
+}
+setInterval(tick, 1000);
+function timerBar(sec){
+  if(state.accel && false) return '';
+  const t = state.timer, mine = t && t.scope===sec, paper = t && t.scope==='paper';
+  let h = `<div class="timerbar"><b>Timing:</b>`;
+  if(paper) h += `<span class="tnote">The whole-paper timer is running (${t.kind==='exam'?'exam conditions':'time me'}).</span>`;
+  else {
+    h += `<button class="${mine&&t.kind==='watch'?'on':''}" data-act="tstart" data-scope="${sec}" data-kind="watch">⏱ Time me</button>`;
+    h += `<button class="${mine&&t.kind==='exam'?'on':''}" data-act="tstart" data-scope="${sec}" data-kind="exam">⏳ Exam conditions (${secLimit(sec)} min)</button>`;
+    if(mine) h += `<button data-act="tstop">Stop timer</button>`;
+  }
+  if(['s1','s3'].includes(sec) && !state.accel){
+    const ex = !!(state.express||{})[sec];
+    h += timedActive(sec) ? `<button class="${ex?'on':''}" data-act="express" data-k="${sec}">⚡ Express${ex?' (on)':''}</button><span class="tnote">${ex?'No parsing needed'+(examActive(sec)&&!paper?': 10 minutes.':'.'):'Express skips the parsing'+(sec==='s1'||sec==='s3'?' (exam conditions then becomes 10 minutes)':'')+'.'}</span>` : `<span class="tnote">Start a timer to unlock ⚡ Express (no parsing).</span>`;
+  }
+  if(examActive(sec)) h += `<span class="tnote">Exam conditions: parsing is flexible and vocab look-up is off.</span>`;
+  return h + `</div>`;
+}
 function secOf(tid){ return {c:'s1',t:'s2',g:'s3',e:'s4'}[(tid.split('-')[1]||'')[0]]; }
 function diffBar(k){
   if(state.accel) return '';
@@ -751,13 +862,13 @@ function chipHTML(id, mode, opts={}){
   if(opts.flag) cls.push('flag');
   if(opts.endsel) cls.push('endsel');
   const act = opts.clickable ? `data-act="${opts.act||'pick'}" data-id="${id}"` : '';
-  return `<div class="${cls.join(' ')}" ${act}><span class="w">${esc(opts.text||TOK[id].text)}</span><span class="lab">${opts.nolab?'':esc(chipLabel(id,mode))}</span></div>`;
+  return `<div class="${cls.join(' ')}" ${act}><span class="w">${opts.html || (opts.text ? esc(opts.text) : (TOK[id].gl ? `<span class="glw">${esc(TOK[id].text)}</span>` : esc(TOK[id].text)))}</span><span class="lab">${opts.nolab?'':esc(chipLabel(id,mode))}</span></div>`;
 }
 function legend(mode){
   const items = mode==='EL'
     ? [['var(--verb)','verb'],['var(--subj)','subject'],['var(--obj)','object'],['var(--noun)','other noun'],['var(--prep)','preposition'],['var(--other)','other']]
     : [['var(--verb)','verb'],['var(--subj)','subject'],['var(--obj)','object'],['var(--noun)','other noun'],['var(--prep)','preposition'],['var(--other)','other']];
-  return `<div class="legend">${items.map(i=>`<span><i style="background:${i[0]}"></i>${i[1]}</span>`).join('')}<span>dotted border = adjective</span><span><u>underlined</u> = plural</span></div>`;
+  return `<div class="legend">${items.map(i=>`<span><i style="background:${i[0]}"></i>${i[1]}</span>`).join('')}<span>dotted border = adjective</span><span><u>underlined</u> = plural</span>${mode==='LE'?'<span><span class="glw">gold double line</span> = glossed word (see the word list)</span>':''}</div>`;
 }
 
 /* ---------- the parse task component ---------- */
@@ -775,13 +886,14 @@ function renderTask(tid){
   if(fixing) h += `<div class="stagehelp"><b>Find and fix your mistakes.</b> You can now change any word. Tap a word to edit it, then press <b>Check again</b>.</div>`;
   // strip
   const flagged = fixing && t.help>=1 && res ? id => unitOf(t,id).some(x=>{ const r=res.by[x]; return r && (r.roleWrong||r.wrong.length||r.missing.length); }) : ()=>false;
-  h += `<div class="strip">${unitsOf(t).map(g=>chipHTML(g[0], mode, {clickable:t.status==='parse'||fixing, act:'pick', flag:flagged(g[0]), showUnmarked: res && res.unmarked>0, text:g.map(x=>TOK[x].text).join(' ')})).join('')}</div>`;
+  h += `<div class="strip">${unitsOf(t).map(g=>chipHTML(g[0], mode, {clickable:t.status==='parse'||fixing, act:'pick', flag:flagged(g[0]), showUnmarked: res && res.unmarked>0, html:g.map(x=>TOK[x].gl?`<span class="glw">${esc(TOK[x].text)}</span>`:esc(TOK[x].text)).join(' ')})).join('')}</div>`;
   // panel
   if(state.sel && t.ids.includes(state.sel) && (t.status==='parse'||fixing)) h += renderPanel(tid, state.sel);
   // actions
   if(t.status==='parse'){
     const last = t.stage===stages.length-1;
     h += `<div class="row">${t.stage>0?`<button data-act="stage" data-tid="${tid}" data-n="${t.stage-1}">← Back</button>`:''}<span class="spacer"></span>`;
+    if(examActive(secOf(tid))) h += `<button data-act="skipparse" data-tid="${tid}" title="Under exam conditions you can move on when you are stuck">I’m stuck: move on</button>`;
     h += last ? `<button class="primary" data-act="check" data-tid="${tid}">Check my parsing</button>` : `<button class="primary" data-act="stage" data-tid="${tid}" data-n="${t.stage+1}">Next step →</button>`;
     h += `</div>`;
     if(res && res.unmarked>0) h += `<div class="result no">You still have <b>${res.unmarked}</b> word${res.unmarked>1?'s':''} with nothing marked on ${res.unmarked>1?'them':'it'} (dashed orange boxes). Every word needs a label before you can move on.</div>`;
@@ -823,6 +935,10 @@ function renderPanel(tid, id){
     ${t.status==='fix'?`<button data-act="reveal" data-tid="${tid}" data-id="${id}">Show me the answer</button>`:''}
     <button data-act="clear" data-id="${id}">Clear</button><button data-act="close">Done ✓</button></div>`;
   if(r && r.roleWrong) h += `<div class="result no" style="margin:4px 0 8px">This word is the wrong <b>type</b>. Think again about what it is.</div>`;
+  if(mode==='LE' && !normal && !examActive(secOf(tid))){
+    const L = lookUp(TOK[id].bare);
+    if(L) h += (t.look||[]).includes(id) ? `<div class="lookup">📖 <b class="latin">${esc(L[0])}</b> = ${esc(L[1])}</div>` : `<div class="row" style="margin:-2px 0 6px"><button data-act="lookup" data-tid="${tid}" data-id="${id}" style="min-height:32px;font-size:14px">📖 Look up this word</button></div>`;
+  }
   h += `<div class="frow"><span class="fl">This word is…</span>${allowed.map(ro=>`<button class="rolebtn r-${ro} ${a.role===ro?'on':''}" data-act="role" data-id="${id}" data-v="${ro}">${ROLE[ro]}</button>`).join('')}</div>`;
   if(a.role){
     const fields = (a.role==='V' && TOK[id].exp.aux && mode==='EL') ? fieldsFor('V',mode,a) : fieldsFor(a.role, mode, a);
@@ -880,7 +996,7 @@ function passageHTML(key, C, opts={}){
     const n = li+1;
     const words = ln.map(id=>{
       const hl = opts.hl && opts.hl.includes(id);
-      const w = hl ? `<mark style="background:#fbe9a8">${esc(TOK[id].text)}</mark>` : esc(TOK[id].text);
+      const w = hl ? `<mark style="background:#fbe9a8">${latHTML(id)}</mark>` : latHTML(id);
       return w + (showBars && lastOf.has(id) ? '<span class="sentbar">|</span>' : '');
     }).join(' ');
     return `<div class="pl"><span class="lnum">${n===1||n%5===0?n:''}</span><span>${words}</span></div>`;
@@ -913,7 +1029,8 @@ const app = document.getElementById('app');
 function render(){
   document.getElementById('who').textContent = state.name ? state.name + (state.level ? ' · ' + LEVELS[state.level].name + (state.accel?' · Accelerated':'') : '') : '';
   const v = state.view;
-  app.innerHTML = v==='home' ? viewHome() : v==='s1' ? viewS1() : v==='s2' ? viewS2() : v==='s3' ? viewS3() : v==='s4' ? viewS4() : v==='results' ? viewResults() : '';
+  app.innerHTML = v==='home' ? viewHome() : v==='s1' ? viewS1() : v==='s2' ? viewS2() : v==='s3' ? viewS3() : v==='s4' ? viewS4() : v==='results' ? viewResults() : v==='key' ? (teacherOK ? viewKey() : viewHome()) : '';
+  tick();
   save();
 }
 function sectionStatus(k){
@@ -926,7 +1043,11 @@ function sectionStatus(k){
 function viewHome(){
   const unlocked = accelUnlocked();
   let h = `<div class="card"><h2>Salve!</h2><p>This trainer works like the real Common Entrance paper, but you have to <b>parse before you answer</b>. Every Latin word needs a label before you can translate it.</p>
-    <h3>Your name</h3><input type="text" id="nm" value="${esc(state.name)}" placeholder="Type your name" data-input="name" style="max-width:340px">
+    <div class="namerow"><div style="flex:1;min-width:220px;max-width:340px"><h3>Your name</h3><input type="text" id="nm" value="${esc(state.name)}" placeholder="Type your name" data-input="name"></div>
+      <div><h3>Full mock paper</h3><div class="tbtns">${state.timer && state.timer.scope==='paper'
+        ? `<button class="on" disabled>${state.timer.kind==='exam'?'⏳ Exam conditions running':'⏱ Timing you'}</button><button data-act="tstop">Stop timer</button>`
+        : `<button data-act="tstart" data-scope="paper" data-kind="watch" ${state.level?'':'disabled'}>⏱ Time me</button><button data-act="tstart" data-scope="paper" data-kind="exam" ${state.level?'':'disabled'}>⏳ Exam conditions (60 min)</button>`}</div>
+      <div class="muted" style="font-size:14px;margin-top:4px">${state.level?'Times the whole paper, all four sections.':'Choose your level first.'}</div></div></div>
     <h3>Choose your level</h3><div class="tiles">${Object.entries(LEVELS).map(([k,l])=>`<div class="tile ${state.level===k?'sel':''} ${l.ready?'':'soon'}" ${l.ready?`data-act="level" data-v="${k}"`:''}><h3>${l.name}</h3><div class="muted" style="font-size:15px">${l.blurb}</div>${l.ready?'':'<span class="badge">coming soon</span>'}</div>`).join('')}</div></div>`;
   if(state.level){
     const C = CONTENT[state.level];
@@ -948,7 +1069,7 @@ function viewHome(){
   h += `<p style="margin-top:12px"><button data-act="showteacher" style="font-size:14px;min-height:32px">${state.showTeacher?'Hide teacher options':'Teacher options'}</button></p>`;
   if(state.showTeacher){
     if(!teacherOK) h += `<div class="row"><input type="password" id="tpw" placeholder="Teacher password" style="max-width:260px"><button data-act="teacher">Enter</button></div>`;
-    else h += `<div class="result ok">Today’s pupil code is <b class="latin">${todaysCode()}</b>. It changes at midnight.</div><div class="row"><button data-act="teacherunlock">Unlock accelerated mode on this device</button></div>`;
+    else h += `<div class="result ok">Today’s pupil code is <b class="latin">${todaysCode()}</b>. It changes at midnight.</div><div class="row"><button data-act="teacherunlock">Unlock accelerated mode on this device</button>${state.level?`<button data-act="key">📘 Answer key (${LEVELS[state.level].name})</button>`:''}</div>`;
   }
   h += `</div>`;
   return h;
@@ -957,17 +1078,17 @@ function viewHome(){
 /* ---------- Section 1: comprehension ---------- */
 function viewS1(){
   const C = CONTENT[state.level].s1, s = state.s1;
-  let h = `<div class="card"><h2>${C.title}</h2><p class="muted">Study the passage (do not write a translation) and answer the questions.${state.accel?'':' Before each answer, parse the Latin the question is about.'}</p>${diffBar('s1')}${passageHTML('s1', C, {hl: s.done?null:qIds(C, s.q)})}</div>`;
-  if((!state.accel && (!state.ends.s1 || state.ends.s1.status!=='done'))) return h + `<div class="card">${renderEnds('s1')}</div>`;
+  let h = `<div class="card">${timerBar('s1')}<h2>${C.title}</h2><p class="muted">Study the passage (do not write a translation) and answer the questions.${noParse('s1')?'':' Before each answer, parse the Latin the question is about.'}</p>${diffBar('s1')}${passageHTML('s1', C, {hl: s.done?null:qIds(C, s.q)})}</div>`;
+  if((!noParse('s1') && (!state.ends.s1 || state.ends.s1.status!=='done'))) return h + `<div class="card">${renderEnds('s1')}</div>`;
   if(s.done) return h + `<div class="card"><h2>Section complete</h2><p class="big">${s1Score()} / ${C.marks}</p><div class="row"><button data-act="home">Back to menu</button></div></div>`;
   const q = C.qs[s.q], ids = qIds(C, s.q), tid = state.level+'-c'+s.q;
   const mk = q.pts.length, mkTxt = mk + ' mark' + (mk===1?'':'s');
-  h += `<div class="card qcard"><h3>Question ${String.fromCharCode(97+s.q)}) <span class="markpill">${mkTxt}</span></h3><p class="quote">… ${esc(ids.map(i=>TOK[i].text).join(' '))} … (${lineRef(ids)})</p><p><b>${q.q}</b> <b style="color:var(--brass-dark)">[${mk}]</b></p>`;
+  h += `<div class="card qcard"><h3>Question ${String.fromCharCode(97+s.q)}) <span class="markpill">${mkTxt}</span></h3><p class="quote">… ${ids.map(latHTML).join(' ')} … (${lineRef(ids)})</p><p><b>${q.q}</b> <b style="color:var(--brass-dark)">[${mk}]</b></p>`;
   if(s.step==='parse'){
-    if(state.accel || (coveredByDone(ids) && !state.tasks[tid])){ s.step='answer'; }
+    if(noParse('s1') || (coveredByDone(ids) && !state.tasks[tid])){ s.step='answer'; }
     else { task(tid, ids, 'LE'); if(isDone(tid)) s.step='answer'; else return h + `<h3>Parse it first</h3>` + renderTask(tid) + `</div>`; }
   }
-  if(!state.accel) h += `<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`;
+  if(!noParse('s1')) h += `<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`;
   if(s.step==='answer'){
  h += `<div class="marknote">This question is worth ${mkTxt}. ${mk===1?'Make one clear point.':'Make '+mk+' separate points.'}</div><h3>Your answer</h3><textarea data-input="s1ans" data-q="${s.q}" placeholder="Complete sentences are not needed.">${esc(s.ans[s.q]||'')}</textarea>
       <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="s1mark">Show the mark scheme →</button></div>`;
@@ -987,7 +1108,7 @@ function s1Score(){ return Object.values(state.s1.ticks).reduce((a,t)=>a+t.filte
 /* ---------- Section 2: translation ---------- */
 function viewS2(){
   const C = CONTENT[state.level].s2, s = state.s2;
-  let h = `<div class="card"><h2>${C.title}</h2><p class="muted">Translate the passage into good English. Work one sentence at a time${state.accel?'':': parse it, then translate it'}.</p>${diffBar('s2')}${passageHTML('s2', C, {hl: s.review?null:P.s2[s.i]})}</div>`;
+  let h = `<div class="card">${timerBar('s2')}<h2>${C.title}</h2><p class="muted">Translate the passage into good English. Work one sentence at a time${state.accel?'':': parse it, then translate it'}.</p>${diffBar('s2')}${passageHTML('s2', C, {hl: s.review?null:P.s2[s.i]})}</div>`;
   if((!state.accel && (!state.ends.s2 || state.ends.s2.status!=='done'))) return h + `<div class="card">${renderEnds('s2')}</div>`;
   if(s.review) return h + s2Review(C);
   const ids = P.s2[s.i], tid = state.level+'-t'+s.i;
@@ -996,20 +1117,39 @@ function viewS2(){
     task(tid, ids, 'LE');
     if(!isDone(tid)) return h + renderTask(tid) + `</div>`;
     h += `<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`;
-  } else h += `<p class="latin">${esc(ids.map(i=>TOK[i].text).join(' '))}</p>`;
+  } else h += `<p class="latin">${ids.map(latHTML).join(' ')}</p>`;
   h += `<h3>Now translate this sentence</h3><textarea data-input="s2tr" data-i="${s.i}" placeholder="Your English translation">${esc(s.tr[s.i]||'')}</textarea>
     <div class="row" style="margin-top:8px">${s.i>0?`<button data-act="s2prev">← Previous sentence</button>`:''}<span class="spacer"></span><button class="primary" data-act="s2next">${s.i<P.s2.length-1?'Next sentence →':'Finish and mark my translation'}</button></div></div>`;
   return h;
 }
+function modelDefault(lv){
+  return CONTENT[lv].s2.model.map(ch=>ch.map(c=>c[0].replace(/ \/ [^,.;:!?”]*/g,'').replace(/(\S+)\/\S+/g,'$1')).join(' ')).join(' ');
+}
+let MODEL_REMOTE = {};
+try{ fetch('models.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{ MODEL_REMOTE = j||{}; if(state.view==='s2'||state.view==='key') render(); }).catch(()=>{}); }catch(e){}
+function modelLocal(lv){ try{ return localStorage.getItem('parseFirst-model-'+lv); }catch(e){ return null; } }
+function getModel(lv){ return modelLocal(lv) || MODEL_REMOTE[lv] || modelDefault(lv); }
+function s2Edit(C){
+  const s = state.s2;
+  let h = `<div class="card"><h2>Check your whole translation</h2><p class="muted">Read your translation through as one piece of English. Make any changes now, before you mark it.</p>`;
+  P.s2.forEach((ids, si)=>{
+    h += `<p class="latin rvlat" style="margin-top:12px">${ids.map(latHTML).join(' ')}</p><textarea data-input="s2tr" data-i="${si}" style="min-height:60px">${esc(s.tr[si]||'')}</textarea>`;
+  });
+  h += `<div class="row" style="margin-top:10px"><button data-act="s2back">← Back to the sentences</button><span class="spacer"></span><button class="primary" data-act="s2tomark">Now mark my translation →</button></div></div>`;
+  return h;
+}
 function s2Review(C){
   const s = state.s2;
-  let h = `<div class="card"><h2>Mark your translation</h2><p class="muted">Compare each sentence with the model. Tick every part you got right (other good English wordings count too).</p>`;
+  if(s.reviewStep!=='mark') return s2Edit(C);
+  let h = `<div class="card"><h2>Mark your translation</h2><div class="marknote" style="font-weight:400"><b>Model translation</b><br>${esc(getModel(state.level))}</div><p class="muted">Compare each sentence with the model. Tick every word you translated correctly (other good English wordings count too). Verbs earn two marks: one for the meaning and one for the grammar (tense, person, voice). Glossed words only score their grammar. Names score nothing, but you lose a mark if you did not put a name back into its English or nominative form. Hover over or tap a part of the model to see the Latin it translates.</p>`;
   C.model.forEach((chunks, si)=>{
-    const ticks = s.ticks[si] || [];
-    h += `<h3>Sentence ${si+1}</h3><p class="latin rvlat">${P.s2[si].map(id=>`<span data-tok="${id}">${esc(TOK[id].text)}</span>`).join(' ')}</p>
-      <p><b>You wrote:</b> ${esc(s.tr[si]||'(blank)')}</p><div class="points">${chunks.map((c,ci)=>`<div class="pt"><label><input type="checkbox" data-input="s2tick" data-s="${si}" data-i="${ci}" ${ticks[ci]?'checked':''}></label> <span class="hlsrc" data-hl="${chunkIds(si,c[2]).join(',')}">${esc(c[0])}</span> <span class="muted">(${c[1]})</span></div>`).join('')}</div>`;
+    const wt = (s.wt||{})[si] || {};
+    h += `<h3>Sentence ${si+1}</h3><p class="latin rvlat">${P.s2[si].map(id=>`<span data-tok="${id}">${latHTML(id)}</span>`).join(' ')}</p>
+      <p><b>You wrote:</b> ${esc(s.tr[si]||'(blank)')}</p>
+      <p class="modelline"><b>Model:</b> ${chunks.map(c=>`<span class="hlsrc" data-hl="${chunkIds(si,c[2]).join(',')}">${esc(c[0])}</span>`).join(' ')}</p>
+      <div class="points wordmarks">${wordScheme(si).map(it=>`<label class="pt hlsrc ${it.kind}" data-hl="${it.id}"><input type="checkbox" data-input="s2wt" data-s="${si}" data-k="${it.k}" ${wt[it.k]?'checked':''}> <span class="latin">${esc(it.txt)}</span> <span class="muted">${it.kind==='name'?'(no mark, but −1 if wrong)':it.kind==='gram'?'(1, grammar)':'(1)'}</span></label>`).join('')}</div>`;
   });
-  h += `<p class="big">Total: ${s2Score()} / ${C.marks}</p><div class="row"><button data-act="s2back">← Back to the sentences</button><span class="spacer"></span><button class="primary" data-act="s2done">Save and finish</button></div></div>`;
+  const rr = s2Raw(); h += `<p class="big">Raw marks: ${rr.raw} / ${rr.tot}${rr.pen?` (after −${rr.pen} for names)`:''} → <b>${s2Score()} / ${C.marks}</b></p><p class="muted">Like the real exam, the raw mark is scaled down to the paper’s ${C.marks} marks.</p><div class="row"><button data-act="s2toedit">← Edit my translation</button><span class="spacer"></span><button class="primary" data-act="s2done">Save and finish</button></div></div>`;
   return h;
 }
 function chunkIds(si, words){
@@ -1021,14 +1161,52 @@ function litOn(el){ document.querySelectorAll('.lit').forEach(x=>x.classList.rem
 document.addEventListener('mouseover', e=>{ const el=e.target.closest('.hlsrc'); if(el) litOn(el); });
 document.addEventListener('mouseout', e=>{ const el=e.target.closest('.hlsrc'); if(el) litOn(document.querySelector('.hlsrc.pinned')); });
 document.addEventListener('click', e=>{ const el=e.target.closest('.hlsrc'); document.querySelectorAll('.pinned').forEach(x=>x.classList.remove('pinned')); if(el){ el.classList.add('pinned'); litOn(el); el.classList.add('pinned'); } });
-function s2Score(){ const M = CONTENT[state.level].s2.model; return Object.entries(state.s2.ticks).reduce((a,[si,t])=>a+t.reduce((b,v,ci)=>b+(v?M[si][ci][1]:0),0),0); }
+/* Unseen marking: raw marks (usually /60), then halved/scaled to the paper's marks.
+   1 per word; verbs and participles 2 (vocab + grammar); comparative/superlative adjectives 2 (vocab + degree);
+   glossed words score only their grammar mark; names score nothing but lose 1 if not given in nominative/English form;
+   helping words such as est/sunt belong to the verb and score nothing on their own. */
+const TENSE_EN = {pres:'present',impf:'imperfect',fut:'future',perf:'perfect',plup:'pluperfect',plpf:'pluperfect',fperf:'future perfect'};
+const PERS_EN = {'1.s':'I','2.s':'you (sg.)','3.s':'he/she/it','1.p':'we','2.p':'you (pl.)','3.p':'they'};
+function degreeOf(bare){ const b = bare.toLowerCase();
+  if(/(issim|errim|illim)(us|a|um|i|ae|o|os|as|is|e)$/.test(b) || /^(optim|pessim|maxim|minim|plurim|summ|ultim|proxim|extrem)/.test(b)) return 'superlative';
+  if(/ior(em|is|i|e|es|um|ibus|a)?$/.test(b) || /ius$/.test(b) || /^(melior|peior|maior|minor|plus|plur)/.test(b)) return 'comparative';
+  return null; }
+function isName(id){ const t = TOK[id], b = t.bare; return /^[A-Z]/.test(b) && ['S','O','N'].some(r=>t.exp.roles.includes(r)); }
+function first(a){ return a && a[0]; }
+function gramLabel(e){
+  const f = e.f, ten = TENSE_EN[first(f.tense)]||first(f.tense)||'', pass = first(f.voice)==='pass' ? ' passive' : '';
+  if(e.roles.includes('T')) return `${ten} ${first(f.voice)==='pass'?'passive':'active'} participle`;
+  if(first(f.mood)==='imp') return 'command (imperative)';
+  if(first(f.mood)==='inf') return `${ten}${pass} infinitive`;
+  if(first(f.mood)==='subj') return `${ten}${pass} subjunctive`;
+  return `${ten}${pass} tense, “${PERS_EN[first(f.person)+'.'+first(f.number)]||''}”`;
+}
+function wordScheme(si){
+  const out = [];
+  P.s2[si].forEach(id=>{
+    const t = TOK[id], e = t.exp, lx = lookUp(t.bare), mean = lx ? lx[1] : '', gl = t.gl;
+    if(e.aux || e.roles.includes('X')) return;
+    const lem = lx ? lx[0].split(/[ ,]/)[0] : '', isV = e.roles.includes('V')||e.roles.includes('T');
+    const vocab = (pts)=>out.push({id, k:id+':v', pts, txt: mean ? (isV && lem.toLowerCase()!==t.bare.toLowerCase() ? `${t.bare} (from ${lem} = ${mean})` : `${t.bare} = ${mean}`) : t.bare, kind:'vocab'});
+    const gram = (lab)=>out.push({id, k:id+':g', pts:1, txt:`${t.bare}: ${lab}`, kind:'gram'});
+    if(e.roles.includes('V') || e.roles.includes('T')){ if(!gl) vocab(1); gram(gramLabel(e)); return; }
+    if(isName(id)){ out.push({id, k:id+':n', pts:0, txt:`${t.bare}: name in the right form`, kind:'name'}); return; }
+    const deg = e.roles.includes('A') ? degreeOf(t.bare) : null;
+    if(deg){ if(!gl) vocab(1); gram(deg); return; }
+    if(gl) return;
+    vocab(1);
+  });
+  return out;
+}
+function s2Raw(){ let raw=0, tot=0, pen=0; P.s2.forEach((_,si)=>{ const t = (state.s2.wt||{})[si]||{}; wordScheme(si).forEach(it=>{ tot += it.pts; if(it.kind==='name'){ if(!t[it.k]) pen++; } else if(t[it.k]) raw += it.pts; }); }); return {raw:Math.max(0,raw-pen), tot, pen}; }
+function s2Score(){ const C = CONTENT[state.level].s2, r = s2Raw(); return r.tot ? Math.round(r.raw / r.tot * C.marks * 2) / 2 : 0; }
 
 /* ---------- Section 3: grammar ---------- */
 function viewS3(){
   const C = CONTENT[state.level].s3, s = state.s3;
-  let h = `<div class="card"><h2>${C.title}</h2><p class="muted">Study the passage (do not write a translation).${state.accel?'':' Parse every sentence first, then the questions unlock.'}</p>${diffBar('s3')}${passageHTML('s3', C, {hl: s.phase==='parse'&&!state.accel?P.s3[s.i]:null})}</div>`;
-  if((!state.accel && (!state.ends.s3 || state.ends.s3.status!=='done'))) return h + `<div class="card">${renderEnds('s3')}</div>`;
-  if(state.accel) s.phase = 'qs';
+  let h = `<div class="card">${timerBar('s3')}<h2>${C.title}</h2><p class="muted">Study the passage (do not write a translation).${noParse('s3')?'':' Parse every sentence first, then the questions unlock.'}</p>${diffBar('s3')}${passageHTML('s3', C, {hl: s.phase==='parse'&&!noParse('s3')?P.s3[s.i]:null})}</div>`;
+  if((!noParse('s3') && (!state.ends.s3 || state.ends.s3.status!=='done'))) return h + `<div class="card">${renderEnds('s3')}</div>`;
+  if(noParse('s3')) s.phase = 'qs';
   if(s.phase==='parse'){
     const tid = state.level+'-g'+s.i; task(tid, P.s3[s.i], 'LE');
     if(isDone(tid)){
@@ -1040,7 +1218,7 @@ function viewS3(){
   const gLab = ce1 ? {mc:'Exam Mode', free:'Challenge'} : {mc:'Trainer', free:'Exam Mode'};
   const gDesc = gm==='mc' ? 'Multiple-choice answers for the grammar questions.' : 'Type every answer yourself, as in the real '+(ce1?'Level 2+ papers':'exam')+'.';
   const gBar = `<div class="modebar" style="margin-bottom:10px"><b style="font-size:15px">Questions:</b>${['mc','free'].map(k=>`<button class="${gm===k?'on':''}" ${s.submitted?'disabled':`data-act="gmode" data-v="${k}"`}>${gLab[k]}</button>`).join('')}<span class="muted" style="font-size:14px">${gDesc}</span></div>`;
-  if(!state.accel) h += `<div class="card"><h3>Your parsing</h3>${P.s3.map(ids=>`<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`).join('')}</div>`;
+  if(!noParse('s3')) h += `<div class="card"><h3>Your parsing</h3>${P.s3.map(ids=>`<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`).join('')}</div>`;
   h += `<div class="card">${gBar}`;
   const st = s.st || {};
   const selfBox = (qi,i,label,m) => `<label><input type="checkbox" data-input="s3self" data-q="${qi}" data-i="${i}" ${(st[qi]||[])[i]?'checked':''}> ${label} <span class="muted">(${m||1})</span></label>`;
@@ -1102,7 +1280,7 @@ function s3Score(){
 /* ---------- Section 4: English into Latin ---------- */
 function viewS4(){
   const C = CONTENT[state.level].s4, s = state.s4;
-  let h = `<div class="card"><h2>${C.title}</h2><p class="muted">Translate the sentences into Latin.${C.sents.some(x=>x.help)?' Vocabulary help is given for the first two sentences only.':' No vocabulary help is given.'}${state.accel?'':' Follow the steps: cross out, parse, vocab, then translate.'}</p>${diffBar('s4')}</div>`;
+  let h = `<div class="card">${timerBar('s4')}<h2>${C.title}</h2><p class="muted">Translate the sentences into Latin.${C.sents.some(x=>x.help)?' Vocabulary help is given for the first two sentences only.':' No vocabulary help is given.'}${state.accel?'':' Follow the steps: cross out, parse, vocab, then translate.'}</p>${diffBar('s4')}</div>`;
   if(s.done) return h + `<div class="card"><h2>Section complete</h2><p class="big">${s4Score()} / ${CONTENT[state.level].s4.marks}</p><div class="row"><button data-act="home">Back to menu</button></div></div>`;
   const sent = C.sents[s.i], ids = P.s4[s.i], tid = state.level+'-e'+s.i;
   const total = sent.slots.reduce((a,x)=>a+x.m,0);
@@ -1175,6 +1353,68 @@ function vocabCheck(i){
 function s4Score(){ return Object.values(state.s4.score).reduce((a,r)=>a+r.total,0); }
 
 /* ---------- Results ---------- */
+function timesHTML(){
+  const T = state.times || {}; const keys = ['paper','s1','s2','s3','s4'].filter(k=>T[k]);
+  if(!keys.length) return '';
+  return `<h3>Timings</h3><table class="t">${keys.map(k=>{ const x=T[k]; const over = x.limit && x.ms>x.limit; return `<tr><td>${SEC_NAME[k]}</td><td>${fmt(x.ms)}${x.limit?` of ${fmt(x.limit)} (exam conditions)`:' (time me)'}</td><td class="muted">${over?'over time':x.limit?'in time ✓':''}</td></tr>`; }).join('')}</table>`;
+}
+const TIPS = {
+  type:['Spotting what kind of word it is','Before choosing a label, ask: does it have a verb ending, a noun ending, or no ending at all?'],
+  case:['Cases','Go back over your noun tables, and say what each case does (subject, object, “of”, “to/for”, “by/with/from”).'],
+  number:['Singular and plural','Check endings carefully: many plural endings look like singular ones in another declension.'],
+  gender:['Gender','Learn each noun with its gender, and remember that adjectives must match their noun’s gender.'],
+  person:['Person','Look at the last letters of the verb: -o/-m (I), -s (you), -t (he/she/it), -mus, -tis, -nt.'],
+  tense:['Tenses','Look for the tense signs: -ba- (imperfect), -bi-/-e- (future), perfect stems, -era- (pluperfect).'],
+  mood:['Mood','Commands end in -a/-e/-i or -te; infinitives end in -re; subjunctives have their own endings.'],
+  voice:['Active and passive','Passive endings: -r, -ris, -tur, -mur, -mini, -ntur, or a participle with part of sum.'],
+  hid:['Hidden subjects','If there is no subject noun with the verb, the subject is hidden in the verb’s ending.'],
+  agree:['Matching adjectives to nouns','An adjective agrees with its noun in case, number and gender, but not always in its ending.'],
+  takes:['Prepositions','Learn which prepositions take the accusative and which take the ablative.']
+};
+function nextSteps(ts){
+  if(state.accel || !ts.length) return '';
+  const c = {}; ts.forEach(t=>Object.entries((t.first&&t.first.by)||{}).forEach(([k,v])=>{ k = k.replace(/^m_/,''); c[k]=(c[k]||0)+v; }));
+  const worst = Object.entries(c).filter(([k])=>TIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const strong = ['case','number','tense','person','gender'].filter(k=>!c[k]);
+  let h = `<h3>Your next steps</h3><div class="marknote" style="font-weight:400">`;
+  if(!worst.length) h += `<b>Optime! Your first-time parsing was spot on.</b> Keep it up, and try Normal mode for a bigger challenge.`;
+  else {
+    h += `<b>Bene factum!</b> Here’s where a little practice will make the biggest difference:<ol class="nextsteps">${worst.map(([k,v])=>`<li><b>${TIPS[k][0]}</b> (${v} slip${v===1?'':'s'} at first check). ${TIPS[k][1]}</li>`).join('')}</ol>`;
+    if(strong.length) h += `<div>💪 You’re already strong at: <b>${strong.map(k=>TIPS[k][0].toLowerCase()).join(', ')}</b>.</div>`;
+  }
+  return h + `</div>`;
+}
+function expAns(id, mode){
+  const e = TOK[id].exp, a = {role:e.roles[0], f:{}, agree:e.agreeId||null};
+  Object.keys(e.f).forEach(k=>{ a.f[k] = e.f[k][0]; });
+  if(a.role==='S' && mode==='LE') delete a.f.hid;
+  if(a.f.mood==='inf'){ delete a.f.person; delete a.f.number; }
+  return a;
+}
+function keyStrip(ids, mode){
+  const saved = {}; ids.forEach(id=>{ saved[id] = state.tok[id]; state.tok[id] = expAns(id, mode); });
+  const sel = state.sel; state.sel = null;
+  const h = `<div class="strip">${ids.map(id=>chipHTML(id, mode, {})).join('')}</div>`;
+  ids.forEach(id=>{ if(saved[id]===undefined) delete state.tok[id]; else state.tok[id] = saved[id]; });
+  state.sel = sel; return h;
+}
+function viewKey(){
+  const C = CONTENT[state.level];
+  let h = `<div class="card"><h2>📘 Answer key: ${LEVELS[state.level].name}</h2><p class="muted">Teacher view. Full parsing and model answers for every section.</p><div class="row noprint"><button data-act="home">Back to menu</button><span class="spacer"></span><button data-act="print">Print</button></div></div>`;
+  h += `<div class="card"><h2>${C.s1.title}</h2>${passageHTML('s1', C.s1)}${P.s1.map(ids=>keyStrip(ids,'LE')).join('')}<div class="keyblock">${C.s1.qs.map((q,i)=>`<p><b>${String.fromCharCode(97+i)}) ${esc(q.q)}</b> [${q.pts.length}]<br>${q.pts.map((pt,k)=>`• ${esc(pt)}${q.keys&&q.keys[k]?` <i class="latin" style="font-size:16px">(${esc(q.keys[k])})</i>`:''}`).join('<br>')}</p>`).join('')}</div></div>`;
+  h += `<div class="card"><h2>${C.s2.title}</h2>${passageHTML('s2', C.s2)}${P.s2.map(ids=>keyStrip(ids,'LE')).join('')}
+    <div class="keyblock"><h3>Model translation (pupils see this when marking)</h3><textarea id="medit" style="min-height:140px">${esc(getModel(state.level))}</textarea>
+    <div class="row noprint" style="margin-top:6px"><button data-act="msave">Save on this device</button><button data-act="mreset">Reset to original</button><span class="spacer"></span><button data-act="mdownload">Download models.json</button></div>
+    <p class="muted" style="font-size:14px">“Save on this device” changes what pupils see on this computer only. To change it for everyone, download models.json and upload it to the parse-first folder of your GitHub site (or send it to Claude).</p>${lockMsg?`<p class="muted">${esc(lockMsg)}</p>`:''}
+    <h3>Mark scheme (raw ${P.s2.reduce((a,_,si)=>a+wordScheme(si).reduce((b,it)=>b+it.pts,0),0)}, scaled to ${C.s2.marks})</h3>${C.s2.model.map((ch,si)=>`<p><b>${si+1}.</b> ${esc(ch.map(c=>c[0]).join(' '))}<br><span class="muted">${wordScheme(si).map(it=>esc(it.txt)+(it.kind==='name'?' (0, −1 if wrong form)':'')).join(' · ')}</span></p>`).join('')}</div></div>`;
+  h += `<div class="card"><h2>${C.s3.title}</h2>${passageHTML('s3', C.s3)}${P.s3.map(ids=>keyStrip(ids,'LE')).join('')}<div class="keyblock">${C.s3.qs.map((q,i)=>{
+    const L = String.fromCharCode(97+i);
+    if(q.type==='deriv') return `<p><b>${L}) ${esc(q.word)}</b>: meaning <i>${esc(q.meaning[0])}…</i>; derivatives: ${q.derivs.slice(0,5).join(', ')}${q.eng?`<br>Exam Mode: connection with <b>${esc(q.eng)}</b>: ${esc(q.word)} means “${esc(q.mean)}”, and ${esc(q.link)}.`:''}</p>`;
+    return `<p><b>${L}) ${resolveLines(q.q,'s3')}</b><br>Multiple choice: <b>${resolveLines(q.opts[q.a],'s3')}</b>${q.free?`<br>Typed: ${q.free.acc?'<b>'+esc(q.free.acc.join(' / '))+'</b>':q.free.model}`:''}</p>`;
+  }).join('')}</div></div>`;
+  h += `<div class="card"><h2>${C.s4.title}</h2>${C.s4.sents.map((sn,i)=>`<p><b>${String.fromCharCode(97+i)})</b> ${esc(P.s4[i].map(x=>TOK[x].text).join(' '))} → <b class="latin">${esc(sn.model)}</b></p>${keyStrip(P.s4[i],'EL')}<p class="muted" style="font-size:15px">Vocab: ${P.s4[i].filter(x=>TOK[x].exp.vocab).map(x=>`${esc(TOK[x].bare)} = <i>${esc(TOK[x].exp.vocab[0])}</i>`).join(', ')}</p>`).join('')}</div>`;
+  return h;
+}
 function viewResults(){
   if(!state.level) return `<div class="card"><p>Choose a level first.</p></div>`;
   const C = CONTENT[state.level];
@@ -1197,6 +1437,8 @@ function viewResults(){
       <tr><td>Sentences finished with perfect parsing</td><td>${p.fixed} of ${ts.length}</td></tr>
       <tr><td>Times help was used</td><td>${p.h}</td></tr>
       <tr><td>Words revealed with “Show me the answer”</td><td>${p.r}</td></tr></table>`}
+    ${timesHTML()}
+    ${nextSteps(ts)}
     <div class="row noprint" style="margin-top:12px"><button data-act="home">Back to menu</button><span class="spacer"></span><button class="primary" data-act="print">Print / save as PDF</button></div></div>`;
 }
 
@@ -1241,7 +1483,7 @@ document.addEventListener('click', ev=>{
     case 'check': {
       const r = checkTask(d.tid); T.res = r;
       if(r.unmarked>0){ break; }
-      if(!T.first) T.first = {words:r.words, missing:r.missing, errors:r.errors};
+      if(!T.first) T.first = {words:r.words, missing:r.missing, errors:r.errors, by:fieldCounts(r)};
       T.final = {missing:r.missing, errors:r.errors};
       T.status = 'checked'; state.sel=null; break;
     }
@@ -1257,13 +1499,24 @@ document.addEventListener('click', ev=>{
     case 'endshelp': state.ends[d.k].help=true; break;
     case 'endsgo': { const e=state.ends[d.k]; e.marks = P[d.k].map(s=>s[s.length-1]); e.status='done'; break; }
     case 's1mark': state.s1.step='mark'; break;
-    case 's1next': { const s=state.s1, C=CONTENT[state.level].s1; if(s.q<C.qs.length-1){ s.q++; s.step='parse'; } else s.done=true; window.scrollTo(0,0); break; }
-    case 's2next': { const s=state.s2; if(s.i<P.s2.length-1) s.i++; else s.review=true; window.scrollTo(0,0); break; }
+    case 's1next': { const s=state.s1, C=CONTENT[state.level].s1; if(s.q<C.qs.length-1){ s.q++; s.step='parse'; } else { s.done=true; autoStop('s1'); } window.scrollTo(0,0); break; }
+    case 's2next': { const s=state.s2; if(s.i<P.s2.length-1) s.i++; else { s.review=true; s.reviewStep='edit'; } window.scrollTo(0,0); break; }
+    case 's2tomark': state.s2.reviewStep='mark'; window.scrollTo(0,0); break;
+    case 's2toedit': state.s2.reviewStep='edit'; window.scrollTo(0,0); break;
     case 's2prev': state.s2.i--; break;
     case 's2back': state.s2.review=false; break;
-    case 's2done': state.s2.done=true; state.view='home'; break;
+    case 's2done': state.s2.done=true; autoStop('s2'); state.view='home'; break;
+    case 'tstart': startTimer(d.scope, d.kind); tick(); break;
+    case 'tstop': stopTimer(true); tick(); break;
+    case 'express': { state.express = state.express || {}; state.express[d.k] = !state.express[d.k]; const t = state.timer; if(t && t.scope===d.k && t.kind==='exam') t.limit = secLimit(d.k)*60000; tick(); break; }
+    case 'skipparse': { const r = checkTask(d.tid); if(!T.first) T.first = {words:r.words, missing:r.missing+r.unmarked, errors:r.errors, by:fieldCounts(r)}; T.final = {missing:r.missing+r.unmarked, errors:r.errors}; T.skipped = true; T.status='done'; state.sel=null; break; }
+    case 'lookup': { T.look = T.look || []; if(!T.look.includes(d.id)) T.look.push(d.id); break; }
+    case 'key': if(teacherOK){ state.view='key'; window.scrollTo(0,0); } break;
+    case 'msave': { const v = document.getElementById('medit').value; try{ localStorage.setItem('parseFirst-model-'+state.level, v); }catch(e){} lockMsg='Model translation saved on this device.'; break; }
+    case 'mreset': { try{ localStorage.removeItem('parseFirst-model-'+state.level); }catch(e){} lockMsg='Model translation reset.'; break; }
+    case 'mdownload': { const out = {}; Object.keys(CONTENT).forEach(lv=>{ out[lv] = getModel(lv); }); const v = document.getElementById('medit'); if(v) out[state.level] = v.value; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'})); a.download='models.json'; a.click(); return; }
     case 's3mc': state.s3.ans[d.q] = Object.assign(state.s3.ans[d.q]||{}, {v:+d.v}); break;
-    case 's3submit': state.s3.submitted=true; break;
+    case 's3submit': state.s3.submitted=true; autoStop('s3'); break;
     case 'gmode': if(!state.s3.submitted) state.s3.gmode = d.v; break;
     case 's3again': state.s3.submitted=false; state.s3.ans={}; state.s3.st={}; break;
     case 'vcheck': { const s=state.s4; const r=vocabCheck(s.i); s.vstat[s.i]={status:'checked', res:r.res, bad:r.bad}; break; }
@@ -1271,7 +1524,7 @@ document.addEventListener('click', ev=>{
     case 'vreveal': { const s=state.s4; vocabUnits(s.i).forEach(g=>{ const id=g[0], v=unitVocab(g); if(v && !(state.tok[id]&&state.tok[id].role==='X')) s.vocab[id]=v[0]; }); const r=vocabCheck(s.i); s.vstat[s.i]={status:'fix',res:r.res,bad:r.bad,revealed:true}; break; }
     case 'vgo': state.s4.step='latin'; break;
     case 'lmark': { const s=state.s4; s.score[s.i]=markLatin(CONTENT[state.level].s4.sents[s.i], s.latin[s.i]||''); s.step='marked'; break; }
-    case 's4next': { const s=state.s4; if(s.i<P.s4.length-1){ s.i++; s.step='parse'; } else s.done=true; window.scrollTo(0,0); break; }
+    case 's4next': { const s=state.s4; if(s.i<P.s4.length-1){ s.i++; s.step='parse'; } else { s.done=true; autoStop('s4'); } window.scrollTo(0,0); break; }
     default: return;
   }
   render();
@@ -1284,6 +1537,7 @@ document.addEventListener('input', ev=>{
     case 's1tick': { const t = state.s1.ticks[state.s1.q] || (state.s1.ticks[state.s1.q]=[]); t[+d.i] = el.checked; break; }
     case 's2tr': state.s2.tr[d.i] = el.value; break;
     case 's2tick': { const t = state.s2.ticks[d.s] || (state.s2.ticks[d.s]=[]); t[+d.i] = el.checked; render(); return; }
+    case 's2wt': { state.s2.wt = state.s2.wt||{}; const t = state.s2.wt[d.s] || (state.s2.wt[d.s]={}); t[d.k] = el.checked; const y = window.scrollY; render(); window.scrollTo(0,y); return; }
     case 's3txt': state.s3.ans[d.q] = Object.assign(state.s3.ans[d.q]||{}, {[d.k]:el.value}); break;
     case 's3self': { const st = state.s3.st || (state.s3.st={}); const t = st[d.q] || (st[d.q]=[]); t[+d.i] = el.checked; render(); return; }
     case 'vocab': state.s4.vocab[d.id] = el.value; break;
@@ -1291,6 +1545,11 @@ document.addEventListener('input', ev=>{
   }
   save();
 });
+function autoStop(sec){
+  const t = state.timer; if(!t) return;
+  if(t.scope===sec) stopTimer(true);
+  else if(t.scope==='paper' && state.s1.done && state.s2.done && state.s3.submitted && state.s4.done) stopTimer(true);
+}
 function findTask(id){ return Object.keys(state.tasks).find(k=>{ const t=state.tasks[k]; return t.ids.includes(id) && (t.status==='parse'||t.status==='fix'); }); }
 function endsKeyFor(id){ return ['s1','s2','s3'].find(k=>P[k] && P[k].flat().includes(id)); }
 function confirmReset(){ return window.confirm('Start this level again? All your answers will be cleared.'); }
