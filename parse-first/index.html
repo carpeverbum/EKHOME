@@ -76,7 +76,11 @@ textarea{min-height:80px;resize:vertical}
 .r-T .w{background:#fff3b8;border-color:#d4b52c}
 .r-R .w{background:#f6c9db;border-color:#c97a9a}
 .r-T.t-S .w{background:var(--subj)} .r-T.t-O .w{background:var(--obj)} .r-T.t-N .w{background:var(--noun)}
-sup.ln{font-family:var(--f-body);font-size:12px;color:var(--brass);margin-right:2px}
+.pl{display:flex;white-space:nowrap}
+.lnum{flex:none;width:34px;font-family:var(--f-body);font-size:14px;color:var(--muted);padding-top:6px}
+@media (max-width:520px){.passage .text{font-size:17px}.lnum{width:24px}}
+.markpill{display:inline-block;background:var(--brass);color:#fff;font-family:var(--f-body);font-weight:700;font-size:18px;padding:3px 14px;border-radius:16px;margin-left:10px;vertical-align:middle;letter-spacing:0}
+.marknote{background:#fbf3dc;border:2px solid var(--brass);border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
 .modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
 .modebar button{min-height:32px;padding:4px 12px;font-size:15px}
 .r-A.t-S .w{background:var(--subj)} .r-A.t-O .w{background:var(--obj)} .r-A.t-N .w{background:var(--noun)}
@@ -209,12 +213,12 @@ const CONTENT = {
     qs:[
       {type:'deriv', word:'muro', line:2, meaning:['wall'], derivs:['mural','murals','intramural','extramural','immure','immured'], m:2},
       {type:'deriv', word:'ridebat', line:4, meaning:['laugh','smil'], derivs:['ridicule','ridiculous','deride','derision','derisive','derisory','risible'], m:2},
-      {type:'mc', q:'<i>et</i> (line 2). What sort of word is this?', opts:['preposition','conjunction','adverb','noun'], a:1},
-      {type:'mc', q:'<i>muro</i> (line 2). What is the case of this noun?', opts:['nominative','accusative','ablative','genitive'], a:2},
-      {type:'mc', q:'<i>muro</i> (line 2). Why is it in this case?', opts:['It is the subject','It comes after <i>in</i> meaning “on”','It is the object','It shows possession'], a:1},
-      {type:'mc', q:'<i>iaciebant</i> (line 2). What is the tense of this verb?', opts:['present','imperfect','perfect'], a:1},
-      {type:'mc', q:'<i>festinaverunt</i> (line 3). What is the subject of this verb?', opts:['nautae','undas','ad','Marcus'], a:0},
-      {type:'mc', q:'<i>stabant</i> (line 2) means <i>they were standing</i>. How would you say <i>they are standing</i>?', opts:['stant','stunt','stabat','stat'], a:0}
+      {type:'mc', q:'<i>et</i> (line @et). What sort of word is this?', opts:['preposition','conjunction','adverb','noun'], a:1},
+      {type:'mc', q:'<i>muro</i> (line @muro). What is the case of this noun?', opts:['nominative','accusative','ablative','genitive'], a:2},
+      {type:'mc', q:'<i>muro</i> (line @muro). Why is it in this case?', opts:['It is the subject','It comes after <i>in</i> meaning “on”','It is the object','It shows possession'], a:1},
+      {type:'mc', q:'<i>iaciebant</i> (line @iaciebant). What is the tense of this verb?', opts:['present','imperfect','perfect'], a:1},
+      {type:'mc', q:'<i>festinaverunt</i> (line @festinaverunt). What is the subject of this verb?', opts:['nautae','undas','ad','Marcus'], a:0},
+      {type:'mc', q:'<i>stabant</i> (line @stabant) means <i>they were standing</i>. How would you say <i>they are standing</i>?', opts:['stant','stunt','stabat','stat'], a:0}
     ]
   },
   s4:{ title:'Section 4: English into Latin', marks:20,
@@ -286,12 +290,12 @@ const CONTENT = {
     qs:[
       {type:'deriv', word:'senem', line:1, meaning:['old'], derivs:['senile','senior','seniors','seniority','senility','senate','senator','senators'], m:2},
       {type:'deriv', word:'venisti', line:3, meaning:['came','come'], derivs:['advent','adventure','convene','convention','event','prevent','venue','intervene','intervention','circumvent','invent','invention','souvenir'], m:2},
-      {type:'mc', q:'<i>prope</i> (line 2). What sort of word is this?', opts:['preposition','conjunction','adverb','noun'], a:0},
-      {type:'mc', q:'<i>flumen</i> (line 2). What is the case of this noun?', opts:['nominative','accusative','ablative','genitive'], a:1},
-      {type:'mc', q:'<i>flumen</i> (line 2). Why is it in this case?', opts:['It is the subject','It comes after <i>prope</i>','It shows possession','Someone is speaking to it'], a:1},
-      {type:'mc', q:'<i>venisti</i> (line 3). What is the person of this verb?', opts:['1st','2nd','3rd'], a:1},
-      {type:'mc', q:'<i>venisti</i> (line 3). What is the tense of this verb?', opts:['present','imperfect','perfect','future','pluperfect'], a:2},
-      {type:'mc', q:'<i>meam</i> (line 3) is accusative feminine singular. What would the accusative feminine plural be?', opts:['meas','meae','meos','mearum'], a:0}
+      {type:'mc', q:'<i>prope</i> (line @prope). What sort of word is this?', opts:['preposition','conjunction','adverb','noun'], a:0},
+      {type:'mc', q:'<i>flumen</i> (line @flumen). What is the case of this noun?', opts:['nominative','accusative','ablative','genitive'], a:1},
+      {type:'mc', q:'<i>flumen</i> (line @flumen). Why is it in this case?', opts:['It is the subject','It comes after <i>prope</i>','It shows possession','Someone is speaking to it'], a:1},
+      {type:'mc', q:'<i>venisti</i> (line @venisti). What is the person of this verb?', opts:['1st','2nd','3rd'], a:1},
+      {type:'mc', q:'<i>venisti</i> (line @venisti). What is the tense of this verb?', opts:['present','imperfect','perfect','future','pluperfect'], a:2},
+      {type:'mc', q:'<i>meam</i> (line @meam) is accusative feminine singular. What would the accusative feminine plural be?', opts:['meas','meae','meos','mearum'], a:0}
     ]
   },
   s4:{ title:'Section 4: English into Latin', marks:20,
@@ -362,12 +366,12 @@ const CONTENT = {
     qs:[
       {type:'deriv', word:'dona', line:1, meaning:['gift','present'], derivs:['donate','donation','donor','donated','donating','donations','donors'], m:2},
       {type:'deriv', word:'laudare', line:3, meaning:['praise'], derivs:['laud','laudable','laudatory','laudably','lauded'], m:2},
-      {type:'mc', q:'Which word in the passage is a <b>relative pronoun</b>?', opts:['qui (line 1)','me (line 3)','quam (line 3)','suam (line 4)'], a:0},
-      {type:'mc', q:'<i>servaverat</i> (line 1). What is the tense of this verb?', opts:['perfect','imperfect','pluperfect','future'], a:2},
-      {type:'mc', q:'<i>Manlio</i> (line 1). What is the case of this noun?', opts:['nominative','genitive','dative','ablative'], a:2},
-      {type:'mc', q:'<i>Manlio</i> (line 1). Why is it in this case?', opts:['It follows a preposition','It is the indirect object: the gifts were given to him','It shows possession','It is the subject'], a:1},
-      {type:'mc', q:'<i>laetissimus</i> (line 2). Give the positive form (nominative masculine singular).', opts:['laetus','laetior','laetissimus','laete'], a:0},
-      {type:'mc', q:'<i>rediit</i> (line 4). Give the 1st person singular present indicative active.', opts:['redeo','redio','reddo','rediit'], a:0}
+      {type:'mc', q:'Which word in the passage is a <b>relative pronoun</b>?', opts:['qui (line @qui)','me (line @me)','quam (line @quam)','suam (line @suam)'], a:0},
+      {type:'mc', q:'<i>servaverat</i> (line @servaverat). What is the tense of this verb?', opts:['perfect','imperfect','pluperfect','future'], a:2},
+      {type:'mc', q:'<i>Manlio</i> (line @Manlio). What is the case of this noun?', opts:['nominative','genitive','dative','ablative'], a:2},
+      {type:'mc', q:'<i>Manlio</i> (line @Manlio). Why is it in this case?', opts:['It follows a preposition','It is the indirect object: the gifts were given to him','It shows possession','It is the subject'], a:1},
+      {type:'mc', q:'<i>laetissimus</i> (line @laetissimus). Give the positive form (nominative masculine singular).', opts:['laetus','laetior','laetissimus','laete'], a:0},
+      {type:'mc', q:'<i>rediit</i> (line @rediit). Give the 1st person singular present indicative active.', opts:['redeo','redio','reddo','rediit'], a:0}
     ]
   },
   s4:{ title:'Section 4: English into Latin', marks:20,
@@ -438,14 +442,14 @@ const CONTENT = {
     qs:[
       {type:'deriv', word:'narravit', line:2, meaning:['told','tell','narrat','relat'], derivs:['narrate','narrative','narration','narrator','narrated','narratives'], m:2},
       {type:'deriv', word:'liberavit', line:3, meaning:['freed','free','liberat','released'], derivs:['liberate','liberation','liberty','liberal','liberator','liberated','liberties'], m:2},
-      {type:'mc', q:'Which word in the passage is a <b>pluperfect subjunctive</b>?', opts:['vidisset (line 1)','acciderant (line 2)','viderent (line 4)','vocavit (line 1)'], a:0},
-      {type:'mc', q:'Which word in the passage is a <b>perfect passive participle</b>?', opts:['verbis (line 3)','auditis (line 3)','omnia (line 2)','liberavit (line 3)'], a:1},
-      {type:'mc', q:'<i>verbis eius auditis</i> (line 3). What is this construction called?', opts:['ablative absolute','indirect statement','purpose clause','indirect command'], a:0},
-      {type:'mc', q:'<i>vidisset</i> (line 1). Why is this verb subjunctive?', opts:['It follows <i>cum</i> meaning “when/since”','It is in a purpose clause','It is an indirect command','It follows <i>quae</i>'], a:0},
-      {type:'mc', q:'<i>viderent</i> (line 4). Why is this verb subjunctive?', opts:['It follows <i>cum</i>','It is in a purpose clause after <i>ut</i>','It is in indirect statement','It is an indirect command'], a:1},
-      {type:'mc', q:'<i>quae</i> (line 1). What sort of word is this?', opts:['a connecting relative','an interrogative','a conjunction','a preposition'], a:0},
-      {type:'mc', q:'<i>urbis</i> (line 4). What is the case of this noun?', opts:['nominative','genitive','dative','ablative'], a:1},
-      {type:'mc', q:'<i>acciderant</i> (line 2). What is the tense of this verb?', opts:['perfect','imperfect','pluperfect','future'], a:2}
+      {type:'mc', q:'Which word in the passage is a <b>pluperfect subjunctive</b>?', opts:['vidisset (line @vidisset)','acciderant (line @acciderant)','viderent (line @viderent)','vocavit (line @vocavit)'], a:0},
+      {type:'mc', q:'Which word in the passage is a <b>perfect passive participle</b>?', opts:['verbis (line @verbis)','auditis (line @auditis)','omnia (line @omnia)','liberavit (line @liberavit)'], a:1},
+      {type:'mc', q:'<i>verbis eius auditis</i> (line @verbis-auditis). What is this construction called?', opts:['ablative absolute','indirect statement','purpose clause','indirect command'], a:0},
+      {type:'mc', q:'<i>vidisset</i> (line @vidisset). Why is this verb subjunctive?', opts:['It follows <i>cum</i> meaning “when/since”','It is in a purpose clause','It is an indirect command','It follows <i>quae</i>'], a:0},
+      {type:'mc', q:'<i>viderent</i> (line @viderent). Why is this verb subjunctive?', opts:['It follows <i>cum</i>','It is in a purpose clause after <i>ut</i>','It is in indirect statement','It is an indirect command'], a:1},
+      {type:'mc', q:'<i>quae</i> (line @quae). What sort of word is this?', opts:['a connecting relative','an interrogative','a conjunction','a preposition'], a:0},
+      {type:'mc', q:'<i>urbis</i> (line @urbis). What is the case of this noun?', opts:['nominative','genitive','dative','ablative'], a:1},
+      {type:'mc', q:'<i>acciderant</i> (line @acciderant). What is the tense of this verb?', opts:['perfect','imperfect','pluperfect','future'], a:2}
     ]
   },
   s4:{ title:'Section 4: English into Latin', marks:18,
@@ -553,9 +557,31 @@ function buildSentence(prefix, str){
   return ids;
 }
 const P = {}; // built passages for current level
+const LINE = {}; const LINES = {};
+const LINE_CHARS = 40;
+function layoutLines(key){
+  const lines = [[]]; let len = 0;
+  P[key].flat().forEach(id=>{
+    const w = TOK[id].text.length + 1;
+    if(len + w > LINE_CHARS && lines[lines.length-1].length){ lines.push([]); len = 0; }
+    lines[lines.length-1].push(id); len += w; LINE[id] = lines.length;
+  });
+  LINES[key] = lines;
+}
+function lineRef(ids){
+  const a = LINE[ids[0]], b = LINE[ids[ids.length-1]];
+  return a===b ? `line ${a}` : `lines ${a}–${b}`;
+}
+function findWord(key, w){ return P[key].flat().find(id=>TOK[id].bare.toLowerCase()===w.toLowerCase()); }
+function resolveLines(txt, key){
+  return txt.replace(/\(line @([A-Za-z]+)(?:-([A-Za-z]+))?\)/g, (m,a,b)=>{
+    const ia = findWord(key,a), ib = b ? findWord(key,b) : ia;
+    return ia ? '(' + lineRef([ia, ib||ia]) + ')' : '';
+  });
+}
 function buildLevel(lv){
   const C = CONTENT[lv]; if(!C) return;
-  ['s1','s2','s3'].forEach(k=>{ P[k] = C[k].sents.map((s,i)=>buildSentence(lv+k+'s'+i, s)); });
+  ['s1','s2','s3'].forEach(k=>{ P[k] = C[k].sents.map((s,i)=>buildSentence(lv+k+'s'+i, s)); layoutLines(k); });
   P.s4 = C.s4.sents.map((s,i)=>buildSentence(lv+'s4s'+i, s.en));
 }
 
@@ -822,14 +848,18 @@ function renderEnds(key){
   return h;
 }
 function passageHTML(key, C, opts={}){
-  const sents = P[key]; const ended = state.ends[key] && state.ends[key].status==='done';
-  const lines = sents.map((s,si)=>{
-    const words = s.map(id=>{
+  const sents = P[key]; const ended = (state.ends[key] && state.ends[key].status==='done') || state.accel;
+  const showBars = state.ends[key] && state.ends[key].status==='done';
+  const lastOf = new Set(sents.map(s=>s[s.length-1]));
+  const lines = LINES[key].map((ln,li)=>{
+    const n = li+1;
+    const words = ln.map(id=>{
       const hl = opts.hl && opts.hl.includes(id);
-      return hl ? `<mark style="background:#fbe9a8">${esc(TOK[id].text)}</mark>` : esc(TOK[id].text);
+      const w = hl ? `<mark style="background:#fbe9a8">${esc(TOK[id].text)}</mark>` : esc(TOK[id].text);
+      return w + (showBars && lastOf.has(id) ? '<span class="sentbar">|</span>' : '');
     }).join(' ');
-    return `<sup class="ln">${si+1}</sup>` + words + (ended ? '<span class="sentbar">|</span>' : '');
-  }).join(' ');
+    return `<div class="pl"><span class="lnum">${n===1||n%5===0?n:''}</span><span>${words}</span></div>`;
+  }).join('');
   const gl = C.gloss && C.gloss.length ? C.gloss.map(g=>`<div><b>${esc(g[0])}</b> = ${esc(g[1])}</div>`).join('') : '<div>No glossed words.</div>';
   return `<div class="intro">${esc(C.intro)}</div><div class="passage"><div class="text">${lines}</div><div class="gloss">${gl}</div></div>`;
 }
@@ -889,18 +919,19 @@ function viewS1(){
   if((!state.accel && (!state.ends.s1 || state.ends.s1.status!=='done'))) return h + `<div class="card">${renderEnds('s1')}</div>`;
   if(s.done) return h + `<div class="card"><h2>Section complete</h2><p class="big">${s1Score()} / ${C.marks}</p><div class="row"><button data-act="home">Back to menu</button></div></div>`;
   const q = C.qs[s.q], ids = qIds(C, s.q), tid = state.level+'-c'+s.q;
-  h += `<div class="card qcard"><h3>Question ${String.fromCharCode(97+s.q)}) <span class="muted">[${q.pts.length}]</span></h3><p class="quote">… ${esc(ids.map(i=>TOK[i].text).join(' '))} … (line ${q.s+1})</p><p><b>${q.q}</b></p>`;
+  const mk = q.pts.length, mkTxt = mk + ' mark' + (mk===1?'':'s');
+  h += `<div class="card qcard"><h3>Question ${String.fromCharCode(97+s.q)}) <span class="markpill">${mkTxt}</span></h3><p class="quote">… ${esc(ids.map(i=>TOK[i].text).join(' '))} … (${lineRef(ids)})</p><p><b>${q.q}</b> <b style="color:var(--brass-dark)">[${mk}]</b></p>`;
   if(s.step==='parse'){
     if(state.accel || (coveredByDone(ids) && !state.tasks[tid])){ s.step='answer'; }
     else { task(tid, ids, 'LE'); if(isDone(tid)) s.step='answer'; else return h + `<h3>Parse it first</h3>` + renderTask(tid) + `</div>`; }
   }
   if(!state.accel) h += `<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`;
   if(s.step==='answer'){
-    h += `<h3>Your answer</h3><textarea data-input="s1ans" data-q="${s.q}" placeholder="Complete sentences are not needed.">${esc(s.ans[s.q]||'')}</textarea>
+ h += `<div class="marknote">This question is worth ${mkTxt}. ${mk===1?'Make one clear point.':'Make '+mk+' separate points.'}</div><h3>Your answer</h3><textarea data-input="s1ans" data-q="${s.q}" placeholder="Complete sentences are not needed.">${esc(s.ans[s.q]||'')}</textarea>
       <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="s1mark">Show the mark scheme →</button></div>`;
   } else {
     const ticks = s.ticks[s.q] || [];
-    h += `<p><b>Your answer:</b> ${esc(s.ans[s.q]||'(blank)')}</p><h3>Mark it yourself: tick each point you made</h3><div class="points">${q.pts.map((p,i)=>`<label><input type="checkbox" data-input="s1tick" data-i="${i}" ${ticks[i]?'checked':''}> ${esc(p)} <span class="muted">(1)</span></label>`).join('')}</div>
+    h += `<p><b>Your answer:</b> ${esc(s.ans[s.q]||'(blank)')}</p><h3>Mark it yourself: tick each point you made (out of ${mk})</h3><div class="points">${q.pts.map((p,i)=>`<label><input type="checkbox" data-input="s1tick" data-i="${i}" ${ticks[i]?'checked':''}> ${esc(p)} <span class="muted">(1)</span></label>`).join('')}</div>
       <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="s1next">${s.q<C.qs.length-1?'Next question →':'Finish section'}</button></div>`;
   }
   return h + `</div>`;
@@ -957,12 +988,12 @@ function viewS3(){
     const letter = String.fromCharCode(97+qi);
     if(q.type==='deriv'){
       const r = s.submitted ? derivMark(q,a) : null;
-      h += `<div class="qcard" style="margin-bottom:16px"><h3>${letter}) <i>${q.word}</i> (line ${q.line}) <span class="muted">[${q.m}]</span></h3><p>Give the meaning of the Latin word and an English word that comes from it.</p>
+      h += `<div class="qcard" style="margin-bottom:16px"><h3>${letter}) <i>${q.word}</i> (${lineRef([findWord('s3',q.word)])}) <span class="muted">[${q.m}]</span></h3><p>Give the meaning of the Latin word and an English word that comes from it.</p>
         <div class="row"><div style="flex:1;min-width:200px"><label>Meaning</label><input type="text" data-input="s3txt" data-q="${qi}" data-k="m" value="${esc(a.m||'')}" ${s.submitted?'disabled':''}></div>
         <div style="flex:1;min-width:200px"><label>English derivative</label><input type="text" data-input="s3txt" data-q="${qi}" data-k="d" value="${esc(a.d||'')}" ${s.submitted?'disabled':''}></div></div>
         ${r?`<p>${r.m?'✅ meaning':'❌ meaning: <i>'+esc(q.meaning[0])+'</i>'} · ${r.d?'✅ derivative':r.dUnknown?'❓ “'+esc(a.d)+'” isn’t on my list. Check it with your teacher.':'❌ derivative'} <span class="muted">(e.g. ${q.derivs.slice(0,3).join(', ')})</span></p>`:''}</div>`;
     } else {
-      h += `<div class="qcard mc" style="margin-bottom:16px"><h3>${letter}) ${q.q} <span class="muted">[1]</span></h3>${q.opts.map((o,oi)=>{
+      h += `<div class="qcard mc" style="margin-bottom:16px"><h3>${letter}) ${resolveLines(q.q,'s3')} <span class="muted">[1]</span></h3>${q.opts.map(o=>resolveLines(o,'s3')).map((o,oi)=>{
         let c = a.v===oi ? 'on' : '';
         if(s.submitted){ c = oi===q.a ? 'right' : (a.v===oi ? 'wrongpick' : ''); }
         return `<button class="${c}" ${s.submitted?'disabled':`data-act="s3mc" data-q="${qi}" data-v="${oi}"`}>${String.fromCharCode(65+oi)}  ${o}</button>`;
