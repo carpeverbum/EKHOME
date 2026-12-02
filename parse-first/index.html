@@ -208,7 +208,7 @@ const CONTENT = {
       {s:4,from:0,to:7,q:'Give two things the sailor said.',pts:['he was Lucius / his name was Lucius','he wanted food'],keys:["ego sum Lucius", "cibum cupio"]}
     ]
   },
-  s2:{ title:'Section 2: Translation', marks:30, nameMark:1,
+  s2:{ title:'Section 2: Translation', marks:30,
     intro:'Marcus helps the sailor, but there is danger.',
     gloss:[['inquit','he/she says'],['Iulia, -ae f.','Julia']],
     sents:[
@@ -218,7 +218,8 @@ const CONTENT = {
       "Iulia@S.nom.s.f laeta@A-1.nom.s.f aquam@O.acc.s.f portavit.@V.3.s.perf",
       "subito@D servus@S.nom.s.m in@P.acc villam@N.acc.s.f cucurrit@V.3.s.perf et@C clamavit:@V.3.s.perf 'domine,@N.voc.s.m nautas@O.acc.p.m multos@A-1.acc.p.m in@P.abl silva@N.abl.s.f video!'@V.1.s.pres.h",
       "'gladios@O.acc.p.m et@C hastas@O.acc.p.f habent.'@V.3.p.pres.h",
-      "Marcus@S.nom.s.m non@D timebat@V.3.s.impf sed@C gladium@O.acc.s.m suum@A-1.acc.s.m cepit.@V.3.s.perf"
+      "Marcus@S.nom.s.m non@D timebat@V.3.s.impf sed@C gladium@O.acc.s.m suum@A-1.acc.s.m cepit.@V.3.s.perf",
+      "nautae@S.nom.p.m statim@D fugerunt.@V.3.p.perf"
     ],
     model:[
       [['Marcus led',1,"Marcus duxit"],['the miserable/unhappy sailor',2,"nautam miserum"],['into the house/villa',1,"in villam"],['and gave',1,"et dedit"],['food and wine',2,"cibum et#2 vinum"],['to the sailor.',1,"nautae"]],
@@ -227,7 +228,8 @@ const CONTENT = {
       [['Julia, happy/happily,',1,"Iulia laeta"],['carried',1,"portavit"],['the water.',1,"aquam"]],
       [['Suddenly',1,"subito"],['the slave ran into the house',1,"servus in villam cucurrit"],['and shouted:',1,"et clamavit"],['“Master,',1,"domine"],['I see',1,"video"],['many sailors',1,"nautas multos"],['in the wood!',1,"in#2 silva"]],
       [['“They have',1,"habent"],['swords and spears.”',1,"gladios et hastas"]],
-      [['Marcus was not afraid',1,"Marcus non timebat"],['but took/picked up',1,"sed cepit"],['his sword.',1,"gladium suum"]]
+      [['Marcus was not afraid',1,"Marcus non timebat"],['but took/picked up',1,"sed cepit"],['his sword.',1,"gladium suum"]],
+      [['The sailors',1,"nautae"],['immediately/at once',1,"statim"],['fled/ran away.',2,"fugerunt"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:10,
@@ -294,7 +296,8 @@ const CONTENT = {
       "mox@D navis@S.nom.s.f per@P.acc undas@N.acc.p.f ad@P.acc insulam@N.acc.s.f parvam@A-1.acc.s.f navigabat.@V.3.s.impf",
       "subito@D tempestas@S.nom.s.f ingens@A-1.nom.s.f navem@O.acc.s.f oppugnavit.@V.3.s.perf",
       "iuvenis@S.nom.s.m comitibus@N.dat.p.m clamavit:@V.3.s.perf 'dei@S.nom.p.m nos@O.acc.p.m|f servabunt!'@V.3.p.fut",
-      "tandem@D navis@S.nom.s.f ad@P.acc insulam@N.acc.s.f advenit.@V.3.s.perf|pres"
+      "tandem@D navis@S.nom.s.f ad@P.acc insulam@N.acc.s.f advenit.@V.3.s.perf|pres",
+      "omnes@A+1.nom.p.m comites@S.nom.p.m laeti@A-1.nom.p.m erant.@V.3.p.impf"
     ],
     model:[
       [['At night',1,"nocte"],['the young man hurried',1,"iuvenis festinavit"],['with his companions',2,"cum comitibus suis"],['to the ship.',2,"ad navem"]],
@@ -303,7 +306,8 @@ const CONTENT = {
       [['Soon',1,"mox"],['the ship was sailing',1,"navis navigabat"],['through the waves',1,"per undas"],['to/towards a small island.',2,"ad insulam parvam"]],
       [['Suddenly',1,"subito"],['a huge storm',1,"tempestas ingens"],['attacked the ship.',1,"navem oppugnavit"]],
       [['The young man shouted to his companions:',1,"iuvenis comitibus clamavit"],['“The gods',1,"dei"],['will save us!”',1,"nos servabunt"]],
-      [['At last the ship',1,"tandem navis"],['arrived at the island.',1,"ad insulam advenit"]]
+      [['At last the ship',1,"tandem navis"],['arrived at the island.',1,"ad insulam advenit"]],
+      [['All the companions',2,"omnes comites"],['were happy.',3,"laeti erant"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:10,
@@ -372,7 +376,9 @@ const CONTENT = {
       "Manlius,@S.nom.s.m vir@N|S.nom.s.m fortis,@A-1.nom.s.m statim@D ad@P.acc muros@N.acc.p.m cucurrit@V.3.s.perf et@C primum@A+1.acc.s.m Gallum@O.acc.s.m de@P.abl monte@N.abl.s.m pepulit.@V.3.s.perf.h?",
       "ceteri@A+1.nom.p.m Galli,@S.nom.p.m quod@C territi@V.3.p.perf.pass.h? sunt,@V.aux fugerunt.@V.3.p.perf",
       "Capitolium@S.nom.s.n ab@P.abl anseribus@N.abl.p.m servatum@V.3.s.perf.pass est.@V.aux",
-      "Romani@S.nom.p.m igitur@C|D anseribus@N.dat.p.m praemia@O.acc.p.n magna@A-1.acc.p.n dabant.@V.3.p.impf"
+      "Romani@S.nom.p.m igitur@C|D anseribus@N.dat.p.m praemia@O.acc.p.n magna@A-1.acc.p.n dabant.@V.3.p.impf",
+      "Manlius@S.nom.s.m quoque,@D quod@C Capitolium@O.acc.s.n servaverat,@V.3.s.plup.h? a@P.abl civibus@N.abl.p.m laudatus@V.3.s.perf.pass est.@V.aux",
+      "Galli@S.nom.p.m tamen,@C|D qui@R.nom.p.m urbem@O.acc.s.f diu@D oppugnaverant,@V.3.p.plup mox@D domum@N.acc.s.f suam@A-1.acc.s.f redierunt.@V.3.p.perf"
     ],
     model:[
       [['On the Capitol',1,"in Capitolio"],['there were geese',1,"erant anseres"],['which',1,"qui"],['were sacred',1,"sacri erant#2"],['to Juno.',1,"Iunoni"]],
@@ -380,7 +386,9 @@ const CONTENT = {
       [['Manlius,',1,"Manlius"],['a brave man,',1,"vir fortis"],['immediately',1,"statim"],['ran to the walls',1,"ad muros cucurrit"],['and',1,"et"],['drove',1,"pepulit"],['the first Gaul',1,"primum Gallum"],['off / down from the hill.',1,"de monte"]],
       [['The other / remaining Gauls,',1,"ceteri Galli"],['because',1,"quod"],['they had been / were terrified,',2,"territi sunt"],['fled.',1,"fugerunt"]],
       [['The Capitol',1,"Capitolium"],['was saved',2,"servatum est"],['by the geese.',1,"ab anseribus"]],
-      [['Therefore the Romans',1,"igitur Romani"],['used to give / were giving the geese',1,"anseribus dabant"],['great rewards.',1,"praemia magna"]]
+      [['Therefore the Romans',1,"igitur Romani"],['used to give / were giving the geese',1,"anseribus dabant"],['great rewards.',1,"praemia magna"]],
+      [['Manlius also,',1,"Manlius quoque"],['because',1,"quod"],['he had saved the Capitol,',2,"Capitolium servaverat"],['was praised',2,"laudatus est"],['by the citizens.',2,"a civibus"]],
+      [['The Gauls, however,',1,"Galli tamen"],['who',1,"qui"],['had been attacking / had attacked the city',4,"urbem oppugnaverant"],['for a long time,',1,"diu"],['soon',1,"mox"],['went back/returned to their own home.',4,"domum suam redierunt"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:10,
@@ -437,9 +445,9 @@ const CONTENT = {
       {s:3,from:0,to:5,q:'Why was this?',pts:['a thorn','was stuck','in its foot'],keys:["spina", "haerebat", "in pede"]}
     ]
   },
-  s2:{ title:'Section 2: Translation', marks:40, nameMark:1,
+  s2:{ title:'Section 2: Translation', marks:40,
     intro:'Androcles helps the lion, and they meet again in Rome.',
-    gloss:[['Androcles, -is m.','Androcles'],['spina, -ae f.','thorn'],['pes, pedis m.','foot'],['leo, leonis m.','lion'],['extraho, -ere, extraxi, extractum','I pull out'],['spelunca, -ae f.','cave'],['laedo, -ere, laesi','I harm'],['harena, -ae f.','arena'],['bestia, -ae f.','wild beast'],['agnosco, -ere','I recognise'],['lambo, -ere','I lick']],
+    gloss:[['Androcles, -is m.','Androcles'],['spina, -ae f.','thorn'],['pes, pedis m.','foot'],['leo, leonis m.','lion'],['extraho, -ere, extraxi, extractum','I pull out'],['spelunca, -ae f.','cave'],['laedo, -ere, laesi','I harm'],['harena, -ae f.','arena'],['bestia, -ae f.','wild beast'],['agnosco, -ere','I recognise'],['lambo, -ere','I lick'],['imperator, -oris m.','emperor']],
     sents:[
       "Androcles,@S.nom.s.m spina@N.abl.s.f e@P.abl pede@N.abl.s.m leonis@N.gen.s.m lente@D extracta,@T-5.perf.pass.abl.s.f e@P.abl spelunca@N.abl.s.f egressus@V.3.s.perf.dep|pass est.@V.aux",
       "leo@S.nom.s.m tamen@C|D eum@O.acc.s.m secutus@V.3.s.perf.dep|pass est@V.aux neque@C eum@O.acc.s.m laesit.@V.3.s.perf.h?",
@@ -447,7 +455,8 @@ const CONTENT = {
       "nam@C dominus@S.nom.s.m imperaverat@V.3.s.plup ut@C milites@S.nom.p.m servum@O.acc.s.m ad@P.acc bestias@N.acc.p.f in@P.acc harenam@N.acc.s.f mitterent.@V.3.p.impf.subj",
       "ubi@C Androcles@S.nom.s.m in@P.acc harenam@N.acc.s.f ingressus@V.3.s.perf.dep|pass est,@V.aux leo@S.nom.s.m ingens@A-1.nom.s.m ad@P.acc eum@N.acc.s.m celeriter@D cucurrit.@V.3.s.perf",
       "omnes@S.nom.p.m credebant@V.3.p.impf leonem@S|O|N.acc.s.m servum@O.acc.s.m statim@D consumpturum@V.-.-.fut.inf esse.@V.aux",
-      "leo@S.nom.s.m tamen,@C|D Androclem@O.acc.s.m agnoscens,@T-3.pres.act.nom.s.m manus@O.acc.p.f eius@N.gen.s.m lambebat.@V.3.s.impf"
+      "leo@S.nom.s.m tamen,@C|D Androclem@O.acc.s.m agnoscens,@T-3.pres.act.nom.s.m manus@O.acc.p.f eius@N.gen.s.m lambebat.@V.3.s.impf",
+      "tum@D imperator@S.nom.s.m Androclem@O.acc.s.m et@C leonem@O.acc.s.m statim@D liberavit.@V.3.s.perf"
     ],
     model:[
       [['Androcles,',1,"Androcles"],['when the thorn had been pulled / having pulled the thorn',2,"spina extracta"],['out of the lion’s foot',2,"e pede leonis"],['slowly,',1,"lente"],['went out of the cave.',1,"e#2 spelunca egressus est"]],
@@ -456,7 +465,8 @@ const CONTENT = {
       [['For his master had ordered',2,"nam dominus imperaverat"],['the soldiers',1,"milites"],['to send the slave',2,"ut servum mitterent"],['to the wild beasts in the arena.',1,"ad bestias in harenam"]],
       [['When Androcles entered the arena,',2,"ubi Androcles in harenam ingressus est"],['a huge lion',2,"leo ingens"],['quickly',1,"celeriter"],['ran towards him.',2,"ad eum cucurrit"]],
       [['Everyone believed',1,"omnes credebant"],['that the lion',1,"leonem"],['would eat the slave',1,"servum consumpturum esse"],['immediately.',1,"statim"]],
-      [['The lion, however, recognising Androcles,',2,"leo tamen Androclem agnoscens"],['was licking / licked',1,"lambebat"],['his hands.',1,"manus eius"]]
+      [['The lion, however, recognising Androcles,',2,"leo tamen Androclem agnoscens"],['was licking / licked',1,"lambebat"],['his hands.',1,"manus eius"]],
+      [['Then',1,"tum"],['the emperor',1,"imperator"],['immediately',1,"statim"],['set free/freed',2,"liberavit"],['Androcles and the lion.',1,"Androclem et leonem"]]
     ]
   },
   s3:{ title:'Section 3: Grammar and derivations', marks:12,
@@ -608,7 +618,7 @@ function resolveLines(txt, key){
     return ia ? '(' + lineRef([ia, ib||ia]) + ')' : '';
   });
 }
-const GLOSSW = {"ce1": {"s1": ["lucius"], "s2": ["inquit", "iulia"], "s3": []}, "ce2": {"s1": [], "s2": ["nocte", "inquit", "tempestas"], "s3": []}, "ce3": {"s1": ["galli", "gallis", "capitolium"], "s2": ["anseres", "anseribus", "iunoni", "manlius", "clamorem"], "s3": ["manlio", "manlius", "anseres"]}, "sch": {"s1": ["androcles", "africa", "speluncam", "leonem", "leonis", "leoni", "dolebat", "spina", "pede", "haerebat"], "s2": ["androcles", "androclem", "spina", "pede", "leonis", "leo", "leonem", "extracta", "spelunca", "laesit", "harenam", "bestias", "agnoscens", "lambebat"], "s3": ["imperator", "androclem", "androcles", "acciderant", "africa", "leonem"]}};
+const GLOSSW = {"ce1": {"s1": ["lucius"], "s2": ["inquit", "iulia"], "s3": []}, "ce2": {"s1": [], "s2": ["nocte", "inquit", "tempestas"], "s3": []}, "ce3": {"s1": ["galli", "gallis", "capitolium"], "s2": ["anseres", "anseribus", "iunoni", "manlius", "clamorem"], "s3": ["manlio", "manlius", "anseres"]}, "sch": {"s1": ["androcles", "africa", "speluncam", "leonem", "leonis", "leoni", "dolebat", "spina", "pede", "haerebat"], "s2": ["imperator", "androcles", "androclem", "spina", "pede", "leonis", "leo", "leonem", "extracta", "spelunca", "laesit", "harenam", "bestias", "agnoscens", "lambebat"], "s3": ["imperator", "androclem", "androcles", "acciderant", "africa", "leonem"]}};
 /* ---------- vocabulary look-up (Easy mode) ---------- */
 const LEX = {
  a:['a/ab + abl.','from, by'], accido:['accido, -ere, accidi','I happen'], ad:['ad + acc.','to, towards'], advenio:['advenio, -ire, adveni, adventum','I arrive'],
@@ -649,12 +659,12 @@ const LEX = {
  sagitta:['sagitta, -ae f.','arrow'], se:['se','himself, herself, themselves'], sequor:['sequor, sequi, secutus sum','I follow'], sed:['sed','but'], senex:['senex, senis m.','old man'],
  servo:['servo, -are, -avi, -atum','I save, protect'], servus:['servus, -i m.','slave'], silva:['silva, -ae f.','wood, forest'], sine:['sine + abl.','without'], specto:['specto, -are, -avi, -atum','I look at, watch'],
  spelunca:['spelunca, -ae f.','cave'], spina:['spina, -ae f.','thorn'], sto:['sto, stare, steti, statum','I stand'], statim:['statim','immediately'], subito:['subito','suddenly'], suus:['suus, -a, -um','his/her/their (own)'],
- tamen:['tamen','however'], tandem:['tandem','at last, finally'], tempestas:['tempestas, -atis f.','storm'], terreo:['terreo, -ere, -ui, -itum','I frighten'], timeo:['timeo, -ere, -ui','I fear, am afraid'],
+ tamen:['tamen','however'], tum:['tum','then'], quoque:['quoque','also'], domus:['domus, -us f.','house, home'], tandem:['tandem','at last, finally'], tempestas:['tempestas, -atis f.','storm'], terreo:['terreo, -ere, -ui, -itum','I frighten'], timeo:['timeo, -ere, -ui','I fear, am afraid'],
  trans:['trans + acc.','across'], ubi:['ubi','when; where'], unda:['unda, -ae f.','wave'], urbs:['urbs, urbis f.','city'], ut:['ut + subj.','in order to, so that, that'], uxor:['uxor, uxoris f.','wife'],
  venio:['venio, -ire, veni, ventum','I come'], verbum:['verbum, -i n.','word'], via:['via, -ae f.','road, street'], video:['video, -ere, vidi, visum','I see'], villa:['villa, -ae f.','house, villa'],
  vinum:['vinum, -i n.','wine'], vir:['vir, viri m.','man'], voco:['voco, -are, -avi, -atum','I call'], volo:['volo, velle, volui','I want, wish'], ab:['a/ab + abl.','from, by']
 };
-const FORMS = `a>a ab>ab acciderant>accido ad>ad advenit>advenio africa>Africa agnoscens>agnosco agricola>agricola agros>ager ambulavit>ambulo androclem>Androcles androcles>Androcles annos>annus anseres>anser anseribus>anser appropinquabant>appropinquo appropinquare>appropinquo aquam>aqua audiet>audio auditis>audio audiverunt>audio bestias>bestia capitolio>Capitolium capitolium>Capitolium capta>capio captus>capio celeriter>celeriter ceperat>capio cepit>capio ceteri>ceteri cibum>cibus cives>civis clamare>clamo clamavit>clamo clamorem>clamor comites>comes comitibus>comes consilium>consilium conspexit>conspicio constituit>constituo consumpturum>consumo contenderunt>contendo copias>copiae credebant>credo crudeli>crudelis cucurrit>curro cum>cum cupiebat>cupio cupio>cupio cur>cur currebant>curro dabant>do de>de dederunt>do dedit>do defendebant>defendo dei>deus deinde>deinde dies>dies diu>diu dolebat>doleo domine>dominus domino>dominus dominus>dominus dona>donum ducebat>duco ductus>duco duxit>duco e>e effugit>effugio ego>ego egressus>egredior eius>is erant>sum erat>sum erravisset>erro es>sum esse>sum est>sum et>et eum>is extracta>extraho fecerunt>facio fessus>fessus festinaverunt>festino festinavit>festino filiam>filia filius>filius flumen>flumen fortiores>fortis fortis>fortis fortiter>fortiter fugerunt>fugio galli>Galli gallis>Galli gallos>Galli gallum>Galli gens>gens gladios>gladius gladium>gladius graecus>Graecus habent>habeo habitabat>habito haerebat>haereo harenam>harena hastas>hasta hi>hic hostium>hostis iaciebant>iacio iam>iam ibi>ibi igitur>igitur imperator>imperator imperaverat>impero in>in ingens>ingens ingentem>ingens ingressus>ingredior inquit>inquit insula>insula insulam>insula is>is iulia>Iulia iunoni>Iuno iuvenis>iuvenis laboravit>laboro laesit>laedo laeta>laetus laetissimus>laetus lambebat>lambo laudare>laudo lente>lente leo>leo leonem>leo leoni>leo leonis>leo liberavit>libero liberis>liberi lucius>Lucius magna>magnus magnis>magnus magnopere>magnopere magnum>magnus manlio>Manlius manlius>Manlius manus>manus marci>Marcus marcus>Marcus mare>mare me>ego meam>meus meus>meus milites>miles militibus>miles miser>miser miserum>miser mitterent>mitto monte>mons monuit>moneo mox>mox multa>multus multos>multus muro>murus muros>murus nam>nam narravit>narro nauta>nauta nautae>nauta nautam>nauta nautas>nauta navem>navis navigabat>navigo navigabis>navigo navigare>navigo navis>navis neque>neque nihil>nihil nocte>nox nolite>noli non>non nos>nos num>num olim>olim omnes>omnis omnia>omnis oppugnabant>oppugno oppugnavit>oppugno paraverunt>paro parvam>parvus pater>pater pede>pes pepulit>pello per>per porta>porto portavit>porto post>post postea>postea praemia>praemium primum>primus prope>prope quae>qui quam>quam quamquam>quamquam qui>qui quis>quis quod>quod rediit>redeo regis>rex respondit>respondeo rex>rex ridebat>rideo rogavit>rogo romam>Roma romani>Romanus romanus>Romanus sacri>sacer saeva>saevus saevum>saevus sagittas>sagitta se>se secutus>sequor sed>sed senem>senex senex>senex servabunt>servo servatum>servo servaverat>servo servi>servus servum>servus servus>servus silva>silva sine>sine spectavit>specto spelunca>spelunca speluncam>spelunca spina>spina stabant>sto stabat>sto statim>statim subito>subito suam>suus suis>suus sum>sum sunt>sum suum>suus tamen>tamen tandem>tandem tempestas>tempestas territi>terreo territus>terreo timebant>timeo timebat>timeo trans>trans ubi>ubi undas>unda undis>unda urbe>urbs urbem>urbs urbis>urbs urbs>urbs ut>ut uxore>uxor venisti>venio verbis>verbum vias>via video>video viderent>video vidisset>video vidit>video villam>villa vinum>vinum vir>vir vocavit>voco volunt>volo`;
+const FORMS = `laeti>laetus quoque>quoque civibus>civis laudatus>laudo oppugnaverant>oppugno domum>domus redierunt>redeo tum>tum a>a ab>ab acciderant>accido ad>ad advenit>advenio africa>Africa agnoscens>agnosco agricola>agricola agros>ager ambulavit>ambulo androclem>Androcles androcles>Androcles annos>annus anseres>anser anseribus>anser appropinquabant>appropinquo appropinquare>appropinquo aquam>aqua audiet>audio auditis>audio audiverunt>audio bestias>bestia capitolio>Capitolium capitolium>Capitolium capta>capio captus>capio celeriter>celeriter ceperat>capio cepit>capio ceteri>ceteri cibum>cibus cives>civis clamare>clamo clamavit>clamo clamorem>clamor comites>comes comitibus>comes consilium>consilium conspexit>conspicio constituit>constituo consumpturum>consumo contenderunt>contendo copias>copiae credebant>credo crudeli>crudelis cucurrit>curro cum>cum cupiebat>cupio cupio>cupio cur>cur currebant>curro dabant>do de>de dederunt>do dedit>do defendebant>defendo dei>deus deinde>deinde dies>dies diu>diu dolebat>doleo domine>dominus domino>dominus dominus>dominus dona>donum ducebat>duco ductus>duco duxit>duco e>e effugit>effugio ego>ego egressus>egredior eius>is erant>sum erat>sum erravisset>erro es>sum esse>sum est>sum et>et eum>is extracta>extraho fecerunt>facio fessus>fessus festinaverunt>festino festinavit>festino filiam>filia filius>filius flumen>flumen fortiores>fortis fortis>fortis fortiter>fortiter fugerunt>fugio galli>Galli gallis>Galli gallos>Galli gallum>Galli gens>gens gladios>gladius gladium>gladius graecus>Graecus habent>habeo habitabat>habito haerebat>haereo harenam>harena hastas>hasta hi>hic hostium>hostis iaciebant>iacio iam>iam ibi>ibi igitur>igitur imperator>imperator imperaverat>impero in>in ingens>ingens ingentem>ingens ingressus>ingredior inquit>inquit insula>insula insulam>insula is>is iulia>Iulia iunoni>Iuno iuvenis>iuvenis laboravit>laboro laesit>laedo laeta>laetus laetissimus>laetus lambebat>lambo laudare>laudo lente>lente leo>leo leonem>leo leoni>leo leonis>leo liberavit>libero liberis>liberi lucius>Lucius magna>magnus magnis>magnus magnopere>magnopere magnum>magnus manlio>Manlius manlius>Manlius manus>manus marci>Marcus marcus>Marcus mare>mare me>ego meam>meus meus>meus milites>miles militibus>miles miser>miser miserum>miser mitterent>mitto monte>mons monuit>moneo mox>mox multa>multus multos>multus muro>murus muros>murus nam>nam narravit>narro nauta>nauta nautae>nauta nautam>nauta nautas>nauta navem>navis navigabat>navigo navigabis>navigo navigare>navigo navis>navis neque>neque nihil>nihil nocte>nox nolite>noli non>non nos>nos num>num olim>olim omnes>omnis omnia>omnis oppugnabant>oppugno oppugnavit>oppugno paraverunt>paro parvam>parvus pater>pater pede>pes pepulit>pello per>per porta>porto portavit>porto post>post postea>postea praemia>praemium primum>primus prope>prope quae>qui quam>quam quamquam>quamquam qui>qui quis>quis quod>quod rediit>redeo regis>rex respondit>respondeo rex>rex ridebat>rideo rogavit>rogo romam>Roma romani>Romanus romanus>Romanus sacri>sacer saeva>saevus saevum>saevus sagittas>sagitta se>se secutus>sequor sed>sed senem>senex senex>senex servabunt>servo servatum>servo servaverat>servo servi>servus servum>servus servus>servus silva>silva sine>sine spectavit>specto spelunca>spelunca speluncam>spelunca spina>spina stabant>sto stabat>sto statim>statim subito>subito suam>suus suis>suus sum>sum sunt>sum suum>suus tamen>tamen tandem>tandem tempestas>tempestas territi>terreo territus>terreo timebant>timeo timebat>timeo trans>trans ubi>ubi undas>unda undis>unda urbe>urbs urbem>urbs urbis>urbs urbs>urbs ut>ut uxore>uxor venisti>venio verbis>verbum vias>via video>video viderent>video vidisset>video vidit>video villam>villa vinum>vinum vir>vir vocavit>voco volunt>volo`;
 const FORM_MAP = Object.fromEntries(FORMS.split(' ').map(x=>x.split('>')));
 function lookUp(bare){ const k = FORM_MAP[bare.toLowerCase()]; return k && LEX[k] ? LEX[k] : null; }
 
