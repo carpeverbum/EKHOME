@@ -142,7 +142,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-a
    ===================================================================== */
 const LEVELS = {
   ce1:{name:'CE Level 1', short:'CE1', ready:true, tenses:['pres','impf','perf'], blurb:'1st & 2nd declension, present, imperfect and perfect tenses.'},
-  ce2:{name:'CE Level 2', short:'CE2', ready:false, tenses:['pres','impf','perf','fut','plup'], blurb:'Adds 3rd declension, future and pluperfect.'},
+  ce2:{name:'CE Level 2', short:'CE2', ready:true, tenses:['pres','impf','perf','fut','plup'], blurb:'Adds 3rd declension, future and pluperfect.'},
   ce3:{name:'CE Level 3', short:'CE3', ready:false, tenses:['pres','impf','perf','fut','plup'], blurb:'Adds passives, relatives and indirect statement.'},
   sch:{name:'Scholarship', short:'CASE', ready:false, tenses:['pres','impf','perf','fut','plup'], blurb:'Adds deponents, participles and subjunctives.'}
 };
@@ -221,6 +221,84 @@ const CONTENT = {
        slots:[{a:['pueri'],m:1},{a:['dominum'],m:1},{a:['non'],m:1},{a:['timent'],m:2,stem:'time',v:1}], model:'pueri dominum non timent.'},
       {en:"The@X men@S.nom.p.m=vir often@D=saepe built@V.3.p.perf=aedifico walls@O.acc.p.m=murus and@C=et temples.@O.acc.p.n=templum",
        slots:[{a:['viri'],m:1},{a:['saepe'],m:1},{a:['muros'],m:1},{a:['et'],m:1},{a:['templa'],m:1},{a:['aedificaverunt'],m:1,stem:'aedifica',v:1}], model:'viri saepe muros et templa aedificaverunt.'}
+    ]
+  }
+ },
+ ce2:{
+  s1:{ title:'Section 1: Comprehension', marks:15,
+    intro:'A Greek king’s son wants to sail away from home.',
+    gloss:[],
+    sents:[
+      "olim@D rex@S.nom.s.m Graecus@A-1.nom.s.m in@P.abl urbe@N.abl.s.f magna@A-1.abl.s.f cum@P.abl uxore@N.abl.s.f et@C liberis@N.abl.p.m habitabat.@V.3.s.impf",
+      "filius@S.nom.s.m regis,@N.gen.s.m iuvenis@N|S.nom.s.m fortis,@A-1.nom.s.m trans@P.acc mare@N.acc.s.n navigare@V.-.-.pres.inf cupiebat.@V.3.s.impf",
+      "pater@S.nom.s.m tamen@C|D eum@O.acc.s.m monuit:@V.3.s.perf 'mare@S.nom.s.n saevum@A-1.nom.s.n est.@V.3.s.pres",
+      "num@Q sine@P.abl comitibus@N.abl.p.m navigabis?'@V.2.s.fut.h",
+      "iuvenis@S.nom.s.m non@D respondit;@V.3.s.perf nam@C iam@D consilium@O.acc.s.n ceperat.@V.3.s.plup.h?"
+    ],
+    qs:[
+      {s:0,from:0,to:10,q:'Describe the place where the king lived.',pts:['in a city','great / big']},
+      {s:0,from:0,to:10,q:'Who did the king live with?',pts:['his wife','his children']},
+      {s:1,from:0,to:7,q:'How is the king’s son described?',pts:['young man','brave']},
+      {s:1,from:0,to:7,q:'What did he want to do?',pts:['to sail','across the sea']},
+      {s:2,from:0,to:6,q:'What warning did his father give him?',pts:['the sea','is cruel / savage']},
+      {s:3,from:0,to:3,q:'What question did his father ask?',pts:['surely you will not sail / you won’t sail, will you?','without companions']},
+      {s:4,from:0,to:6,q:'Why did the young man not reply?',pts:['already','he had made / taken','a plan / decision']}
+    ]
+  },
+  s2:{ title:'Section 2: Translation', marks:30,
+    intro:'The young man leaves secretly.',
+    gloss:[['nocte','at night'],['inquit','he/she says'],['tempestas, -atis f.','storm']],
+    sents:[
+      "nocte@N|D.abl.s.f iuvenis@S.nom.s.m cum@P.abl comitibus@N.abl.p.m suis@A-1.abl.p.m ad@P.acc navem@N.acc.s.f festinavit.@V.3.s.perf",
+      "'nolite@V.2.p.pres.imp.h? clamare,'@V.-.-.pres.inf inquit;@V.3.s.pres|perf.h 'nam@C pater@S.nom.s.m meus@A-1.nom.s.m nos@O.acc.p.m|f audiet.'@V.3.s.fut",
+      "comites,@S.nom.p.m quamquam@C timebant,@V.3.p.impf.h? navem@O.acc.s.f celeriter@D paraverunt.@V.3.p.perf",
+      "mox@D navis@S.nom.s.f per@P.acc undas@N.acc.p.f ad@P.acc insulam@N.acc.s.f parvam@A-1.acc.s.f navigabat.@V.3.s.impf",
+      "subito@D tempestas@S.nom.s.f ingens@A-1.nom.s.f navem@O.acc.s.f oppugnavit.@V.3.s.perf",
+      "iuvenis@S.nom.s.m comitibus@N.dat.p.m clamavit:@V.3.s.perf 'dei@S.nom.p.m nos@O.acc.p.m|f servabunt!'@V.3.p.fut",
+      "tandem@D navis@S.nom.s.f ad@P.acc insulam@N.acc.s.f advenit.@V.3.s.perf|pres"
+    ],
+    model:[
+      [['At night',1],['the young man hurried',1],['with his companions',2],['to the ship.',2]],
+      [['“Don’t shout,”',2],['he said,',1],['“for',1],['my father',1],['will hear us.”',1]],
+      [['The companions,',1],['although they were afraid,',2],['quickly prepared',1],['the ship.',1]],
+      [['Soon',1],['the ship was sailing',1],['through the waves',1],['to/towards a small island.',2]],
+      [['Suddenly',1],['a huge storm',1],['attacked the ship.',1]],
+      [['The young man shouted to his companions:',1],['“The gods',1],['will save us!”',1]],
+      [['At last the ship',1],['arrived at the island.',1]]
+    ]
+  },
+  s3:{ title:'Section 3: Grammar and derivations', marks:10,
+    intro:'The young man meets a strange old man on the island.',
+    gloss:[],
+    sents:[
+      "in@P.abl insula@N.abl.s.f iuvenis@S.nom.s.m senem@O.acc.s.m vidit.@V.3.s.perf",
+      "senex@S.nom.s.m prope@P.acc flumen@N.acc.s.n stabat.@V.3.s.impf",
+      "'iuvenis,'@N.voc.s.m inquit@V.3.s.pres|perf senex,@S.nom.s.m 'cur@Q in@P.acc insulam@N.acc.s.f meam@A-1.acc.s.f venisti?'@V.2.s.perf.h",
+      "iuvenis,@S.nom.s.m quod@C fessus@A-2.nom.s.m erat,@V.3.s.impf.h? nihil@O|N.acc.s.n respondit.@V.3.s.perf",
+      "senex@S.nom.s.m tamen@C|D eum@O.acc.s.m ad@P.acc villam@N.acc.s.f suam@A-1.acc.s.f duxit.@V.3.s.perf"
+    ],
+    qs:[
+      {type:'deriv', word:'senem', line:1, meaning:['old'], derivs:['senile','senior','seniors','seniority','senility','senate','senator','senators'], m:2},
+      {type:'deriv', word:'venisti', line:3, meaning:['came','come'], derivs:['advent','adventure','convene','convention','event','prevent','venue','intervene','intervention','circumvent','invent','invention','souvenir'], m:2},
+      {type:'mc', q:'<i>prope</i> (line 2). What sort of word is this?', opts:['preposition','conjunction','adverb','noun'], a:0},
+      {type:'mc', q:'<i>flumen</i> (line 2). What is the case of this noun?', opts:['nominative','accusative','ablative','genitive'], a:1},
+      {type:'mc', q:'<i>flumen</i> (line 2). Why is it in this case?', opts:['It is the subject','It comes after <i>prope</i>','It shows possession','Someone is speaking to it'], a:1},
+      {type:'mc', q:'<i>venisti</i> (line 3). What is the person of this verb?', opts:['1st','2nd','3rd'], a:1},
+      {type:'mc', q:'<i>venisti</i> (line 3). What is the tense of this verb?', opts:['present','imperfect','perfect','future','pluperfect'], a:2},
+      {type:'mc', q:'<i>meam</i> (line 3) is accusative feminine singular. What would the accusative feminine plural be?', opts:['meas','meae','meos','mearum'], a:0}
+    ]
+  },
+  s4:{ title:'Section 4: English into Latin', marks:20,
+    sents:[
+      {en:"The@X slaves@S.nom.p.m=servus are@X walking@V.3.p.pres=ambulo out@P.abl=e/ex of@P.abl the@X town.@N.abl.s.n=oppidum",
+       slots:[{a:['servi'],m:1},{a:['ex','e'],m:1},{a:['oppido'],m:1},{a:['ambulant'],m:1,stem:'ambula',v:1}], model:'servi ex oppido ambulant.'},
+      {en:"The@X cruel@A+1.nom.s.m=saevus master@S.nom.s.m=dominus will@V.aux warn@V.3.s.fut=moneo the@X miserable@A+1.acc.p.m=miser boys.@O.acc.p.m=puer",
+       slots:[{a:['dominus'],m:1},{a:['saevus'],m:1},{a:['pueros'],m:1},{a:['miseros'],m:1},{a:['monebit'],m:2,stem:'mone',v:1}], model:'dominus saevus pueros miseros monebit.'},
+      {en:"The@X girls@S.nom.p.f=puella had@V.aux prepared@V.3.p.plup=paro a@X good@A+1.acc.s.f=bonus dinner.@O.acc.s.f=cena",
+       slots:[{a:['puellae'],m:1},{a:['cenam'],m:1},{a:['bonam'],m:1},{a:['paraverant'],m:2,stem:'para',v:1}], model:'puellae cenam bonam paraverant.'},
+      {en:"The@X wicked@A+1.nom.p.m=malus sailors@S.nom.p.m=nauta destroyed@V.3.p.perf=deleo the@X temple@O.acc.s.n=templum with@X|P.abl spears.@N.abl.p.f=hasta",
+       slots:[{a:['nautae'],m:1},{a:['mali'],m:1},{a:['templum'],m:1},{a:['hastis'],m:1},{a:['deleverunt'],m:1,stem:'dele',v:1}], model:'nautae mali templum hastis deleverunt.',
+       notes:[{w:'cum',msg:'You don’t need <i>cum</i> here: when something is used as a tool or weapon, the ablative on its own means “with”.'},{w:'malae',msg:'<i>nauta</i> is masculine, so its adjective needs masculine endings: <i>mali</i>, not <i>malae</i>.'}]}
     ]
   }
  }
@@ -324,7 +402,8 @@ const KEY = 'parseFirst-v1';
 let state = load() || fresh();
 function fresh(){ return {name:'', level:null, view:'home', tok:{}, tasks:{}, ends:{}, s1:{q:0,step:'parse',ans:{},ticks:{}}, s2:{i:0,step:'parse',tr:{},ticks:{},review:false}, s3:{i:0,phase:'parse',ans:{},submitted:false}, s4:{i:0,step:'parse',vocab:{},vstat:{},latin:{},score:{}}, sel:null}; }
 function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+function save(){ try{ const j = JSON.stringify(state); localStorage.setItem(KEY, j); if(state.level) localStorage.setItem(KEY+'-'+state.level, j); }catch(e){} }
+function loadLevel(lv){ try{ return JSON.parse(localStorage.getItem(KEY+'-'+lv)); }catch(e){ return null; } }
 if(state.level) buildLevel(state.level);
 
 /* =====================================================================
@@ -334,7 +413,7 @@ function ans(id){ return state.tok[id] || (state.tok[id] = {role:null, f:{}, agr
 function fieldsFor(role, mode, a){
   if(role==='V'){
     const base = (a && a.f.mood==='inf') ? ['tense','mood'] : ['person','number','tense','mood'];
-    return mode==='LE' ? base.concat(['hid']) : base;
+    return (mode==='LE' && !(a && a.f.mood==='inf')) ? base.concat(['hid']) : base;
   }
   if(role==='S' && mode==='EL') return (a && a.f.hid==='y') ? ['hid'] : ['hid','case','number','gender'];
   if('SON'.includes(role)) return ['case','number','gender'];
@@ -721,6 +800,7 @@ function viewS4(){
     const r = s.score[s.i];
     h += `<p><b>You wrote:</b> <span class="latin">${esc(s.latin[s.i]||'')}</span></p><p>${r.slots.map(x=>`<span class="slot ${x.got===x.m?'y':x.got>0?'h':'n'}">${esc(x.a)} ${x.got}/${x.m}</span>`).join(' ')}</p>
       ${r.verbNotLast?'<div class="result meh">Careful: your verb isn’t at the end of the sentence. It may still be right, but Latin verbs usually go last.</div>':''}
+      ${(r.notes||[]).map(n=>`<div class="result meh">${n}</div>`).join('')}
       <p><b>Model answer:</b> <span class="latin">${esc(sent.model)}</span></p><p class="big">${r.total} / ${total}</p>
       <div class="row"><span class="spacer"></span><button class="primary" data-act="s4next">${s.i<C.sents.length-1?'Next sentence →':'Finish section'}</button></div>`;
   }
@@ -733,7 +813,8 @@ function markLatin(sent, txt){
   sent.slots.forEach((sl,k)=>{ if(slots[k].got || !sl.stem) return; const i = words.findIndex((w,j)=>!used[j] && w.startsWith(sl.stem)); if(i>=0){ used[i]=true; slots[k].got=Math.max(0,sl.m-1); slots[k].idx=i; } });
   const vs = slots.find(x=>x.v);
   const verbNotLast = vs && vs.idx>=0 && vs.idx!==words.length-1;
-  return {slots, total: slots.reduce((a,x)=>a+x.got,0), verbNotLast};
+  const notes = (sent.notes||[]).filter(n=>words.includes(n.w)).map(n=>n.msg);
+  return {slots, total: slots.reduce((a,x)=>a+x.got,0), verbNotLast, notes};
 }
 function vocabCheck(i){
   const s = state.s4, ids = P.s4[i]; const res = {}; let bad = 0;
@@ -782,7 +863,7 @@ document.addEventListener('click', ev=>{
   const T = d.tid ? state.tasks[d.tid] : null;
   switch(act){
     case 'home': state.view='home'; state.sel=null; break;
-    case 'level': if(state.level!==d.v){ const nm=state.name; state = fresh(); state.name=nm; state.level=d.v; buildLevel(d.v); } break;
+    case 'level': if(state.level!==d.v){ save(); const nm=state.name; state = loadLevel(d.v) || fresh(); state.name=nm; state.level=d.v; state.view='home'; state.sel=null; buildLevel(d.v); } break;
     case 'go': state.view=d.v; state.sel=null; window.scrollTo(0,0); break;
     case 'reset': if(confirmReset()){ const nm=state.name, lv=state.level; state=fresh(); state.name=nm; state.level=lv; } break;
     case 'print': window.print(); return;
