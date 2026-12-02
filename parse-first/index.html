@@ -19,6 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);fo
 header.top{background:#2a2116;color:#f3eddc;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header.top h1{font-family:var(--f-display);font-size:22px;margin:0;letter-spacing:.04em}
 header.top .who{margin-left:auto;font-size:15px;opacity:.85}
+header.top .ldate{font-family:var(--f-latin);font-style:italic;color:var(--brass);font-size:17px;padding-left:10px;border-left:1px solid #6b5c43}
 header.top button{background:transparent;color:#f3eddc;border:1px solid #6b5c43}
 header.top a.domum{display:inline-flex;align-items:center;gap:6px;color:#f3eddc;text-decoration:none;border:1px solid var(--brass);border-radius:8px;padding:6px 12px;font-family:var(--f-latin);font-style:italic;font-size:17px;min-height:40px}
 header.top a.domum:hover{background:var(--brass);color:#fff}
@@ -132,6 +133,7 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-a
 <body>
 <header class="top">
   <h1>Parse First</h1><span style="opacity:.8">Latin exam trainer</span>
+  <span class="ldate" id="ldate" title="Today’s date in Latin"></span>
   <span class="who" id="who"></span>
   <button data-act="home">Menu</button>
   <a class="domum" href="../" title="Back to the home page"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 12 4l9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 11.5h20" stroke="currentColor" stroke-width="1.2"/></svg><span>domum</span></a>
@@ -882,6 +884,23 @@ function passageHTML(key, C, opts={}){
 /* =====================================================================
    VIEWS
    ===================================================================== */
+function roman(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
+function latinDate(dt){
+  const M = ['Ian.','Feb.','Mart.','Apr.','Mai.','Iun.','Iul.','Aug.','Sept.','Oct.','Nov.','Dec.'];
+  const d = dt.getDate(), m = dt.getMonth(), y = dt.getFullYear();
+  const nones = [2,4,6,9].includes(m) ? 7 : 5, ides = nones + 8;
+  const dim = new Date(y, m+1, 0).getDate();
+  const count = (target, label, mon) => { const n = target - d + 1; return (n===2 ? 'prid. ' : 'a.d. ' + roman(n) + ' ') + label + ' ' + mon; };
+  let s;
+  if(d===1) s = 'Kal. ' + M[m];
+  else if(d<nones) s = count(nones, 'Non.', M[m]);
+  else if(d===nones) s = 'Non. ' + M[m];
+  else if(d<ides) s = count(ides, 'Id.', M[m]);
+  else if(d===ides) s = 'Id. ' + M[m];
+  else s = count(dim+1, 'Kal.', M[(m+1)%12]);
+  return s + ' ' + roman(y);
+}
+document.getElementById('ldate').textContent = latinDate(new Date());
 const app = document.getElementById('app');
 function render(){
   document.getElementById('who').textContent = state.name ? state.name + (state.level ? ' · ' + LEVELS[state.level].name + (state.accel?' · Accelerated':'') : '') : '';
