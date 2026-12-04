@@ -14,18 +14,19 @@
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .tile { width: 58px; height: 58px; border: 2px solid var(--line); border-radius: 6px; display: grid; place-items: center; font-family: var(--f-display); font-size: 1.8rem; text-transform: uppercase; background: var(--ink-2); }
 .tile.full { border-color: var(--muted); }
-.tile.g { background: #4e8f4f; border-color: #4e8f4f; } .tile.y { background: #b8902f; border-color: #b8902f; } .tile.x { background: #3a403e; border-color: #3a403e; color: var(--muted); }
+.tile.g { background: #3fa34d; border-color: #3fa34d; color: #fff; } .tile.y { background: #e8a92a; border-color: #e8a92a; color: #fff; } .tile.x { background: #9aa1a6; border-color: #9aa1a6; color: #fff; }
 .tile.flip { animation: flip .4s ease; }
 @keyframes flip { 50% { transform: rotateX(90deg); } }
 .kb { display: grid; gap: 6px; justify-content: center; }
 .kb .kr { display: flex; gap: 5px; justify-content: center; }
-.kb button { min-width: 40px; height: 52px; border-radius: 6px; border: 0; background: #586260; color: var(--text); font-weight: 700; font-size: 1rem; text-transform: uppercase; cursor: pointer; }
+.kb button { min-width: 40px; height: 52px; border-radius: 6px; border: 0; background: #e3e8ec; color: var(--text); box-shadow: 0 2px 0 #c3cad0; font-weight: 700; font-size: 1rem; text-transform: uppercase; cursor: pointer; }
 .kb button.wide { min-width: 70px; font-size: .8rem; }
-.kb button.g { background: #4e8f4f; } .kb button.y { background: #b8902f; } .kb button.x { background: #2b302f; color: #777; }
+.kb button.g { background: #3fa34d; color: #fff; } .kb button.y { background: #e8a92a; color: #fff; } .kb button.x { background: #9aa1a6; color: #fff; }
 .msg { text-align: center; min-height: 1.8em; font-size: 1.1rem; }
 .clue { text-align: center; color: var(--muted); }
 @media (max-width: 520px) { .tile { width: 48px; height: 48px; font-size: 1.5rem; } .kb button { min-width: 28px; height: 46px; font-size: .9rem; } .kb button.wide { min-width: 52px; } }
 </style>
+<link rel="stylesheet" href="../shared/theme.css">
 </head>
 <body>
 <header class="topbar" id="top"></header>
@@ -53,7 +54,7 @@ function setup() {
       <div class="label">Words</div><div class="chips" id="fm"><button class="chip" data-v="0" aria-pressed="${!opt.forms}">Dictionary words only</button><button class="chip" data-v="1" aria-pressed="${opt.forms}">Include word endings (CE Level 2 and above)</button></div>
     </section>
     <div class="row end"><button class="btn primary big" id="go">Play</button></div>
-    <section class="panel"><h2>How to play</h2><p>Guess the hidden Latin word in six tries. After each guess the letters change colour: <b style="color:#6fbf73">green</b> means the right letter in the right place, <b style="color:#d8a84a">gold</b> means the letter is in the word but in a different place, and grey means it is not in the word. Every guess must be a real Latin word. When you finish, you will see what the word means.</p></section>`;
+    <section class="panel"><h2>How to play</h2><p>Guess the hidden Latin word in six tries. After each guess the letters change colour: <b style="color:#2f9e44">green</b> means the right letter in the right place, <b style="color:#d18f12">gold</b> means the letter is in the word but in a different place, and grey means it is not in the word. Every guess must be a real Latin word. When you finish, you will see what the word means.</p></section>`;
   UI.settingsPanel($('lv'), { filter: topicOK });
   const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('quinque-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
   chips('ln', 'len', Number); chips('dl', 'daily', v => v === '1'); chips('fm', 'forms', v => v === '1');

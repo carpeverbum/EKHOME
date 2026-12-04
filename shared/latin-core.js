@@ -30,8 +30,8 @@ const LEVELS = [
   { id: 'y5', name: 'Year 5', short: 'Y5', tier: 0, about: 'Present tense of all conjugations and sum; subject and object endings of 1st and 2nd declension nouns; high-frequency adjectives, adverbs and conjunctions.' },
   { id: 'y6', name: 'Year 6', short: 'Y6', tier: 2, about: 'Everything in CE Level 1 except the past tenses: all cases of 1st and 2nd declension nouns, adjectives, pronouns, prepositions, numbers, imperatives and infinitives.' },
   { id: 'ce1', name: 'CE Level 1', short: 'CE1', tier: 2, about: 'Adds the imperfect and perfect tenses and principal parts.' },
-  { id: 'ce2', name: 'CE Level 2', short: 'CE2', tier: 3, about: 'Adds the 3rd declension, 3rd declension adjectives, comparison, is / hic / ille, future and pluperfect tenses, possum and eo.' },
-  { id: 'ce3', name: 'CE Level 3', short: 'CE3', tier: 4, about: 'Adds the 5th declension, the passive, qui / idem / ipse, volo / nolo / fero, participles, the imperfect subjunctive, purpose clauses and indirect commands.' },
+  { id: 'ce2', name: 'CE Level 2', short: 'CE2', tier: 3, about: 'Adds the 3rd declension, 3rd declension adjectives, comparison, is / ea / id, future and pluperfect tenses, possum and eo.' },
+  { id: 'ce3', name: 'CE Level 3', short: 'CE3', tier: 4, about: 'Adds the 5th declension, the passive, hic / ille / qui / idem / ipse, volo / nolo / fero, participles, the imperfect subjunctive, purpose clauses and indirect commands.' },
   { id: 'sch', name: 'Scholarship', short: 'Sch', tier: 5, about: 'Adds the 4th declension, deponents, the pluperfect subjunctive, all infinitives, future participles, ablative absolutes, indirect statement and cum clauses.' }
 ];
 const LEVEL = Object.fromEntries(LEVELS.map(l => [l.id, l]));
@@ -79,8 +79,8 @@ const TOPICS = [
   { id: 'adj3', group: 'Adjectives, pronouns and other words', label: '3rd declension adjectives', from: 'ce2' },
   { id: 'comp', group: 'Adjectives, pronouns and other words', label: 'Comparatives and superlatives', from: 'ce2' },
   { id: 'pron1', group: 'Adjectives, pronouns and other words', label: 'ego, tu, nos, vos', from: 'y6' },
-  { id: 'pron2', group: 'Adjectives, pronouns and other words', label: 'is, hic, ille and se', from: 'ce2' },
-  { id: 'pron3', group: 'Adjectives, pronouns and other words', label: 'qui, idem and ipse', from: 'ce3' },
+  { id: 'pron2', group: 'Adjectives, pronouns and other words', label: 'is, ea, id', from: 'ce2' },
+  { id: 'pron3', group: 'Adjectives, pronouns and other words', label: 'hic, ille, qui, idem and ipse', from: 'ce3' },
   { id: 'prep', group: 'Adjectives, pronouns and other words', label: 'Prepositions and their cases', from: 'y6' },
   { id: 'num', group: 'Adjectives, pronouns and other words', label: 'Numbers', from: 'y6' },
 
@@ -592,7 +592,7 @@ function pronQuestion(cfg, topic) {
     if (rnd(2)) return mcq(topic, 'What does this mean?', it[0], true, it[1], list.filter(x => x !== it).map(x => x[1]), `${it[0]} means “${it[1]}”.`);
     return mcq(topic, `Which Latin word means “${it[1]}”?`, it[1], false, it[0], list.filter(x => x[1] !== it[1]).map(x => x[0]), `“${it[1]}” is ${it[0]}.`);
   }
-  const keys = topic === 'pron2' ? ['is', 'hic', 'ille'] : ['qui', 'idem', 'ipse'];
+  const keys = topic === 'pron2' ? ['is'] : ['hic', 'ille', 'qui', 'idem', 'ipse'];
   const key = pick(keys);
   if (rnd(3) === 0) {
     const all = Object.keys(PRON).map(k => PRON[k].mean);
@@ -603,9 +603,23 @@ function pronQuestion(cfg, topic) {
   const wrong = cells.filter(x => x.f !== c.f).map(x => x.f);
   return mcq(topic, `Give the ${label} of ${key}.`, `${label} of ${key}`, false, c.f, wrong, `The ${label} of ${key} is ${c.f}.`);
 }
-function nounForPrep(cfg) {
+/* person: true = a person (for cum, "with" = in company with); false = a thing */
+function nounForPrep(cfg, person) {
   const declOK = d => d <= 2 || (d === 3 && on(cfg, 'n3'));
-  return pick(pool(D.NOUNS, tierOf(cfg), n => declOK(n.decl) && !has(n, 'p') && !has(n, 'pl')));
+  return pick(pool(D.NOUNS, tierOf(cfg), n => declOK(n.decl) && (person ? has(n, 'p') : !has(n, 'p')) && !has(n, 'pl')));
+}
+/* "with a sword" as an instrument: plain ablative, no preposition */
+const INSTRUMENTS = ['gladius', 'hasta', 'sagitta', 'aqua', 'cibus', 'vinum', 'pecunia', 'scutum', 'aurum', 'verbum', 'donum', 'telum', 'consilium', 'auxilium', 'clamor', 'vox', 'manus', 'arma', 'virtus'];
+function instrumentQuestion(cfg) {
+  const declOK = d => d <= 2 || (d === 3 && on(cfg, 'n3')) || (d === 4 && on(cfg, 'n4'));
+  const n = pick(pool(D.NOUNS, tierOf(cfg), x => INSTRUMENTS.includes(x.nom) && declOK(x.decl)));
+  const t = decline(n), num = t.sg ? 'sg' : 'pl', arr = t[num], f = arr[4];
+  const mass = ['aqua', 'cibus', 'vinum', 'pecunia', 'aurum', 'auxilium', 'virtus', 'arma'].includes(n.nom);
+  const art = mass || num === 'pl' ? '' : /^[aeiou]/.test(n.en) ? 'an ' : 'a ';
+  const en = `with ${art}${enNoun(n, num)} (using ${num === 'pl' ? 'them' : 'it'})`;
+  const wrong = uniq([`cum ${f}`, `cum ${arr[1]}`, arr[1], arr[2], arr[3] !== f ? arr[3] : null, arr[0]].filter(x => x && x !== f));
+  return mcq('prep', 'How do you say this in Latin?', en, false, f, wrong,
+    `When “with” means “using” (an instrument or means), Latin uses the plain ablative with no preposition: ${f}. cum + ablative is for being with people.`);
 }
 function prepQuestion(cfg) {
   const preps = pool(D.PREPOSITIONS.map(r => ({ lat: r[0], en: r[1], cs: r[2], tier: +r[3] })), tierOf(cfg));
@@ -614,7 +628,8 @@ function prepQuestion(cfg) {
     const ans = p.cs === 'both' ? 'accusative or ablative' : CASE_NAME[p.cs];
     return mcq('prep', `Which case does this preposition take? (${p.en})`, p.lat, true, ans, ['accusative', 'ablative', 'accusative or ablative', 'genitive'], `${p.lat} takes the ${ans}.`);
   }
-  const n = nounForPrep(cfg), t = decline(n), num = t.pl && rnd(2) ? 'pl' : 'sg';
+  if (p.lat === 'cum' && rnd(2)) return instrumentQuestion(cfg);
+  const n = nounForPrep(cfg, p.lat === 'cum'), t = decline(n), num = t.pl && rnd(2) ? 'pl' : 'sg';
   const cs = p.cs === 'both' ? pick(['acc', 'abl']) : p.cs;
   const arr = t[num], f = arr[CASES.indexOf(cs)];
   const lat = p.lat.includes('/') ? (p.lat.startsWith('a') ? (/^[aeiouh]/.test(f) ? 'ab' : 'a') : (/^[aeiouh]/.test(f) ? 'ex' : 'e')) : p.lat;
