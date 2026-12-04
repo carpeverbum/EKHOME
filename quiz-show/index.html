@@ -397,7 +397,7 @@ const CATS = [
   { name: 'Nouns', q: [() => qVocab(pick(WORDS.filter(w => w.pos === 'noun')), 'le'), () => qVocab(pick(WORDS.filter(w => w.pos === 'noun')), 'el'), () => qNounId(pick(WORDS.filter(w => w.pos === 'noun'))), () => qNounMake(pick(WORDS.filter(w => w.pos === 'noun')), [0, 1, 2, 3, 4, 5])] },
   { name: 'Sentences', q: [qSentence, qSentence, qSentence, qSentence] },
 ];
-let T = { names: ['Romans', 'Greeks', 'Gauls', 'Britons'], n: '2' }, G;
+let T = { names: ['Romani', 'Graeci', 'Galli', 'Britanni'], n: '2' }, G;
 function setup() {
   app.innerHTML = `<div class="panel"><h2>Set up the quiz</h2>
     <div class="label">Number of teams</div><div class="chips" id="n"></div>
@@ -408,7 +408,7 @@ function setup() {
   const showNames = () => app.querySelectorAll('#names input').forEach(i => i.hidden = +i.dataset.k >= +gn());
   app.querySelector('#n').addEventListener('click', showNames); showNames();
   app.querySelector('#go').onclick = () => {
-    T = { n: gn(), names: [...app.querySelectorAll('#names input')].map((i, k) => i.value || 'Team ' + (k + 1)) };
+    T = { n: gn(), names: [...app.querySelectorAll('#names input')].map((i, k) => i.value || 'Turma ' + romanNumeral(k + 1)) };
     G = { score: Array(+T.n).fill(0), used: new Set(), turn: 0, hideOpts: false }; board();
   };
 }
