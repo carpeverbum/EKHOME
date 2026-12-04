@@ -94,6 +94,8 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
                'teacher' activities appear ONLY in the locked Teacher section.
      tags    - extra labels shown on the tile
    Every activity must also have a "Domum" button (villa icon) linking to "../",
+   and load ../shared/redi.js, which adds a "Redi" button after Domum that goes
+   back to the year-group or Teacher page the pupil came from,
    and show today's date in Latin (e.g. "a.d. IV Non. Dec. MMXXVI") in its top bar.
    Copy the .domum and .ldate CSS and the DOMUM, latinDate and LDATE snippets
    from roman-roads/index.html.
@@ -170,7 +172,7 @@ const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.includes('teacher'));
 
-function tile(g) {
+function tile(g, from) {
   const tags = [];
   if (g.type.includes('teacher')) tags.push('<span class="tag teacher">Teacher-led</span>');
   if (g.type.includes('solo')) tags.push('<span class="tag solo">Solo</span>');
@@ -178,7 +180,7 @@ function tile(g) {
   const yrs = g.years.length > 1 ? `Years ${g.years[0]}–${g.years[g.years.length - 1]}` : `Year ${g.years[0]}`;
   tags.push(`<span class="tag">${yrs}</span>`);
   g.tags.forEach(t => tags.push(`<span class="tag">${esc(t)}</span>`));
-  return `<a class="tile" href="${g.href}">
+  return `<a class="tile" href="${g.href}?from=${from}">
     <div class="art" aria-hidden="true">${g.emoji}</div>
     <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.latin)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
@@ -198,7 +200,7 @@ function viewYear(n) {
   const list = pupilGames(n);
   const y = YEARS.find(x => x.n === n);
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n}</small></h2></div>
-    ${list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
+    ${list.length ? `<div class="grid">${list.map(g => tile(g, 'year' + n)).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
 }
 
 function viewTeacher() {
@@ -209,14 +211,15 @@ function viewTeacher() {
   const tGames = GAMES.filter(g => g.type.includes('teacher'));
   const others = GAMES.filter(g => !g.type.includes('teacher'));
   return head + `<h3 class="section-title">Class activities</h3>
-    ${tGames.length ? `<div class="grid">${tGames.map(tile).join('')}</div>` : '<p class="empty">None yet.</p>'}
-    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(tile).join('')}</div>`;
+    ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
+    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>`;
 }
 
 function route() {
   const h = location.hash.slice(1);
   const app = document.getElementById('app');
   const m = h.match(/^year([5-8])$/);
+  if (m || h === 'teacher') { try { sessionStorage.setItem('latinGames-from', h); } catch (e) {} }
   app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : viewHome();
   const f = document.getElementById('tform');
   if (f) {
