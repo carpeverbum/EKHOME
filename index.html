@@ -10,27 +10,43 @@
 :root {
   --bg: #18201f; --panel: #222c2a; --raised: #2d3936; --line: #3b4a46;
   --text: #ece6d6; --muted: #a8b0a3; --brass: #d8a84a; --brass-2: #f1c86e;
-  --solo: #6fbf73; --multi: #7fb2e0; --teacher: #e09a6f;
+  --solo: #6fbf73; --multi: #7fb2e0; --teacher: #e09a6f; --bad: #e2655a;
   --f-display: 'Cinzel', Georgia, serif;
   --f-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --f-latin: 'Alegreya', Georgia, serif;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 18px/1.5 var(--f-body); }
-header { text-align: center; padding: 56px 20px 28px; border-bottom: 1px solid var(--line); }
+header { text-align: center; padding: 48px 20px 24px; border-bottom: 1px solid var(--line); }
 h1 { font-family: var(--f-display); font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: .06em; color: var(--brass-2); margin: 0; }
+h1 a { color: inherit; text-decoration: none; }
 header .ldate { display: inline-block; margin-top: 14px; font-family: var(--f-latin); font-style: italic; color: var(--brass); font-size: 1.1rem; }
 header p { margin: 8px 0 0; color: var(--muted); font-family: var(--f-latin); font-style: italic; font-size: 1.15rem; }
-main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 28px; }
-.filters button { font: inherit; font-size: .95rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; }
-.filters button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #1b1408; font-weight: 700; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
+.crumbs { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.crumbs h2 { font-family: var(--f-display); color: var(--brass-2); margin: 0; font-size: 1.6rem; letter-spacing: .04em; }
+.back { font: inherit; font-size: .95rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; text-decoration: none; }
+.back:hover, .back:focus-visible { border-color: var(--brass); outline: none; }
+
+/* Year group doors */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.door { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 28px 18px 22px; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; transition: transform .15s, border-color .15s; }
+.door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
+.door .num { font-family: var(--f-display); font-size: 3rem; line-height: 1; color: var(--brass-2); }
+.door .name { font-family: var(--f-display); font-size: 1.35rem; letter-spacing: .05em; }
+.door .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); }
+.door .count { font-size: .9rem; color: var(--muted); margin-top: 4px; }
+.door.teacher { border-style: dashed; }
+.door.teacher .num { color: var(--teacher); font-size: 2.4rem; }
+
+/* Game tiles */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.section-title { font-family: var(--f-display); color: var(--muted); font-size: 1rem; letter-spacing: .08em; margin: 34px 0 12px; }
 .tile { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: transform .15s, border-color .15s; }
 .tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
-.tile .art { height: 120px; display: grid; place-items: center; font-size: 3.2rem; background: linear-gradient(135deg, var(--raised), #3a3424); border-bottom: 1px solid var(--line); }
+.tile .art { height: 110px; display: grid; place-items: center; font-size: 3.2rem; background: linear-gradient(135deg, var(--raised), #3a3424); border-bottom: 1px solid var(--line); }
 .tile .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-.tile h2 { font-family: var(--f-display); font-size: 1.3rem; margin: 0; color: var(--brass-2); }
+.tile h3 { font-family: var(--f-display); font-size: 1.3rem; margin: 0; color: var(--brass-2); }
 .tile .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); margin: -4px 0 0; }
 .tile p { margin: 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
@@ -38,166 +54,137 @@ main { max-width: 1100px; margin: 0 auto; padding: 32px 20px 64px; }
 .tag.solo { color: var(--solo); border-color: var(--solo); }
 .tag.multi { color: var(--multi); border-color: var(--multi); }
 .tag.teacher { color: var(--teacher); border-color: var(--teacher); }
-.empty { text-align: center; color: var(--muted); display: none; }
+.empty { color: var(--muted); font-style: italic; }
+
+/* Teacher lock */
+.lock { max-width: 420px; margin: 20px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; text-align: center; }
+.lock form { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.lock input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); min-width: 200px; }
+.lock button { font: inherit; font-weight: 700; padding: 8px 18px; border-radius: 8px; border: 0; background: var(--brass); color: #1b1408; cursor: pointer; }
+.lock .err { color: var(--bad); min-height: 1.5em; margin: 10px 0 0; }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Latin Games</h1>
+  <h1><a href="#">Latin Games</a></h1>
   <p>Lūdite et discite: play and learn</p>
   <div class="ldate" id="ldate" title="Today’s date in Latin"></div>
 </header>
-<main>
-  <nav class="filters" aria-label="Filter games">
-    <button type="button" data-filter="all" aria-pressed="true">All games</button>
-    <button type="button" data-filter="solo" aria-pressed="false">Solo</button>
-    <button type="button" data-filter="multi" aria-pressed="false">2-player / multiplayer</button>
-    <button type="button" data-filter="teacher" aria-pressed="false">Teacher-led revision</button>
-  </nav>
-
-  <div class="grid" id="games">
-    <!--
-      TO ADD A NEW GAME: copy one <a class="tile"> block below and change:
-        href        - the game's folder name, e.g. "noun-snap/"
-        data-type   - any of: solo  multi  teacher  (space-separated)
-        the emoji, title, Latin subtitle, description and tags
-      Every game must also have a "Domum" button (villa icon) linking to "../" so pupils can get back here.
-      Every game must also show today's date in Latin (e.g. "a.d. IV Non. Dec. MMXXVI") in its top bar.
-      Copy the .domum and .ldate CSS and the DOMUM, latinDate and LDATE snippets from roman-roads/index.html.
-    -->
-
-    <a class="tile" href="roman-roads/" data-type="solo multi">
-      <div class="art" aria-hidden="true">🛣️</div>
-      <div class="body">
-        <h2>Roman Roads</h2>
-        <div class="latin">Viae Britanniae</div>
-        <p>Build roads across Roman Britain by identifying Latin word forms. Each player chooses their own level, so mixed classes can play together.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag multi">1–5 players</span>
-          <span class="tag">Years 5–8</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="parse-first/" data-type="solo">
-      <div class="art" aria-hidden="true">📜</div>
-      <div class="body">
-        <h2>Parse First</h2>
-        <div class="latin">Latin exam trainer</div>
-        <p>Practise Common Entrance translation the careful way: parse each word first, then translate the sentence. Choose your level from the menu.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag">CE Level 1</span>
-          <span class="tag">Years 6–8</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="picture-flashcards/" data-type="solo">
-      <div class="art" aria-hidden="true">🃏</div>
-      <div class="body">
-        <h2>Picture Flashcards</h2>
-        <div class="latin">Imagines</div>
-        <p>Flip picture cards to learn the Year 5 words: verbs, sum and nouns. Cards you know leave the pile.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag">Year 5</span>
-          <span class="tag">Vocabulary</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="vocab-quiz/" data-type="solo">
-      <div class="art" aria-hidden="true">⚡</div>
-      <div class="body">
-        <h2>Vocab Quiz</h2>
-        <div class="latin">Verba Celeria</div>
-        <p>Quick-fire multiple choice: Latin to English, English to Latin, or picture to Latin.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag">Year 5</span>
-          <span class="tag">Vocabulary</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="verb-endings/" data-type="solo">
-      <div class="art" aria-hidden="true">🔨</div>
-      <div class="body">
-        <h2>Verb Endings</h2>
-        <div class="latin">Fabrica Verborum</div>
-        <p>Present tense of 1st and 2nd conjugation verbs and sum: translate the form, or build it from the stem and ending.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag">Year 5</span>
-          <span class="tag">Grammar</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="noun-endings/" data-type="solo">
-      <div class="art" aria-hidden="true">🧑‍🤝‍🧑</div>
-      <div class="body">
-        <h2>Nouns and Sentences</h2>
-        <div class="latin">Quis quid facit?</div>
-        <p>Spot subject and object from the noun endings, make the right case, and translate short sentences.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag">Year 5</span>
-          <span class="tag">Grammar</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="memory-pairs/" data-type="solo multi">
-      <div class="art" aria-hidden="true">🎴</div>
-      <div class="body">
-        <h2>Memory Pairs</h2>
-        <div class="latin">Par Pari</div>
-        <p>Turn over tiles to match each Latin word to its picture. Play alone or against a friend.</p>
-        <div class="tags">
-          <span class="tag solo">Solo</span>
-          <span class="tag multi">2 players</span>
-          <span class="tag">Year 5</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="tug-of-war/" data-type="multi">
-      <div class="art" aria-hidden="true">🪢</div>
-      <div class="body">
-        <h2>Tug of War</h2>
-        <div class="latin">Funis</div>
-        <p>Two players race to answer on one screen. Each right answer pulls the rope towards you.</p>
-        <div class="tags">
-          <span class="tag multi">2 players</span>
-          <span class="tag">Year 5</span>
-          <span class="tag">Vocab and grammar</span>
-        </div>
-      </div>
-    </a>
-
-    <a class="tile" href="quiz-show/" data-type="teacher">
-      <div class="art" aria-hidden="true">🏛️</div>
-      <div class="body">
-        <h2>Quiz Show</h2>
-        <div class="latin">Certamen</div>
-        <p>A team quiz board for the classroom screen: five categories, harder questions for more points.</p>
-        <div class="tags">
-          <span class="tag teacher">Teacher-led</span>
-          <span class="tag">Year 5</span>
-          <span class="tag">2–4 teams</span>
-        </div>
-      </div>
-    </a>
-
-  </div>
-  <p class="empty" id="empty">No games of this type yet. More coming soon!</p>
-</main>
+<main id="app"></main>
 <footer>More games will appear here as they are made.</footer>
 <script>
+/* =====================================================================
+   TO ADD A NEW GAME: add one entry to GAMES below.
+     href    - the game's folder, e.g. 'noun-snap/'
+     years   - which year groups see it, e.g. [5, 6] or [7, 8]
+     type    - any of 'solo', 'multi', 'teacher'.
+               'teacher' games appear ONLY in the locked Teacher section.
+     tags    - extra labels shown on the tile
+   Every game must also have a "Domum" button (villa icon) linking to "../",
+   and show today's date in Latin (e.g. "a.d. IV Non. Dec. MMXXVI") in its top bar.
+   Copy the .domum and .ldate CSS and the DOMUM, latinDate and LDATE snippets
+   from roman-roads/index.html.
+   ===================================================================== */
+const GAMES = [
+  { href: 'picture-flashcards/', emoji: '🃏', title: 'Picture Flashcards', latin: 'Imagines', years: [5], type: ['solo'], tags: ['Vocabulary'],
+    about: 'Flip picture cards to learn the Year 5 words: verbs, sum and nouns. Cards you know leave the pile.' },
+  { href: 'vocab-quiz/', emoji: '⚡', title: 'Vocab Quiz', latin: 'Verba Celeria', years: [5], type: ['solo'], tags: ['Vocabulary'],
+    about: 'Quick-fire multiple choice: Latin to English, English to Latin, or picture to Latin.' },
+  { href: 'verb-endings/', emoji: '🔨', title: 'Verb Endings', latin: 'Fabrica Verborum', years: [5], type: ['solo'], tags: ['Grammar'],
+    about: 'Present tense of 1st and 2nd conjugation verbs and sum: translate the form, or build it from the stem and ending.' },
+  { href: 'noun-endings/', emoji: '🧑‍🤝‍🧑', title: 'Nouns and Sentences', latin: 'Quis quid facit?', years: [5], type: ['solo'], tags: ['Grammar'],
+    about: 'Spot subject and object from the noun endings, make the right case, and translate short sentences.' },
+  { href: 'memory-pairs/', emoji: '🎴', title: 'Memory Pairs', latin: 'Par Pari', years: [5], type: ['solo', 'multi'], players: '2 players', tags: ['Vocabulary'],
+    about: 'Turn over tiles to match each Latin word to its picture. Play alone or against a friend.' },
+  { href: 'tug-of-war/', emoji: '🪢', title: 'Tug of War', latin: 'Funis', years: [5], type: ['multi'], players: '2 players', tags: ['Vocab and grammar'],
+    about: 'Two players race to answer on one screen. Each right answer pulls the rope towards you.' },
+  { href: 'roman-roads/', emoji: '🛣️', title: 'Roman Roads', latin: 'Viae Britanniae', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–5 players', tags: ['All levels'],
+    about: 'Build roads across Roman Britain by identifying Latin word forms. Each player chooses their own level, so mixed classes can play together.' },
+  { href: 'parse-first/', emoji: '📜', title: 'Parse First', latin: 'Latin exam trainer', years: [7, 8], type: ['solo'], tags: ['Exam practice'],
+    about: 'Practise Common Entrance papers the careful way: parse each word first, then translate. Choose your level from the menu.' },
+  { href: 'quiz-show/', emoji: '🏛️', title: 'Quiz Show', latin: 'Certamen', years: [5], type: ['teacher'], players: '2–4 teams', tags: [],
+    about: 'A team quiz board for the classroom screen: five categories, harder questions for more points.' },
+];
+
+const YEARS = [
+  { n: 5, latin: 'Classis Quinta' },
+  { n: 6, latin: 'Classis Sexta' },
+  { n: 7, latin: 'Classis Septima' },
+  { n: 8, latin: 'Classis Octava' },
+];
+
+/* Teacher lock. NB: this is a static website, so this only keeps the teacher
+   games out of pupils' way; it is not real security. */
+const TEACHER_PASSWORD = 'doceam';
+const TEACHER_KEY = 'latinGames-teacher';
+const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.includes('teacher'));
+
+function tile(g) {
+  const tags = [];
+  if (g.type.includes('teacher')) tags.push('<span class="tag teacher">Teacher-led</span>');
+  if (g.type.includes('solo')) tags.push('<span class="tag solo">Solo</span>');
+  if (g.players) tags.push(`<span class="tag multi">${esc(g.players)}</span>`);
+  const yrs = g.years.length > 1 ? `Years ${g.years[0]}–${g.years[g.years.length - 1]}` : `Year ${g.years[0]}`;
+  tags.push(`<span class="tag">${yrs}</span>`);
+  g.tags.forEach(t => tags.push(`<span class="tag">${esc(t)}</span>`));
+  return `<a class="tile" href="${g.href}">
+    <div class="art" aria-hidden="true">${g.emoji}</div>
+    <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.latin)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
+  </a>`;
+}
+
+function viewHome() {
+  const doors = YEARS.map(y => {
+    const c = pupilGames(y.n).length;
+    return `<a class="door" href="#year${y.n}"><span class="num">${y.n}</span><span class="name">Year ${y.n}</span><span class="latin">${y.latin}</span><span class="count">${c ? c + (c === 1 ? ' game' : ' games') : 'Coming soon'}</span></a>`;
+  }).join('');
+  return `<div class="doors">${doors}
+    <a class="door teacher" href="#teacher"><span class="num" aria-hidden="true">🔒</span><span class="name">Teacher</span><span class="latin">Magister</span><span class="count">Class games</span></a>
+  </div>`;
+}
+
+function viewYear(n) {
+  const list = pupilGames(n);
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><h2>Year ${n}</h2></div>
+    ${list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : '<p class="empty">No games for this year yet. More coming soon!</p>'}`;
+}
+
+function viewTeacher() {
+  const head = `<div class="crumbs"><a class="back" href="#">← All years</a><h2>Teacher</h2></div>`;
+  if (!isTeacher()) return head + `<div class="lock"><p>This section is for teachers. Please enter the teacher password.</p>
+    <form id="tform"><input type="password" id="tpw" placeholder="Teacher password" autocomplete="off" aria-label="Teacher password"><button type="submit">Enter</button></form>
+    <p class="err" id="terr" role="alert"></p></div>`;
+  const tGames = GAMES.filter(g => g.type.includes('teacher'));
+  const others = GAMES.filter(g => !g.type.includes('teacher'));
+  return head + `<h3 class="section-title">Class games</h3>
+    ${tGames.length ? `<div class="grid">${tGames.map(tile).join('')}</div>` : '<p class="empty">None yet.</p>'}
+    <h3 class="section-title">All pupil games</h3><div class="grid">${others.map(tile).join('')}</div>`;
+}
+
+function route() {
+  const h = location.hash.slice(1);
+  const app = document.getElementById('app');
+  const m = h.match(/^year([5-8])$/);
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : viewHome();
+  const f = document.getElementById('tform');
+  if (f) {
+    document.getElementById('tpw').focus();
+    f.onsubmit = e => {
+      e.preventDefault();
+      if (document.getElementById('tpw').value.trim().toLowerCase() === TEACHER_PASSWORD) {
+        try { sessionStorage.setItem(TEACHER_KEY, '1'); } catch (err) {}
+        route();
+      } else document.getElementById('terr').textContent = 'That is not the right password.';
+    };
+  }
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+route();
+
 /* Today's date in Latin (Kalends/Nones/Ides): standard across all games */
 function romanNumeral(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
 function latinDate(dt){
@@ -216,19 +203,6 @@ function latinDate(dt){
   return s + ' ' + romanNumeral(y);
 }
 document.getElementById('ldate').textContent = latinDate(new Date());
-const buttons = document.querySelectorAll('.filters button');
-const tiles = document.querySelectorAll('.tile');
-buttons.forEach(b => b.addEventListener('click', () => {
-  const f = b.dataset.filter;
-  buttons.forEach(x => x.setAttribute('aria-pressed', x === b));
-  let shown = 0;
-  tiles.forEach(t => {
-    const ok = f === 'all' || t.dataset.type.split(' ').includes(f);
-    t.style.display = ok ? '' : 'none';
-    if (ok) shown++;
-  });
-  document.getElementById('empty').style.display = shown ? 'none' : 'block';
-}));
 </script>
 </body>
 </html>
