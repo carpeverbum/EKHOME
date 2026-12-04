@@ -386,33 +386,59 @@ const LDATE = () => `<span class="ldate" title="Today’s date in Latin">${latin
 const DOMUM = `<a class="domum" href="../" title="Back to the games homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
 function topbar(title, sub) { document.getElementById('top').innerHTML = `${DOMUM}<h1 class="brand">${title}<small>${sub}</small></h1><div class="spacer"></div>${LDATE()}`; }
 
-topbar('Tug of War', 'Funis · a two-player race');
+/* ===== Team themes (used by every game with teams). All four teams in a theme have a colour and an icon. ===== */
+const SLOT_COLOURS = ['#5b9be0', '#e2655a', '#6fbf73', '#c9a0e8'];
+const TEAM_THEMES = [
+  { id: 'circus', name: 'Factiones (Circus Maximus)', teams: [
+    { name: 'Factio Veneta', en: 'the Blues', icon: '🔵', colour: '#5b9be0' }, { name: 'Factio Russata', en: 'the Reds', icon: '🔴', colour: '#e2655a' },
+    { name: 'Factio Prasina', en: 'the Greens', icon: '🟢', colour: '#6fbf73' }, { name: 'Factio Albata', en: 'the Whites', icon: '⚪', colour: '#e8e4da' }] },
+  { id: 'populi', name: 'Populi (peoples)', teams: [
+    { name: 'Romani', en: 'the Romans', icon: '🦅' }, { name: 'Graeci', en: 'the Greeks', icon: '🏺' },
+    { name: 'Galli', en: 'the Gauls', icon: '🐗' }, { name: 'Britanni', en: 'the Britons', icon: '🛡️' }] },
+  { id: 'gladiatores', name: 'Gladiatores (gladiators)', teams: [
+    { name: 'Murmillones', en: 'the fish-helmet fighters', icon: '🐟' }, { name: 'Retiarii', en: 'the net-and-trident fighters', icon: '🔱' },
+    { name: 'Secutores', en: 'the chasers', icon: '⚔️' }, { name: 'Thraeces', en: 'the Thracians', icon: '🗡️' }] },
+  { id: 'villa', name: 'Partes villae (parts of a villa)', teams: [
+    { name: 'Atrium', en: 'the entrance hall', icon: '🏛️' }, { name: 'Peristylium', en: 'the garden courtyard', icon: '🌿' },
+    { name: 'Triclinium', en: 'the dining room', icon: '🍇' }, { name: 'Culina', en: 'the kitchen', icon: '🍲' }] },
+  { id: 'gentes', name: 'Gentes (Roman families)', teams: [
+    { name: 'Iulii', en: 'the Julii', icon: '⭐' }, { name: 'Cornelii', en: 'the Cornelii', icon: '📜' },
+    { name: 'Claudii', en: 'the Claudii', icon: '🏺' }, { name: 'Fabii', en: 'the Fabii', icon: '🫘' }] },
+  { id: 'legiones', name: 'Legiones (legions)', teams: [
+    { name: 'Legio II Augusta', en: 'the Second Legion', icon: '♑' }, { name: 'Legio IX Hispana', en: 'the Ninth Legion', icon: '🦅' },
+    { name: 'Legio X Fretensis', en: 'the Tenth Legion', icon: '🐬' }, { name: 'Legio XX Valeria Victrix', en: 'the Twentieth Legion', icon: '🐗' }] },
+];
+TEAM_THEMES.forEach(t => t.teams.forEach((m, k) => { m.colour = m.colour || SLOT_COLOURS[k]; }));
+const teamLabel = m => `${m.icon} ${m.name}`;
+function themeChips(el, initial, onPick) { // a row of theme chips; onPick(theme) runs on each choice
+  const get = chipGroup(el, TEAM_THEMES.map(t => [t.id, t.teams[0].icon + ' ' + t.name]), { initial: [initial] });
+  el.addEventListener('click', e => { if (e.target.closest('.chip')) onPick(TEAM_THEMES.find(t => t.id === get())); });
+  return () => TEAM_THEMES.find(t => t.id === get());
+}
+
+topbar('Tug of War', 'Funis · a two-team race');
 const app = document.getElementById('app');
 const KEYS = [['a', 's', 'd', 'f'], ['j', 'k', 'l', ';']];
-/* The four chariot-racing teams (factiones) of the Circus Maximus */
-const FACTIONS = [
-  { id: 'veneta', name: 'Factio Veneta', en: 'the Blues', colour: '#5b9be0', icon: '🔵' },
-  { id: 'russata', name: 'Factio Russata', en: 'the Reds', colour: '#e2655a', icon: '🔴' },
-  { id: 'prasina', name: 'Factio Prasina', en: 'the Greens', colour: '#6fbf73', icon: '🟢' },
-  { id: 'albata', name: 'Factio Albata', en: 'the Whites', colour: '#e8e4da', icon: '⚪' },
-];
-let S = { topics: ['vocab'], f: [0, 1], len: '5' };
-const F = p => FACTIONS[S.f[p]];
+let S = { topics: ['vocab'], theme: 'circus', f: [0, 1], len: '5' };
+const TH = () => TEAM_THEMES.find(t => t.id === S.theme);
+const F = p => TH().teams[S.f[p]];
 const setColours = () => { document.body.style.setProperty('--ca', F(0).colour); document.body.style.setProperty('--cb', F(1).colour); };
 function setup() {
   document.onkeydown = null;
   app.innerHTML = `<div class="panel"><h2>Set up the tug of war</h2>
-    <div class="label">Choose your teams from the Circus Maximus</div>
-    <div class="factions">${[0, 1].map(p => `<select id="f${p}" aria-label="${p ? 'Right' : 'Left'} team">${FACTIONS.map((f, k) => `<option value="${k}"${S.f[p] === k ? ' selected' : ''}>${f.icon} ${f.name} (${f.en})</option>`).join('')}</select>`).join(' <b>contra</b> ')}</div>
+    <div class="label">Team names</div><div class="chips" id="theme"></div>
+    <div class="factions" id="factions"></div>
     <div class="label">Questions on</div><div class="chips" id="topics"></div>
     <div class="label">Pulls needed to win</div><div class="chips" id="len"></div>
     <button class="btn primary big" id="go">Start pulling!</button> <span id="warn" style="color:var(--bad)"></span>
     <p class="muted">Two players share one screen (or board). Both see the same question. The first to tap the right answer on <b>their own side</b> pulls the rope one step towards them. A wrong answer locks you out until the next question, so do not guess wildly! Keyboard: left team uses A S D F, right team uses J K L ;</p></div>`;
   const gt = chipGroup(app.querySelector('#topics'), [['vocab', 'Vocabulary'], ['verbs', 'Verb endings and sum'], ['nouns', 'Noun endings'], ['sent', 'Sentences']], { multi: true, initial: S.topics });
+  const sels = th => app.querySelector('#factions').innerHTML = [0, 1].map(p => `<select id="f${p}" aria-label="${p ? 'Right' : 'Left'} team">${th.teams.map((f, k) => `<option value="${k}"${S.f[p] === k ? ' selected' : ''}>${teamLabel(f)} (${f.en})</option>`).join('')}</select>`).join(' <b>contra</b> ');
+  const gth = themeChips(app.querySelector('#theme'), S.theme, sels); sels(gth());
   const gl = chipGroup(app.querySelector('#len'), [['3', '3 (quick)'], ['5', '5'], ['7', '7 (long)']], { initial: [S.len] });
   app.querySelector('#go').onclick = () => { const f = [+app.querySelector('#f0').value, +app.querySelector('#f1').value];
     if (f[0] === f[1]) { app.querySelector('#warn').textContent = 'Choose two different teams!'; return; }
-    S = { topics: gt(), len: gl(), f }; play(); };
+    S = { topics: gt(), len: gl(), theme: gth().id, f }; play(); };
 }
 function gen() {
   const t = pick(S.topics);
@@ -440,7 +466,7 @@ function play() {
       locked.done = true; btns[k].classList.add('right');
       pos += p ? 1 : -1;
       app.querySelector('#flag').style.left = (50 + pos * 45 / L) + '%';
-      fb.className = 'feedback good'; fb.textContent = `${F(p).name} trahit! ✔ ${q.note}`;
+      fb.className = 'feedback good'; fb.textContent = `✔ A pull for ${F(p).name}! ${q.note}`;
       if (Math.abs(pos) >= L) { over = true; timer = setTimeout(() => finish(p), 1200); return; }
       timer = setTimeout(draw, 2200);
     } else {
@@ -451,7 +477,7 @@ function play() {
   }
   function finish(p) {
     document.onkeydown = null;
-    app.innerHTML = `<div class="panel result"><div class="win">${F(p).icon} ${esc(F(p).name)} vincit! 🏆</div><p class="muted">Vicistis! ${esc(F(p).en[0].toUpperCase() + F(p).en.slice(1))} pulled the rope all the way.</p>
+    app.innerHTML = `<div class="panel result"><div class="win">🏆 Victoria: ${F(p).icon} ${esc(F(p).name)}!</div><p class="muted">Vicistis! ${esc(F(p).en[0].toUpperCase() + F(p).en.slice(1))} pulled the rope all the way.</p>
       <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Rematch</button><button class="btn big" id="menu">Change settings</button></div></div>`;
     app.querySelector('#again').onclick = play; app.querySelector('#menu').onclick = setup;
   }

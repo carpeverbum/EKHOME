@@ -363,6 +363,36 @@ const LDATE = () => `<span class="ldate" title="Today’s date in Latin">${latin
 const DOMUM = `<a class="domum" href="../" title="Back to the games homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
 function topbar(title, sub) { document.getElementById('top').innerHTML = `${DOMUM}<h1 class="brand">${title}<small>${sub}</small></h1><div class="spacer"></div>${LDATE()}`; }
 
+/* ===== Team themes (used by every game with teams). All four teams in a theme have a colour and an icon. ===== */
+const SLOT_COLOURS = ['#5b9be0', '#e2655a', '#6fbf73', '#c9a0e8'];
+const TEAM_THEMES = [
+  { id: 'circus', name: 'Factiones (Circus Maximus)', teams: [
+    { name: 'Factio Veneta', en: 'the Blues', icon: '🔵', colour: '#5b9be0' }, { name: 'Factio Russata', en: 'the Reds', icon: '🔴', colour: '#e2655a' },
+    { name: 'Factio Prasina', en: 'the Greens', icon: '🟢', colour: '#6fbf73' }, { name: 'Factio Albata', en: 'the Whites', icon: '⚪', colour: '#e8e4da' }] },
+  { id: 'populi', name: 'Populi (peoples)', teams: [
+    { name: 'Romani', en: 'the Romans', icon: '🦅' }, { name: 'Graeci', en: 'the Greeks', icon: '🏺' },
+    { name: 'Galli', en: 'the Gauls', icon: '🐗' }, { name: 'Britanni', en: 'the Britons', icon: '🛡️' }] },
+  { id: 'gladiatores', name: 'Gladiatores (gladiators)', teams: [
+    { name: 'Murmillones', en: 'the fish-helmet fighters', icon: '🐟' }, { name: 'Retiarii', en: 'the net-and-trident fighters', icon: '🔱' },
+    { name: 'Secutores', en: 'the chasers', icon: '⚔️' }, { name: 'Thraeces', en: 'the Thracians', icon: '🗡️' }] },
+  { id: 'villa', name: 'Partes villae (parts of a villa)', teams: [
+    { name: 'Atrium', en: 'the entrance hall', icon: '🏛️' }, { name: 'Peristylium', en: 'the garden courtyard', icon: '🌿' },
+    { name: 'Triclinium', en: 'the dining room', icon: '🍇' }, { name: 'Culina', en: 'the kitchen', icon: '🍲' }] },
+  { id: 'gentes', name: 'Gentes (Roman families)', teams: [
+    { name: 'Iulii', en: 'the Julii', icon: '⭐' }, { name: 'Cornelii', en: 'the Cornelii', icon: '📜' },
+    { name: 'Claudii', en: 'the Claudii', icon: '🏺' }, { name: 'Fabii', en: 'the Fabii', icon: '🫘' }] },
+  { id: 'legiones', name: 'Legiones (legions)', teams: [
+    { name: 'Legio II Augusta', en: 'the Second Legion', icon: '♑' }, { name: 'Legio IX Hispana', en: 'the Ninth Legion', icon: '🦅' },
+    { name: 'Legio X Fretensis', en: 'the Tenth Legion', icon: '🐬' }, { name: 'Legio XX Valeria Victrix', en: 'the Twentieth Legion', icon: '🐗' }] },
+];
+TEAM_THEMES.forEach(t => t.teams.forEach((m, k) => { m.colour = m.colour || SLOT_COLOURS[k]; }));
+const teamLabel = m => `${m.icon} ${m.name}`;
+function themeChips(el, initial, onPick) { // a row of theme chips; onPick(theme) runs on each choice
+  const get = chipGroup(el, TEAM_THEMES.map(t => [t.id, t.teams[0].icon + ' ' + t.name]), { initial: [initial] });
+  el.addEventListener('click', e => { if (e.target.closest('.chip')) onPick(TEAM_THEMES.find(t => t.id === get())); });
+  return () => TEAM_THEMES.find(t => t.id === get());
+}
+
 topbar('Nouns and Sentences', 'Quis quid facit? · who is doing what?');
 const app = document.getElementById('app');
 let S = { mode: 'id', decks: ['n1', 'n2'], n: '10' };
