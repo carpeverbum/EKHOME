@@ -8,28 +8,52 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="../shared/style.css">
 <style>
-.sea { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
-.sea th { font-size: .8rem; color: var(--brass-2); font-weight: 700; padding: 2px 4px; max-width: 120px; }
+.sea { border-collapse: separate; border-spacing: 3px; margin: 0 auto; }
+.sea th { font-size: .75rem; color: var(--muted); font-weight: 700; padding: 2px 3px; max-width: 110px; line-height: 1.15; }
 .sea th.rh { text-align: right; white-space: nowrap; }
 .sea td { padding: 0; }
-.sq { width: 76px; height: 50px; border-radius: 8px; border: 1px solid #2f5d7c; background: #1d3b52; cursor: pointer; color: var(--text); font-size: .85rem; font-family: var(--f-latin); }
-.sq:hover:not(:disabled) { border-color: var(--brass-2); background: #24506e; }
+.sq { position: relative; width: 62px; height: 46px; border-radius: 8px; border: 2px solid #8cc7ea; background: linear-gradient(180deg, #bfe6fb, #9fd6f5); cursor: pointer; color: #13324a; font-size: .72rem; font-family: var(--f-latin); line-height: 1.05; padding: 1px; overflow: hidden; }
+.sq:hover:not(:disabled) { border-color: #f0a830; background: #d9f1ff; transform: scale(1.06); }
 .sq:disabled { cursor: default; }
-.sq.miss { background: #2a3b45; color: var(--muted); }
-.sq.hit { background: var(--bad); color: #2a0b07; font-weight: 700; }
-.sq.sunk { background: #7a2a24; color: #fbe7b5; }
-.sq.ship { background: #6d6250; }
-.sq.ship.hit { background: var(--bad); }
-.sq.sel { outline: 3px solid var(--brass-2); outline-offset: 1px; }
-.boards { display: grid; grid-template-columns: 1fr; gap: 16px; }
-.fleet { text-align: center; color: var(--muted); font-size: .95rem; margin: 6px 0; }
-.fire { text-align: center; }
-.fire .target { font-size: 1.2rem; margin-bottom: 10px; }
-.fire .target b { color: var(--brass-2); }
+.sq .em { display: block; font-size: 1.15rem; line-height: 1.1; }
+.sq.miss { background: #e3eef5; border-color: #c4d6e2; color: #56708a; }
+.sq.hit { background: #ffb347; border-color: #e3811b; color: #4a1d00; font-weight: 700; }
+.sq.sunk { background: #ef5a4c; border-color: #b8322a; color: #fff; font-weight: 700; }
+.sq.ship { background: linear-gradient(180deg, #c9ced6, #9aa3b0); border-color: #7a8492; color: #1f2a36; }
+.sq.ship.hit { background: #ffb347; } .sq.ship.sunk { background: #ef5a4c; color: #fff; }
+.sq.sel { outline: 4px solid #f0a830; outline-offset: 1px; z-index: 1; }
+.sq.boom { animation: boom .7s ease-out; }
+@keyframes boom { 0% { transform: scale(1); } 30% { transform: scale(1.45); } 100% { transform: scale(1); } }
+.boards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.board { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px 12px; overflow-x: auto; }
+.board h3 { margin: 0 0 6px; text-align: center; font-family: var(--f-display); font-size: 1.05rem; color: var(--brass-2); }
+.board h3 small { display: block; font-family: var(--f-body); font-size: .8rem; color: var(--muted); font-weight: 400; }
+.board.target { box-shadow: 0 0 0 3px #f0a83088; }
+.fleet { text-align: center; color: var(--muted); font-size: .95rem; margin: 0 0 8px; }
+.console { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; min-height: 92px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.console .target { font-size: 1.15rem; margin-bottom: 8px; }
+.console .target b { color: var(--brass-2); }
+.console .typein { font-size: 1.3rem; padding: 6px 12px; }
+.console .opts { grid-template-columns: repeat(4, minmax(120px, 1fr)); }
+.console .opt { min-height: 44px; padding: 8px; }
+.verdict { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.stamp { display: inline-flex; flex-direction: column; align-items: center; min-width: 140px; padding: 8px 16px; border-radius: 14px; font-weight: 700; border: 3px solid; }
+.stamp .big { font-size: 2.1rem; line-height: 1.1; }
+.stamp.right { background: #e3f7e5; border-color: var(--good); color: #1d6b2c; }
+.stamp.wrong { background: #fde6e3; border-color: var(--bad); color: #9b2a20; }
+.stamp.hit { background: #fff0d9; border-color: #e3811b; color: #8a4300; }
+.stamp.sunk { background: #ffe0dc; border-color: #b8322a; color: #8f1d14; }
+.stamp.miss { background: #e6f3fb; border-color: #6aa8cf; color: #245a7d; }
+.stamp.none { background: #f1f1f1; border-color: #b9b9b9; color: #555; }
+.verdict .say { max-width: 360px; font-size: 1rem; }
 .pass { text-align: center; padding: 40px 20px; }
 .pass .who { font-family: var(--f-display); font-size: 2rem; color: var(--brass-2); }
-@media (max-width: 700px) { .sq { width: 52px; height: 40px; font-size: .7rem; } .sea th { font-size: .65rem; } }
+.pass .art { font-size: 4rem; }
+.key { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin-top: 8px; }
+@media (max-width: 980px) { .boards { grid-template-columns: 1fr; } .sq { width: 56px; } }
+@media (max-width: 600px) { .sq { width: 46px; height: 40px; font-size: .62rem; } .sea th { font-size: .62rem; } .console .opts { grid-template-columns: 1fr 1fr; } }
 </style>
+<link rel="stylesheet" href="../shared/theme.css">
 </head>
 <body>
 <header class="topbar" id="top"></header>
@@ -42,7 +66,7 @@
    against the computer. The sea is a verb or noun table. To fire at a square
    you must give the Latin form for that row and column. */
 const $ = id => document.getElementById(id);
-const app = $('app');
+const app = $('app'), main = app;
 const topicOK = t => /^(v_pres|v_impf|v_perf|v_fut|v_plup|v_pass|n\d)/.test(t.id);
 let G = null;
 const opt = { mode: 'two', input: 'type', kind: 'any' };
@@ -50,6 +74,7 @@ try { Object.assign(opt, JSON.parse(localStorage.getItem('bships-opts') || '{}')
 const SHIPS = [3, 2, 2, 1];
 
 function setup() {
+  main.classList.remove('wide');
   UI.topbar('Battleships', 'Proelium Navale · fire by giving the right Latin form');
   app.innerHTML = `<section class="panel" id="lv"></section>
     <section class="panel"><h2>Game</h2>
@@ -91,15 +116,16 @@ function start(n1, n2) {
 }
 const sunk = (pl, s) => { let all = true; pl.ships.forEach((row, r) => row.forEach((x, c) => { if (x === s && pl.shots[r][c] !== 'hit') all = false; })); return all; };
 const allSunk = pl => SHIPS.every((_, s) => sunk(pl, s));
-function seaHTML(target, own, clickable) {
+function seaHTML(target, own, clickable, sel) {
   const T = G.table;
   return `<table class="sea"><tr><th></th>${T.cols.map(c => `<th>${UI.esc(c)}</th>`).join('')}</tr>${T.rows.map((rl, r) => `<tr><th class="rh">${UI.esc(rl)}</th>${T.cols.map((_, c) => {
     const s = target.shots[r][c], ship = target.ships[r][c];
     let cls = 'sq', label = '';
-    if (s === 'hit') { cls += sunk(target, ship) ? ' sunk' : ' hit'; label = UI.esc(T.cells[r][c].f); }
-    else if (s === 'miss') { cls += ' miss'; label = UI.esc(T.cells[r][c].f); }
-    if (own && ship >= 0) cls += ' ship';
-    return `<td><button class="${cls}" data-r="${r}" data-c="${c}"${!clickable || s ? ' disabled' : ''}>${label}</button></td>`; }).join('')}</tr>`).join('')}</table>`;
+    if (own && ship >= 0) { cls += ' ship'; label = '<span class="em">🚢</span>'; }
+    if (s === 'hit') { const sk = sunk(target, ship); cls += sk ? ' sunk' : ' hit'; label = `<span class="em">${sk ? '🔥' : '💥'}</span>${UI.esc(T.cells[r][c].f)}`; }
+    else if (s === 'miss') { cls += ' miss'; label = `<span class="em">💦</span>${UI.esc(T.cells[r][c].f)}`; }
+    if (sel && sel[0] === r && sel[1] === c) cls += ' sel boom';
+    return `<td><button class="${cls}" data-r="${r}" data-c="${c}"${!clickable || s ? ' disabled' : ''} aria-label="${UI.esc(rl + ', ' + T.cols[c])}${s ? ': ' + s : ''}">${label}</button></td>`; }).join('')}</tr>`).join('')}</table>`;
 }
 function fleetLeft(pl) { return SHIPS.filter((_, s) => !sunk(pl, s)).length; }
 function passScreen() {
@@ -107,68 +133,88 @@ function passScreen() {
   const me = G.p[G.turn];
   if (G.cpu && G.turn === 1) return cpuTurn();
   if (G.cpu) return turnScreen();
-  app.innerHTML = `<section class="panel pass"><div class="muted">Pass the computer to</div><div class="who">${UI.esc(me.name)}</div><p>When you are ready, press the button. (No peeking, ${UI.esc(G.p[1 - G.turn].name)}!)</p><button class="btn primary big" id="ready">I am ${UI.esc(me.name)}: show my turn</button></section>`;
+  app.innerHTML = `<section class="panel pass"><div class="art">⚓️</div><div class="muted">Pass the computer to</div><div class="who">${UI.esc(me.name)}</div><p>When you are ready, press the button. (No peeking, ${UI.esc(G.p[1 - G.turn].name)}!)</p><button class="btn primary big" id="ready">I am ${UI.esc(me.name)}: show my turn</button></section>`;
   $('ready').onclick = () => turnScreen();
 }
-function turnScreen(msg) {
-  const me = G.p[G.turn], them = G.p[1 - G.turn];
-  app.innerHTML = `<section class="panel"><h2>${UI.esc(me.name)}’s turn <span>${G.table.title}: choose a square on ${UI.esc(them.name)}’s sea</span></h2>
-    <div class="fleet">${UI.esc(them.name)} has ${fleetLeft(them)} of 4 ships afloat · ${UI.esc(me.name)} has ${fleetLeft(me)} of 4 afloat</div>
-    ${msg ? `<div class="feedback ${msg.good ? 'good' : 'bad'}" style="text-align:center">${msg.html}</div>` : ''}
-    ${seaHTML(them, false, true)}<div id="fire"></div></section>
-    <details class="panel"><summary class="muted">Show my own fleet</summary><div style="margin-top:10px">${seaHTML(me, true, false)}</div></details>`;
-  app.querySelectorAll('.sea .sq[data-r]:not([disabled])').forEach(b => b.onclick = () => aim(+b.dataset.r, +b.dataset.c));
+/* One screen for the whole turn: the console on top, both seas side by side.
+   view = { attacker, sel: [r, c], clickable, consoleHTML } */
+function battleScreen(attacker, opts) {
+  const me = G.p[attacker], them = G.p[1 - attacker];
+  const human = G.cpu ? G.p[0] : me;
+  const enemyBoard = G.cpu ? G.p[1] : them;   /* the sea the human fires at */
+  const ownBoard = G.cpu ? G.p[0] : me;
+  const firingAtEnemy = !(G.cpu && attacker === 1);
+  app.innerHTML = `<div class="fleet">${UI.esc(G.table.title)} · ${UI.esc(enemyBoard.name)}: ${fleetLeft(enemyBoard)} of 4 ships afloat · ${UI.esc(ownBoard.name)}: ${fleetLeft(ownBoard)} of 4 afloat</div>
+    <div class="console" id="fire">${opts.consoleHTML}</div>
+    <div class="boards">
+      <div class="board${firingAtEnemy ? ' target' : ''}"><h3>🎯 ${UI.esc(enemyBoard.name)}’s sea<small>${firingAtEnemy && opts.clickable ? 'Choose a square to fire at' : 'Where ' + UI.esc(human.name) + ' has fired'}</small></h3>${seaHTML(enemyBoard, false, opts.clickable, firingAtEnemy ? opts.sel : null)}</div>
+      <div class="board${firingAtEnemy ? '' : ' target'}"><h3>🚢 ${UI.esc(G.cpu ? 'Your' : ownBoard.name + '’s')} fleet<small>${G.cpu ? 'The computer fires here' : 'Your own ships (keep them secret!)'}</small></h3>${seaHTML(ownBoard, true, false, firingAtEnemy ? null : opts.sel)}</div>
+    </div>
+    <div class="key"><span>💥 hit</span><span>🔥 ship sunk</span><span>💦 miss</span><span>🚢 your ship</span></div>`;
+  if (opts.clickable) app.querySelectorAll('.board.target .sq[data-r]:not([disabled])').forEach(b => b.onclick = () => aim(+b.dataset.r, +b.dataset.c));
+}
+function turnScreen() {
+  main.classList.add('wide');
+  const me = G.p[G.turn];
+  battleScreen(G.turn, { clickable: true, consoleHTML: `<div><b>${UI.esc(me.name)}’s turn.</b> Click a square on the enemy sea, then give the Latin form for it.</div>` });
+}
+const markLost = () => { const q = app.querySelector('.sq.sel'); if (q) q.innerHTML = '<span class="em">❌</span>no shot'; };
+function verdictHTML(ok, outcome, say) {
+  const st1 = ok ? `<div class="stamp right"><span class="big">✅</span>Correct!</div>` : `<div class="stamp wrong"><span class="big">❌</span>Not correct</div>`;
+  const st2 = { hit: `<div class="stamp hit"><span class="big">💥</span>HIT!</div>`, sunk: `<div class="stamp sunk"><span class="big">🔥</span>HIT and SUNK!</div>`,
+    miss: `<div class="stamp miss"><span class="big">💦</span>Miss</div>`, none: `<div class="stamp none"><span class="big">🚫</span>No shot fired</div>` }[outcome];
+  return `<div class="verdict">${st1}<span style="font-size:1.6rem">→</span>${st2}<div class="say">${say}</div></div>`;
 }
 function aim(r, c) {
   const cell = G.table.cells[r][c], me = G.p[G.turn];
   const target = `<div class="target">Give the Latin for: <b>${UI.esc(G.table.rows[r])}</b>, <b>${UI.esc(G.table.cols[c])}</b>${G.table.kind === 'verb' && G.table.title !== 'Verbs' ? ` of <b>${UI.esc(G.table.title)}</b>` : ''}</div>`;
-  app.querySelectorAll('.sq').forEach(b => b.classList.toggle('sel', b.dataset.r == r && b.dataset.c == c));
+  app.querySelectorAll('.board.target .sq').forEach(b => b.classList.toggle('sel', b.dataset.r == r && b.dataset.c == c));
   const shoot = ok => {
     me.tries++; if (ok) me.right++;
     const them = G.p[1 - G.turn];
-    let html;
-    if (!ok) html = `Not quite: it is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': ' + UI.esc(cell.en) : ''}). You lose your shot.`;
+    let outcome = 'none', say;
+    if (!ok) say = `It is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': ' + UI.esc(cell.en) : ''}). You lose this shot.`;
     else { const ship = them.ships[r][c]; them.shots[r][c] = ship >= 0 ? 'hit' : 'miss';
-      html = ship >= 0 ? (sunk(them, ship) ? `<b class="lat">${UI.esc(cell.f)}</b> is right… and you SANK a ship!` : `<b class="lat">${UI.esc(cell.f)}</b> is right… HIT!`) : `<b class="lat">${UI.esc(cell.f)}</b> is right… but it’s a miss. Splash!`; }
-    if (allSunk(them)) return win(G.turn);
-    turnScreenResult(html, ok);
+      outcome = ship >= 0 ? (sunk(them, ship) ? 'sunk' : 'hit') : 'miss';
+      say = `<b class="lat">${UI.esc(cell.f)}</b> is right, so you fire… ${outcome === 'miss' ? 'splash! Nothing there.' : outcome === 'sunk' ? 'and a whole ship goes down!' : 'and you hit a ship!'}`; }
+    const over = allSunk(them);
+    battleScreen(G.turn, { clickable: false, sel: [r, c], consoleHTML: `<div>${verdictHTML(ok, outcome, say)}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="nx">${over ? 'See who won' : G.cpu ? 'Computer’s turn' : 'Next player'}</button></div></div>` });
+    if (!ok) markLost();
+    $('nx').focus();
+    $('nx').onclick = () => { if (over) return win(G.turn); G.turn = 1 - G.turn; passScreen(); };
   };
   if (opt.input === 'type') {
-    $('fire').innerHTML = `<div class="fire">${target}<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Latin"><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="shoot">Fire!</button></div><div class="kbdhint">Macrons are not needed.</div></div>`;
+    $('fire').innerHTML = `<div>${target}<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Latin"> <button class="btn primary" id="shoot">Fire!</button><div class="kbdhint">Macrons are not needed. Changed your mind? Click another square.</div></div>`;
     $('ans').focus();
     const go = () => { const v = $('ans').value; if (!v.trim()) return; shoot(UI.norm(v) === UI.norm(cell.f)); };
     $('shoot').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') go(); };
   } else {
     const flat = G.table.cells.flat().map(x => x.f).filter(f => f !== cell.f);
     const options = LC.shuffle([cell.f, ...LC.shuffle(LC.uniq(flat)).slice(0, 3)]);
-    $('fire').innerHTML = `<div class="fire">${target}<div class="opts">${options.map((o, i) => `<button class="opt lat" data-i="${i}">${UI.esc(o)}</button>`).join('')}</div></div>`;
+    $('fire').innerHTML = `<div style="width:100%">${target}<div class="opts">${options.map((o, i) => `<button class="opt lat" data-i="${i}">${UI.esc(o)}</button>`).join('')}</div></div>`;
     $('fire').querySelectorAll('.opt').forEach(b => b.onclick = () => shoot(options[+b.dataset.i] === cell.f));
   }
 }
-function turnScreenResult(html, ok) {
-  const me = G.p[G.turn], them = G.p[1 - G.turn];
-  app.innerHTML = `<section class="panel"><h2>${UI.esc(me.name)}’s shot</h2><div class="feedback ${ok ? 'good' : 'bad'}" style="text-align:center">${html}</div>
-    ${seaHTML(them, false, false)}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary big" id="nx">${G.cpu ? 'Computer’s turn' : 'Next player'}</button></div></section>`;
-  $('nx').focus();
-  $('nx').onclick = () => { G.turn = 1 - G.turn; passScreen(); };
-}
 function cpuTurn() {
-  const me = G.p[1], them = G.p[0];
+  main.classList.add('wide');
+  const them = G.p[0];
   const open = []; them.shots.forEach((row, r) => row.forEach((s, c) => { if (!s) open.push([r, c]); }));
   /* aim next to an unsunk hit if there is one */
   const near = open.filter(([r, c]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const R = r + a, C = c + b; return R >= 0 && C >= 0 && R < G.R && C < G.C && them.shots[R][C] === 'hit' && !sunk(them, them.ships[R][C]); }));
   const [r, c] = LC.pick(near.length ? near : open);
   const ok = Math.random() < 0.7, cell = G.table.cells[r][c];
-  let html;
+  let outcome = 'none', say;
   if (ok) { const ship = them.ships[r][c]; them.shots[r][c] = ship >= 0 ? 'hit' : 'miss';
-    html = `The computer said <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}) and fired… ${ship >= 0 ? (sunk(them, ship) ? 'and sank one of your ships!' : 'HIT!') : 'a miss.'}`; }
-  else html = `The computer tried to fire at ${UI.esc(G.table.rows[r])}, ${UI.esc(G.table.cols[c])} but got the Latin wrong (it should be <b class="lat">${UI.esc(cell.f)}</b>).`;
-  if (allSunk(them)) return win(1);
-  app.innerHTML = `<section class="panel"><h2>The computer’s shot</h2><div class="feedback" style="text-align:center">${html}</div><h2 style="text-align:center;font-size:1rem">Your fleet</h2>${seaHTML(them, true, false)}
-    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary big" id="nx">Your turn</button></div></section>`;
-  $('nx').focus(); $('nx').onclick = () => { G.turn = 0; turnScreen(); };
+    outcome = ship >= 0 ? (sunk(them, ship) ? 'sunk' : 'hit') : 'miss';
+    say = `The computer said <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}) and fired at your fleet.`; }
+  else say = `The computer aimed at ${UI.esc(G.table.rows[r])}, ${UI.esc(G.table.cols[c])} but got the Latin wrong (it should be <b class="lat">${UI.esc(cell.f)}</b>).`;
+  const over = allSunk(them);
+  battleScreen(1, { clickable: false, sel: [r, c], consoleHTML: `<div><div class="muted" style="margin-bottom:6px">🤖 The computer’s shot</div>${verdictHTML(ok, outcome, say)}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="nx">${over ? 'See who won' : 'Your turn'}</button></div></div>` });
+  if (!ok) markLost();
+  $('nx').focus(); $('nx').onclick = () => { if (over) return win(1); G.turn = 0; turnScreen(); };
 }
 function win(i) {
+  main.classList.remove('wide');
   const w = G.p[i];
   app.innerHTML = `<section class="panel result"><h2>Victoria!</h2><p style="font-size:1.4rem">${UI.esc(w.name)} sank the whole fleet!</p>
     <p>${G.p.filter(p => !(G.cpu && p === G.p[1])).map(p => `${UI.esc(p.name)}: ${p.right} correct out of ${p.tries}`).join(' · ')}</p>

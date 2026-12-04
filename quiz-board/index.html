@@ -10,12 +10,13 @@
 <style>
 .board { display: grid; gap: 8px; }
 .board .cat { background: var(--ink-3); border: 1px solid var(--line); border-radius: 10px; padding: 10px 8px; text-align: center; font-family: var(--f-display); font-size: .9rem; color: var(--brass-2); display: grid; place-items: center; min-height: 70px; }
-.board .cell { background: #24406b; border: 2px solid #3a5f96; border-radius: 10px; font-family: var(--f-display); font-size: 1.8rem; color: var(--brass-2); cursor: pointer; min-height: 72px; transition: transform .12s; }
+.board .cell { background: linear-gradient(180deg, #4f9be6, #2f7fc1); border: 2px solid #2668a3; border-radius: 10px; font-family: var(--f-display); font-size: 1.8rem; color: #fff; text-shadow: 0 2px 0 #1d5a90; cursor: pointer; min-height: 72px; transition: transform .12s; }
 .board .cell:hover:not(:disabled) { transform: scale(1.04); border-color: var(--brass-2); }
 .board .cell:disabled { background: var(--ink-2); border-color: var(--line); color: var(--line); cursor: default; }
 .catpick { display: flex; flex-wrap: wrap; gap: 6px; }
 .award { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 </style>
+<link rel="stylesheet" href="../shared/theme.css">
 </head>
 <body>
 <header class="topbar" id="top"></header>

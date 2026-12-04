@@ -84,7 +84,7 @@ details.help summary { cursor: pointer; color: var(--brass); }
 .pl.on { border-color: var(--brass); box-shadow: 0 0 0 3px #d8a84a44; }
 .pl b { font-family: var(--f-display); color: var(--brass-2); margin-left: 6px; }
 .board { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
-.tile { aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid var(--brass); background: repeating-linear-gradient(45deg, #2d3936, #2d3936 10px, #33413d 10px, #33413d 20px); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 6px; font-size: 2rem; color: var(--brass); font-family: var(--f-display); }
+.tile { aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid var(--brass); background: repeating-linear-gradient(45deg, #ffd77e, #ffd77e 10px, #ffc95a 10px, #ffc95a 20px); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 6px; font-size: 2rem; color: #8a4b00; font-family: var(--f-display); }
 .tile.up { background: var(--tablet); color: var(--tablet-ink); cursor: default; }
 .tile.up .pic { font-size: 2.6rem; }
 .tile.up small { font-size: .85rem; font-family: var(--f-body); }
@@ -95,6 +95,7 @@ details.help summary { cursor: pointer; color: var(--brass); }
 input.name { font: inherit; background: var(--ink-3); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; width: 180px; }
 
 </style>
+<link rel="stylesheet" href="../shared/theme.css">
 </head>
 
 <body>

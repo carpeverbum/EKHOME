@@ -11,12 +11,12 @@
 .tower { display: flex; flex-direction: column-reverse; gap: 8px; }
 .floor { display: grid; grid-template-columns: 70px repeat(3, 1fr); gap: 8px; align-items: stretch; }
 .floor .lvl { font-family: var(--f-display); color: var(--muted); display: grid; place-items: center; font-size: .85rem; text-align: center; }
-.door { border-radius: 10px 10px 4px 4px; border: 2px solid #5b4423; background: linear-gradient(180deg, #7b5a2b, #5a3f1a); color: #fbe7b5; font-family: var(--f-latin); font-size: 1.15rem; padding: 12px 8px; min-height: 64px; cursor: pointer; overflow-wrap: anywhere; }
+.door { border-radius: 10px 10px 4px 4px; border: 2px solid #5b4423; background: linear-gradient(180deg, #b9824a, #8a5a2b); color: #fff8e6; font-family: var(--f-latin); font-size: 1.15rem; padding: 12px 8px; min-height: 64px; cursor: pointer; overflow-wrap: anywhere; }
 .door:hover:not(:disabled) { border-color: var(--brass-2); transform: translateY(-2px); }
 .door:disabled { cursor: default; opacity: .75; }
 .floor.here .door:not(:disabled) { box-shadow: 0 0 0 3px var(--brass-2); }
-.door.safe { background: #2f5a33; border-color: var(--good); opacity: 1; }
-.door.trap { background: #5a2420; border-color: var(--bad); text-decoration: line-through; }
+.door.safe { background: #3fa34d; color: #fff; border-color: var(--good); opacity: 1; }
+.door.trap { background: #e0564a; color: #fff; border-color: var(--bad); text-decoration: line-through; }
 .door.trap::after { content: ' ✗'; }
 .exit { text-align: center; font-family: var(--f-display); color: var(--brass-2); padding: 6px; border: 1px dashed var(--brass); border-radius: 10px; }
 .token { font-size: 1.3rem; }
@@ -25,6 +25,7 @@
 .pl.cur { border-color: var(--brass-2); }
 .fall { text-align: center; font-family: var(--f-display); font-size: 2rem; color: var(--bad); }
 </style>
+<link rel="stylesheet" href="../shared/theme.css">
 </head>
 <body>
 <header class="topbar" id="top"></header>
