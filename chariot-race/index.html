@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chariot Race</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.track { position: relative; background: #8a6a3d; border-radius: 16px; padding: 14px 14px 14px 60px; margin-bottom: 14px; border: 3px solid #5e4524; }
+.lane { position: relative; height: 54px; border-bottom: 2px dashed rgba(255,255,255,.35); }
+.lane:last-child { border-bottom: 0; }
+.lane .who { position: absolute; left: -52px; top: 12px; font-size: .8rem; color: #1b1408; font-weight: 700; width: 48px; text-align: center; }
+.chariot { position: absolute; top: 4px; font-size: 2.4rem; transition: left .45s cubic-bezier(.3,.7,.3,1); transform: scaleX(-1); }
+.finish { position: absolute; right: 10px; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(0deg, #fff 0 8px, #222 8px 16px); }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.side { background: var(--ink-2); border: 2px solid var(--line); border-radius: 14px; padding: 14px; }
+.side.a { border-color: var(--blue); } .side.b { border-color: var(--red); }
+.side h3 { margin: 0 0 6px; font-family: var(--f-display); }
+.side.a h3 { color: var(--blue); } .side.b h3 { color: var(--red); }
+.side .qprompt { font-size: 1.5rem; margin: 4px 0 12px; }
+.side .qprompt .lat { font-size: 1.7rem; }
+.side .opts { grid-template-columns: 1fr 1fr; }
+.side .opt { font-size: 1rem; min-height: 48px; }
+.side.stalled { opacity: .5; }
+.side .fb { min-height: 1.6em; font-size: .95rem; margin-top: 8px; }
+.countdown { font-family: var(--f-display); font-size: 5rem; text-align: center; color: var(--brass-2); padding: 40px; }
+@media (max-width: 760px) { .sides { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app" class="wide"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* CHARIOT RACE (Circus Maximus) — two players race on one screen, each with
+   their own questions. Right answers drive your chariot forward; a wrong
+   answer stalls it for two seconds. Or race against the computer. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+let G = null;
+const KEYS = [['a', 's', 'd', 'f'], ['h', 'j', 'k', 'l']];
+const opt = { mode: 'two', len: 10, cpu: 'medium' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('chariot-opts') || '{}')); } catch (e) {}
+const CPU_SPEED = { easy: 7000, medium: 5000, hard: 3500 };
+
+function setup() {
+  UI.topbar('Chariot Race', 'Circus Maximus · answer to drive your chariot');
+  app.innerHTML = `<section class="panel" id="lv"></section>
+    <section class="panel"><h2>Race</h2>
+      <div class="label">Players</div><div class="chips" id="md"><button class="chip" data-v="two" aria-pressed="${opt.mode === 'two'}">2 players on one computer</button><button class="chip" data-v="cpu" aria-pressed="${opt.mode === 'cpu'}">1 player against the computer</button></div>
+      <div class="label">Race length (right answers to win)</div><div class="chips" id="ln">${[6, 10, 15].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.len}">${n}</button>`).join('')}</div>
+      <div class="label">Computer driver</div><div class="chips" id="cp">${['easy', 'medium', 'hard'].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.cpu}">${n}</button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><label>Blue driver <input type="text" id="p1" placeholder="Name" value="${UI.esc(localStorage.getItem('chariot-p1') || '')}"></label><label>Red driver <input type="text" id="p2" placeholder="Name" value="${UI.esc(localStorage.getItem('chariot-p2') || '')}"></label></div>
+    </section>
+    <div class="row end"><button class="btn primary big" id="go">To the starting gates!</button></div>
+    <section class="panel"><h2>How to play</h2><p>Both drivers answer at the same time, each on their own half of the screen. The Blue driver uses the keys <b>A S D F</b> and the Red driver uses <b>H J K L</b> (or tap the answers). Each right answer moves your chariot forward. A wrong answer stalls your horses for two seconds. First past the finishing line wins!</p></section>`;
+  UI.settingsPanel($('lv'));
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('chariot-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('md', 'mode', String); chips('ln', 'len', Number); chips('cp', 'cpu', String);
+  $('go').onclick = () => {
+    localStorage.setItem('chariot-p1', $('p1').value); localStorage.setItem('chariot-p2', $('p2').value);
+    const cpu = opt.mode === 'cpu';
+    G = { cfg: UI.cfgFor(t => !['s_ablabs', 's_indst', 's_cum', 's_purp', 's_indcom'].includes(t.id)), p: [
+      { name: $('p1').value.trim() || 'Blue', pos: 0, q: null, stall: 0, right: 0, wrong: 0 },
+      { name: cpu ? 'The computer' : ($('p2').value.trim() || 'Red'), pos: 0, q: null, stall: 0, right: 0, wrong: 0, cpu }], over: false };
+    countdown(3);
+  };
+}
+function countdown(n) {
+  UI.topbar('Chariot Race', 'Circus Maximus · answer to drive your chariot', G.cfg);
+  app.innerHTML = `<div class="countdown">${n || 'Ite!'}</div>`;
+  if (n) setTimeout(() => countdown(n - 1), 800); else setTimeout(race, 500);
+}
+function race() {
+  app.innerHTML = `<div class="track"><div class="finish"></div>${G.p.map((p, i) => `<div class="lane"><span class="who" style="background:${i ? 'var(--red)' : 'var(--blue)'};border-radius:6px">${i ? 'Red' : 'Blue'}</span><span class="chariot" id="ch${i}">${i ? '🏇🏽' : '🏇'}</span></div>`).join('')}</div>
+    <div class="sides"><div class="side a" id="s0"></div><div class="side b" id="s1"></div></div>`;
+  G.p.forEach((p, i) => { newQ(i); });
+  moveCars();
+  document.onkeydown = e => { const k = e.key.toLowerCase(); [0, 1].forEach(i => { const j = KEYS[i].indexOf(k); if (j >= 0 && !G.p[i].cpu) answer(i, j); }); };
+  if (G.p[1].cpu) cpuLoop();
+}
+function newQ(i) {
+  const p = G.p[i]; p.q = LC.question(G.cfg, { shortOnly: true });
+  const q = p.q, el = $('s' + i);
+  el.innerHTML = `<h3>${UI.esc(p.name)} <span class="muted small">${p.pos} / ${opt.len}</span></h3><div class="qask">${UI.esc(q.ask)}</div>
+    <div class="qprompt">${q.lat ? `<span class="lat">${UI.esc(q.prompt)}</span>` : UI.esc(q.prompt)}</div>
+    <div class="opts">${q.options.map((o, k) => `<button class="opt" data-k="${k}"${p.cpu ? ' disabled' : ''}><span class="k">${KEYS[i][k].toUpperCase()}</span>${UI.esc(o)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div>`;
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(i, +b.dataset.k));
+}
+function answer(i, k) {
+  const p = G.p[i]; if (G.over || Date.now() < p.stall || !p.q || k >= p.q.options.length) return;
+  const q = p.q, ok = q.options[k] === q.answer, el = $('s' + i);
+  if (ok) { p.pos++; p.right++; moveCars(); if (p.pos >= opt.len) return finish(i); newQ(i); $('fb' + i).innerHTML = '<span style="color:var(--good)">Right! Go!</span>'; }
+  else { p.wrong++; p.stall = Date.now() + 2000; el.classList.add('stalled');
+    el.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (q.options[j] === q.answer) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+    $('fb' + i).innerHTML = `<span style="color:var(--bad)">${UI.esc(q.explain)}</span>`;
+    setTimeout(() => { if (G.over) return; el.classList.remove('stalled'); newQ(i); }, 2000); }
+}
+function moveCars() { G.p.forEach((p, i) => { const el = $('ch' + i); if (el) el.style.left = `calc(${(p.pos / opt.len) * 100}% - ${(p.pos / opt.len) * 70}px)`; }); }
+function cpuLoop() {
+  const p = G.p[1], base = CPU_SPEED[opt.cpu];
+  setTimeout(() => {
+    if (G.over) return;
+    const q = p.q, right = Math.random() < (opt.cpu === 'hard' ? .9 : opt.cpu === 'medium' ? .8 : .7);
+    const k = right ? q.options.indexOf(q.answer) : q.options.findIndex(o => o !== q.answer);
+    answer(1, k); cpuLoop();
+  }, base * (0.7 + Math.random() * 0.6) + Math.max(0, p.stall - Date.now()));
+}
+function finish(i) {
+  G.over = true; document.onkeydown = null;
+  const w = G.p[i];
+  setTimeout(() => {
+    app.innerHTML = `<section class="panel result"><h2>${w.cpu ? 'The computer wins!' : 'Victoria!'}</h2><p style="font-size:1.4rem">${w.cpu ? 'The computer’s chariot crossed the line first. Try again!' : `${UI.esc(w.name)} crossed the line first!`}</p>
+      <p>${G.p.map(p => `${UI.esc(p.name)}: ${p.right} right, ${p.wrong} wrong`).join(' · ')}</p>
+      <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Race again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+    if (!w.cpu) UI.confetti();
+    $('again').onclick = () => { G.p.forEach(p => Object.assign(p, { pos: 0, stall: 0, right: 0, wrong: 0, q: null })); G.over = false; countdown(3); };
+    $('set').onclick = setup;
+  }, 600);
+}
+setup();
+</script>
+</body>
+</html>
