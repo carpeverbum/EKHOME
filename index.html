@@ -24,6 +24,9 @@ header .ldate { display: inline-block; margin-top: 14px; font-family: var(--f-la
 header p { margin: 8px 0 0; color: var(--muted); font-family: var(--f-latin); font-style: italic; font-size: 1.15rem; }
 main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
 .crumbs { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.crumbs .icon { width: 44px; height: 44px; color: var(--brass-2); }
+.crumbs .icon svg { width: 100%; height: 100%; }
+.crumbs small { font-family: var(--f-body); font-size: .9rem; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
 .crumbs h2 { font-family: var(--f-display); color: var(--brass-2); margin: 0; font-size: 1.6rem; letter-spacing: .04em; }
 .back { font: inherit; font-size: .95rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; text-decoration: none; }
 .back:hover, .back:focus-visible { border-color: var(--brass); outline: none; }
@@ -32,12 +35,14 @@ main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
 .doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
 .door { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 28px 18px 22px; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; transition: transform .15s, border-color .15s; }
 .door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
-.door .num { font-family: var(--f-display); font-size: 3rem; line-height: 1; color: var(--brass-2); }
+.door .icon { width: 72px; height: 72px; color: var(--brass-2); }
+.door .icon svg { width: 100%; height: 100%; }
+.door .year { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--brass); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; }
 .door .name { font-family: var(--f-display); font-size: 1.35rem; letter-spacing: .05em; }
 .door .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); }
 .door .count { font-size: .9rem; color: var(--muted); margin-top: 4px; }
 .door.teacher { border-style: dashed; }
-.door.teacher .num { color: var(--teacher); font-size: 2.4rem; }
+.door .lockmark { font-size: .9rem; }
 
 /* Game tiles */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
@@ -107,12 +112,21 @@ const GAMES = [
     about: 'A team quiz board for the classroom screen: five categories, harder questions for more points.' },
 ];
 
+/* Year groups are named after Roman army ranks, from recruit to centurion. */
+const ICONS = {
+  tiro: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 8 32 4l4 4v30h-8z" fill="#a0723c" fill-opacity=".5"/><path d="M32 10v24" stroke-width="1.2" opacity=".6"/><path d="M21 38h22v4H21z" fill="currentColor" fill-opacity=".3"/><path d="M29.5 42h5v12h-5z"/><circle cx="32" cy="57" r="3.5" fill="currentColor" fill-opacity=".3"/></svg>',
+  miles: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 8q16-4 32 0v48q-16 4-32 0z" fill="#8a1c1c" fill-opacity=".55"/><path d="M32 7v12M32 45v13"/><path d="M17 32h9M38 32h9"/><circle cx="32" cy="32" r="6" fill="currentColor" fill-opacity=".35"/><path d="M20 14l5 5M44 14l-5 5M20 50l5-5M44 50l-5-5" stroke-width="1.6"/></svg>',
+  optio: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M27 21q-3-12 5-18q8 6 5 18z" fill="#b3261e" fill-opacity=".8"/><path d="M32 6v14" stroke-width="1.2" opacity=".6"/><path d="M14 40q0-20 18-20t18 20z" fill="currentColor" fill-opacity=".25"/><path d="M12 40h40l-2 6H14z"/><path d="M22 46v8l6 4M42 46v8l-6 4"/><path d="M18 33h28" stroke-width="1.6"/></svg>',
+  centurio: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 26q0-14 26-14t26 14q-6-4-26-4t-26 4z" fill="#b3261e" fill-opacity=".8"/><path d="M14 42q0-20 18-20t18 20z" fill="currentColor" fill-opacity=".25"/><path d="M12 42h40l-2 6H14z"/><path d="M22 48v6l6 4M42 48v6l-6 4"/><path d="M18 35h28" stroke-width="1.6"/></svg>',
+  legatus: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 54C12 50 6 34 14 18M36 54c16-4 22-20 14-36"/><g fill="#6f9a4a" fill-opacity=".7"><path d="M12 44q-6-2-7-8q6 1 7 8z"/><path d="M9 34q-5-4-4-10q5 3 4 10z"/><path d="M10 25q-2-6 1-11q3 5-1 11z"/><path d="M19 51q-6 1-10-4q6-1 10 4z"/><path d="M14 22q4-3 5-8q-5 2-5 8z"/><path d="M52 44q6-2 7-8q-6 1-7 8z"/><path d="M55 34q5-4 4-10q-5 3-4 10z"/><path d="M54 25q2-6-1-11q-3 5 1 11z"/><path d="M45 51q6 1 10-4q-6-1-10 4z"/><path d="M50 22q-4-3-5-8q5 2 5 8z"/></g><path d="M28 54l4 4 4-4"/></svg>',
+};
 const YEARS = [
-  { n: 5, latin: 'Classis Quinta' },
-  { n: 6, latin: 'Classis Sexta' },
-  { n: 7, latin: 'Classis Septima' },
-  { n: 8, latin: 'Classis Octava' },
+  { n: 5, rank: 'Tiro', english: 'the recruit', icon: ICONS.tiro },
+  { n: 6, rank: 'Miles', english: 'the soldier', icon: ICONS.miles },
+  { n: 7, rank: 'Optio', english: 'the second-in-command', icon: ICONS.optio },
+  { n: 8, rank: 'Centurio', english: 'the centurion', icon: ICONS.centurio },
 ];
+const TEACHER = { rank: 'Legatus', english: 'the commander', icon: ICONS.legatus };
 
 /* Teacher lock. NB: this is a static website, so this only keeps the teacher
    games out of pupils' way; it is not real security. */
@@ -140,21 +154,22 @@ function tile(g) {
 function viewHome() {
   const doors = YEARS.map(y => {
     const c = pupilGames(y.n).length;
-    return `<a class="door" href="#year${y.n}"><span class="num">${y.n}</span><span class="name">Year ${y.n}</span><span class="latin">${y.latin}</span><span class="count">${c ? c + (c === 1 ? ' game' : ' games') : 'Coming soon'}</span></a>`;
+    return `<a class="door" href="#year${y.n}"><span class="icon">${y.icon}</span><span class="name">${y.rank}</span><span class="latin">${y.english}</span><span class="year">Year ${y.n}</span><span class="count">${c ? c + (c === 1 ? ' game' : ' games') : 'Coming soon'}</span></a>`;
   }).join('');
   return `<div class="doors">${doors}
-    <a class="door teacher" href="#teacher"><span class="num" aria-hidden="true">🔒</span><span class="name">Teacher</span><span class="latin">Magister</span><span class="count">Class games</span></a>
+    <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class games</span></a>
   </div>`;
 }
 
 function viewYear(n) {
   const list = pupilGames(n);
-  return `<div class="crumbs"><a class="back" href="#">← All years</a><h2>Year ${n}</h2></div>
+  const y = YEARS.find(x => x.n === n);
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n}</small></h2></div>
     ${list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : '<p class="empty">No games for this year yet. More coming soon!</p>'}`;
 }
 
 function viewTeacher() {
-  const head = `<div class="crumbs"><a class="back" href="#">← All years</a><h2>Teacher</h2></div>`;
+  const head = `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${TEACHER.icon}</span><h2>${TEACHER.rank}<small>Teacher</small></h2></div>`;
   if (!isTeacher()) return head + `<div class="lock"><p>This section is for teachers. Please enter the teacher password.</p>
     <form id="tform"><input type="password" id="tpw" placeholder="Teacher password" autocomplete="off" aria-label="Teacher password"><button type="submit">Enter</button></form>
     <p class="err" id="terr" role="alert"></p></div>`;
