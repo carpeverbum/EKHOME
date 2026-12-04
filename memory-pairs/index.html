@@ -373,7 +373,7 @@ function latinDate(dt){
   return s + ' ' + romanNumeral(y);
 }
 const LDATE = () => `<span class="ldate" title="Today’s date in Latin">${latinDate(new Date())}</span>`;
-const DOMUM = `<a class="domum" href="../" title="Back to the games homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
+const DOMUM = `<a class="domum" href="../" title="Back to the activities homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
 function topbar(title, sub) { document.getElementById('top').innerHTML = `${DOMUM}<h1 class="brand">${title}<small>${sub}</small></h1><div class="spacer"></div>${LDATE()}`; }
 
 /* ===== Team themes (used by every game with teams). All four teams in a theme have a colour and an icon. ===== */
@@ -410,7 +410,7 @@ topbar('Memory Pairs', 'Par Pari · match the Latin to the picture');
 const app = document.getElementById('app');
 let S = { decks: ['v1', 'n1'], players: '2', size: '8', names: ['Player 1', 'Player 2'], theme: '' };
 function setup() {
-  app.innerHTML = `<div class="panel"><h2>Set up the game</h2>
+  app.innerHTML = `<div class="panel"><h2>Set up the activity</h2>
     <div class="label">Which words?</div><div class="chips" id="decks"></div>
     <div class="label">Players</div><div class="chips" id="pl"></div>
     <div id="namebox"><div class="label">Names (type your own or choose a team theme)</div><div class="chips" id="theme"></div>
@@ -432,7 +432,7 @@ function play() {
   const tiles = shuffle(ws.flatMap((w, k) => [{ k, kind: 'pic', w }, { k, kind: 'lat', w }]));
   const two = S.players === '2'; const score = [0, 0]; let turn = 0, open = [], lock = false, moves = 0, found = 0;
   app.innerHTML = `<div class="scores" id="scores"></div><div class="board" id="board">${tiles.map((t, i) => `<div class="tile" data-i="${i}" tabindex="0" role="button" aria-label="Hidden tile">?</div>`).join('')}</div><div class="msg" id="msg" aria-live="polite"></div>
-    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="menu">New game</button></div>`;
+    <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="menu">Start again</button></div>`;
   const els = [...app.querySelectorAll('.tile')], msg = app.querySelector('#msg');
   app.querySelector('#menu').onclick = setup;
   const drawScores = () => app.querySelector('#scores').innerHTML = two

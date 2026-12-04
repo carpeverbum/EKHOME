@@ -832,7 +832,7 @@ function latinDate(dt){
   return s + ' ' + romanNumeral(y);
 }
 const LDATE = () => `<span class="ldate" title="Today’s date in Latin">${latinDate(new Date())}</span>`;
-const DOMUM = `<a class="domum" href="../" title="Back to the games homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
+const DOMUM = `<a class="domum" href="../" title="Back to the activities homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
 function render() {
   if (!S) return renderSetup();
   const p = cur();
@@ -866,8 +866,8 @@ function render() {
   const scores = S.players.map((q, i) => `<tr class="${i === S.current ? 'cur' : ''}"><td><span class="chip" style="display:inline-block;width:11px;height:11px;border-width:1px;background:${q.colour};vertical-align:-1px"></span> ${esc(q.name)}</td><td>${LEVELS[q.level].short}</td><td class="num">${q.score}</td><td class="num">${q.stones}</td><td class="num">${q.hand.length}</td><td class="num">${q.tickets.length}</td></tr>`).join('');
 
   $app().innerHTML = `
-  <header class="topbar">${DOMUM}<h1 class="brand">Roman Roads<small>Viae Britanniae · a word-building road game</small></h1>${LDATE()}<div class="spacer"></div>
-    ${S.phase === 'viewed' ? '<button class="btn small primary" id="showResults">Show results</button>' : ''}<button class="btn small" id="rulesBtn">How to play</button><button class="btn small" id="quitBtn">New game</button></header>
+  <header class="topbar">${DOMUM}<h1 class="brand">Roman Roads<small>Viae Britanniae · a word-building road activity</small></h1>${LDATE()}<div class="spacer"></div>
+    ${S.phase === 'viewed' ? '<button class="btn small primary" id="showResults">Show results</button>' : ''}<button class="btn small" id="rulesBtn">How to play</button><button class="btn small" id="quitBtn">Start again</button></header>
   <div class="main">
     <div class="board-wrap" id="boardWrap">${drawBoard()}</div>
     <aside class="side">
@@ -887,11 +887,11 @@ function render() {
   bind();
 }
 function overlayHtml() {
-  if (UI.overlay === 'rules') return `<div class="overlay" id="ov"><div class="dialog"><h3>How to play</h3>${RULES_HTML}<div class="row"><button class="btn primary" id="closeOv">Back to the game</button></div></div></div>`;
-  if (UI.overlay === 'quit') return `<div class="overlay" id="ov"><div class="dialog"><h3>Start a new game?</h3><p>The current game will be lost.</p><div class="row"><button class="btn primary" id="quitYes">Yes, start again</button><button class="btn" id="closeOv">Keep playing</button></div></div></div>`;
+  if (UI.overlay === 'rules') return `<div class="overlay" id="ov"><div class="dialog"><h3>How to play</h3>${RULES_HTML}<div class="row"><button class="btn primary" id="closeOv">Back to the activity</button></div></div></div>`;
+  if (UI.overlay === 'quit') return `<div class="overlay" id="ov"><div class="dialog"><h3>Start again?</h3><p>Your current progress will be lost.</p><div class="row"><button class="btn primary" id="quitYes">Yes, start again</button><button class="btn" id="closeOv">Keep playing</button></div></div></div>`;
   if (UI.overlay === 'tickets') {
     const tp = UI.ticketPick;
-    return `<div class="overlay" id="ov"><div class="dialog"><h3>${esc(cur().name)}: choose your routes</h3><p>Keep at least ${tp.min}. A completed route adds its points at the end of the game; an unfinished one takes them away.</p>
+    return `<div class="overlay" id="ov"><div class="dialog"><h3>${esc(cur().name)}: choose your routes</h3><p>Keep at least ${tp.min}. A completed route adds its points at the end; an unfinished one takes them away.</p>
       <div class="tickets">${tp.ids.map(id => ticketHtml(id, 'pick' + (tp.on.has(id) ? ' on' : ''))).join('')}</div>
       <div class="row"><button class="btn primary" id="ticketsOk" ${tp.on.size >= tp.min ? '' : 'disabled'}>Keep ${tp.on.size} route${tp.on.size === 1 ? '' : 's'}</button></div></div></div>`;
   }
@@ -958,12 +958,12 @@ function renderSetup() {
   $app().innerHTML = `<div class="setup">
     <div class="setup-top">${DOMUM}${LDATE()}</div>
     <div class="hero"><h1>ROMAN ROADS</h1><p>Build the roads of Roman Britain with Latin words. Each road needs a certain type of word, and the cards only show the Latin, so you have to know what you are holding.</p></div>
-    ${saved && saved.phase !== 'over' ? `<div class="status row" style="justify-content:space-between">A game is in progress on this computer (turn ${saved.turn}). <button class="btn primary small" id="resume">Resume it</button></div>` : ''}
+    ${saved && saved.phase !== 'over' ? `<div class="status row" style="justify-content:space-between">An activity is in progress on this computer (turn ${saved.turn}). <button class="btn primary small" id="resume">Resume it</button></div>` : ''}
     <section class="panel"><h2>Players <span>1 to 5, each at their own level</span></h2><div class="players">${rows}</div>
       <div class="row" style="margin-top:8px">${SETUP.n < 5 ? '<button class="btn small" id="addP">Add a player</button>' : ''}</div></section>
     <section class="panel"><h2>What each level sorts</h2><div class="levels">${LEVELS.map(l => `<div class="lv"><b>${l.name}</b>${l.about}: ${l.cats.slice(0, 4).join(', ').toLowerCase()} and more</div>`).join('')}</div></section>
     <section class="panel"><h2>Options</h2><div class="opt"><label><input type="checkbox" id="showEng" ${SETUP.showEng ? 'checked' : ''}> Show English meanings on the cards</label></div></section>
-    <div class="row"><button class="btn primary" id="start">Start the game</button><button class="btn" id="rulesBtn2">How to play</button></div>
+    <div class="row"><button class="btn primary" id="start">Start</button><button class="btn" id="rulesBtn2">How to play</button></div>
     <section class="panel"><h2>How to play</h2><div class="howto">${RULES_HTML}</div></section>
     <p class="empty">Road network based on the Roman Roads of Britain map by Sasha Trubetskoy. Vocabulary from the ISEB Common Entrance and CASE Latin prescribed lists.</p>
   </div>`;
@@ -971,7 +971,7 @@ function renderSetup() {
   document.getElementById('start').onclick = () => { keep(); SETUP.showEng = document.getElementById('showEng').checked; newGame({ players: SETUP.players.slice(0, SETUP.n), showEng: SETUP.showEng }); };
   const add = document.getElementById('addP'); if (add) add.onclick = () => { keep(); SETUP.n++; renderSetup(); };
   document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); const i = Number(b.dataset.rm); const [x] = SETUP.players.splice(i, 1); SETUP.players.push({ name: '', level: 0 }); SETUP.n--; renderSetup(); });
-  const rs = document.getElementById('resume'); if (rs) rs.onclick = () => { S = saved; UI = { sel: null, picked: new Set(), greyCat: '', ticketPick: null, overlay: null, zoom: 1 }; if (S.phase === 'setupTickets' && !S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Resuming: choose your routes.' }; else if (!S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Game resumed.' }; render(); };
+  const rs = document.getElementById('resume'); if (rs) rs.onclick = () => { S = saved; UI = { sel: null, picked: new Set(), greyCat: '', ticketPick: null, overlay: null, zoom: 1 }; if (S.phase === 'setupTickets' && !S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Resuming: choose your routes.' }; else if (!S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Resumed.' }; render(); };
   document.getElementById('rulesBtn2').onclick = () => document.querySelector('.howto').scrollIntoView({ behavior: 'smooth' });
 }
 

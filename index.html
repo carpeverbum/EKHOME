@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Latin Games</title>
+<title>Latin Activities</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
 <style>
@@ -72,21 +72,21 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 </head>
 <body>
 <header>
-  <h1><a href="#">Latin Games</a></h1>
+  <h1><a href="#">Latin Activities</a></h1>
   <p>Lūdite et discite: play and learn</p>
   <div class="ldate" id="ldate" title="Today’s date in Latin"></div>
 </header>
 <main id="app"></main>
-<footer>More games will appear here as they are made.</footer>
+<footer>More activities will appear here as they are made.</footer>
 <script>
 /* =====================================================================
-   TO ADD A NEW GAME: add one entry to GAMES below.
+   TO ADD A NEW ACTIVITY: add one entry to GAMES below.
      href    - the game's folder, e.g. 'noun-snap/'
      years   - which year groups see it, e.g. [5, 6] or [7, 8]
      type    - any of 'solo', 'multi', 'teacher'.
-               'teacher' games appear ONLY in the locked Teacher section.
+               'teacher' activities appear ONLY in the locked Teacher section.
      tags    - extra labels shown on the tile
-   Every game must also have a "Domum" button (villa icon) linking to "../",
+   Every activity must also have a "Domum" button (villa icon) linking to "../",
    and show today's date in Latin (e.g. "a.d. IV Non. Dec. MMXXVI") in its top bar.
    Copy the .domum and .ldate CSS and the DOMUM, latinDate and LDATE snippets
    from roman-roads/index.html.
@@ -129,7 +129,7 @@ const YEARS = [
 const TEACHER = { rank: 'Legatus', english: 'the commander', icon: ICONS.legatus };
 
 /* Teacher lock. NB: this is a static website, so this only keeps the teacher
-   games out of pupils' way; it is not real security. */
+   activities out of pupils' way; it is not real security. */
 const TEACHER_PASSWORD = 'doceam';
 const TEACHER_KEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
@@ -154,10 +154,10 @@ function tile(g) {
 function viewHome() {
   const doors = YEARS.map(y => {
     const c = pupilGames(y.n).length;
-    return `<a class="door" href="#year${y.n}"><span class="icon">${y.icon}</span><span class="name">${y.rank}</span><span class="latin">${y.english}</span><span class="year">Year ${y.n}</span><span class="count">${c ? c + (c === 1 ? ' game' : ' games') : 'Coming soon'}</span></a>`;
+    return `<a class="door" href="#year${y.n}"><span class="icon">${y.icon}</span><span class="name">${y.rank}</span><span class="latin">${y.english}</span><span class="year">Year ${y.n}</span><span class="count">${c ? c + (c === 1 ? ' activity' : ' activities') : 'Coming soon'}</span></a>`;
   }).join('');
   return `<div class="doors">${doors}
-    <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class games</span></a>
+    <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
   </div>`;
 }
 
@@ -165,7 +165,7 @@ function viewYear(n) {
   const list = pupilGames(n);
   const y = YEARS.find(x => x.n === n);
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n}</small></h2></div>
-    ${list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : '<p class="empty">No games for this year yet. More coming soon!</p>'}`;
+    ${list.length ? `<div class="grid">${list.map(tile).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
 }
 
 function viewTeacher() {
@@ -175,9 +175,9 @@ function viewTeacher() {
     <p class="err" id="terr" role="alert"></p></div>`;
   const tGames = GAMES.filter(g => g.type.includes('teacher'));
   const others = GAMES.filter(g => !g.type.includes('teacher'));
-  return head + `<h3 class="section-title">Class games</h3>
+  return head + `<h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(tile).join('')}</div>` : '<p class="empty">None yet.</p>'}
-    <h3 class="section-title">All pupil games</h3><div class="grid">${others.map(tile).join('')}</div>`;
+    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(tile).join('')}</div>`;
 }
 
 function route() {
