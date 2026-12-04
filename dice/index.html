@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verb and Noun Dice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.dice { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin: 10px 0 20px; }
+.die { width: 190px; min-height: 120px; border-radius: 18px; background: var(--tablet); color: var(--tablet-ink); display: grid; place-items: center; text-align: center; padding: 12px; font-size: 1.2rem; font-weight: 700; box-shadow: 0 6px 0 #b9ad8a, 0 10px 18px rgba(0,0,0,.35); }
+.die .t { display: block; font-size: .7rem; font-weight: 400; letter-spacing: .1em; text-transform: uppercase; color: #7a6a4a; margin-bottom: 4px; }
+.die.roll { animation: roll .5s ease-out; }
+@keyframes roll { 0% { transform: rotate(-200deg) scale(.6); } 70% { transform: rotate(15deg) scale(1.05); } 100% { transform: none; } }
+.die.lat { font-family: var(--f-latin); font-size: 1.35rem; }
+.answerbox { text-align: center; }
+.stats { display: flex; gap: 20px; justify-content: center; color: var(--muted); margin-bottom: 8px; }
+.stats b { color: var(--brass-2); font-size: 1.3rem; }
+.big-reveal { font-family: var(--f-latin); font-size: 2.6rem; color: var(--brass-2); text-align: center; }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* VERB AND NOUN DICE (Tali) — roll three dice: a word, a person or case, and a
+   tense or number. Make the Latin form. Solo, two players taking turns, or
+   on the class screen. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const topicOK = t => /^(v_pres|v_impf|v_perf|v_fut|v_plup|v_pass|n\d)/.test(t.id);
+let G = null;
+const opt = { mode: 'solo', rounds: 10, kind: 'any', input: 'type' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('dice-opts') || '{}')); } catch (e) {}
+
+function setup() {
+  UI.topbar('Verb and Noun Dice', 'Tali · roll the dice, make the form');
+  app.innerHTML = `<section class="panel" id="lv"></section>
+    <section class="panel"><h2>Game</h2>
+      <div class="label">Who is playing?</div><div class="chips" id="md"><button class="chip" data-v="solo" aria-pressed="${opt.mode === 'solo'}">Just me</button><button class="chip" data-v="two" aria-pressed="${opt.mode === 'two'}">2 players, taking turns</button><button class="chip" data-v="class" aria-pressed="${opt.mode === 'class'}">The class (on the board)</button></div>
+      <div class="label">Dice</div><div class="chips" id="kd"><button class="chip" data-v="any" aria-pressed="${opt.kind === 'any'}">Verbs and nouns</button><button class="chip" data-v="verb" aria-pressed="${opt.kind === 'verb'}">Verbs</button><button class="chip" data-v="noun" aria-pressed="${opt.kind === 'noun'}">Nouns</button></div>
+      <div class="label">Rolls each</div><div class="chips" id="rd">${[5, 10, 20].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.rounds}">${n}</button>`).join('')}</div>
+      <div class="label">Answers</div><div class="chips" id="in"><button class="chip" data-v="type" aria-pressed="${opt.input === 'type'}">Type the Latin form</button><button class="chip" data-v="mc" aria-pressed="${opt.input === 'mc'}">Choose from four</button></div>
+    </section>
+    <div class="row end"><button class="btn primary big" id="go">Roll!</button></div>`;
+  UI.settingsPanel($('lv'), { filter: topicOK });
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('dice-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('md', 'mode', String); chips('kd', 'kind', String); chips('rd', 'rounds', Number); chips('in', 'input', String);
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.cfgFor(topicOK);
+  const players = opt.mode === 'two' ? [{ name: 'Player 1', score: 0 }, { name: 'Player 2', score: 0 }] : [{ name: opt.mode === 'class' ? 'The class' : 'You', score: 0 }];
+  G = { cfg, players, turn: 0, n: 0, streak: 0, best: 0, missed: [] };
+  roll();
+}
+function roll() {
+  UI.topbar('Verb and Noun Dice', 'Tali · roll the dice, make the form', G.cfg);
+  if (G.n >= opt.rounds * G.players.length) return finish();
+  const t = LC.paradigm(G.cfg, { minCols: 1, kind: opt.kind === 'any' ? undefined : opt.kind });
+  const r = LC.rnd(t.rows.length), c = LC.rnd(t.cols.length), cell = t.cells[r][c];
+  G.cell = cell; G.table = t;
+  const me = G.players[G.turn];
+  const kind = t.kind === 'verb' ? ['verb', 'person', 'tense'] : ['noun', 'case', 'number'];
+  app.innerHTML = `<div class="stats">${G.players.map((p, i) => `<span${i === G.turn && G.players.length > 1 ? ' style="color:var(--brass-2)"' : ''}>${UI.esc(p.name)}: <b>${p.score}</b></span>`).join('')}<span>Roll <b>${Math.floor(G.n / G.players.length) + 1}</b> of ${opt.rounds}</span>${G.players.length === 1 ? `<span>Streak <b>${G.streak}</b></span>` : ''}</div>
+    <section class="panel">${G.players.length > 1 ? `<h2>${UI.esc(me.name)}’s roll</h2>` : ''}
+    <div class="dice">${cell.faces.map((f, i) => `<div class="die roll${i === 0 ? ' lat' : ''}" style="animation-delay:${i * .12}s"><div><span class="t">${kind[i]}</span>${UI.esc(f)}</div></div>`).join('')}</div>
+    <div class="answerbox" id="ab"></div><div class="feedback" id="fb" style="text-align:center"></div></section>
+    <div class="row end"><button class="btn" id="end">Finish</button></div>`;
+  $('end').onclick = finish;
+  if (opt.mode === 'class') {
+    $('ab').innerHTML = `<p class="muted">Everyone writes the form on a whiteboard. Then reveal it.</p><button class="btn primary big" id="rev">Reveal</button>`;
+    $('rev').onclick = () => { $('ab').innerHTML = `<div class="big-reveal">${UI.esc(cell.f)}</div><p class="muted">${UI.esc(cell.desc)}${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}</p><button class="btn primary big" id="nx">Roll again</button>`; $('nx').onclick = () => { G.n++; roll(); }; $('nx').focus(); };
+    return;
+  }
+  if (opt.input === 'type') {
+    $('ab').innerHTML = `<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Latin"><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="chk">Check</button></div><div class="kbdhint">Macrons are not needed.</div>`;
+    $('ans').focus();
+    const go = () => { const v = $('ans').value; if (!v.trim()) return; result(UI.norm(v) === UI.norm(cell.f), v); };
+    $('chk').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') go(); };
+  } else {
+    const flat = LC.uniq(t.cells.flat().map(x => x.f).filter(f => f !== cell.f));
+    let extra = flat;
+    if (flat.length < 3) { const t2 = LC.paradigm(G.cfg, { minCols: 4, kind: t.kind }); extra = LC.uniq(flat.concat(t2.cells.flat().map(x => x.f))).filter(f => f !== cell.f); }
+    const options = LC.shuffle([cell.f, ...LC.shuffle(extra).slice(0, 3)]);
+    $('ab').innerHTML = `<div class="opts">${options.map((o, i) => `<button class="opt lat" data-i="${i}"><span class="k">${i + 1}</span>${UI.esc(o)}</button>`).join('')}</div>`;
+    $('ab').querySelectorAll('.opt').forEach(b => b.onclick = () => { $('ab').querySelectorAll('.opt').forEach((x, k) => { x.disabled = true; if (options[k] === cell.f) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); }); result(options[+b.dataset.i] === cell.f, options[+b.dataset.i]); });
+    document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= options.length) { document.onkeydown = null; $('ab').querySelectorAll('.opt')[k - 1].click(); } };
+  }
+}
+function result(ok, given) {
+  document.onkeydown = null;
+  const me = G.players[G.turn], cell = G.cell;
+  G.answered = (G.answered || 0) + 1;
+  if (ok) { me.score++; G.streak++; G.best = Math.max(G.best, G.streak); } else { G.streak = 0; G.missed.push(cell); }
+  UI.say($('fb'), ok ? `Right! <b class="lat">${UI.esc(cell.f)}</b>${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}` : `Not quite. It is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}).`, ok);
+  const b = document.createElement('div'); b.className = 'row'; b.style.cssText = 'justify-content:center;margin-top:10px';
+  b.innerHTML = `<button class="btn primary big" id="nx">${G.players.length > 1 ? 'Next player' : 'Roll again'}</button>`;
+  $('fb').after(b); $('nx').focus();
+  if ($('ans')) $('ans').disabled = true; if ($('chk')) $('chk').disabled = true;
+  $('nx').onclick = () => { G.n++; G.turn = (G.turn + 1) % G.players.length; roll(); };
+}
+function finish() {
+  document.onkeydown = null;
+  const ps = G.players;
+  app.innerHTML = `<section class="panel result"><h2>Finis!</h2>
+    ${ps.length > 1 ? `<p style="font-size:1.4rem">${ps[0].score === ps[1].score ? 'A draw!' : `${UI.esc((ps[0].score > ps[1].score ? ps[0] : ps[1]).name)} wins!`}</p><p>${ps.map(p => `${UI.esc(p.name)}: ${p.score}`).join(' · ')}</p>`
+      : `<div class="score">${ps[0].score} / ${G.answered || 0}</div><p>Best streak: ${G.best}</p>`}
+    ${G.missed.length && opt.mode !== 'class' ? `<div class="review"><h3>Forms to practise</h3><ul>${G.missed.map(c => `<li><b class="lat">${UI.esc(c.f)}</b>: ${UI.esc(c.desc)}${c.en ? ' (' + UI.esc(c.en) + ')' : ''}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  if (ps.length === 1 && G.answered && ps[0].score >= G.answered * .8) UI.confetti();
+  $('again').onclick = start; $('set').onclick = setup;
+}
+setup();
+</script>
+</body>
+</html>

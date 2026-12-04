@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battleships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.sea { border-collapse: separate; border-spacing: 4px; margin: 0 auto; }
+.sea th { font-size: .8rem; color: var(--brass-2); font-weight: 700; padding: 2px 4px; max-width: 120px; }
+.sea th.rh { text-align: right; white-space: nowrap; }
+.sea td { padding: 0; }
+.sq { width: 76px; height: 50px; border-radius: 8px; border: 1px solid #2f5d7c; background: #1d3b52; cursor: pointer; color: var(--text); font-size: .85rem; font-family: var(--f-latin); }
+.sq:hover:not(:disabled) { border-color: var(--brass-2); background: #24506e; }
+.sq:disabled { cursor: default; }
+.sq.miss { background: #2a3b45; color: var(--muted); }
+.sq.hit { background: var(--bad); color: #2a0b07; font-weight: 700; }
+.sq.sunk { background: #7a2a24; color: #fbe7b5; }
+.sq.ship { background: #6d6250; }
+.sq.ship.hit { background: var(--bad); }
+.sq.sel { outline: 3px solid var(--brass-2); outline-offset: 1px; }
+.boards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.fleet { text-align: center; color: var(--muted); font-size: .95rem; margin: 6px 0; }
+.fire { text-align: center; }
+.fire .target { font-size: 1.2rem; margin-bottom: 10px; }
+.fire .target b { color: var(--brass-2); }
+.pass { text-align: center; padding: 40px 20px; }
+.pass .who { font-family: var(--f-display); font-size: 2rem; color: var(--brass-2); }
+@media (max-width: 700px) { .sq { width: 52px; height: 40px; font-size: .7rem; } .sea th { font-size: .65rem; } }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* BATTLESHIPS (Proelium Navale) — 2 players on one computer, or 1 player
+   against the computer. The sea is a verb or noun table. To fire at a square
+   you must give the Latin form for that row and column. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const topicOK = t => /^(v_pres|v_impf|v_perf|v_fut|v_plup|v_pass|n\d)/.test(t.id);
+let G = null;
+const opt = { mode: 'two', input: 'type', kind: 'any' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('bships-opts') || '{}')); } catch (e) {}
+const SHIPS = [3, 2, 2, 1];
+
+function setup() {
+  UI.topbar('Battleships', 'Proelium Navale · fire by giving the right Latin form');
+  app.innerHTML = `<section class="panel" id="lv"></section>
+    <section class="panel"><h2>Game</h2>
+      <div class="label">Players</div><div class="chips" id="md"><button class="chip" data-v="two" aria-pressed="${opt.mode === 'two'}">2 players on one computer</button><button class="chip" data-v="cpu" aria-pressed="${opt.mode === 'cpu'}">1 player against the computer</button></div>
+      <div class="label">The sea is a table of</div><div class="chips" id="kd"><button class="chip" data-v="any" aria-pressed="${opt.kind === 'any'}">Verbs or nouns</button><button class="chip" data-v="verb" aria-pressed="${opt.kind === 'verb'}">Verbs</button><button class="chip" data-v="noun" aria-pressed="${opt.kind === 'noun'}">Nouns</button></div>
+      <div class="label">Answers</div><div class="chips" id="in"><button class="chip" data-v="type" aria-pressed="${opt.input === 'type'}">Type the Latin form</button><button class="chip" data-v="mc" aria-pressed="${opt.input === 'mc'}">Choose from four</button></div>
+      <div class="row" style="margin-top:10px"><label>Player 1 <input type="text" id="p1" value="${UI.esc(localStorage.getItem('bships-p1') || '')}" placeholder="Name"></label><label id="p2l">Player 2 <input type="text" id="p2" value="${UI.esc(localStorage.getItem('bships-p2') || '')}" placeholder="Name"></label></div>
+    </section>
+    <div class="row end"><button class="btn primary big" id="go">Set sail</button></div>
+    <section class="panel"><h2>How to play</h2><p>Each player has a fleet of four ships (3, 2, 2 and 1 squares long) hidden somewhere on the same table of Latin forms. On your turn, choose a square on your opponent’s sea and give the Latin form for that row and column. If your Latin is right, you fire: a hit or a miss. If it is wrong, you lose your shot. Sink all four enemy ships to win.</p>
+    <p class="muted small">Uses the verb tenses and noun declensions switched on above. With 2 players, pass the computer between turns. Ships are placed at random so nobody has to peek.</p></section>`;
+  UI.settingsPanel($('lv'), { filter: topicOK });
+  const chips = (id, key) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = c.dataset.v; localStorage.setItem('bships-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); $('p2l').style.display = opt.mode === 'two' ? '' : 'none'; });
+  chips('md', 'mode'); chips('in', 'input'); chips('kd', 'kind');
+  $('p2l').style.display = opt.mode === 'two' ? '' : 'none';
+  $('go').onclick = () => {
+    localStorage.setItem('bships-p1', $('p1').value); localStorage.setItem('bships-p2', $('p2').value);
+    start($('p1').value.trim() || 'Player 1', opt.mode === 'two' ? ($('p2').value.trim() || 'Player 2') : 'The computer');
+  };
+}
+function place(R, C) {
+  for (let tries = 0; tries < 500; tries++) {
+    const grid = Array.from({ length: R }, () => Array(C).fill(-1)); let ok = true;
+    SHIPS.forEach((len, s) => { if (!ok) return; let placed = false;
+      for (let k = 0; k < 200 && !placed; k++) { const h = len > R ? 1 : len > C ? 0 : LC.rnd(2), r = LC.rnd(h ? R : R - len + 1), c = LC.rnd(h ? C - len + 1 : C);
+        const cells = Array.from({ length: len }, (_, i) => h ? [r, c + i] : [r + i, c]);
+        if (cells.every(([a, b]) => grid[a][b] === -1)) { cells.forEach(([a, b]) => grid[a][b] = s); placed = true; } }
+      if (!placed) ok = false; });
+    if (ok) return grid;
+  }
+}
+function start(n1, n2) {
+  const cfg = UI.cfgFor(topicOK);
+  const table = LC.paradigm(cfg, { minCols: 4, kind: opt.kind === 'any' ? undefined : opt.kind });
+  const R = table.rows.length, C = table.cols.length;
+  const mk = name => ({ name, ships: place(R, C), shots: Array.from({ length: R }, () => Array(C).fill(null)), right: 0, tries: 0 });
+  G = { cfg, table, R, C, p: [mk(n1), mk(n2)], turn: 0, cpu: opt.mode === 'cpu' };
+  passScreen();
+}
+const sunk = (pl, s) => { let all = true; pl.ships.forEach((row, r) => row.forEach((x, c) => { if (x === s && pl.shots[r][c] !== 'hit') all = false; })); return all; };
+const allSunk = pl => SHIPS.every((_, s) => sunk(pl, s));
+function seaHTML(target, own, clickable) {
+  const T = G.table;
+  return `<table class="sea"><tr><th></th>${T.cols.map(c => `<th>${UI.esc(c)}</th>`).join('')}</tr>${T.rows.map((rl, r) => `<tr><th class="rh">${UI.esc(rl)}</th>${T.cols.map((_, c) => {
+    const s = target.shots[r][c], ship = target.ships[r][c];
+    let cls = 'sq', label = '';
+    if (s === 'hit') { cls += sunk(target, ship) ? ' sunk' : ' hit'; label = UI.esc(T.cells[r][c].f); }
+    else if (s === 'miss') { cls += ' miss'; label = UI.esc(T.cells[r][c].f); }
+    if (own && ship >= 0) cls += ' ship';
+    return `<td><button class="${cls}" data-r="${r}" data-c="${c}"${!clickable || s ? ' disabled' : ''}>${label}</button></td>`; }).join('')}</tr>`).join('')}</table>`;
+}
+function fleetLeft(pl) { return SHIPS.filter((_, s) => !sunk(pl, s)).length; }
+function passScreen() {
+  UI.topbar('Battleships', 'Proelium Navale · fire by giving the right Latin form', G.cfg);
+  const me = G.p[G.turn];
+  if (G.cpu && G.turn === 1) return cpuTurn();
+  if (G.cpu) return turnScreen();
+  app.innerHTML = `<section class="panel pass"><div class="muted">Pass the computer to</div><div class="who">${UI.esc(me.name)}</div><p>When you are ready, press the button. (No peeking, ${UI.esc(G.p[1 - G.turn].name)}!)</p><button class="btn primary big" id="ready">I am ${UI.esc(me.name)}: show my turn</button></section>`;
+  $('ready').onclick = () => turnScreen();
+}
+function turnScreen(msg) {
+  const me = G.p[G.turn], them = G.p[1 - G.turn];
+  app.innerHTML = `<section class="panel"><h2>${UI.esc(me.name)}’s turn <span>${G.table.title}: choose a square on ${UI.esc(them.name)}’s sea</span></h2>
+    <div class="fleet">${UI.esc(them.name)} has ${fleetLeft(them)} of 4 ships afloat · ${UI.esc(me.name)} has ${fleetLeft(me)} of 4 afloat</div>
+    ${msg ? `<div class="feedback ${msg.good ? 'good' : 'bad'}" style="text-align:center">${msg.html}</div>` : ''}
+    ${seaHTML(them, false, true)}<div id="fire"></div></section>
+    <details class="panel"><summary class="muted">Show my own fleet</summary><div style="margin-top:10px">${seaHTML(me, true, false)}</div></details>`;
+  app.querySelectorAll('.sea .sq[data-r]:not([disabled])').forEach(b => b.onclick = () => aim(+b.dataset.r, +b.dataset.c));
+}
+function aim(r, c) {
+  const cell = G.table.cells[r][c], me = G.p[G.turn];
+  const target = `<div class="target">Give the Latin for: <b>${UI.esc(G.table.rows[r])}</b>, <b>${UI.esc(G.table.cols[c])}</b>${G.table.kind === 'verb' && G.table.title !== 'Verbs' ? ` of <b>${UI.esc(G.table.title)}</b>` : ''}</div>`;
+  app.querySelectorAll('.sq').forEach(b => b.classList.toggle('sel', b.dataset.r == r && b.dataset.c == c));
+  const shoot = ok => {
+    me.tries++; if (ok) me.right++;
+    const them = G.p[1 - G.turn];
+    let html;
+    if (!ok) html = `Not quite: it is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': ' + UI.esc(cell.en) : ''}). You lose your shot.`;
+    else { const ship = them.ships[r][c]; them.shots[r][c] = ship >= 0 ? 'hit' : 'miss';
+      html = ship >= 0 ? (sunk(them, ship) ? `<b class="lat">${UI.esc(cell.f)}</b> is right… and you SANK a ship!` : `<b class="lat">${UI.esc(cell.f)}</b> is right… HIT!`) : `<b class="lat">${UI.esc(cell.f)}</b> is right… but it’s a miss. Splash!`; }
+    if (allSunk(them)) return win(G.turn);
+    turnScreenResult(html, ok);
+  };
+  if (opt.input === 'type') {
+    $('fire').innerHTML = `<div class="fire">${target}<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Latin"><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="shoot">Fire!</button></div><div class="kbdhint">Macrons are not needed.</div></div>`;
+    $('ans').focus();
+    const go = () => { const v = $('ans').value; if (!v.trim()) return; shoot(UI.norm(v) === UI.norm(cell.f)); };
+    $('shoot').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') go(); };
+  } else {
+    const flat = G.table.cells.flat().map(x => x.f).filter(f => f !== cell.f);
+    const options = LC.shuffle([cell.f, ...LC.shuffle(LC.uniq(flat)).slice(0, 3)]);
+    $('fire').innerHTML = `<div class="fire">${target}<div class="opts">${options.map((o, i) => `<button class="opt lat" data-i="${i}">${UI.esc(o)}</button>`).join('')}</div></div>`;
+    $('fire').querySelectorAll('.opt').forEach(b => b.onclick = () => shoot(options[+b.dataset.i] === cell.f));
+  }
+}
+function turnScreenResult(html, ok) {
+  const me = G.p[G.turn], them = G.p[1 - G.turn];
+  app.innerHTML = `<section class="panel"><h2>${UI.esc(me.name)}’s shot</h2><div class="feedback ${ok ? 'good' : 'bad'}" style="text-align:center">${html}</div>
+    ${seaHTML(them, false, false)}<div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary big" id="nx">${G.cpu ? 'Computer’s turn' : 'Next player'}</button></div></section>`;
+  $('nx').focus();
+  $('nx').onclick = () => { G.turn = 1 - G.turn; passScreen(); };
+}
+function cpuTurn() {
+  const me = G.p[1], them = G.p[0];
+  const open = []; them.shots.forEach((row, r) => row.forEach((s, c) => { if (!s) open.push([r, c]); }));
+  /* aim next to an unsunk hit if there is one */
+  const near = open.filter(([r, c]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const R = r + a, C = c + b; return R >= 0 && C >= 0 && R < G.R && C < G.C && them.shots[R][C] === 'hit' && !sunk(them, them.ships[R][C]); }));
+  const [r, c] = LC.pick(near.length ? near : open);
+  const ok = Math.random() < 0.7, cell = G.table.cells[r][c];
+  let html;
+  if (ok) { const ship = them.ships[r][c]; them.shots[r][c] = ship >= 0 ? 'hit' : 'miss';
+    html = `The computer said <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}) and fired… ${ship >= 0 ? (sunk(them, ship) ? 'and sank one of your ships!' : 'HIT!') : 'a miss.'}`; }
+  else html = `The computer tried to fire at ${UI.esc(G.table.rows[r])}, ${UI.esc(G.table.cols[c])} but got the Latin wrong (it should be <b class="lat">${UI.esc(cell.f)}</b>).`;
+  if (allSunk(them)) return win(1);
+  app.innerHTML = `<section class="panel"><h2>The computer’s shot</h2><div class="feedback" style="text-align:center">${html}</div><h2 style="text-align:center;font-size:1rem">Your fleet</h2>${seaHTML(them, true, false)}
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary big" id="nx">Your turn</button></div></section>`;
+  $('nx').focus(); $('nx').onclick = () => { G.turn = 0; turnScreen(); };
+}
+function win(i) {
+  const w = G.p[i];
+  app.innerHTML = `<section class="panel result"><h2>Victoria!</h2><p style="font-size:1.4rem">${UI.esc(w.name)} sank the whole fleet!</p>
+    <p>${G.p.filter(p => !(G.cpu && p === G.p[1])).map(p => `${UI.esc(p.name)}: ${p.right} correct out of ${p.tries}`).join(' · ')}</p>
+    ${seaHTML(G.p[1 - i], true, false)}
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  if (!(G.cpu && i === 1)) UI.confetti();
+  $('again').onclick = () => start(G.p[0].name, G.p[1].name);
+  $('set').onclick = setup;
+}
+setup();
+</script>
+</body>
+</html>
