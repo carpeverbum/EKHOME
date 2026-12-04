@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nouns and Sentences</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<style>
+:root {
+  --ink: #18201f; --ink-2: #222c2a; --ink-3: #2d3936; --line: #3b4a46;
+  --text: #ece6d6; --muted: #a8b0a3; --brass: #d8a84a; --brass-2: #f1c86e;
+  --tablet: #f3eddc; --tablet-ink: #2a2116;
+  --good: #6fbf73; --bad: #e2655a; --blue: #7fb2e0; --red: #e09a6f;
+  --f-display: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --f-body: 'Alegreya Sans', 'Gill Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-latin: 'Alegreya', Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--ink); color: var(--text); font-family: var(--f-body); font-size: 18px; line-height: 1.45; }
+button { font: inherit; color: inherit; }
+button:focus-visible, select:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--brass-2); outline-offset: 2px; }
+.topbar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--ink-2); }
+.brand { font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: 1.3rem; color: var(--brass-2); margin: 0; }
+.brand small { display: block; font-family: var(--f-body); font-weight: 400; letter-spacing: .02em; font-size: .8rem; color: var(--muted); }
+.topbar .spacer { flex: 1; }
+/* "Domum" home button: standard across all games, links back to the games homepage */
+.domum { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 10px; border: 1px solid var(--brass); border-radius: 999px; color: var(--brass-2); text-decoration: none; font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: .85rem; background: transparent; transition: background .15s, color .15s; }
+.domum:hover, .domum:focus-visible { background: var(--brass); color: #1b1408; outline: none; }
+.domum svg { width: 22px; height: 22px; flex: none; }
+.ldate { font-family: var(--f-latin); font-style: italic; color: var(--brass); font-size: 1.05rem; padding-left: 12px; border-left: 1px solid var(--line); white-space: nowrap; }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 18px 60px; }
+h2 { font-family: var(--f-display); color: var(--brass-2); letter-spacing: .04em; margin: 0 0 12px; font-size: 1.35rem; }
+.panel { background: var(--ink-2); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 18px; }
+.muted { color: var(--muted); }
+.btn { border: 1px solid var(--line); background: var(--ink-3); border-radius: 8px; padding: 9px 16px; cursor: pointer; font-size: 1rem; }
+.btn:hover:not(:disabled) { border-color: var(--brass); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--brass); color: #1b1408; border-color: var(--brass); font-weight: 700; }
+.btn.primary:hover:not(:disabled) { background: var(--brass-2); }
+.btn.big { font-size: 1.2rem; padding: 12px 26px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.chip { border: 1px solid var(--line); background: var(--ink-3); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: .95rem; }
+.chip[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #1b1408; font-weight: 700; }
+.label { font-weight: 700; color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin-top: 8px; }
+.lat { font-family: var(--f-latin); }
+.pic { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.pic svg { width: 1em; height: 1em; }
+/* multiple-choice quiz */
+.qbox { text-align: center; }
+.qmeta { display: flex; justify-content: space-between; color: var(--muted); font-size: .95rem; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
+.qbar { height: 8px; background: var(--ink-3); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+.qbar > div { height: 100%; background: var(--brass); transition: width .3s; }
+.qask { color: var(--muted); font-size: 1rem; margin-bottom: 6px; }
+.qprompt { font-size: 2rem; margin: 6px 0 22px; min-height: 1.5em; }
+.qprompt .lat { font-size: 2.3rem; color: var(--brass-2); }
+.qprompt .pic { font-size: 5rem; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.opt { background: var(--tablet); color: var(--tablet-ink); border: 2px solid transparent; border-radius: 10px; padding: 14px 12px; font-size: 1.2rem; cursor: pointer; min-height: 60px; transition: transform .1s; }
+.opt:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--brass); }
+.opt.right { background: var(--good); color: #0e1f0f; }
+.opt.wrong { background: var(--bad); color: #2a0b07; }
+.opt:disabled { cursor: default; }
+.opt .k { font-size: .75rem; opacity: .6; margin-right: 6px; }
+.feedback { min-height: 2.2em; margin-top: 14px; font-size: 1.1rem; }
+.feedback.good { color: var(--good); } .feedback.bad { color: var(--bad); }
+.result { text-align: center; }
+.result .score { font-family: var(--f-display); font-size: 3rem; color: var(--brass-2); }
+.stars { font-size: 2.2rem; letter-spacing: .1em; }
+.review { text-align: left; margin-top: 16px; }
+.review li { margin-bottom: 6px; }
+table.grid { border-collapse: collapse; margin: 8px auto; }
+table.grid td, table.grid th { border: 1px solid var(--line); padding: 6px 12px; text-align: left; }
+table.grid th { color: var(--brass-2); font-family: var(--f-display); font-weight: 600; font-size: .9rem; }
+table.grid td.lat { font-size: 1.1rem; }
+details.help { margin-top: 10px; }
+details.help summary { cursor: pointer; color: var(--brass); }
+@media (max-width: 560px) { .qprompt { font-size: 1.5rem; } .qprompt .lat { font-size: 1.8rem; } .ldate { display: none; } }
+.tables { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+
+</style>
+</head>
+
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script>
+/* ===== Year 5 word list (shared by all the Year 5 games) =====
+   To change a meaning or picture, edit the lists below. */
+const SVG_HASTA = '<svg viewBox="0 0 64 64" aria-hidden="true"><line x1="10" y1="56" x2="46" y2="20" stroke="#a0703a" stroke-width="5" stroke-linecap="round"/><path d="M42 16 L58 6 L48 22 Z" fill="#c8ccd2" stroke="#7d828a" stroke-width="2" stroke-linejoin="round"/></svg>';
+const SVG_MENSA = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="20" width="52" height="8" rx="2" fill="#b07a42" stroke="#6b4422" stroke-width="2"/><rect x="12" y="28" width="6" height="26" fill="#8d5e30"/><rect x="46" y="28" width="6" height="26" fill="#8d5e30"/></svg>';
+
+// [latin, dictionary entry, meaning(s), English for grammar games, picture]
+const V1 = [
+  ['aedifico','aedifico, aedificare','build','build','🏗️'],
+  ['ambulo','ambulo, ambulare','walk','walk','🚶'],
+  ['amo','amo, amare','love, like','love','❤️'],
+  ['canto','canto, cantare','sing','sing','🎤'],
+  ['clamo','clamo, clamare','shout','shout','📢'],
+  ['do','do, dare','give','give','🎁'],
+  ['exspecto','exspecto, exspectare','wait for','wait for','⏳'],
+  ['festino','festino, festinare','hurry','hurry','🏃'],
+  ['habito','habito, habitare','live, dwell','live','🏠'],
+  ['intro','intro, intrare','enter','enter','🚪'],
+  ['laboro','laboro, laborare','work','work','⚒️'],
+  ['laudo','laudo, laudare','praise','praise','👏'],
+  ['narro','narro, narrare','tell, relate','tell','🗣️'],
+  ['navigo','navigo, navigare','sail','sail','⛵'],
+  ['neco','neco, necare','kill','kill','🗡️'],
+  ['oppugno','oppugno, oppugnare','attack','attack','🏹'],
+  ['paro','paro, parare','prepare','prepare','🍳'],
+  ['porto','porto, portare','carry','carry','📦'],
+  ['pugno','pugno, pugnare','fight','fight','🥊'],
+  ['rogo','rogo, rogare','ask','ask','❓'],
+  ['specto','specto, spectare','watch, look at','watch','👀'],
+  ['sto','sto, stare','stand','stand','🧍'],
+  ['supero','supero, superare','overcome, beat','beat','🏆'],
+  ['vito','vito, vitare','avoid','avoid','🙅'],
+  ['voco','voco, vocare','call','call','👋'],
+];
+const V2 = [
+  ['deleo','deleo, delere','destroy','destroy','💥'],
+  ['fleo','fleo, flere','weep, cry','weep','😢'],
+  ['habeo','habeo, habere','have','have','🎒'],
+  ['iubeo','iubeo, iubere','order','order','☝️'],
+  ['maneo','maneo, manere','remain, stay','stay','⏸️'],
+  ['moneo','moneo, monere','warn, advise','warn','⚠️'],
+  ['moveo','moveo, movere','move','move','↔️'],
+  ['respondeo','respondeo, respondere','reply, answer','reply','💬'],
+  ['rideo','rideo, ridere','laugh, smile','laugh','😂'],
+  ['sedeo','sedeo, sedere','sit','sit','🪑'],
+  ['teneo','teneo, tenere','hold','hold','✊'],
+  ['timeo','timeo, timere','fear, be afraid of','fear','😨'],
+  ['terreo','terreo, terrere','frighten','frighten','👻'],
+  ['video','video, videre','see','see','👁️'],
+];
+// [latin, dictionary entry, meaning(s), English singular, English plural, picture, person?]
+const N1 = [
+  ['ancilla','ancilla, -ae, f.','slave-girl, maid','slave-girl','slave-girls','🧹',1],
+  ['aqua','aqua, -ae, f.','water','water','waters','💧',0],
+  ['cena','cena, -ae, f.','dinner','dinner','dinners','🍲',0],
+  ['dea','dea, -ae, f.','goddess','goddess','goddesses','✨',1],
+  ['fabula','fabula, -ae, f.','story','story','stories','📖',0],
+  ['femina','femina, -ae, f.','woman','woman','women','👩',1],
+  ['filia','filia, -ae, f.','daughter','daughter','daughters','👨‍👧',1],
+  ['hasta','hasta, -ae, f.','spear','spear','spears',SVG_HASTA,0],
+  ['insula','insula, -ae, f.','island','island','islands','🏝️',0],
+  ['mensa','mensa, -ae, f.','table','table','tables',SVG_MENSA,0],
+  ['puella','puella, -ae, f.','girl','girl','girls','👧',1],
+  ['regina','regina, -ae, f.','queen','queen','queens','👸',1],
+  ['taberna','taberna, -ae, f.','shop, inn','shop','shops','🏪',0],
+  ['terra','terra, -ae, f.','land, earth','land','lands','🌍',0],
+  ['via','via, -ae, f.','road, street, way','road','roads','🛣️',0],
+  ['villa','villa, -ae, f.','house, villa','house','houses','🏡',0],
+  ['agricola','agricola, -ae, m.','farmer','farmer','farmers','🧑‍🌾',1],
+  ['incola','incola, -ae, m.','inhabitant','inhabitant','inhabitants','🏘️',1],
+  ['nauta','nauta, -ae, m.','sailor','sailor','sailors','⚓',1],
+];
+const N2 = [
+  ['magister','magister, magistri, m.','master, teacher','teacher','teachers','👨‍🏫',1],
+  ['puer','puer, pueri, m.','boy','boy','boys','👦',1],
+  ['servus','servus, -i, m.','slave','slave','slaves','⛓️',1],
+];
+
+const WORDS = [];
+V1.forEach(w => WORDS.push({ lat: w[0], dict: w[1] + ' (1)', en: w[2], base: w[3], pic: w[4], deck: 'v1', pos: 'verb', conj: 1 }));
+V2.forEach(w => WORDS.push({ lat: w[0], dict: w[1] + ' (2)', en: w[2], base: w[3], pic: w[4], deck: 'v2', pos: 'verb', conj: 2 }));
+WORDS.push({ lat: 'sum', dict: 'sum, esse (irreg.)', en: 'I am; be', base: 'be', pic: '🟰', deck: 'sum', pos: 'verb', conj: 0 });
+N1.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4], pic: w[5], person: !!w[6], deck: 'n1', pos: 'noun', decl: 1 }));
+N2.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4], pic: w[5], person: !!w[6], deck: 'n2', pos: 'noun', decl: 2 }));
+const W = Object.fromEntries(WORDS.map(w => [w.lat, w]));
+const DECKS = [
+  { id: 'v1', name: '1st conjugation verbs (-are)' },
+  { id: 'v2', name: '2nd conjugation verbs (-ere)' },
+  { id: 'sum', name: 'sum (I am)' },
+  { id: 'n1', name: '1st declension nouns (-a)' },
+  { id: 'n2', name: 'magister, puer, servus' },
+];
+
+/* ===== Grammar ===== */
+const PERSONS = ['1st person singular', '2nd person singular', '3rd person singular', '1st person plural', '2nd person plural', '3rd person plural'];
+const PRON = ['I', 'you (sg)', 'he/she/it', 'we', 'you (pl)', 'they'];
+const END1 = ['o', 'as', 'at', 'amus', 'atis', 'ant'];
+const END2 = ['o', 's', 't', 'mus', 'tis', 'nt'];
+const SUM = ['sum', 'es', 'est', 'sumus', 'estis', 'sunt'];
+const SUM_EN = ['I am', 'you (sg) are', 'he/she/it is', 'we are', 'you (pl) are', 'they are'];
+function stem(v) { return v.lat.slice(0, -1); }
+function endings(v) { return v.conj === 1 ? END1 : END2; }
+function vform(v, p) { return v.conj === 0 ? SUM[p] : stem(v) + endings(v)[p]; }
+function third(base) { // English 3rd person singular
+  const [w, ...rest] = base.split(' ');
+  let t;
+  if (w === 'have') t = 'has'; else if (w === 'be') t = 'is';
+  else if (/(s|sh|ch|x|z|o)$/.test(w)) t = w + 'es';
+  else if (/[^aeiou]y$/.test(w)) t = w.slice(0, -1) + 'ies';
+  else t = w + 's';
+  return [t, ...rest].join(' ');
+}
+function ven(v, p) { return v.conj === 0 ? SUM_EN[p] : PRON[p] + ' ' + (p === 2 ? third(v.base) : v.base); }
+
+const CASES = ['nominative', 'vocative', 'accusative', 'genitive', 'dative', 'ablative'];
+const NE1 = [['a', 'a', 'am', 'ae', 'ae', 'a'], ['ae', 'ae', 'as', 'arum', 'is', 'is']];
+const NE2 = [['us', 'e', 'um', 'i', 'o', 'o'], ['i', 'i', 'os', 'orum', 'is', 'is']];
+function nform(n, c, pl) { // c = case index, pl = 0/1
+  if (n.decl === 1) return n.lat.slice(0, -1) + NE1[pl][c];
+  if (n.lat === 'servus') return 'serv' + NE2[pl][c];
+  const st = n.lat === 'puer' ? 'puer' : 'magistr';
+  if (!pl && c < 2) return n.lat;
+  return st + NE2[pl][c];
+}
+function hasForm(n, c, pl) { return !(pl && c >= 4 && (n.lat === 'dea' || n.lat === 'filia')); } // deabus / filiabus: left out at Year 5
+
+/* ===== Helpers ===== */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const picHtml = p => `<span class="pic">${p}</span>`;
+const latHtml = s => `<span class="lat">${esc(s)}</span>`;
+function mc(correct, pool, n = 4) { // build options: correct + distinct distractors from pool
+  const opts = [correct];
+  for (const x of shuffle(pool)) { if (opts.length >= n) break; if (!opts.includes(x)) opts.push(x); }
+  const s = shuffle(opts);
+  return { options: s, answer: s.indexOf(correct) };
+}
+
+/* ===== Question generators =====
+   Each returns { ask, prompt (html), options (html strings), answer (index), note (text shown after answering) } */
+function wordsIn(decks) { return WORDS.filter(w => decks.includes(w.deck)); }
+function sameKind(w) { return WORDS.filter(x => x !== w && (x.pos === w.pos)); }
+function qVocab(w, dir) {
+  const pool = sameKind(w);
+  if (dir === 'le') {
+    const m = mc(w.en, pool.map(x => x.en));
+    return { ask: 'What does this mean?', prompt: latHtml(w.lat), options: m.options.map(esc), answer: m.answer, note: `${w.dict} = ${w.en}` };
+  }
+  const m = mc(w.lat, pool.map(x => x.lat));
+  if (dir === 'pic') return { ask: 'Which Latin word matches the picture?', prompt: picHtml(w.pic), options: m.options.map(latHtml), answer: m.answer, note: `${w.dict} = ${w.en}` };
+  return { ask: 'Which is the Latin for…', prompt: esc(w.en), options: m.options.map(latHtml), answer: m.answer, note: `${w.dict} = ${w.en}` };
+}
+function qVerbMeaning(v) {
+  const p = rnd(6); const f = vform(v, p);
+  const m = mc(ven(v, p), [0, 1, 2, 3, 4, 5].map(q => ven(v, q)));
+  return { ask: 'Translate', prompt: latHtml(f), options: m.options.map(esc), answer: m.answer, note: `${f} = ${ven(v, p)} (${PERSONS[p]})` };
+}
+function qVerbMake(v) {
+  const p = rnd(6); const f = vform(v, p);
+  const pool = [0, 1, 2, 3, 4, 5].map(q => vform(v, q));
+  if (v.conj) pool.push(stem(v) + (v.conj === 1 ? END2 : END1)[p]); // a tempting wrong-conjugation ending
+  const m = mc(f, pool);
+  return { ask: 'Which is the Latin for…', prompt: esc(ven(v, p)), options: m.options.map(latHtml), answer: m.answer, note: `${ven(v, p)} = ${f}` };
+}
+function qNounMake(n, cases) {
+  let c, pl; do { c = pick(cases); pl = rnd(2); } while (!hasForm(n, c, pl));
+  const f = nform(n, c, pl);
+  const pool = []; for (let k = 0; k < 6; k++) for (let q = 0; q < 2; q++) if (hasForm(n, k, q)) pool.push(nform(n, k, q));
+  const m = mc(f, pool);
+  return { ask: `Choose the ${CASES[c]} ${pl ? 'plural' : 'singular'} of`, prompt: latHtml(n.lat) + ` <span class="muted" style="font-size:1.1rem">(${esc(n.en)})</span>`, options: m.options.map(latHtml), answer: m.answer, note: `${CASES[c]} ${pl ? 'plural' : 'singular'} of ${n.lat}: ${f}` };
+}
+function qNounId(n) { // nominative/accusative only: these four forms are always different
+  const c = pick([0, 2]), pl = rnd(2), f = nform(n, c, pl);
+  const lab = (cc, pp) => `${CASES[cc]} ${pp ? 'plural' : 'singular'}`;
+  const all = [lab(0, 0), lab(0, 1), lab(2, 0), lab(2, 1)];
+  const m = mc(lab(c, pl), all);
+  return { ask: 'Which case and number is…', prompt: latHtml(f), options: m.options.map(esc), answer: m.answer, note: `${f} is ${lab(c, pl)} (${c ? 'the object' : 'the subject'}): ${pl ? n.pl : n.sg}` };
+}
+/* Sentences: subject (nominative) + object (accusative) + verb (3rd person) */
+const PEOPLE = WORDS.filter(w => w.person).map(w => w.lat);
+const OBJ = {
+  amo: PEOPLE.concat(['aqua', 'fabula', 'cena', 'insula', 'villa']), laudo: PEOPLE.concat(['cena', 'villa', 'fabula']),
+  voco: PEOPLE, specto: PEOPLE.concat(['insula', 'villa', 'via', 'terra']), exspecto: PEOPLE.concat(['cena']),
+  neco: PEOPLE.filter(p => p !== 'dea'), supero: PEOPLE.filter(p => p !== 'dea'), vito: PEOPLE.concat(['via', 'taberna']),
+  rogo: PEOPLE, aedifico: ['villa', 'taberna', 'mensa', 'via'], porto: ['aqua', 'hasta', 'mensa', 'cena'],
+  paro: ['cena', 'mensa'], oppugno: ['villa', 'insula', 'taberna'].concat(PEOPLE.filter(p => p !== 'dea')),
+  narro: ['fabula'], deleo: ['villa', 'taberna', 'mensa', 'hasta'], habeo: ['hasta', 'villa', 'taberna', 'mensa', 'aqua'],
+  teneo: ['hasta', 'mensa'], moveo: ['mensa', 'hasta'], moneo: PEOPLE, terreo: PEOPLE, timeo: PEOPLE, video: PEOPLE.concat(['insula', 'villa', 'hasta', 'mensa', 'taberna', 'via']),
+};
+function nounEn(n, pl) { return 'the ' + (pl ? n.pl : n.sg); }
+function sentEn(s, sp, v, o, op) {
+  const subj = nounEn(s, sp); return subj[0].toUpperCase() + subj.slice(1) + ' ' + (sp ? v.base : third(v.base)) + ' ' + nounEn(o, op) + '.';
+}
+function qSentence() {
+  const v = W[pick(Object.keys(OBJ))], s = W[pick(PEOPLE)];
+  let o; do { o = W[pick(OBJ[v.lat])]; } while (o === s);
+  const sp = rnd(2), op = rnd(2);
+  const lat = `${nform(s, 0, sp)} ${nform(o, 2, op)} ${vform(v, sp ? 5 : 2)}`;
+  const right = sentEn(s, sp, v, o, op);
+  const wrong = [sentEn(s, 1 - sp, v, o, op), sentEn(s, sp, v, o, 1 - op)];
+  if (o.person) wrong.unshift(sentEn(o, op, v, s, sp)); else wrong.push(sentEn(s, 1 - sp, v, o, 1 - op));
+  const m = mc(right, wrong);
+  return { ask: 'Translate the sentence', prompt: latHtml(lat[0].toUpperCase() + lat.slice(1) + '.'), options: m.options.map(esc), answer: m.answer,
+    note: `${nform(s, 0, sp)} is nominative (the subject), ${nform(o, 2, op)} is accusative (the object), ${vform(v, sp ? 5 : 2)} = ${sp ? 'they' : 'he/she/it'} ${sp ? v.base : third(v.base)}` };
+}
+
+/* ===== Multiple-choice round engine (used by several games) ===== */
+function runQuiz(el, { gen, count = 10, title = '', onEnd, onAgain }) {
+  let i = 0, score = 0, streak = 0, best = 0; const missed = [];
+  function next() {
+    if (i >= count) return finish();
+    const q = gen(i);
+    el.innerHTML = `<div class="panel qbox"><div class="qmeta"><span>${esc(title)}</span><span>Question ${i + 1} of ${count}</span><span>Score: ${score}${streak > 1 ? ` · 🔥 ${streak} in a row` : ''}</span></div>
+      <div class="qbar"><div style="width:${100 * i / count}%"></div></div>
+      <div class="qask">${esc(q.ask)}</div><div class="qprompt">${q.prompt}</div>
+      <div class="opts">${q.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${k + 1}</span>${o}</button>`).join('')}</div>
+      <div class="feedback" aria-live="polite"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn primary" id="nextQ" hidden>Next ➜</button></div></div>`;
+    const btns = [...el.querySelectorAll('.opt')], fb = el.querySelector('.feedback'), nx = el.querySelector('#nextQ');
+    let done = false;
+    const answer = k => {
+      if (done) return; done = true;
+      btns.forEach(b => b.disabled = true);
+      btns[q.answer].classList.add('right');
+      if (k === q.answer) { score++; streak++; best = Math.max(best, streak); fb.className = 'feedback good'; fb.textContent = pick(['Optime! ', 'Bene! ', 'Euge! ', 'Recte! ']) + '✔ ' + q.note; }
+      else { streak = 0; btns[k].classList.add('wrong'); fb.className = 'feedback bad'; fb.textContent = '✘ ' + q.note; missed.push(q.note); }
+      i++; nx.hidden = false; nx.focus();
+    };
+    btns.forEach((b, k) => b.onclick = () => answer(k));
+    nx.onclick = next;
+    document.onkeydown = e => { const n = +e.key; if (!done && n >= 1 && n <= btns.length) answer(n - 1); else if (done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } };
+  }
+  function finish() {
+    document.onkeydown = null;
+    const pct = score / count, stars = pct === 1 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
+    el.innerHTML = `<div class="panel result"><h2>${pct === 1 ? 'Perfectum! Full marks!' : pct >= .7 ? 'Optime! Well done!' : pct >= .4 ? 'Bene! Keep practising.' : 'Try again: you will get there!'}</h2>
+      <div class="score">${score} / ${count}</div><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><p class="muted">Best streak: ${best}</p>
+      ${missed.length ? `<div class="review"><div class="label">Ones to learn</div><ul>${missed.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary big" id="again">Play again</button><button class="btn big" id="menu">Change settings</button></div></div>`;
+    el.querySelector('#again').onclick = onAgain; el.querySelector('#menu').onclick = onEnd;
+  }
+  next();
+}
+function chipGroup(el, items, { multi = false, initial = [] } = {}) { // returns getter
+  let sel = new Set(initial);
+  el.innerHTML = items.map(([id, name]) => `<button class="chip" data-id="${id}" aria-pressed="${sel.has(id)}">${name}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    if (multi) { if (sel.has(id) && sel.size > 1) sel.delete(id); else sel.add(id); } else sel = new Set([id]);
+    el.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', sel.has(x.dataset.id)));
+  });
+  return () => multi ? [...sel] : [...sel][0];
+}
+
+/* Today's date in Latin (Kalends/Nones/Ides): standard across all games */
+function romanNumeral(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
+function latinDate(dt){
+  const M = ['Ian.','Feb.','Mart.','Apr.','Mai.','Iun.','Iul.','Aug.','Sept.','Oct.','Nov.','Dec.'];
+  const d = dt.getDate(), m = dt.getMonth(), y = dt.getFullYear();
+  const nones = [2,4,6,9].includes(m) ? 7 : 5, ides = nones + 8;
+  const dim = new Date(y, m+1, 0).getDate();
+  const count = (target, label, mon) => { const n = target - d + 1; return (n===2 ? 'prid. ' : 'a.d. ' + romanNumeral(n) + ' ') + label + ' ' + mon; };
+  let s;
+  if(d===1) s = 'Kal. ' + M[m];
+  else if(d<nones) s = count(nones, 'Non.', M[m]);
+  else if(d===nones) s = 'Non. ' + M[m];
+  else if(d<ides) s = count(ides, 'Id.', M[m]);
+  else if(d===ides) s = 'Id. ' + M[m];
+  else s = count(dim+1, 'Kal.', M[(m+1)%12]);
+  return s + ' ' + romanNumeral(y);
+}
+const LDATE = () => `<span class="ldate" title="Today’s date in Latin">${latinDate(new Date())}</span>`;
+const DOMUM = `<a class="domum" href="../" title="Back to the games homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>`;
+function topbar(title, sub) { document.getElementById('top').innerHTML = `${DOMUM}<h1 class="brand">${title}<small>${sub}</small></h1><div class="spacer"></div>${LDATE()}`; }
+
+topbar('Nouns and Sentences', 'Quis quid facit? · who is doing what?');
+const app = document.getElementById('app');
+let S = { mode: 'id', decks: ['n1', 'n2'], n: '10' };
+const refTables = () => `<div class="tables">${['puella', 'servus', 'puer', 'magister'].map(l => { const n = W[l]; return `<table class="grid"><tr><th></th><th>singular</th><th>plural</th></tr>${CASES.map((c, k) => `<tr><td>${c}</td><td class="lat">${nform(n, k, 0)}</td><td class="lat">${nform(n, k, 1)}</td></tr>`).join('')}</table>`; }).join('')}</div>
+  <p class="muted">Remember: the <b>nominative</b> is the subject (the one doing the action). The <b>accusative</b> is the object (the one the action is done to). Latin usually puts the verb at the end.</p>`;
+function setup() {
+  document.onkeydown = null;
+  app.innerHTML = `<div class="panel"><h2>Choose a game</h2>
+    <div class="chips" id="mode"></div>
+    <div class="label">Which nouns? (not used in the sentence game)</div><div class="chips" id="decks"></div>
+    <div class="label">How many questions?</div><div class="chips" id="n"></div>
+    <button class="btn primary big" id="go">Start</button>
+    <details class="help"><summary>Show me the noun endings</summary>${refTables()}</details></div>`;
+  const gm = chipGroup(app.querySelector('#mode'), [['id', 'Subject or object? (spot the ending)'], ['na', 'Make the form: nominative and accusative'], ['all', 'Make the form: all six cases'], ['sent', 'Translate the sentence']], { initial: [S.mode] });
+  const gd = chipGroup(app.querySelector('#decks'), [['n1', '1st declension (-a)'], ['n2', 'magister, puer, servus']], { multi: true, initial: S.decks });
+  const gn = chipGroup(app.querySelector('#n'), [['10', '10'], ['20', '20']], { initial: [S.n] });
+  app.querySelector('#go').onclick = () => { S = { mode: gm(), decks: gd(), n: gn() }; play(); };
+}
+function play() {
+  const ns = wordsIn(S.decks);
+  const gen = () => S.mode === 'sent' ? qSentence() : S.mode === 'id' ? qNounId(pick(ns)) : qNounMake(pick(ns), S.mode === 'na' ? [0, 2] : [0, 1, 2, 3, 4, 5]);
+  runQuiz(app, { title: 'Nouns and Sentences', count: +S.n, onEnd: setup, onAgain: play, gen });
+}
+setup();
+</script>
+</body>
+</html>
