@@ -81,6 +81,7 @@ textarea.own { width: 100%; min-height: 150px; font: inherit; font-size: .95rem;
    Teams take turns to choose a lettered tile and answer a question.
    Right answer: the tile is revealed.
      - Kit found: +1 point for each piece of kit (1–5). Marcus puts it on.
+       The caligae (boots) are a pair, so they count as 2.
      - Magpies (picae): 1–4 magpies appear. Each one steals a piece of kit and
        costs 2 points. Scores can go below zero, so a reset can help!
      - Marcus in disguise: pick one of two disguised Marcuses. Behind each is
@@ -110,7 +111,7 @@ const KIT = [
   { id: 'gladius', lat: 'gladius', en: 'sword' },
   { id: 'pilum', lat: 'pilum', en: 'javelin' },
   { id: 'lorica', lat: 'lorica', en: 'armour' },
-  { id: 'caligae', lat: 'caligae', en: 'army boots' },
+  { id: 'caligae', lat: 'caligae', en: 'army boots', w: 2 }, // a pair: always found together, worth 2
   { id: 'pugio', lat: 'pugio', en: 'dagger' },
   { id: 'cingulum', lat: 'cingulum', en: 'belt' },
   { id: 'sarcina', lat: 'sarcina', en: 'pack' },
@@ -215,7 +216,7 @@ function setup() {
       </div>
       <p>Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
       <ul>
-        <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Marcus puts it on.</li>
+        <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Marcus puts it on. His <b class="lat">caligae</b> (army boots) always turn up as a pair, so they count as 2.</li>
         <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so Vesuvius or the Great Fire putting you back to zero can be good news!</li>
         <li><b>Marcus in disguise!</b> Pick one of two Marcuses. Behind each is <b>Vesuvius</b> (your score goes to zero), a <b>Triumph</b> (plus 10), <b>Swap</b> (swap scores with another team) or the <b>Great Fire of Rome</b> (everyone goes to zero).</li>
       </ul>
@@ -298,7 +299,7 @@ function marcusPanel() {
   const line = G.worn.length === 9 ? 'Marcus has all his kit! Ready for the parade!' : G.worn.length ? `Marcus has found ${G.worn.length} of his 9 pieces of kit.` : 'Marcus has lost all his kit!';
   return `<section class="panel marcusbox"><h2 style="margin-bottom:4px">Marcus</h2>${marcus({ kit: G.worn, mood: mood() })}
     <p class="mline">${line}</p>
-    <div class="kitstrip">${KIT.map(k => `<div class="ki${G.worn.includes(k.id) ? ' got' : ''}">${icon(k.id)}<b>${k.lat}</b>${k.en}</div>`).join('')}</div></section>`;
+    <div class="kitstrip">${KIT.map(k => `<div class="ki${G.worn.includes(k.id) ? ' got' : ''}">${icon(k.id)}<b>${k.lat}</b>${k.en}${k.w ? ' (×2)' : ''}</div>`).join('')}</div></section>`;
 }
 function board() {
   if (!left()) return finish();
@@ -370,13 +371,16 @@ function done(ov) { const b = ov.querySelector('#ok'); b.focus(); b.onclick = ()
 function kitFound(c) {
   const t = G.teams[G.cur];
   const missing = LC.shuffle(KIT.map(k => k.id).filter(id => !G.worn.includes(id)));
-  const items = missing.slice(0, c.n);
-  while (items.length < c.n) items.push(KIT[LC.rnd(KIT.length)].id); // all found already: spares
+  // c.n points of kit; the caligae are a pair of boots, so they count as 2
+  const W = id => KITBY[id].w || 1;
+  const items = []; let got = 0;
+  missing.forEach(id => { if (got + W(id) <= c.n) { items.push(id); got += W(id); } });
+  while (got < c.n) { const id = KIT[LC.rnd(KIT.length)].id; if (got + W(id) <= c.n) { items.push(id); got += W(id); } } // all found already: spares
   c.items = items;
   items.forEach(id => { if (!G.worn.includes(id)) G.worn.push(id); });
   t.score += c.n;
   const ov = overlay(`<h3>Kit found!</h3><div class="big">+${c.n}</div>
-    <div class="found">${items.map(id => `<div class="it">${icon(id)}<b>${KITBY[id].lat}</b><small>${KITBY[id].en}</small></div>`).join('')}</div>
+    <div class="found">${items.map(id => `<div class="it">${icon(id)}<b>${KITBY[id].lat}</b><small>${KITBY[id].en}${W(id) > 1 ? '<br><b style="font-family:inherit;color:var(--good)">a pair: +2</b>' : ''}</small></div>`).join('')}</div>
     <div style="max-width:170px;margin:0 auto">${marcus({ kit: G.worn, mood: 'happy' })}</div>
     <p>${UI.teamLabel(t)} now ${t.score === 1 ? 'has' : 'has'} ${pts(t.score)}.</p><button class="btn primary big" id="ok">Next team</button>`);
   done(ov);
