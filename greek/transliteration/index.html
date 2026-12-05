@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transliteration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.stats { display: flex; justify-content: center; gap: 22px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
+.stats b { color: var(--brass-2); font-size: 1.2rem; }
+.typein { display: block; margin: 0 auto; width: min(420px, 100%); text-align: center; font-size: 1.4rem; padding: 8px 12px; border-radius: 10px; border: 2px solid var(--line); }
+.kbdhint { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 8px; max-width: 560px; margin-left: auto; margin-right: auto; }
+.qprompt .word { font-size: 2.8rem; color: var(--brass-2); }
+.qprompt .en { font-size: 2.4rem; font-family: var(--f-display); letter-spacing: .04em; color: var(--brass-2); }
+.what { color: var(--muted); font-size: 1rem; }
+.rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px 14px; font-size: .95rem; }
+.rules span b { font-family: var(--f-greek); font-size: 1.15rem; color: var(--brass-2); margin-right: 6px; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* TRANSLITERATION (μεταγραφή) — CE Questions 1 and 2: write Greek words in
+   English letters, and English words in Greek letters. The words are names
+   of gods, heroes, people and places. Rough breathings count (they are an h). */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const SUB = 'μεταγραφή · Greek letters to English and back';
+const NAMES = LC.D.NAMES;
+let G = null;
+const opt = { dir: 'mix', n: 10 };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-translit-opts') || '{}')); } catch (e) {}
+
+function setup() {
+  UI.topbar('Transliteration', SUB);
+  app.innerHTML = `<section class="panel"><h2>Transliteration <span>CE Level 1 Questions 1 and 2; Level 2 Questions 1 and 2</span></h2>
+      <div class="label">Direction</div><div class="chips" id="dr"><button class="chip" data-v="toEn" aria-pressed="${opt.dir === 'toEn'}">Greek → English letters</button><button class="chip" data-v="toGk" aria-pressed="${opt.dir === 'toGk'}">English → Greek letters</button><button class="chip" data-v="mix" aria-pressed="${opt.dir === 'mix'}">Both, as in the exam</button></div>
+      <div class="label">Words</div><div class="chips" id="nq">${[10, 20].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div>
+    </section>
+    <section class="panel"><h2>Remember</h2><div class="rules">
+      ${[['η', 'ē'], ['ω', 'ō'], ['θ', 'th'], ['φ', 'ph'], ['χ', 'ch'], ['ψ', 'ps'], ['ξ', 'x'], ['υ', 'y (u in αυ ευ ου)'], ['κ', 'k (or c)'], ['γγ', 'ng'], ['῾', 'h'], ['ῥ', 'rh']].map(([g, e]) => `<span><b>${g}</b>${e}</span>`).join('')}
+      </div><p class="muted small" style="margin-bottom:0">From Greek to English you may write ē and ō as plain e and o. From English to Greek, ē means η and ō means ω. Do not forget the rough breathing!</p></section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-translit-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('dr', 'dir', String); chips('nq', 'n', Number);
+  $('go').onclick = start;
+}
+function start() {
+  const list = LC.shuffle(NAMES).slice(0, opt.n);
+  G = { list: list.map((w, i) => ({ w, dir: opt.dir === 'mix' ? (i < opt.n / 2 ? 'toEn' : 'toGk') : opt.dir })), k: 0, score: 0, missed: [] };
+  next();
+}
+function next() {
+  UI.topbar('Transliteration', SUB);
+  if (G.k >= G.list.length) return finish();
+  const { w: [gk, familiar, what], dir } = G.list[G.k++];
+  const en = GK.transliterate(gk), enLong = GK.transliterate(gk, true);
+  const toEn = dir === 'toEn';
+  app.innerHTML = `<div class="stats"><span>Word <b>${G.k}</b> / ${G.list.length}</span><span>Score <b>${G.score}</b></span></div>
+    <section class="panel"><div class="qbox"><div class="qask">${toEn ? 'Write this in English letters:' : 'Write this in Greek letters:'}</div>
+    <div class="qprompt">${toEn ? `<span class="lat word">${UI.esc(gk)}</span>` : `<span class="en">${UI.esc0(enLong)}</span>`}</div>
+    <div class="what">(a ${UI.esc0(what)})</div>
+    <div style="margin-top:14px"><input class="typein" id="ans" placeholder="${toEn ? 'type in English letters' : 'type in Greek letters'}"></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="chk">Check</button></div>
+    <div class="kbdhint" id="hint">${toEn ? 'Capital letters do not matter.' : UI.KBD_HINT + ' For a rough breathing press [ or the ῾ key.'}</div>
+    <div class="feedback" id="fb" style="text-align:center"></div><div class="row" style="justify-content:center" id="nx"></div></div></section>`;
+  if (!toEn) UI.greekInput($('ans'), { after: $('hint') });
+  $('ans').focus();
+  const go = () => {
+    const v = $('ans').value.trim(); if (!v) return;
+    $('ans').disabled = true; $('chk').disabled = true;
+    let ok, note = '';
+    if (toEn) {
+      ok = GK.latinish(v) === GK.latinish(en);
+      if (!ok && GK.latinish('h' + v) === GK.latinish(en)) note = ' You missed the rough breathing: it gives an h at the start.';
+    } else {
+      ok = GK.bareH(UI.finalSigma(v)) === GK.bareH(gk);
+      if (!ok && GK.bare(v) === GK.bare(gk)) note = ' Nearly: check the breathing. An h at the start means a rough breathing ( ῾ ).';
+    }
+    if (ok) G.score++; else G.missed.push(`${gk} = ${en}`);
+    const fam = familiar && GK.latinish(familiar) !== GK.latinish(en) ? ` You may know it as ${familiar}.` : '';
+    UI.say($('fb'), `${ok ? 'Right!' : 'Not quite.'} <span class="lat">${UI.esc(gk)}</span> = <b>${UI.esc0(toEn ? en : enLong)}</b>.${note}${fam}`, ok);
+    $('nx').innerHTML = `<button class="btn primary big" id="go2">${G.k < G.list.length ? 'Next' : 'See results'}</button>`; $('go2').focus(); $('go2').onclick = next;
+  };
+  $('chk').onclick = go; $('ans').onkeydown2 = null;
+  $('ans').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+}
+function finish() {
+  app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2><div class="score">${G.score} / ${G.list.length}</div>
+    ${G.missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${G.missed.map(m => `<li class="lat">${UI.esc(m)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  if (G.score >= G.list.length * .8) UI.confetti();
+  $('again').onclick = start; $('set').onclick = setup;
+}
+setup();
+</script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

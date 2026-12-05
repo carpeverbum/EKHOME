@@ -1,0 +1,21 @@
+/* Greek pages: load AFTER ../../shared/style.css and ../../shared/theme.css.
+   Swaps in a font with full polytonic Greek and Greek scenery (sea, olive trees,
+   a Doric temple and a trireme) along the bottom of every page. */
+:root { --f-latin: 'Gentium Book Plus', 'GFS Didot', 'Noto Serif', Georgia, serif; --f-greek: 'Gentium Book Plus', 'GFS Didot', 'Noto Serif', Georgia, serif; }
+.lat, .ldate, .gk { font-family: var(--f-greek); }
+.ldate { font-style: normal; }
+body::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 130'%3E%3Cpath d='M0 96 Q60 90 120 96 T240 96 T360 96 T480 96 T600 96 V130 H0Z' fill='%2389c9ee'/%3E%3Cpath d='M0 104 q15 -6 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0' fill='none' stroke='%23ffffff' stroke-width='2' opacity='.7'/%3E%3Cpath d='M300 96 Q360 52 440 64 T600 70 V130 H300Z' fill='%23a8d97f'/%3E%3Cpath d='M330 110 Q420 86 520 100 T600 104 V130 H330Z' fill='%237fc35b'/%3E%3Cg transform='translate(430 30)'%3E%3Cpath d='M0 20 L36 4 L72 20Z' fill='%23fff3d6' stroke='%23b08a4a' stroke-width='2.5' stroke-linejoin='round'/%3E%3Crect x='3' y='20' width='66' height='6' fill='%23fff3d6' stroke='%23b08a4a' stroke-width='2'/%3E%3Cg fill='%23fffaf0' stroke='%23b08a4a' stroke-width='2'%3E%3Crect x='7' y='26' width='7' height='26'/%3E%3Crect x='21' y='26' width='7' height='26'/%3E%3Crect x='35' y='26' width='7' height='26'/%3E%3Crect x='49' y='26' width='7' height='26'/%3E%3Crect x='60' y='26' width='6' height='26'/%3E%3C/g%3E%3Crect x='-2' y='52' width='76' height='7' fill='%23fff3d6' stroke='%23b08a4a' stroke-width='2'/%3E%3C/g%3E%3Cg fill='%236f8f3a'%3E%3Cellipse cx='540' cy='62' rx='18' ry='12'/%3E%3Cellipse cx='552' cy='54' rx='12' ry='9'/%3E%3Cellipse cx='376' cy='78' rx='15' ry='10'/%3E%3Cellipse cx='386' cy='71' rx='10' ry='8'/%3E%3C/g%3E%3Cg fill='%237a4f22'%3E%3Crect x='540' y='70' width='5' height='14'/%3E%3Crect x='378' y='84' width='4' height='12'/%3E%3C/g%3E%3Cg transform='translate(90 70)'%3E%3Cpath d='M0 18 Q50 30 110 18 L104 26 Q50 36 6 26Z' fill='%23a0522d' stroke='%236b3a1e' stroke-width='2'/%3E%3Cpath d='M110 18 q10 -2 14 -10' fill='none' stroke='%236b3a1e' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M55 18 V-20' stroke='%236b3a1e' stroke-width='3'/%3E%3Cpath d='M30 -16 H80 V10 H30Z' fill='%23fffaf0' stroke='%23b08a4a' stroke-width='2'/%3E%3Ccircle cx='55' cy='-3' r='6' fill='%23f2a93b'/%3E%3Cg stroke='%236b3a1e' stroke-width='1.6'%3E%3Cpath d='M20 28 l-6 10M32 30 l-6 10M44 31 l-6 10M56 31 l-6 10M68 31 l-6 10M80 30 l-6 10M92 28 l-6 10'/%3E%3C/g%3E%3Ccircle cx='14' cy='22' r='3' fill='%23fff'/%3E%3C/g%3E%3C/svg%3E") repeat-x bottom center / auto 130px;
+}
+/* settings: accents row */
+.accrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.accrow .small { flex-basis: 100%; }
+/* Greek keyboard */
+.typein.lat, input.lat { font-family: var(--f-greek); font-size: 1.4rem; }
+.gkb { margin: 10px auto 0; max-width: 560px; user-select: none; }
+.gkr { display: flex; justify-content: center; gap: 5px; margin-bottom: 5px; flex-wrap: wrap; }
+.gkk { font-family: var(--f-greek); font-size: 1.25rem; min-width: 44px; padding: 4px 6px 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; line-height: 1.1; box-shadow: 0 2px 0 var(--line); }
+.gkk small { display: block; font-family: var(--f-body); font-size: .62rem; color: var(--muted); }
+.gkk.wide { min-width: 90px; font-size: 1rem; }
+.gkk:hover { border-color: var(--brass); }
+.gkk:active { transform: translateY(2px); box-shadow: none; }
