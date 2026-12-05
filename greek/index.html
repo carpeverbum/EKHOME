@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greek Activities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root {
+  --bg: #18201f; --panel: #222c2a; --raised: #2d3936; --line: #3b4a46;
+  --text: #ece6d6; --muted: #a8b0a3; --brass: #d8a84a; --brass-2: #f1c86e;
+  --solo: #6fbf73; --multi: #7fb2e0; --teacher: #e09a6f; --bad: #e2655a;
+  --f-display: 'Cinzel', Georgia, serif;
+  --f-body: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+  --f-latin: 'Gentium Book Plus', 'GFS Didot', Georgia, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 18px/1.5 var(--f-body); }
+header { text-align: center; padding: 48px 20px 24px; border-bottom: 1px solid var(--line); }
+h1 { font-family: var(--f-display); font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: .06em; color: var(--brass-2); margin: 0; }
+h1 a { color: inherit; text-decoration: none; }
+header .ldate { display: inline-block; margin-top: 14px; font-family: var(--f-latin); font-style: italic; color: var(--brass); font-size: 1.1rem; }
+header p { margin: 8px 0 0; color: var(--muted); font-family: var(--f-latin); font-style: italic; font-size: 1.15rem; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
+.crumbs { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
+.crumbs .icon { width: 44px; height: 44px; color: var(--brass-2); }
+.crumbs .icon svg { width: 100%; height: 100%; }
+.crumbs small { font-family: var(--f-body); font-size: .9rem; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+.crumbs h2 { font-family: var(--f-display); color: var(--brass-2); margin: 0; font-size: 1.6rem; letter-spacing: .04em; }
+.back { font: inherit; font-size: .95rem; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px; cursor: pointer; text-decoration: none; }
+.back:hover, .back:focus-visible { border-color: var(--brass); outline: none; }
+
+/* Year group doors */
+.doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+.door { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 28px 18px 22px; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; transition: transform .15s, border-color .15s; }
+.door:hover, .door:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
+.door .icon { width: 72px; height: 72px; color: var(--brass-2); }
+.door .icon svg { width: 100%; height: 100%; }
+.door .year { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--brass); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; }
+.door .name { font-family: var(--f-display); font-size: 1.35rem; letter-spacing: .05em; }
+.door .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); }
+.door .count { font-size: .9rem; color: var(--muted); margin-top: 4px; }
+.door.teacher { border-style: dashed; }
+.door .lockmark { font-size: .9rem; }
+
+/* Game tiles */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.section-title { font-family: var(--f-display); color: var(--muted); font-size: 1rem; letter-spacing: .08em; margin: 34px 0 12px; }
+.tile { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: transform .15s, border-color .15s; }
+.tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
+.tile .art { height: 110px; display: grid; place-items: center; font-size: 3.2rem; background: linear-gradient(135deg, var(--raised), #3a3424); border-bottom: 1px solid var(--line); }
+.tile .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.tile h3 { font-family: var(--f-display); font-size: 1.3rem; margin: 0; color: var(--brass-2); }
+.tile .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); margin: -4px 0 0; }
+.tile p { margin: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.tag { font-size: .8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.tag.solo { color: var(--solo); border-color: var(--solo); }
+.tag.multi { color: var(--multi); border-color: var(--multi); }
+.tag.teacher { color: var(--teacher); border-color: var(--teacher); }
+.empty { color: var(--muted); font-style: italic; }
+
+/* Teacher lock */
+.lock { max-width: 420px; margin: 20px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; text-align: center; }
+.lock form { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.lock input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); min-width: 200px; }
+.lock button { font: inherit; font-weight: 700; padding: 8px 18px; border-radius: 8px; border: 0; background: var(--brass); color: #1b1408; cursor: pointer; }
+.lock .err { color: var(--bad); min-height: 1.5em; margin: 10px 0 0; }
+.sitenav { position: absolute; top: 14px; right: max(16px, env(safe-area-inset-right, 0px)); }
+.door .name { font-family: var(--f-latin); font-size: 1.5rem; }
+header { position: relative; }
+.domum { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 10px; border: 1px solid var(--brass); border-radius: 999px; color: var(--brass-2); text-decoration: none; font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: .85rem; background: #fff; transition: background .15s, color .15s; }
+.domum:hover, .domum:focus-visible { background: var(--brass); color: #1b1408; outline: none; }
+.domum svg { width: 22px; height: 22px; flex: none; }
+.door .latin, .tile .latin, header p .gk { font-family: var(--f-latin); }
+.ldate { font-style: normal !important; }
+footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="shared/greek.css">
+</head>
+<body>
+<header>
+  <nav class="sitenav"><a class="domum" href="../" title="Go to the Latin activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Latin</a></nav>
+  <svg class="scene" viewBox="0 0 560 150" aria-hidden="true">
+    <g transform="translate(64 50)"><g stroke="#f7b733" stroke-width="5" stroke-linecap="round"><path d="M0-46v-12M0 46v12M-46 0h-12M46 0h12M-33-33l-8-8M33 33l8 8M-33 33l-8 8M33-33l8-8"/></g><circle r="34" fill="#ffd23f" stroke="#f0a830" stroke-width="4"/><circle cx="-11" cy="-6" r="4" fill="#5a3a10"/><circle cx="11" cy="-6" r="4" fill="#5a3a10"/><path d="M-13 9q13 13 26 0" fill="none" stroke="#5a3a10" stroke-width="4" stroke-linecap="round"/><circle cx="-21" cy="7" r="5" fill="#ff9e7a" opacity=".6"/><circle cx="21" cy="7" r="5" fill="#ff9e7a" opacity=".6"/></g>
+    <g fill="#fff"><ellipse cx="180" cy="34" rx="38" ry="15"/><ellipse cx="202" cy="23" rx="24" ry="16"/><ellipse cx="163" cy="26" rx="17" ry="12"/><ellipse cx="500" cy="30" rx="32" ry="12"/><ellipse cx="517" cy="21" rx="19" ry="12"/></g>
+    <path d="M0 132 Q70 124 140 132 T280 132 T420 132 T560 132 V150 H0Z" fill="#89c9ee"/>
+    <path d="M0 138 q14-6 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/>
+    <path d="M215 134 Q300 76 400 92 T560 112 V150 H215Z" fill="#a8d97f"/>
+    <g transform="translate(262 50)" stroke="#b08a4a" stroke-width="3" stroke-linejoin="round"><path d="M0 26 L56 4 L112 26Z" fill="#fff3d6"/><path d="M40 20 h32" stroke-width="2"/><rect x="2" y="26" width="108" height="7" fill="#fff3d6"/><path d="M2 33h108v5H2z" fill="#fff3d6"/><g fill="#fffaf0"><rect x="8" y="38" width="10" height="36"/><rect x="26" y="38" width="10" height="36"/><rect x="44" y="38" width="10" height="36"/><rect x="62" y="38" width="10" height="36"/><rect x="80" y="38" width="10" height="36"/><rect x="96" y="38" width="10" height="36"/></g><rect x="-4" y="74" width="120" height="8" fill="#fff3d6"/><rect x="-10" y="82" width="132" height="7" fill="#fff3d6"/></g>
+    <g transform="translate(118 108)"><path d="M0 14 Q42 24 92 14 L86 21 Q42 30 6 21Z" fill="#a0522d" stroke="#6b3a1e" stroke-width="2"/><path d="M92 14q9-2 12-9" fill="none" stroke="#6b3a1e" stroke-width="3" stroke-linecap="round"/><path d="M46 14V-30" stroke="#6b3a1e" stroke-width="3"/><path d="M24-26h44v26H24z" fill="#fffaf0" stroke="#b08a4a" stroke-width="2"/><circle cx="46" cy="-13" r="6" fill="#f2a93b"/><g stroke="#6b3a1e" stroke-width="1.6"><path d="M16 23l-5 9M27 25l-5 9M38 26l-5 9M49 26l-5 9M60 26l-5 9M71 25l-5 9M82 23l-5 9"/></g><circle cx="10" cy="18" r="3" fill="#fff"/></g>
+    <g transform="translate(470 92)"><ellipse cx="0" cy="16" rx="22" ry="26" fill="#9a8a6a" stroke="#5c5038" stroke-width="3"/><ellipse cx="0" cy="23" rx="13" ry="16" fill="#efe4c8"/><circle cx="-9" cy="3" r="9" fill="#fff" stroke="#5c5038" stroke-width="2.5"/><circle cx="9" cy="3" r="9" fill="#fff" stroke="#5c5038" stroke-width="2.5"/><circle cx="-7" cy="4" r="4.2" fill="#2b2418"/><circle cx="11" cy="4" r="4.2" fill="#2b2418"/><path d="M-4 12 L0 18 L4 12Z" fill="#f2a93b"/><path d="M-20-10l6 9M20-10l-6 9" stroke="#5c5038" stroke-width="4" stroke-linecap="round"/><path d="M26 30q14-6 22-20" fill="none" stroke="#7a5a2a" stroke-width="3" stroke-linecap="round"/><g fill="#6f8f3a"><ellipse cx="36" cy="22" rx="5" ry="2.6" transform="rotate(-40 36 22)"/><ellipse cx="44" cy="14" rx="5" ry="2.6" transform="rotate(-60 44 14)"/><ellipse cx="30" cy="30" rx="5" ry="2.6" transform="rotate(-20 30 30)"/></g><circle cx="47" cy="20" r="2.6" fill="#3f4f2a"/></g>
+  </svg>
+  <h1><a href="#">Greek Activities</a></h1>
+  <p><span class="gk">παίζετε καὶ μανθάνετε</span>: play and learn</p>
+  <div class="ldate" id="ldate"></div>
+</header>
+<main id="app"></main>
+<footer>More activities will appear here as they are made.</footer>
+<script src="shared/greek-data.js"></script>
+<script src="shared/greek-core.js"></script>
+<script>
+/* =====================================================================
+   GREEK ACTIVITIES HOMEPAGE (the sister site of the Latin homepage).
+   TO ADD A NEW ACTIVITY: add one entry to GAMES below.
+     href    - the activity's folder inside greek/, e.g. 'alphabet/'
+     years   - which year groups see it: [7], [8] or [7, 8]
+     type    - any of 'solo', 'multi', 'teacher'.
+               'teacher' activities appear ONLY in the locked Teacher section.
+   Every Greek activity has an Οἴκαδε (home) button linking to "../" (this page),
+   loads shared/redi.js for the Ὀπίσω (back) button, and shows the date the
+   Greek way (by Olympiads). The shared/ui.js top bar does all three.
+   ===================================================================== */
+const GAMES = [
+  { href: 'alphabet/', emoji: '🔤', title: 'The Alphabet', greek: 'τὰ γράμματα', years: [7, 8], type: ['solo'], tags: ['Alphabet'],
+    about: 'Learn the 24 letters: their names, sounds and capitals. Then race the clock to put them in order and read Greek names.' },
+  { href: 'transliteration/', emoji: '✍️', title: 'Transliteration', greek: 'μεταγραφή', years: [7, 8], type: ['solo'], tags: ['CE Questions 1–2'],
+    about: 'Write Greek names in English letters, and English names in Greek letters, just as in Questions 1 and 2 of the exam.' },
+  { href: 'vocab-quiz/', emoji: '⚡', title: 'Vocab Quiz', greek: 'λέξεις ταχεῖαι', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
+    about: 'Quick-fire vocabulary from the CE lists: Greek to English or English to Greek, by word list and part of speech.' },
+  { href: 'whack-a-mole/', emoji: '🔨', title: 'Whack-a-Mole', greek: 'ἀσπάλακες', years: [7, 8], type: ['solo'], tags: ['Grammar'],
+    about: 'Moles pop up holding Greek words. Hit only the ones that fit the target, such as every genitive or every aorist.' },
+  { href: 'chariot-race/', emoji: '🏇', title: 'Chariot Race', greek: 'ἱππόδρομος', years: [7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All grammar'],
+    about: 'Two drivers race round the hippodrome at Olympia. Right answers drive your chariot to the finish.' },
+  { href: 'battleships/', emoji: '⛵', title: 'Battleships', greek: 'ναυμαχία', years: [7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['Grammar'],
+    about: 'Hide your triremes in a verb or noun table. To fire at a square, give the right Greek form.' },
+  { href: 'dice/', emoji: '🎲', title: 'Verb and Noun Dice', greek: 'κύβοι', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Grammar'],
+    about: 'Roll a word, a person or case, and a tense or number. Then make the Greek form.' },
+  { href: 'pente-grammata/', emoji: '🟩', title: 'Pente Grammata', greek: 'πέντε γράμματα', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
+    about: 'Guess the hidden Greek word in six tries, on a Greek keyboard. A new word every day for each level.' },
+  { href: 'derivatives/', emoji: '🌳', title: 'Derivatives', greek: 'ῥίζαι', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
+    about: 'Which English words come from which Greek words? Practise for Question 3 and learn your vocabulary through its English family.' },
+  { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Translation'],
+    about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
+  { href: 'labyrinth/', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Translation'],
+    about: 'Lead Theseus through the Labyrinth by choosing doors and translating the Greek on them. One wrong turn and the Minotaur finds you.' },
+  { href: 'oh-no/', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
+    about: 'Pick a numbered square and answer its question. Behind it may be points, a Double, a Swap, or an Οἴμοι! that wipes out your score.' },
+  { href: 'grave-robbers/', emoji: '🪲', title: 'Grammar Grave Robbers', greek: 'φεῦγε ἐκ τῆς πυραμίδος!', years: [7, 8], type: ['teacher'], players: 'Whole class', tags: ['Any topic'],
+    about: 'The class has robbed the Pharaoh’s treasury, like the thieves in Herodotus. Answer the sphinx’s questions to escape the pyramid before the scarab beetles bite.' },
+  { href: 'pandoras-jar/', emoji: '🏺', title: 'Pandora’s Jar', greek: 'ὁ τῆς Πανδώρας πίθος', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
+    about: 'Pick a jar and answer its question. Then keep the jar or give it away, before you find out what is inside.' },
+  { href: 'quiz-board/', emoji: '🧮', title: 'Quiz Board', greek: 'πίναξ', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
+    about: 'A category board for either level: the categories are the grammar points you choose.' },
+  { href: 'honeycomb/', emoji: '🐝', title: 'Honeycomb', greek: 'κηρίον', years: [7, 8], type: ['teacher'], players: '2 teams', tags: ['Vocabulary'],
+    about: 'Win hexagons by giving Greek answers that start with their letters. Make a path across the board to win.' },
+  { href: 'auction/', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Translation'],
+    about: 'Teams bid their drachmas on Greek translations they believe are right. Only the true ones score.' },
+];
+
+const ICONS = {
+  hoplite: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M50 6 14 58" stroke-width="2.6"/><path d="M50 6l-2 8 6-5z" fill="currentColor"/><circle cx="30" cy="34" r="20" fill="#b3261e" fill-opacity=".7"/><circle cx="30" cy="34" r="15" stroke-width="1.6" opacity=".7"/><path d="M24 40l6-14 6 14" stroke-width="3"/></svg>',
+  lochagos: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 22q24-22 48 0q-10-6-24-6t-24 6z" fill="#b3261e" fill-opacity=".85"/><path d="M14 30q0-14 18-14t18 14v18l-8 8v-12h-4l-2 8h-8l-2-8h-4v12l-8-8z" fill="currentColor" fill-opacity=".25"/><path d="M22 32h7v8h-7zM35 32h7v8h-7z" fill="#2b2418" fill-opacity=".55" stroke-width="1.6"/><path d="M32 30v14" stroke-width="2"/></svg>',
+  strategos: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 56C12 52 6 36 14 20M36 56c16-4 22-20 14-36"/><g fill="#6f8f3a" fill-opacity=".8"><path d="M12 46q-6-2-7-8q6 1 7 8z"/><path d="M9 36q-5-4-4-10q5 3 4 10z"/><path d="M10 27q-2-6 1-11q3 5-1 11z"/><path d="M19 53q-6 1-10-4q6-1 10 4z"/><path d="M52 46q6-2 7-8q-6 1-7 8z"/><path d="M55 36q5-4 4-10q-5 3-4 10z"/><path d="M54 27q2-6-1-11q-3 5 1 11z"/><path d="M45 53q6 1 10-4q-6-1-10 4z"/></g><ellipse cx="32" cy="34" rx="11" ry="13" fill="#9a8a6a" fill-opacity=".6"/><circle cx="27.5" cy="29" r="4" fill="#fff"/><circle cx="36.5" cy="29" r="4" fill="#fff"/><circle cx="28" cy="29.5" r="1.8" fill="currentColor"/><circle cx="37" cy="29.5" r="1.8" fill="currentColor"/><path d="M30.5 34l1.5 3 1.5-3z" fill="#f2a93b"/><path d="M23 22l3 4M41 22l-3 4"/></svg>'
+};
+/* Year groups are named after ranks in a Greek army, from hoplite to general. */
+const YEARS = [
+  { n: 7, rank: 'Ὁπλίτης', english: 'the hoplite', icon: ICONS.hoplite, level: 'CE Level 1' },
+  { n: 8, rank: 'Λοχαγός', english: 'the captain', icon: ICONS.lochagos, level: 'CE Level 2' },
+];
+const TEACHER = { rank: 'Στρατηγός', english: 'the general', icon: ICONS.strategos };
+
+/* Teacher lock: the same password, and the same unlock, as the Latin site.
+   NB: this is a static website, so this only keeps the teacher activities
+   out of pupils' way; it is not real security. */
+const TEACHER_PASSWORD = 'doceam';
+const TEACHER_KEY = 'latinGames-teacher';
+const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.includes('teacher'));
+
+function tile(g, from) {
+  const tags = [];
+  if (g.type.includes('teacher')) tags.push('<span class="tag teacher">Teacher-led</span>');
+  if (g.type.includes('solo')) tags.push('<span class="tag solo">Solo</span>');
+  if (g.players) tags.push(`<span class="tag multi">${esc(g.players)}</span>`);
+  const yrs = g.years.length > 1 ? `Years ${g.years[0]}–${g.years[g.years.length - 1]}` : `Year ${g.years[0]}`;
+  tags.push(`<span class="tag">${yrs}</span>`);
+  g.tags.forEach(t => tags.push(`<span class="tag">${esc(t)}</span>`));
+  return `<a class="tile" href="${g.href}?from=${from}">
+    <div class="art" aria-hidden="true">${g.emoji}</div>
+    <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.greek)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
+  </a>`;
+}
+function viewHome() {
+  const doors = YEARS.map(y => {
+    const c = pupilGames(y.n).length;
+    return `<a class="door" href="#year${y.n}"><span class="icon">${y.icon}</span><span class="name">${y.rank}</span><span class="latin">${y.english}</span><span class="year">Year ${y.n} · ${y.level}</span><span class="count">${c ? c + (c === 1 ? ' activity' : ' activities') : 'Coming soon'}</span></a>`;
+  }).join('');
+  return `<div class="doors">${doors}
+    <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
+  </div>`;
+}
+function viewYear(n) {
+  const list = pupilGames(n), y = YEARS.find(x => x.n === n);
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n} · ${y.level}</small></h2></div>
+    ${list.length ? `<div class="grid">${list.map(g => tile(g, 'year' + n)).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
+}
+function viewTeacher() {
+  const head = `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${TEACHER.icon}</span><h2>${TEACHER.rank}<small>Teacher</small></h2></div>`;
+  if (!isTeacher()) return head + `<div class="lock"><p>This section is for teachers. Please enter the teacher password (the same one as on the Latin site).</p>
+    <form id="tform"><input type="password" id="tpw" placeholder="Teacher password" autocomplete="off" aria-label="Teacher password"><button type="submit">Enter</button></form>
+    <p class="err" id="terr" role="alert"></p></div>`;
+  const tGames = GAMES.filter(g => g.type.includes('teacher')), others = GAMES.filter(g => !g.type.includes('teacher'));
+  return head + `<h3 class="section-title">Class activities</h3>
+    ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
+    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>`;
+}
+function route() {
+  const h = location.hash.slice(1), app = document.getElementById('app');
+  const m = h.match(/^year([78])$/);
+  if (m || h === 'teacher') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : viewHome();
+  const f = document.getElementById('tform');
+  if (f) {
+    document.getElementById('tpw').focus();
+    f.onsubmit = e => {
+      e.preventDefault();
+      if (document.getElementById('tpw').value.trim().toLowerCase() === TEACHER_PASSWORD) { try { sessionStorage.setItem(TEACHER_KEY, '1'); } catch (err) {} route(); }
+      else document.getElementById('terr').textContent = 'That is not the right password.';
+    };
+  }
+}
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+route();
+/* Today's date the Greek way, counted in Olympiads */
+const ol = GK.olympiad(new Date()), ld = document.getElementById('ldate');
+ld.textContent = GK.greekDate(new Date());
+ld.title = `Today’s date the Greek way: year ${ol.yr} of Olympiad ${ol.ol} (the first Olympic Games were in 776 BC)`;
+</script>
+</body>
+</html>
