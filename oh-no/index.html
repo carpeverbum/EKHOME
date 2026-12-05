@@ -8,18 +8,28 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="../shared/style.css">
 <style>
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 14px; }
-.pc { aspect-ratio: 3 / 4; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(135deg, #ffe7a6, #ffc76b); font-family: var(--f-display); font-size: 1.6rem; color: var(--brass-2); cursor: pointer; display: grid; place-items: center; transition: transform .25s; }
-.pc:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); border-color: var(--brass); }
-.pc:disabled { cursor: default; }
-.pc.pts { background: var(--tablet); color: var(--tablet-ink); }
-.pc.eheu { background: var(--bad); color: #2a0b07; font-size: 1.05rem; }
-.pc.gone { opacity: .35; }
-.pc small { display: block; font-family: var(--f-body); font-size: .75rem; }
-.pickmsg { text-align: center; font-size: 1.2rem; margin-top: 10px; }
-.bigflip { font-family: var(--f-display); font-size: 3rem; text-align: center; color: var(--brass-2); }
-.bigflip.bad { color: var(--bad); }
+.board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 10px; }
+.board.c6 { grid-template-columns: repeat(6, 1fr); }
+.sq { aspect-ratio: 4 / 3; border-radius: 14px; border: 3px solid #e0952a; background: linear-gradient(135deg, #ffe7a6, #ffc76b); font-family: var(--f-display); font-size: 2.2rem; color: #7a3d00; cursor: pointer; display: grid; place-items: center; transition: transform .2s; box-shadow: 0 4px 0 #d0851e; }
+.sq:hover:not(:disabled) { transform: translateY(-3px) rotate(-1.5deg); }
+.sq:disabled { cursor: default; box-shadow: none; }
+.sq.open { font-size: 1.3rem; border-color: var(--line); }
+.sq.pts { background: #e9f7e4; color: #2c5214; }
+.sq.dbl { background: #e3f0ff; color: #1d5a8f; }
+.sq.swap { background: #f3e8ff; color: #6b3fa0; }
+.sq.ohno { background: #ffd9d4; color: #a3271b; }
+.sq small { display: block; font-family: var(--f-body); font-size: .75rem; }
+@media (max-width: 640px) { .board, .board.c6 { grid-template-columns: repeat(4, 1fr); } .sq { font-size: 1.5rem; } }
 .teacher-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.qtype { display: inline-block; font-size: .8rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; color: var(--muted); margin-bottom: 8px; }
+.bigprompt { font-family: var(--f-latin); font-size: 2rem; color: var(--brass-2); text-align: center; margin: 10px 0 6px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 14px 0 4px; }
+.tiles span { background: var(--tablet); border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; font-size: 1.35rem; }
+.reward { font-family: var(--f-display); font-size: 4rem; text-align: center; color: var(--brass-2); animation: pop .5s cubic-bezier(.3,1.6,.5,1); }
+.reward.bad { color: var(--bad); }
+@keyframes pop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.overlay .card { text-align: center; }
+.sqnum { font-family: var(--f-display); color: var(--brass-2); }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
 </head>
@@ -30,93 +40,159 @@
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script>
-/* OH NO! (Eheu!) — teacher-led team game.
-   Answer correctly, then turn over a card: most are worth points, but an
-   "Eheu!" card wipes out that team's score. */
+/* OH NO! (Eheu!): teacher-led team activity.
+   A board of numbered squares. Each square hides a question AND a reward.
+   A team picks a square and answers its question. If they are right, the
+   reward is revealed: points, Double, Swap, or Oh No! (lose everything).
+   If they are wrong, the square goes back on the board with a new question. */
 const $ = id => document.getElementById(id);
 const app = $('app');
+const TITLE = 'Oh No!', SUB = 'Eheu! · pick a square, answer, and hope';
 let G = null;
-const opt = { cards: 24, ohno: 4, showOpts: true };
-try { Object.assign(opt, JSON.parse(localStorage.getItem('ohno-opts') || '{}')); } catch (e) {}
+const opt = { squares: 20, ohno: 3, bonus: true, showOpts: true };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('ohno-opts-v2') || '{}')); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('ohno-opts-v2', JSON.stringify(opt)); } catch (e) {} };
 
 function setup() {
-  UI.topbar('Oh No!', 'Eheu! · a push-your-luck team game');
+  UI.topbar(TITLE, SUB);
   app.innerHTML = `<section class="panel" id="lv"></section><section class="panel" id="teams"></section>
-    <section class="panel"><h2>Cards</h2>
-      <div class="label">How many cards?</div><div class="chips" id="nc">${[16, 20, 24, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.cards}">${n}</button>`).join('')}</div>
-      <div class="label">How many Oh No! cards?</div><div class="chips" id="no">${[2, 3, 4, 5, 6].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.ohno}">${n}</button>`).join('')}</div>
-      <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams answer out loud, then reveal</button></div>
+    <section class="panel"><h2>The board</h2>
+      <div class="label">How many squares?</div><div class="chips" id="nc">${[15, 20, 24, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.squares}">${n}</button>`).join('')}</div>
+      <div class="label">How many Oh No! squares?</div><div class="chips" id="no">${[2, 3, 4, 5, 6].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.ohno}">${n}</button>`).join('')}</div>
+      <div class="label">Double and Swap squares</div><div class="chips" id="bn"><button class="chip" data-v="1" aria-pressed="${opt.bonus}">Include them</button><button class="chip" data-v="0" aria-pressed="${!opt.bonus}">Points and Oh No! only</button></div>
+      <div class="label">Multiple-choice questions</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show the options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Hide them: teams answer aloud, then I reveal</button></div>
     </section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>
-    <section class="panel"><h2>How to play</h2><p>Teams take turns. Answer the question correctly to turn over a card. Most cards are worth 1 to 5 points, but an <b>Eheu!</b> (Oh No!) card wipes out your team’s score. The game ends when all the cards have been turned. Get it wrong and the next team gets a new question.</p></section>`;
+    <section class="panel"><h2>How to play</h2>
+      <p>Teams take turns to pick a numbered square. Behind each square is a question: translate a word, name a form, say it in Latin, translate a sentence aloud, or put the English words in order.</p>
+      <p>Answer correctly and the square turns over to show your reward: <b>1 to 5 points</b>, <b>Double</b> (double your score), <b>Swap</b> (swap scores with another team) or <b>Oh No!</b> (you lose all your points). Answer wrongly and the square goes back on the board with a new question.</p></section>`;
   UI.settingsPanel($('lv'));
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
-  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('ohno-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
-  chips('nc', 'cards', Number); chips('no', 'ohno', Number); chips('so', 'showOpts', v => v === '1');
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); saveOpt();
+    $(id).querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === c)); });
+  chips('nc', 'squares', Number); chips('no', 'ohno', Number); chips('bn', 'bonus', v => v === '1'); chips('so', 'showOpts', v => v === '1');
   $('go').onclick = () => start(getTeams());
 }
 
-function start(teams) {
-  const n = opt.cards, deck = [];
-  for (let i = 0; i < opt.ohno; i++) deck.push({ eheu: true });
-  while (deck.length < n) deck.push({ pts: 1 + LC.rnd(5) });
-  G = { cfg: UI.getCfg(), teams, cur: 0, deck: LC.shuffle(deck).map(c => Object.assign(c, { open: false })), q: null, asked: 0 };
-  ask();
-}
-const left = () => G.deck.filter(c => !c.open).length;
-
-function ask() {
-  if (!left()) return finish();
-  G.q = LC.question(G.cfg);
-  render('question');
-}
-function render(stage) {
-  UI.topbar('Oh No!', 'Eheu! · a push-your-luck team game', G.cfg);
-  const t = G.teams[G.cur];
-  let body = '';
-  if (stage === 'question') {
-    body = `<section class="panel"><h2>${UI.teamLabel(t)} <span>your question</span></h2>${UI.questionHTML(G.q, { hideOptions: !opt.showOpts })}
-      ${opt.showOpts ? '' : `<div class="teacher-row"><button class="btn primary" id="rev">Reveal the answer</button></div>`}</section>`;
+/* ---------- questions: a mix of kinds, like the slide version ---------- */
+const KINDS = ['mcq', 'mcq', 'mcq', 'say', 'translate', 'unscramble'];
+function makeQ(cfg, seen) {
+  for (let i = 0; i < 30; i++) {
+    const kind = LC.pick(KINDS);
+    let q;
+    try {
+      if (kind === 'mcq' || kind === 'say') {
+        q = LC.question(cfg, { shortOnly: kind === 'say' });
+        q.kind = kind === 'say' || !opt.showOpts ? 'say' : 'mcq';
+      } else {
+        const s = LC.sentence(cfg);
+        if (kind === 'translate') q = { kind, ask: 'Translate this sentence aloud.', prompt: s.latin, answer: s.english, explain: '' };
+        else {
+          const words = s.english.replace(/\.$/, '').split(' ');
+          if (words.length < 3) continue;
+          let mixed; do { mixed = LC.shuffle(words); } while (mixed.join(' ') === words.join(' '));
+          q = { kind, ask: 'Put the English words in the right order to translate the Latin.', prompt: s.latin, tiles: mixed.map(w => w === 'I' ? w : w.toLowerCase()), answer: s.english, explain: '' };
+        }
+      }
+    } catch (e) { continue; }
+    const k = q.prompt + '|' + q.answer;
+    if (!seen.has(k) || i > 25) { seen.add(k); return q; }
   }
-  if (stage === 'pick') body = `<section class="panel"><h2>${UI.teamLabel(t)} <span>well done! turn over a card</span></h2><p class="pickmsg">Choose any face-down card.</p></section>`;
-  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}${body}
-    <section class="panel"><h2>Cards <span>${left()} left · ${G.deck.filter(c => c.eheu && !c.open).length} Oh No! cards still hidden</span></h2>
-    <div class="cards">${G.deck.map((c, i) => c.open ? `<button class="pc ${c.eheu ? 'eheu' : 'pts'} gone" disabled>${c.eheu ? 'EHEU!' : '+' + c.pts}</button>`
-      : `<button class="pc" data-c="${i}" ${stage === 'pick' ? '' : 'disabled'} aria-label="Card ${i + 1}">${i + 1}</button>`).join('')}</div></section>
+  const q = LC.question(cfg); q.kind = opt.showOpts ? 'mcq' : 'say'; return q;
+}
+const KIND_LABEL = { mcq: 'Choose the answer', say: 'Answer aloud', translate: 'Translate aloud', unscramble: 'Unscramble' };
+
+function start(teams) {
+  const n = opt.squares, rewards = [];
+  for (let i = 0; i < Math.min(opt.ohno, n - 2); i++) rewards.push({ type: 'ohno' });
+  if (opt.bonus) { rewards.push({ type: 'dbl' }, { type: 'swap' }); if (n >= 24) rewards.push({ type: 'dbl' }, { type: 'swap' }); }
+  while (rewards.length < n) rewards.push({ type: 'pts', pts: 1 + LC.rnd(5) });
+  const cfg = UI.getCfg(), seen = new Set();
+  G = { cfg, teams, cur: 0, seen, squares: LC.shuffle(rewards).slice(0, n).map(r => ({ reward: r, open: false, q: makeQ(cfg, seen) })), sel: -1 };
+  board();
+}
+const left = () => G.squares.filter(s => !s.open).length;
+
+function sqFace(s, i) {
+  if (!s.open) return `<span>${i + 1}</span>`;
+  const r = s.reward;
+  return r.type === 'pts' ? `<span>+${r.pts}<small>points</small></span>` : r.type === 'dbl' ? `<span>×2<small>Double</small></span>`
+    : r.type === 'swap' ? `<span>⇄<small>Swap</small></span>` : `<span>EHEU!<small>Oh No!</small></span>`;
+}
+function board() {
+  UI.topbar(TITLE, SUB, G.cfg);
+  if (!left()) return finish();
+  const t = G.teams[G.cur];
+  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}
+    <section class="panel"><h2>${UI.teamLabel(t)} <span>pick a square · ${left()} left</span></h2>
+    <div class="board${G.squares.length % 6 === 0 && G.squares.length % 5 ? ' c6' : ''}">${G.squares.map((s, i) => `<button class="sq${s.open ? ' open ' + s.reward.type : ''}" data-i="${i}" ${s.open ? 'disabled' : ''} aria-label="${s.open ? 'Square ' + (i + 1) + ', used' : 'Square ' + (i + 1)}">${sqFace(s, i)}</button>`).join('')}</div></section>
     <div class="row end"><button class="btn" id="end">End the game</button></div>`;
   $('end').onclick = finish;
-  if (stage === 'question') {
-    app.querySelectorAll('.opt').forEach(b => b.onclick = () => judged(UI.markOptions(app, G.q, +b.dataset.i)));
-    document.onkeydown = e => { const k = +e.key; if (opt.showOpts && k >= 1 && k <= G.q.options.length) app.querySelectorAll('.opt')[k - 1].click(); };
-    if ($('rev')) $('rev').onclick = () => {
-      UI.say($('fb'), `Answer: <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`);
-      $('rev').parentElement.innerHTML = `<button class="btn primary" id="yes">They got it right</button><button class="btn" id="no">They got it wrong</button>`;
-      $('yes').onclick = () => judged(true, true); $('no').onclick = () => judged(false, true);
+  app.querySelectorAll('.sq:not(:disabled)').forEach(b => b.onclick = () => question(+b.dataset.i));
+}
+
+function question(i) {
+  G.sel = i;
+  const s = G.squares[i], q = s.q, t = G.teams[G.cur];
+  let body;
+  if (q.kind === 'mcq') body = UI.questionHTML(q);
+  else if (q.kind === 'say') body = UI.questionHTML(q, { hideOptions: true });
+  else body = `<div class="qbox"><div class="qask">${UI.esc(q.ask)}</div><div class="bigprompt">${UI.esc(q.prompt)}</div>
+    ${q.tiles ? `<div class="tiles">${q.tiles.map(w => `<span>${UI.esc(w)}</span>`).join('')}</div>` : ''}<div class="feedback" id="fb" role="status"></div></div>`;
+  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>${UI.teamLabel(t)} <span>square <b class="sqnum">${i + 1}</b></span></h2>
+    <div style="text-align:center"><span class="qtype">${KIND_LABEL[q.kind]}</span></div>${body}
+    ${q.kind === 'mcq' ? '' : `<div class="teacher-row"><button class="btn primary" id="rev">Reveal the answer</button></div>`}</section>
+    <div class="row end"><button class="btn" id="back">Back to the board</button></div>`;
+  $('back').onclick = board;
+  if (q.kind === 'mcq') {
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => judged(UI.markOptions(app, q, +b.dataset.i)));
+    document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) app.querySelectorAll('.opt')[k - 1].click(); };
+  } else {
+    document.onkeydown = null;
+    $('rev').onclick = () => {
+      UI.say($('fb'), `Answer: <b>${UI.esc(q.answer)}</b>${q.explain ? '. ' + UI.esc(q.explain) : ''}`);
+      $('rev').parentElement.innerHTML = `<button class="btn primary" id="yes">✓ They got it right</button><button class="btn" id="no">✗ They got it wrong</button>`;
+      $('yes').onclick = () => judged(true, true); $('no').onclick = () => judged(false, true); $('yes').focus();
     };
   }
-  if (stage === 'pick') app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => flip(+b.dataset.c));
 }
+
 function judged(ok, revealed) {
   document.onkeydown = null;
-  const fb = $('fb');
-  if (!revealed) UI.say(fb, ok ? `Right! ${UI.esc(G.q.explain)}` : `Not quite. The answer is <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`, ok);
+  const q = G.squares[G.sel].q, fb = $('fb');
+  if (!revealed) UI.say(fb, ok ? `Right! ${UI.esc(q.explain)}` : `Not quite. The answer is <b>${UI.esc(q.answer)}</b>. ${UI.esc(q.explain)}`, ok);
+  else fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+  $('back').disabled = true;
   const row = document.createElement('div'); row.className = 'teacher-row';
-  row.innerHTML = ok ? `<button class="btn primary big" id="nx">Turn over a card</button>` : `<button class="btn primary big" id="nx">Next team</button>`;
+  row.innerHTML = ok ? `<button class="btn primary big" id="nx">Turn over square ${G.sel + 1}</button>`
+    : `<p style="width:100%;text-align:center" class="muted">Square ${G.sel + 1} goes back on the board with a new question.</p><button class="btn primary big" id="nx">Next team</button>`;
   const tr = app.querySelector('.teacher-row'); if (tr) tr.replaceWith(row); else fb.after(row);
-  $('nx').onclick = () => ok ? render('pick') : nextTeam();
+  $('nx').onclick = () => { if (ok) reveal(); else { G.squares[G.sel].q = makeQ(G.cfg, G.seen); nextTeam(); } };
   $('nx').focus();
 }
-function flip(i) {
-  const c = G.deck[i], t = G.teams[G.cur]; c.open = true;
+
+function reveal() {
+  const s = G.squares[G.sel], r = s.reward, t = G.teams[G.cur];
+  s.open = true;
   const ov = document.createElement('div'); ov.className = 'overlay';
-  if (c.eheu) { const lost = t.score; t.score = 0;
-    ov.innerHTML = `<div class="card" style="max-width:520px;text-align:center"><div class="bigflip bad">EHEU!</div><p style="font-size:1.3rem">Oh no! ${UI.teamLabel(t)} ${lost ? `loses all ${lost} points` : 'had no points to lose'}.</p><button class="btn primary big" id="ok">Next team</button></div>`; }
-  else { t.score += c.pts;
-    ov.innerHTML = `<div class="card" style="max-width:520px;text-align:center"><div class="bigflip">+${c.pts}</div><p style="font-size:1.3rem">${UI.teamLabel(t)} now has ${t.score} point${t.score === 1 ? '' : 's'}.</p><button class="btn primary big" id="ok">Next team</button></div>`; }
-  document.body.appendChild(ov); $('ok').focus();
-  $('ok').onclick = () => { ov.remove(); nextTeam(); };
+  const others = G.teams.filter(x => x !== t);
+  let html;
+  if (r.type === 'pts') { t.score += r.pts; html = `<div class="reward">+${r.pts}</div><p style="font-size:1.3rem">${UI.teamLabel(t)} now ${t.score === 1 ? 'have 1 point' : `have ${t.score} points`}.</p>`; }
+  if (r.type === 'dbl') { const was = t.score; t.score *= 2; html = `<div class="reward">×2</div><p style="font-size:1.3rem">Double! ${was ? `${UI.teamLabel(t)} go from ${was} to ${t.score} points.` : `But double nothing is still nothing…`}</p>`; }
+  if (r.type === 'ohno') { const lost = t.score; t.score = 0; html = `<div class="reward bad">EHEU!</div><p style="font-size:1.3rem">Oh no! ${UI.teamLabel(t)} ${lost ? `lose all ${lost} points` : 'had no points to lose'}.</p>`; }
+  if (r.type === 'swap') {
+    html = `<div class="reward">⇄</div><p style="font-size:1.3rem">Swap! ${UI.teamLabel(t)} may swap scores with another team.</p>
+      <div class="teacher-row">${others.map((o, k) => `<button class="btn primary" data-sw="${k}">Swap with ${UI.teamLabel(o)} (${o.score})</button>`).join('')}<button class="btn" data-sw="-1">Keep our score (${t.score})</button></div>`;
+  }
+  ov.innerHTML = `<div class="card" style="max-width:560px"><div class="muted">Square ${G.sel + 1}</div>${html}
+    ${r.type === 'swap' ? '' : `<button class="btn primary big" id="ok">Next team</button>`}</div>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); nextTeam(); };
+  if (r.type === 'swap') ov.querySelectorAll('[data-sw]').forEach(b => b.onclick = () => { const k = +b.dataset.sw; if (k >= 0) { const o = others[k]; [t.score, o.score] = [o.score, t.score]; } close(); });
+  else { $('ok').onclick = close; $('ok').focus(); }
 }
-function nextTeam() { G.cur = (G.cur + 1) % G.teams.length; ask(); }
+
+function nextTeam() { G.cur = (G.cur + 1) % G.teams.length; board(); }
 function finish() {
   document.onkeydown = null;
   app.innerHTML = `${UI.teamsBar(G.teams, -1)}<section class="panel result"><h2>Finis!</h2>
