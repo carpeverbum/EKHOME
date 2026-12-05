@@ -40,7 +40,7 @@ const app = $('app');
 const topicOK = t => /^(voc_(noun|verb|adj)|v_pres|v_impf|v_fut|v_aor|n1|n2|n3|art$)/.test(t.id);
 let G = null;
 const opt = { speed: 'medium' };
-try { Object.assign(opt, JSON.parse(localStorage.getItem('whack-opts') || '{}')); } catch (e) {}
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-whack-opts') || '{}')); } catch (e) {}
 const SPEED = { slow: [2600, 1100], medium: [1900, 800], fast: [1400, 550] };
 
 function setup() {
@@ -50,7 +50,7 @@ function setup() {
     <p class="muted small">Hit a right word: +1. Hit a wrong word: −1. Three rounds of 30 seconds, each with a new target.</p></section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
   UI.settingsPanel($('lv'), { filter: topicOK });
-  $('sp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.speed = c.dataset.v; localStorage.setItem('whack-opts', JSON.stringify(opt)); $('sp').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  $('sp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.speed = c.dataset.v; localStorage.setItem('gk-whack-opts', JSON.stringify(opt)); $('sp').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
   $('go').onclick = () => { G = { cfg: UI.cfgFor(topicOK), round: 0, score: 0, log: [] }; nextRound(); };
 }
 function nextRound() {

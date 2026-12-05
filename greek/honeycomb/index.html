@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Honeycomb</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.hexwrap { display: flex; justify-content: center; padding: 14px 0 4px; }
+.hexboard { position: relative; padding: 18px 26px; border-left: 10px solid var(--gold); border-right: 10px solid var(--gold); border-top: 10px solid var(--blue2); border-bottom: 10px solid var(--blue2); border-radius: 12px; background: var(--ink-2); }
+:root { --gold: #d8a84a; --blue2: #5b9be0; --hex: 86px; }
+.hrow { display: flex; gap: 6px; height: calc(var(--hex) * .78); }
+.hrow.odd { margin-left: calc(var(--hex) / 2 + 3px); }
+.hex { width: var(--hex); height: calc(var(--hex) * 1.04); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--tablet); color: var(--tablet-ink); border: 0; font-family: var(--f-display); font-size: 2rem; font-weight: 700; cursor: pointer; display: grid; place-items: center; transition: filter .15s, transform .15s; }
+.hex:hover:not(:disabled) { filter: brightness(1.12); transform: scale(1.05); }
+.hex:disabled { cursor: default; }
+.hex.g { background: var(--gold); color: #2a1d06; }
+.hex.b { background: var(--blue2); color: #0b1d33; }
+.hex.sel { background: #fff7d6; box-shadow: inset 0 0 0 6px var(--bad); outline: 4px solid var(--bad); }
+.hex.win { animation: pulse 1s infinite alternate; }
+@keyframes pulse { to { filter: brightness(1.35); } }
+.legend { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; margin: 4px 0 8px; }
+.legend span b { padding: 2px 10px; border-radius: 999px; }
+.qcard .letter { font-family: var(--f-display); font-size: 1.4rem; color: var(--brass-2); }
+.award { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.btn.gold { background: var(--gold); color: #2a1d06; border-color: var(--gold); font-weight: 700; }
+.btn.blue { background: var(--blue2); color: #0b1d33; border-color: var(--blue2); font-weight: 700; }
+@media (max-width: 640px) { :root { --hex: 58px; } .hex { font-size: 1.4rem; } }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* HONEYCOMB (Κηρίον) — teacher-led, two teams. Each hexagon shows a letter;
+   its question has a Greek answer starting with that letter. Gold must join
+   the left side to the right; Blue must join the top to the bottom. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const ROWS = 5, COLS = 5;
+let G = null;
+const opt = { showOpts: false };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-honey-opts') || '{}')); } catch (e) {}
+const TEAMS = [{ id: 'g', name: 'Χρυσοῖ', en: 'the Golds', icon: '🟡', cls: 'gold' }, { id: 'b', name: 'Κυανοῖ', en: 'the Blues', icon: '🔵', cls: 'blue' }];
+
+function setup() {
+  UI.topbar('Honeycomb', 'Κηρίον · a Greek-letter hexagon race for two teams');
+  app.innerHTML = `<section class="panel" id="lv"></section>
+    <section class="panel"><h2>Answers</h2><div class="chips" id="so"><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams buzz and answer out loud, then reveal</button><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button></div></section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>
+    <section class="panel"><h2>How to play</h2><p>Every hexagon has a Greek letter. The answer to its question is a Greek word or phrase that starts with that letter. Both teams can buzz in. The team that answers correctly wins the hexagon and chooses the next one.</p>
+    <p><b>🟡 Χρυσοῖ (the Golds)</b> must make an unbroken path from the <b>left</b> side to the <b>right</b>. <b>🔵 Κυανοῖ (the Blues)</b> must make a path from the <b>top</b> to the <b>bottom</b>.</p></section>`;
+  UI.settingsPanel($('lv'), { filter: t => !t.id.startsWith('s_') });
+  $('so').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.showOpts = c.dataset.v === '1'; localStorage.setItem('gk-honey-opts', JSON.stringify(opt)); $('so').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  $('go').onclick = start;
+}
+/* questions whose answer is Greek, grouped by first letter */
+function buildPool(cfg) {
+  const byL = {};
+  const add = q => { const a = UI.norm(q.answer); if (!a || !/^[α-ω]/.test(a) || !/[\u0370-\u03ff\u1f00-\u1fff]/.test(q.answer)) return; const L = a[0].toUpperCase(); (byL[L] = byL[L] || []); if (!byL[L].some(x => x.prompt === q.prompt)) byL[L].push(q); };
+  for (let i = 0; i < 700; i++) { const q = LC.question(cfg, { dir: 'toLat', noSentences: true }); if (q.lat === false) add(q); }
+  return byL;
+}
+function start() {
+  const cfg = UI.cfgFor(t => !t.id.startsWith('s_'));
+  const pool = buildPool(cfg);
+  const letters = Object.keys(pool).filter(L => pool[L].length >= 3);
+  if (letters.length < 6) { alert('Please switch on more grammar points: there are not enough Greek answers to fill the board.'); return; }
+  const grid = []; const bag = LC.shuffle(letters);
+  for (let r = 0; r < ROWS; r++) { grid.push([]); for (let c = 0; c < COLS; c++) grid[r].push({ L: bag[(r * COLS + c) % bag.length], own: null }); }
+  /* mix up repeats */
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (LC.rnd(3) === 0) grid[r][c].L = LC.pick(letters);
+  G = { cfg, pool, grid, sel: null, q: null, picker: LC.rnd(2), score: [0, 0], wins: [0, 0] };
+  render();
+}
+function nbrs(r, c) {
+  const d = r % 2 ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]] : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
+  return d.map(([a, b]) => [r + a, c + b]).filter(([a, b]) => a >= 0 && a < ROWS && b >= 0 && b < COLS);
+}
+function winPath(team) {
+  const own = (r, c) => G.grid[r][c].own === team, seen = new Set(), prev = {};
+  const starts = []; if (team === 'g') for (let r = 0; r < ROWS; r++) { if (own(r, 0)) starts.push([r, 0]); } else for (let c = 0; c < COLS; c++) if (own(0, c)) starts.push([0, c]);
+  const q = starts.slice(); starts.forEach(([r, c]) => seen.add(r + ',' + c));
+  while (q.length) { const [r, c] = q.shift();
+    if ((team === 'g' && c === COLS - 1) || (team === 'b' && r === ROWS - 1)) { const path = [[r, c]]; let k = r + ',' + c; while (prev[k]) { path.push(prev[k]); k = prev[k].join(','); } return path; }
+    nbrs(r, c).forEach(([a, b]) => { const k = a + ',' + b; if (!seen.has(k) && own(a, b)) { seen.add(k); prev[k] = [r, c]; q.push([a, b]); } }); }
+  return null;
+}
+function render(winner, path) {
+  UI.topbar('Honeycomb', 'Κηρίον · a Greek-letter hexagon race for two teams', G.cfg);
+  const pk = TEAMS[G.picker], inPath = (r, c) => path && path.some(([a, b]) => a === r && b === c);
+  const rows = G.grid.map((row, r) => `<div class="hrow${r % 2 ? ' odd' : ''}">${row.map((h, c) => `<button class="hex${h.own ? ' ' + h.own : ''}${G.sel && G.sel[0] === r && G.sel[1] === c ? ' sel' : ''}${inPath(r, c) ? ' win' : ''}" data-r="${r}" data-c="${c}"${h.own || winner || G.q ? ' disabled' : ''} aria-label="${h.L}">${h.L}</button>`).join('')}</div>`).join('');
+  app.innerHTML = `<div class="legend"><span><b style="background:var(--gold);color:#2a1d06">🟡 Χρυσοῖ: left ↔ right</b> ${G.wins[0] ? `(${G.wins[0]} won)` : ''}</span><span><b style="background:var(--blue2);color:#0b1d33">🔵 Κυανοῖ: top ↕ bottom</b> ${G.wins[1] ? `(${G.wins[1]} won)` : ''}</span></div>
+    <div class="hexwrap"><div class="hexboard">${rows}</div></div>
+    <section class="panel qcard" id="qp">${winner ? `<div class="result"><h2>Νίκη!</h2><p style="font-size:1.4rem">${TEAMS[winner === 'g' ? 0 : 1].icon} ${TEAMS[winner === 'g' ? 0 : 1].name} (${TEAMS[winner === 'g' ? 0 : 1].en}) have made a path across the board!</p>
+      <div class="row" style="justify-content:center"><button class="btn primary big" id="again">New board</button><button class="btn" id="set">Change the settings</button></div></div>`
+      : G.q ? '' : `<h2>${pk.icon} ${pk.name} <span>choose a letter</span></h2><p class="muted">Click a hexagon to ask its question. <button class="btn sm" id="swap">Let the other team choose</button></p>`}</section>`;
+  app.querySelectorAll('.hex[data-r]').forEach(b => b.onclick = () => ask(+b.dataset.r, +b.dataset.c));
+  if ($('swap')) $('swap').onclick = () => { G.picker = 1 - G.picker; render(); };
+  if ($('again')) $('again').onclick = () => { const w = G.wins; start(); G.wins = w; render(); };
+  if ($('set')) $('set').onclick = setup;
+  if (G.q) showQ();
+}
+function ask(r, c) {
+  const h = G.grid[r][c], list = G.pool[h.L];
+  G.sel = [r, c]; G.q = list.splice(LC.rnd(list.length), 1)[0] || LC.pick(G.pool[h.L]);
+  if (!list.length) G.pool[h.L] = buildPool(G.cfg)[h.L] || [G.q];
+  G.tried = [];
+  render();
+}
+function showQ() {
+  const h = G.grid[G.sel[0]][G.sel[1]], q = G.q;
+  $('qp').innerHTML = `<div class="letter">${h.L} <span class="muted small">the answer starts with ${h.L}</span></div>${UI.questionHTML(q, { hideOptions: !opt.showOpts })}<div class="award" id="aw"></div>`;
+  if (opt.showOpts) {
+    const who = () => { $('aw').innerHTML = TEAMS.filter((t, i) => !G.tried.includes(i)).map(t => `<button class="btn ${t.cls}" data-t="${TEAMS.indexOf(t)}">${t.icon} ${t.name} buzzed</button>`).join('') + ` <button class="btn" id="skip">New question</button>`;
+      app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { G.buzz = +b.dataset.t; $('aw').innerHTML = `<span class="muted">${TEAMS[G.buzz].icon} ${TEAMS[G.buzz].name}: choose an answer</span>`; app.querySelectorAll('.opt').forEach(o => { if (!o.classList.contains('wrong')) o.disabled = false; }); });
+      $('skip').onclick = () => { G.q = null; ask(G.sel[0], G.sel[1]); }; };
+    app.querySelectorAll('.opt').forEach(o => { o.disabled = true; o.onclick = () => {
+      const i = +o.dataset.i, ok = q.options[i] === q.answer;
+      if (ok) { UI.markOptions(app, q, i); UI.say($('fb'), `Right! ${UI.esc(q.explain)}`, true); award(G.buzz); }
+      else { o.classList.add('wrong'); app.querySelectorAll('.opt').forEach(x => x.disabled = true); G.tried.push(G.buzz);
+        UI.say($('fb'), `Not ${UI.esc(q.options[i])}.`, false);
+        if (G.tried.length >= 2) { UI.say($('fb'), `Neither team got it. The answer was <b class="lat">${UI.esc(q.answer)}</b>.`, false); $('aw').innerHTML = `<button class="btn primary" id="nq">New question for this hexagon</button>`; $('nq').onclick = () => { G.q = null; ask(G.sel[0], G.sel[1]); }; }
+        else who(); } }; });
+    who();
+  } else {
+    $('aw').innerHTML = `<button class="btn primary" id="rev">Reveal the answer</button>`;
+    $('rev').onclick = () => { UI.say($('fb'), `Answer: <b class="lat">${UI.esc(q.answer)}</b>. ${UI.esc(q.explain)}`);
+      $('aw').innerHTML = `${TEAMS.map((t, i) => `<button class="btn ${t.cls}" data-w="${i}">${t.icon} ${t.name} got it</button>`).join('')}<button class="btn" id="nobody">Nobody: new question</button>`;
+      app.querySelectorAll('[data-w]').forEach(b => b.onclick = () => award(+b.dataset.w));
+      $('nobody').onclick = () => { G.q = null; ask(G.sel[0], G.sel[1]); }; };
+  }
+}
+function award(ti) {
+  const [r, c] = G.sel; G.grid[r][c].own = TEAMS[ti].id; G.picker = ti;
+  $('aw').innerHTML = `<button class="btn primary big" id="cont">Continue</button>`; $('cont').focus();
+  $('cont').onclick = () => {
+    G.q = null; G.sel = null;
+    const t = TEAMS[ti].id, p = winPath(t);
+    if (p) { G.wins[ti]++; UI.confetti(); render(t, p); } else render();
+  };
+}
+setup();
+</script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

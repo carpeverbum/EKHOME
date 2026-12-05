@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oh No!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin-top: 14px; }
+.pc { aspect-ratio: 3 / 4; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(135deg, #ffe7a6, #ffc76b); font-family: var(--f-display); font-size: 1.6rem; color: var(--brass-2); cursor: pointer; display: grid; place-items: center; transition: transform .25s; }
+.pc:hover:not(:disabled) { transform: translateY(-3px) rotate(-1deg); border-color: var(--brass); }
+.pc:disabled { cursor: default; }
+.pc.pts { background: var(--tablet); color: var(--tablet-ink); }
+.pc.eheu { background: var(--bad); color: #2a0b07; font-size: 1.05rem; }
+.pc.gone { opacity: .35; }
+.pc small { display: block; font-family: var(--f-body); font-size: .75rem; }
+.pickmsg { text-align: center; font-size: 1.2rem; margin-top: 10px; }
+.bigflip { font-family: var(--f-display); font-size: 3rem; text-align: center; color: var(--brass-2); }
+.bigflip.bad { color: var(--bad); }
+.teacher-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* OH NO! (Οἴμοι!) — teacher-led team game.
+   Answer correctly, then turn over a card: most are worth points, but an
+   "Οἴμοι!" card wipes out that team's score. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+let G = null;
+const opt = { cards: 24, ohno: 4, showOpts: true };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-ohno-opts') || '{}')); } catch (e) {}
+
+function setup() {
+  UI.topbar('Oh No!', 'Οἴμοι! · a push-your-luck team game');
+  app.innerHTML = `<section class="panel" id="lv"></section><section class="panel" id="teams"></section>
+    <section class="panel"><h2>Cards</h2>
+      <div class="label">How many cards?</div><div class="chips" id="nc">${[16, 20, 24, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.cards}">${n}</button>`).join('')}</div>
+      <div class="label">How many Oh No! cards?</div><div class="chips" id="no">${[2, 3, 4, 5, 6].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.ohno}">${n}</button>`).join('')}</div>
+      <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams answer out loud, then reveal</button></div>
+    </section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>
+    <section class="panel"><h2>How to play</h2><p>Teams take turns. Answer the question correctly to turn over a card. Most cards are worth 1 to 5 points, but an <b>Οἴμοι!</b> (Oh No!) card wipes out your team’s score. The game ends when all the cards have been turned. Get it wrong and the next team gets a new question.</p></section>`;
+  UI.settingsPanel($('lv'));
+  const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-ohno-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('nc', 'cards', Number); chips('no', 'ohno', Number); chips('so', 'showOpts', v => v === '1');
+  $('go').onclick = () => start(getTeams());
+}
+
+function start(teams) {
+  const n = opt.cards, deck = [];
+  for (let i = 0; i < opt.ohno; i++) deck.push({ eheu: true });
+  while (deck.length < n) deck.push({ pts: 1 + LC.rnd(5) });
+  G = { cfg: UI.getCfg(), teams, cur: 0, deck: LC.shuffle(deck).map(c => Object.assign(c, { open: false })), q: null, asked: 0 };
+  ask();
+}
+const left = () => G.deck.filter(c => !c.open).length;
+
+function ask() {
+  if (!left()) return finish();
+  G.q = LC.question(G.cfg);
+  render('question');
+}
+function render(stage) {
+  UI.topbar('Oh No!', 'Οἴμοι! · a push-your-luck team game', G.cfg);
+  const t = G.teams[G.cur];
+  let body = '';
+  if (stage === 'question') {
+    body = `<section class="panel"><h2>${UI.teamLabel(t)} <span>your question</span></h2>${UI.questionHTML(G.q, { hideOptions: !opt.showOpts })}
+      ${opt.showOpts ? '' : `<div class="teacher-row"><button class="btn primary" id="rev">Reveal the answer</button></div>`}</section>`;
+  }
+  if (stage === 'pick') body = `<section class="panel"><h2>${UI.teamLabel(t)} <span>well done! turn over a card</span></h2><p class="pickmsg">Choose any face-down card.</p></section>`;
+  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}${body}
+    <section class="panel"><h2>Cards <span>${left()} left · ${G.deck.filter(c => c.eheu && !c.open).length} Oh No! cards still hidden</span></h2>
+    <div class="cards">${G.deck.map((c, i) => c.open ? `<button class="pc ${c.eheu ? 'eheu' : 'pts'} gone" disabled>${c.eheu ? 'ΟΙΜΟΙ!' : '+' + c.pts}</button>`
+      : `<button class="pc" data-c="${i}" ${stage === 'pick' ? '' : 'disabled'} aria-label="Card ${i + 1}">${i + 1}</button>`).join('')}</div></section>
+    <div class="row end"><button class="btn" id="end">End the game</button></div>`;
+  $('end').onclick = finish;
+  if (stage === 'question') {
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => judged(UI.markOptions(app, G.q, +b.dataset.i)));
+    document.onkeydown = e => { const k = +e.key; if (opt.showOpts && k >= 1 && k <= G.q.options.length) app.querySelectorAll('.opt')[k - 1].click(); };
+    if ($('rev')) $('rev').onclick = () => {
+      UI.say($('fb'), `Answer: <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`);
+      $('rev').parentElement.innerHTML = `<button class="btn primary" id="yes">They got it right</button><button class="btn" id="no">They got it wrong</button>`;
+      $('yes').onclick = () => judged(true, true); $('no').onclick = () => judged(false, true);
+    };
+  }
+  if (stage === 'pick') app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => flip(+b.dataset.c));
+}
+function judged(ok, revealed) {
+  document.onkeydown = null;
+  const fb = $('fb');
+  if (!revealed) UI.say(fb, ok ? `Right! ${UI.esc(G.q.explain)}` : `Not quite. The answer is <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`, ok);
+  const row = document.createElement('div'); row.className = 'teacher-row';
+  row.innerHTML = ok ? `<button class="btn primary big" id="nx">Turn over a card</button>` : `<button class="btn primary big" id="nx">Next team</button>`;
+  const tr = app.querySelector('.teacher-row'); if (tr) tr.replaceWith(row); else fb.after(row);
+  $('nx').onclick = () => ok ? render('pick') : nextTeam();
+  $('nx').focus();
+}
+function flip(i) {
+  const c = G.deck[i], t = G.teams[G.cur]; c.open = true;
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  if (c.eheu) { const lost = t.score; t.score = 0;
+    ov.innerHTML = `<div class="card" style="max-width:520px;text-align:center"><div class="bigflip bad">ΟΙΜΟΙ!</div><p style="font-size:1.3rem">Oh no! ${UI.teamLabel(t)} ${lost ? `loses all ${lost} points` : 'had no points to lose'}.</p><button class="btn primary big" id="ok">Next team</button></div>`; }
+  else { t.score += c.pts;
+    ov.innerHTML = `<div class="card" style="max-width:520px;text-align:center"><div class="bigflip">+${c.pts}</div><p style="font-size:1.3rem">${UI.teamLabel(t)} now has ${t.score} point${t.score === 1 ? '' : 's'}.</p><button class="btn primary big" id="ok">Next team</button></div>`; }
+  document.body.appendChild(ov); $('ok').focus();
+  $('ok').onclick = () => { ov.remove(); nextTeam(); };
+}
+function nextTeam() { G.cur = (G.cur + 1) % G.teams.length; ask(); }
+function finish() {
+  document.onkeydown = null;
+  app.innerHTML = `${UI.teamsBar(G.teams, -1)}<section class="panel result"><h2>Τέλος!</h2>
+    <p style="font-size:1.4rem">${UI.winnerLine(G.teams)}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  UI.confetti();
+  $('again').onclick = () => start(G.teams.map(t => Object.assign({}, t, { score: 0 })));
+  $('set').onclick = setup;
+}
+setup();
+</script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

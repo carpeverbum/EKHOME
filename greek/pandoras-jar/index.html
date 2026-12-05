@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pandora’s Jar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+.jar { aspect-ratio: 1; border-radius: 34% 34% 40% 40% / 16% 16% 52% 52%; border: 2px solid #6b2f12; background: radial-gradient(ellipse at 40% 35%, #e9955c, #b5532a 72%); color: #1d0e05; font-family: var(--f-display); font-size: 2rem; cursor: pointer; position: relative; box-shadow: inset 0 -10px 0 rgba(0,0,0,.18); transition: transform .15s; }
+.jar::before { content: ''; position: absolute; left: 6%; right: 6%; top: 24%; height: 9px; background: repeating-linear-gradient(90deg, #1d0e05 0 8px, transparent 8px 12px); opacity: .85; }
+.jar:hover:not(:disabled) { transform: translateY(-3px) scale(1.03); border-color: var(--brass-2); }
+.jar:disabled { cursor: default; }
+.jar.done { background: var(--ink-3); border-color: var(--line); color: var(--muted); font-size: .95rem; box-shadow: none; }
+.jar.done::before { display: none; }
+.reveal { text-align: center; }
+.reveal .what { font-family: var(--f-display); font-size: 2.4rem; color: var(--brass-2); margin: 8px 0; }
+.reveal .what.bad { color: var(--bad); }
+.choice { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* PANDORA’S JAR (πίθος Πανδώρας) — teacher-led team game.
+   A team picks a jar and answers its question. If they are right, they choose
+   whether to KEEP the jar or GIVE it to another team. Then it is opened. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+let G = null;
+const opt = { jars: 16, showOpts: true };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-mbox-opts') || '{}')); } catch (e) {}
+const LETTERS = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';
+
+/* jar contents: kind, label, apply(team, teams) -> message */
+const CONTENTS = [
+  { w: 5, make: () => { const p = (1 + LC.rnd(5)) * 100; return { label: `+${p}`, good: true, apply: t => { t.score += p; return `${p} points!`; } }; } },
+  { w: 2, make: () => { const p = (1 + LC.rnd(3)) * 100; return { label: `−${p}`, good: false, apply: t => { t.score -= p; return `lose ${p} points.`; } }; } },
+  { w: 1, make: () => ({ label: '×2', good: true, apply: t => { t.score *= 2; return 'double your score!'; } }) },
+  { w: 1, make: () => ({ label: 'Half', good: false, apply: t => { t.score = Math.floor(t.score / 2 / 100) * 100; return 'lose half your score.'; } }) },
+  { w: 1, make: () => ({ label: 'Steal 200', good: true, apply: (t, all) => { const r = all.filter(x => x !== t).sort((a, b) => b.score - a.score)[0]; r.score -= 200; t.score += 200; return `steal 200 points from ${UI.teamLabel(r)}!`; } }) },
+  { w: 1, make: () => ({ label: 'Empty', good: false, apply: () => 'an empty jar. Nothing happens.' }) },
+  { w: 1, make: () => ({ label: 'Swap', good: null, apply: (t, all) => { const r = all.filter(x => x !== t).sort((a, b) => b.score - a.score)[0]; [t.score, r.score] = [r.score, t.score]; return `swap scores with ${UI.teamLabel(r)}!`; } }) }
+];
+function makeBox() { const tot = CONTENTS.reduce((a, c) => a + c.w, 0); let r = LC.rnd(tot); for (const c of CONTENTS) { if ((r -= c.w) < 0) return c.make(); } }
+
+function setup() {
+  UI.topbar('Pandora’s Jar', 'πίθος Πανδώρας · keep it or give it away?');
+  app.innerHTML = `<section class="panel" id="lv"></section><section class="panel" id="teams"></section>
+    <section class="panel"><h2>Jars</h2>
+      <div class="label">How many jars?</div><div class="chips" id="nb">${[12, 16, 20, 24].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.jars}">${n}</button>`).join('')}</div>
+      <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams answer out loud, then reveal</button></div>
+    </section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>
+    <section class="panel"><h2>How to play</h2><p>Teams take turns to pick a jar and answer its question. If you are right, decide: <b>keep</b> the jar, or <b>give</b> it to another team? Then the jar is opened. It might hold points, a penalty, a double, a steal or a swap. If you are wrong, the jar is opened and nobody gets it. Highest score at the end wins.</p></section>`;
+  UI.settingsPanel($('lv'));
+  const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-mbox-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('nb', 'jars', Number); chips('so', 'showOpts', v => v === '1');
+  $('go').onclick = () => start(getTeams());
+}
+function start(teams) {
+  G = { cfg: UI.getCfg(), teams, cur: 0, jars: Array.from({ length: opt.jars }, (_, i) => Object.assign(makeBox(), { id: LETTERS[i], open: false })), sel: null, q: null };
+  board();
+}
+function board() {
+  UI.topbar('Pandora’s Jar', 'πίθος Πανδώρας · keep it or give it away?', G.cfg);
+  if (G.jars.every(b => b.open)) return finish();
+  const t = G.teams[G.cur];
+  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>${UI.teamLabel(t)} <span>choose a jar</span></h2>
+    <div class="jars">${G.jars.map((b, i) => b.open ? `<button class="jar done" disabled>${b.id}<br>${UI.esc(b.label)}</button>` : `<button class="jar" data-b="${i}">${b.id}</button>`).join('')}</div></section>
+    <div class="row end"><button class="btn" id="end">End the game</button></div>`;
+  app.querySelectorAll('[data-b]').forEach(el => el.onclick = () => question(+el.dataset.b));
+  $('end').onclick = finish;
+}
+function question(i) {
+  G.sel = G.jars[i]; G.q = LC.question(G.cfg);
+  const t = G.teams[G.cur];
+  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>Jar ${G.sel.id} <span>${UI.teamLabel(t)} to answer</span></h2>${UI.questionHTML(G.q, { hideOptions: !opt.showOpts })}
+    <div class="choice" id="after">${opt.showOpts ? '' : '<button class="btn primary" id="rev">Reveal the answer</button>'}</div></section>`;
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => judged(UI.markOptions(app, G.q, +b.dataset.i)));
+  document.onkeydown = e => { const k = +e.key; if (opt.showOpts && k >= 1 && k <= G.q.options.length) app.querySelectorAll('.opt')[k - 1].click(); };
+  if ($('rev')) $('rev').onclick = () => {
+    UI.say($('fb'), `Answer: <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`);
+    $('after').innerHTML = `<button class="btn primary" id="yes">They got it right</button><button class="btn" id="no">They got it wrong</button>`;
+    $('yes').onclick = () => judged(true, true); $('no').onclick = () => judged(false, true);
+  };
+}
+function judged(ok, revealed) {
+  document.onkeydown = null;
+  if (!revealed) UI.say($('fb'), ok ? `Right! ${UI.esc(G.q.explain)}` : `Not quite. The answer is <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`, ok);
+  const t = G.teams[G.cur];
+  if (!ok) { $('after').innerHTML = `<button class="btn primary big" id="op">Open the jar anyway</button>`; $('op').onclick = () => openBox(null); return; }
+  $('after').innerHTML = `<button class="btn primary big" id="keep">Keep it</button>${G.teams.filter(x => x !== t).map(x => `<button class="btn big" data-give="${G.teams.indexOf(x)}">Give it to ${UI.teamLabel(x)}</button>`).join('')}`;
+  $('keep').onclick = () => openBox(t);
+  app.querySelectorAll('[data-give]').forEach(b => b.onclick = () => openBox(G.teams[+b.dataset.give]));
+}
+function openBox(owner) {
+  const b = G.sel; b.open = true;
+  const msg = owner ? `${UI.teamLabel(owner)}: ${b.apply(owner, G.teams)}` : 'Nobody gets it this time.';
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="card reveal" style="max-width:560px"><div class="muted">Jar ${b.id} contains…</div><div class="what${b.good === false ? ' bad' : ''}">${UI.esc(b.label)}</div><p style="font-size:1.25rem">${msg}</p><button class="btn primary big" id="ok">Next team</button></div>`;
+  document.body.appendChild(ov); $('ok').focus();
+  $('ok').onclick = () => { ov.remove(); G.cur = (G.cur + 1) % G.teams.length; board(); };
+}
+function finish() {
+  document.onkeydown = null;
+  app.innerHTML = `${UI.teamsBar(G.teams, -1)}<section class="panel result"><h2>Τέλος!</h2><p style="font-size:1.4rem">${UI.winnerLine(G.teams)}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  UI.confetti();
+  $('again').onclick = () => start(G.teams.map(t => Object.assign({}, t, { score: 0 })));
+  $('set').onclick = setup;
+}
+setup();
+</script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

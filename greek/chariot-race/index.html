@@ -46,7 +46,7 @@ const app = $('app');
 let G = null;
 const KEYS = [['a', 's', 'd', 'f'], ['h', 'j', 'k', 'l']];
 const opt = { mode: 'two', len: 10, cpu: 'medium' };
-try { Object.assign(opt, JSON.parse(localStorage.getItem('chariot-opts') || '{}')); } catch (e) {}
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-chariot-opts') || '{}')); } catch (e) {}
 const CPU_SPEED = { easy: 7000, medium: 5000, hard: 3500 };
 
 function setup() {
@@ -56,15 +56,15 @@ function setup() {
       <div class="label">Players</div><div class="chips" id="md"><button class="chip" data-v="two" aria-pressed="${opt.mode === 'two'}">2 players on one computer</button><button class="chip" data-v="cpu" aria-pressed="${opt.mode === 'cpu'}">1 player against the computer</button></div>
       <div class="label">Race length (right answers to win)</div><div class="chips" id="ln">${[6, 10, 15].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.len}">${n}</button>`).join('')}</div>
       <div class="label">Computer driver</div><div class="chips" id="cp">${['easy', 'medium', 'hard'].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.cpu}">${n}</button>`).join('')}</div>
-      <div class="row" style="margin-top:8px"><label>Blue driver <input type="text" id="p1" placeholder="Name" value="${UI.esc(localStorage.getItem('chariot-p1') || '')}"></label><label>Red driver <input type="text" id="p2" placeholder="Name" value="${UI.esc(localStorage.getItem('chariot-p2') || '')}"></label></div>
+      <div class="row" style="margin-top:8px"><label>Blue driver <input type="text" id="p1" placeholder="Name" value="${UI.esc(localStorage.getItem('gk-chariot-p1') || '')}"></label><label>Red driver <input type="text" id="p2" placeholder="Name" value="${UI.esc(localStorage.getItem('gk-chariot-p2') || '')}"></label></div>
     </section>
     <div class="row end"><button class="btn primary big" id="go">To the starting gates!</button></div>
     <section class="panel"><h2>How to play</h2><p>Both drivers answer at the same time, each on their own half of the screen. The Blue driver uses the keys <b>A S D F</b> and the Red driver uses <b>H J K L</b> (or tap the answers). Each right answer moves your chariot forward. A wrong answer stalls your horses for two seconds. First past the finishing line wins!</p></section>`;
   UI.settingsPanel($('lv'));
-  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('chariot-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-chariot-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
   chips('md', 'mode', String); chips('ln', 'len', Number); chips('cp', 'cpu', String);
   $('go').onclick = () => {
-    localStorage.setItem('chariot-p1', $('p1').value); localStorage.setItem('chariot-p2', $('p2').value);
+    localStorage.setItem('gk-chariot-p1', $('p1').value); localStorage.setItem('gk-chariot-p2', $('p2').value);
     const cpu = opt.mode === 'cpu';
     G = { cfg: UI.cfgFor(), p: [
       { name: $('p1').value.trim() || 'Blue', pos: 0, q: null, stall: 0, right: 0, wrong: 0 },

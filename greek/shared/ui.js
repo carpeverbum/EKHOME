@@ -256,5 +256,5 @@ function greekInput(input, opts) {
 const KBD_HINT = 'Type with the keys shown on the Greek keyboard (u = θ, j = ξ, c = ψ, v = ω, x = χ). Accents are not needed; σ at the end of a word becomes ς by itself.';
 
 root.UI = { esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
-  questionHTML, markOptions, norm, matches, say, confetti, greekInput, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
+  questionHTML, markOptions, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
 })(window);

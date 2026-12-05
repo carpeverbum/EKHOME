@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Derivatives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.qmeta { display: flex; justify-content: space-between; color: var(--muted); font-size: .95rem; margin-bottom: 8px; }
+.qbar { height: 8px; background: var(--ink-3); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+.qbar > div { height: 100%; background: var(--brass); transition: width .3s; }
+.review li { margin-bottom: 6px; }
+.board .qprompt .lat, .board .qprompt { font-size: 3.2rem; }
+.board .opt { font-size: 1.6rem; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* DERIVATIVES (Ῥίζαι, roots) — which English word comes from which Greek word?
+   Uses the vocabulary for the chosen level. Solo quiz, or a big-screen
+   version for the class. */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const topicOK = t => /^voc_(noun|verb|adj|other)$/.test(t.id);
+let G = null;
+const opt = { n: 10, mode: 'solo' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-deriv-opts') || '{}')); } catch (e) {}
+
+function setup() {
+  UI.topbar('Derivatives', 'Ῥίζαι · English words with Greek roots');
+  app.innerHTML = `<section class="panel" id="lv"></section>
+    <section class="panel"><h2>Quiz</h2>
+      <div class="label">Who is playing?</div><div class="chips" id="md"><button class="chip" data-v="solo" aria-pressed="${opt.mode === 'solo'}">Just me</button><button class="chip" data-v="class" aria-pressed="${opt.mode === 'class'}">The class (big screen)</button></div>
+      <div class="label">Questions</div><div class="chips" id="nq">${[10, 20, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div>
+      <p class="muted small">The Greek words come from the vocabulary for the level chosen above.</p></section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
+  UI.settingsPanel($('lv'), { filter: topicOK });
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-deriv-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('md', 'mode', String); chips('nq', 'n', Number);
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.cfgFor(topicOK), qs = [], seen = new Set();
+  for (let i = 0; qs.length < opt.n && i < opt.n * 30; i++) { const q = LC.derivativeQuestion(cfg); const k = q.prompt + q.answer; if (!seen.has(k) && !seen.has(q.answer)) { seen.add(k); seen.add(q.answer); qs.push(q); } }
+  G = { cfg, qs, i: 0, score: 0, wrong: [] };
+  ask();
+}
+function ask() {
+  UI.topbar('Derivatives', 'Ῥίζαι · English words with Greek roots', G.cfg);
+  if (G.i >= G.qs.length) return finish();
+  const q = G.qs[G.i];
+  app.innerHTML = `<section class="panel${opt.mode === 'class' ? ' board' : ''}"><div class="qmeta"><span>Question ${G.i + 1} of ${G.qs.length}</span><span>Score ${G.score}</span></div>
+    <div class="qbar"><div style="width:${G.i / G.qs.length * 100}%"></div></div>${UI.questionHTML(q)}
+    <div class="row" style="justify-content:center;margin-top:10px" id="nx"></div></section>`;
+  const done = i => {
+    document.onkeydown = null;
+    const ok = UI.markOptions(app, q, i);
+    if (ok) G.score++; else G.wrong.push(q);
+    const extra = q.meaningOf ? ` (${q.options.filter(o => o !== q.answer).map(o => `${o} = ${q.meaningOf[o]}`).join('; ')})` : '';
+    UI.say($('fb'), (ok ? 'Right! ' : 'Not quite. ') + UI.esc(q.explain) + `<span class="muted small">${UI.esc(extra)}</span>`, ok);
+    $('nx').innerHTML = `<button class="btn primary big" id="next">Next</button>`; $('next').focus();
+    $('next').onclick = () => { G.i++; ask(); };
+  };
+  if (opt.mode === 'class') {
+    app.querySelectorAll('.opt').forEach(b => b.disabled = true);
+    $('nx').innerHTML = `<button class="btn primary big" id="rev">Reveal</button>`;
+    $('rev').onclick = () => { const i = q.options.indexOf(q.answer); UI.markOptions(app, q, i); G.score++; UI.say($('fb'), UI.esc(q.explain), true); $('nx').innerHTML = `<button class="btn primary big" id="next">Next</button>`; $('next').onclick = () => { G.i++; ask(); }; };
+    return;
+  }
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => done(+b.dataset.i));
+  document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) done(k - 1); };
+}
+function finish() {
+  app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2>${opt.mode === 'class' ? '<p style="font-size:1.3rem">Well done, everyone!</p>' : `<div class="score">${G.score} / ${G.qs.length}</div>`}
+    ${G.wrong.length ? `<div class="review"><h3>Worth remembering</h3><ul>${G.wrong.map(q => `<li>${UI.esc(q.explain)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  if (opt.mode !== 'class' && G.score >= G.qs.length * .8) UI.confetti();
+  $('again').onclick = start; $('set').onclick = setup;
+}
+setup();
+</script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
