@@ -81,7 +81,8 @@ textarea.own { width: 100%; min-height: 150px; font: inherit; font-size: .95rem;
    Teams take turns to choose a lettered tile and answer a question.
    Right answer: the tile is revealed.
      - Kit found: +1 point for each piece of kit (1–5). Marcus puts it on.
-     - Magpies (picae): they steal 1–4 pieces of kit, minus that many points.
+     - Magpies (picae): 1–4 magpies appear. Each one steals a piece of kit and
+       costs 2 points. Scores can go below zero, so a reset can help!
      - Marcus in disguise: pick one of two disguised Marcuses. Behind each is
        one of: Vesuvius (your score to zero), Triumph (+10),
        the Great Fire (everyone's score to zero) or Swap (swap scores with a team).
@@ -215,7 +216,7 @@ function setup() {
       <p>Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
       <ul>
         <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Marcus puts it on.</li>
-        <li><b>Magpies!</b> They steal 1 to 4 pieces of kit, and you lose that many points.</li>
+        <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so Vesuvius or the Great Fire putting you back to zero can be good news!</li>
         <li><b>Marcus in disguise!</b> Pick one of two Marcuses. Behind each is <b>Vesuvius</b> (your score goes to zero), a <b>Triumph</b> (plus 10), <b>Swap</b> (swap scores with another team) or the <b>Great Fire of Rome</b> (everyone goes to zero).</li>
       </ul>
       <p>Get it wrong and the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
@@ -317,7 +318,7 @@ function board() {
 }
 function tileOpen(c) {
   if (c.type === 'kit') return `<button class="tl open kit" disabled>${icon(c.items ? c.items[0] : 'galea')}<span>${c.letter}: +${c.n}</span></button>`;
-  if (c.type === 'pica') return `<button class="tl open pica" disabled>${magpie()}<span>${c.letter}: −${c.n}</span></button>`;
+  if (c.type === 'pica') return `<button class="tl open pica" disabled>${magpie()}<span>${c.letter}: −${2 * c.n}</span></button>`;
   return `<button class="tl open dis" disabled><svg viewBox="0 0 160 120">${OUT_ART[c.out] ? OUT_ART[c.out].replace(/^<svg[^>]*>|<\/svg>$/g, '') : ''}</svg><span>${c.letter}</span></button>`;
 }
 function nextQuestion() {
@@ -384,11 +385,11 @@ function picae(c) {
   const t = G.teams[G.cur];
   const stolen = LC.shuffle(G.worn.slice()).slice(0, c.n);
   G.worn = G.worn.filter(id => !stolen.includes(id));
-  t.score -= c.n;
-  const ov = overlay(`<h3 class="bad">Oh no! Magpies!</h3><div class="big bad">−${c.n}</div>
+  t.score -= 2 * c.n;
+  const ov = overlay(`<h3 class="bad">Oh no! Magpies!</h3><div class="big bad">−${2 * c.n}</div><p style="margin:2px 0">${c.n} magpie${c.n === 1 ? '' : 's'} × −2</p>
     <div style="display:flex;justify-content:center;gap:6px">${Array.from({ length: Math.min(c.n, 4) }, (_, i) => `<div class="wobble" style="width:110px;animation-delay:${i * .2}s">${magpie(i % 2)}</div>`).join('')}</div>
     ${stolen.length ? `<p>They flew off with Marcus’s:</p><div class="found stolen">${stolen.map(id => `<div class="it">${icon(id)}<b>${KITBY[id].lat}</b><small>${KITBY[id].en}</small></div>`).join('')}</div>` : `<p>Marcus had nothing left to steal, but the magpies still peck your points.</p>`}
-    <p>${UI.teamLabel(t)} loses ${pts(c.n)} and now has ${pts(t.score)}.</p><button class="btn primary big" id="ok">Next team</button>`);
+    <p>${UI.teamLabel(t)} loses ${pts(2 * c.n)} and now has ${pts(t.score)}.</p><button class="btn primary big" id="ok">Next team</button>`);
   done(ov);
 }
 function disguise(c) {
