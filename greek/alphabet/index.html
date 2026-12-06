@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Alphabet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.mode { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; }
+.mode:hover, .mode:focus-visible { border-color: var(--brass); transform: translateY(-2px); }
+.mode b { font-family: var(--f-display); color: var(--brass-2); font-size: 1.15rem; }
+.mode .ic { font-size: 2rem; }
+.letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.lcard { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: center; box-shadow: 0 3px 0 var(--line); }
+.lcard .gl { font-family: var(--f-greek); font-size: 2.6rem; line-height: 1.1; color: var(--brass-2); }
+.lcard .gl span { font-size: 1.9rem; color: var(--text); margin-left: 8px; }
+.lcard .nm { font-weight: 700; }
+.lcard .tr { display: inline-block; font-size: .85rem; border: 1px solid var(--line); border-radius: 999px; padding: 0 8px; margin: 3px 0; }
+.lcard .snd { font-size: .85rem; color: var(--muted); }
+.extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 14px; }
+.extra div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.extra h3 { margin: 0 0 6px; font-family: var(--f-display); color: var(--brass-2); font-size: 1rem; }
+.extra .g { font-family: var(--f-greek); font-size: 1.2rem; }
+.qprompt .big { font-family: var(--f-greek); font-size: 4.4rem; color: var(--brass-2); line-height: 1; }
+.stats { display: flex; justify-content: center; gap: 22px; color: var(--muted); margin-bottom: 10px; }
+.stats b { color: var(--brass-2); font-size: 1.2rem; }
+.race { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; max-width: 640px; margin: 0 auto; }
+.rk { font-family: var(--f-greek); font-size: 2.2rem; padding: 10px 0; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; box-shadow: 0 3px 0 var(--line); }
+.rk:hover { border-color: var(--brass); }
+.rk.done { visibility: hidden; }
+.rk.oops { background: var(--bad); color: #fff; }
+.next { text-align: center; font-size: 1.1rem; margin: 8px 0 14px; }
+.next b { font-family: var(--f-greek); font-size: 1.8rem; color: var(--brass-2); }
+.trail { text-align: center; font-family: var(--f-greek); font-size: 1.6rem; min-height: 2.2rem; letter-spacing: .12em; color: var(--good); margin-top: 12px; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .race { grid-template-columns: repeat(4, 1fr); } .rk { font-size: 1.8rem; } }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* THE ALPHABET (τὰ γράμματα) — learn the 24 letters, then test yourself:
+   names, sounds, capitals and look-alike letters; race the clock to put the
+   letters in order; and read Greek names. For Year 7 beginners (CE Level 1). */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const A = GK.ALPHABET;
+const SUB = 'τὰ γράμματα · the Greek alphabet';
+let G = null;
+const opt = { caps: false };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-alphabet-opts') || '{}')); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('gk-alphabet-opts', JSON.stringify(opt)); } catch (e) {} };
+
+function home() {
+  UI.topbar('The Alphabet', SUB);
+  app.innerHTML = `<section class="panel"><h2>What would you like to do?</h2>
+    <div class="modes">
+      <button class="mode" data-m="learn"><span class="ic">📖</span><b>Learn the letters</b><span>All 24 letters with their names and sounds, plus breathings and diphthongs.</span></button>
+      <button class="mode" data-m="quiz"><span class="ic">❓</span><b>Letter quiz</b><span>Names, sounds, capitals and the letters that look like English ones but are not.</span></button>
+      <button class="mode" data-m="race"><span class="ic">⏱️</span><b>Alphabet race</b><span>Tap the letters in order, from alpha to omega, as fast as you can.</span></button>
+      <button class="mode" data-m="names"><span class="ic">🏛️</span><b>Read the names</b><span>Read Greek gods, heroes and places, and choose how they are written in English.</span></button>
+    </div></section>
+    <section class="panel"><h2>Letters</h2><div class="chips" id="cp"><button class="chip" data-v="0" aria-pressed="${!opt.caps}">Small letters only</button><button class="chip" data-v="1" aria-pressed="${opt.caps}">Small letters and capitals</button></div></section>`;
+  $('cp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.caps = c.dataset.v === '1'; saveOpt(); $('cp').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ learn, quiz: startQuiz, race: startRace, names: startNames })[b.dataset.m]());
+}
+const back = () => `<div class="row end" style="margin-top:14px"><button class="btn" id="bk">Back to the menu</button></div>`;
+const wireBack = () => { $('bk').onclick = () => { document.onkeydown = null; clearInterval(G && G.timer); home(); }; };
+
+function learn() {
+  UI.topbar('The Alphabet', SUB);
+  app.innerHTML = `<section class="panel"><h2>The 24 letters <span>name, English letters, and how to say it</span></h2>
+    <div class="letters">${A.map(l => `<div class="lcard"><div class="gl">${l.C}<span>${l.c}</span></div><div class="nm">${l.name}</div><div class="tr">${l.tr}</div><div class="snd">${UI.esc0(l.sound)}</div></div>`).join('')}</div>
+    <div class="extra">
+      <div><h3>Breathings</h3>Every word that starts with a vowel has a breathing over it. A <b>rough breathing</b> ( <span class="g">῾</span> ) adds an h sound: <span class="g">ἵππος</span> = <i>hippos</i>. A <b>smooth breathing</b> ( <span class="g">᾿</span> ) adds nothing: <span class="g">ἀγορά</span> = <i>agora</i>. A word starting with ρ always has a rough breathing: <span class="g">ῥ</span> = rh.</div>
+      <div><h3>Diphthongs</h3>Two vowels said as one sound: <span class="g">αι</span> (ai, as in “aisle”), <span class="g">ει</span> (ei, as in “eight”), <span class="g">οι</span> (oi), <span class="g">ου</span> (ou, as in “soup”), <span class="g">αυ</span> (au, as in “how”), <span class="g">ευ</span> (eu). The breathing goes on the second vowel: <span class="g">οἰκία</span>.</div>
+      <div><h3>Sigma and gamma</h3>Sigma is <span class="g">σ</span> inside a word and <span class="g">ς</span> at the end: <span class="g">σοφός</span>. Two gammas say “ng”: <span class="g">ἄγγελος</span> = <i>angelos</i>; <span class="g">γκ</span> says “nk”.</div>
+      <div><h3>Iota subscript</h3>A small iota can be written under α, η or ω: <span class="g">ᾳ ῃ ῳ</span>. It is not said aloud, but it matters for the grammar: <span class="g">τῷ δούλῳ</span>, “to the slave”.</div>
+      <div><h3>Accents</h3>Many Greek words have an accent: <span class="g">ά</span> (acute), <span class="g">ὰ</span> (grave) or <span class="g">ᾶ</span> (circumflex). The Level 1 word list is printed without them. You do not need to write accents in the exam.</div>
+      <div><h3>Look-alikes</h3>Watch out! <span class="g">η</span> is not n, <span class="g">ν</span> is not v, <span class="g">ρ</span> is not p, <span class="g">χ</span> is not x, <span class="g">ω</span> is not w, and <span class="g">γ</span> is not y.</div>
+    </div></section>${back()}`;
+  wireBack();
+}
+
+/* ---------- letter quiz ---------- */
+const LOOK = ['η', 'ν', 'ρ', 'χ', 'ω', 'γ', 'υ', 'ι', 'ξ', 'ζ', 'ψ', 'σ'];
+const FAKE = { η: 'n', ν: 'v', ρ: 'p', χ: 'x', ω: 'w', γ: 'y', υ: 'v', ι: 'l', ξ: 'e', ζ: 's', ψ: 'w', σ: 'o' };
+function letterQ() {
+  const l = LC.pick(A), others = LC.shuffle(A.filter(x => x !== l));
+  const shown = opt.caps && Math.random() < .5 ? l.C : l.c;
+  const kind = LC.pick(['name', 'name', 'sound', 'which', 'which', 'look', opt.caps ? 'case' : 'sound']);
+  if (kind === 'look') {
+    const lk = A.find(x => x.c === LC.pick(LOOK));
+    const opts = LC.shuffle([lk.tr, FAKE[lk.c], ...LC.shuffle(A.filter(x => x !== lk && x.tr !== FAKE[lk.c])).slice(0, 2).map(x => x.tr)]);
+    return { ask: 'This letter looks like an English one. Which English letter does it really stand for?', big: lk.c, options: opts, answer: lk.tr, explain: `${lk.c} is ${lk.name}, written ${lk.tr} in English.` };
+  }
+  if (kind === 'name') return { ask: 'What is this letter called?', big: shown, options: LC.shuffle([l.name, ...others.slice(0, 3).map(x => x.name)]), answer: l.name, explain: `${l.C} ${l.c} is ${l.name}.` };
+  if (kind === 'sound') return { ask: 'How is this letter written in English?', big: shown, options: LC.shuffle([l.tr, ...others.filter(x => x.tr !== l.tr).slice(0, 3).map(x => x.tr)]), answer: l.tr, explain: `${l.c} (${l.name}) is written ${l.tr}: ${l.sound}.` };
+  if (kind === 'case') {
+    const up = Math.random() < .5;
+    return { ask: up ? 'Which is the capital of this letter?' : 'Which is the small letter for this capital?', big: up ? l.c : l.C, greekOpts: true,
+      options: LC.shuffle([up ? l.C : l.c, ...others.slice(0, 3).map(x => up ? x.C : x.c)]), answer: up ? l.C : l.c, explain: `${l.name}: ${l.C} ${l.c}.` };
+  }
+  return { ask: `Which letter is ${l.name}?`, big: '', prompt: l.name, greekOpts: true, options: LC.shuffle([shown === l.C ? l.C : l.c, ...others.slice(0, 3).map(x => shown === l.C ? x.C : x.c)]), answer: shown === l.C ? l.C : l.c, explain: `${l.name} is ${l.C} ${l.c}.` };
+}
+function startQuiz() { G = { n: 0, of: 20, score: 0, streak: 0, best: 0, missed: [] }; nextQ(); }
+function nextQ() {
+  UI.topbar('The Alphabet', SUB);
+  if (G.n >= G.of) return endQuiz();
+  const q = letterQ(); G.q = q; G.n++;
+  app.innerHTML = `<div class="stats"><span>Question <b>${G.n}</b> / ${G.of}</span><span>Score <b>${G.score}</b></span><span>Streak <b>${G.streak}</b></span></div>
+    <section class="panel"><div class="qbox"><div class="qask">${UI.esc0(q.ask)}</div>
+    <div class="qprompt">${q.big ? `<span class="big">${q.big}</span>` : `<b>${UI.esc0(q.prompt)}</b>`}</div>
+    <div class="opts">${q.options.map((o, i) => `<button class="opt${q.greekOpts ? ' lat' : ''}" data-i="${i}" style="${q.greekOpts ? 'font-size:1.8rem' : ''}"><span class="k">${i + 1}</span>${UI.esc0(o)}</button>`).join('')}</div>
+    <div class="feedback" id="fb"></div><div class="row" style="justify-content:center" id="nx"></div></div></section>${back()}`;
+  wireBack();
+  const answer = i => {
+    if (app.querySelector('.opt:disabled')) return;
+    const ok = UI.markOptions(app, q, i);
+    if (ok) { G.score++; G.streak++; G.best = Math.max(G.best, G.streak); } else { G.streak = 0; G.missed.push(q.explain); }
+    UI.say($('fb'), (ok ? 'Right! ' : 'Not quite. ') + UI.esc0(q.explain), ok);
+    $('nx').innerHTML = `<button class="btn primary big" id="go">${G.n < G.of ? 'Next' : 'See results'}</button>`; $('go').focus(); $('go').onclick = nextQ;
+    document.onkeydown = e => { if (e.key === 'Enter') { document.onkeydown = null; nextQ(); } };
+  };
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= 4) answer(k - 1); };
+}
+function endQuiz() {
+  document.onkeydown = null;
+  app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2><div class="score">${G.score} / ${G.of}</div><p>Best streak: ${G.best}</p>
+    ${G.missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${LC.uniq(G.missed).map(m => `<li>${UI.esc0(m)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="bk">Back to the menu</button></div></section>`;
+  if (G.score >= 17) UI.confetti();
+  $('again').onclick = startQuiz; wireBack();
+}
+
+/* ---------- alphabet race ---------- */
+function startRace() {
+  UI.topbar('The Alphabet', SUB);
+  const caps = opt.caps && Math.random() < .5;
+  G = { k: 0, caps, start: 0, mistakes: 0, timer: null };
+  const best = +localStorage.getItem('gk-alphabet-best-' + (caps ? 'C' : 'c')) || 0;
+  app.innerHTML = `<div class="stats"><span>Time <b id="tm">0.0</b> s</span><span>Mistakes <b id="mk">0</b></span>${best ? `<span>Your best <b>${(best / 1000).toFixed(1)}</b> s</span>` : ''}</div>
+    <section class="panel"><div class="next" id="nxl">Find <b>${caps ? A[0].C : A[0].c}</b> (${A[0].name}) to start the clock</div>
+    <div class="race">${LC.shuffle(A).map(l => `<button class="rk" data-n="${l.n}">${caps ? l.C : l.c}</button>`).join('')}</div>
+    <div class="trail" id="trail"></div></section>${back()}`;
+  wireBack();
+  app.querySelectorAll('.rk').forEach(b => b.onclick = () => {
+    const n = +b.dataset.n;
+    if (n !== G.k) { G.mistakes++; $('mk').textContent = G.mistakes; b.classList.add('oops'); setTimeout(() => b.classList.remove('oops'), 350); return; }
+    if (G.k === 0) { G.start = Date.now(); G.timer = setInterval(() => { $('tm').textContent = ((Date.now() - G.start) / 1000).toFixed(1); }, 100); }
+    b.classList.add('done'); $('trail').textContent += (caps ? A[n].C : A[n].c) + ' ';
+    G.k++;
+    if (G.k >= A.length) return endRace();
+    $('nxl').innerHTML = `Next: <b>${caps ? A[G.k].C : A[G.k].c}</b> (${A[G.k].name})`;
+    if (G.k >= 3) $('nxl').innerHTML = 'Next letter?';
+  });
+}
+function endRace() {
+  clearInterval(G.timer);
+  const ms = Date.now() - G.start + G.mistakes * 2000, key = 'gk-alphabet-best-' + (G.caps ? 'C' : 'c');
+  const best = +localStorage.getItem(key) || 0, rec = !best || ms < best;
+  if (rec) localStorage.setItem(key, ms);
+  app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2><div class="score">${(ms / 1000).toFixed(1)} s</div>
+    <p>${G.mistakes ? `Including ${G.mistakes * 2} seconds added for ${G.mistakes} mistake${G.mistakes === 1 ? '' : 's'}.` : 'No mistakes!'} ${rec ? '<b>A new best time!</b>' : `Your best is ${(best / 1000).toFixed(1)} s.`}</p>
+    <p class="lat" style="font-size:1.5rem">${A.map(l => G.caps ? l.C : l.c).join(' ')}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Race again</button><button class="btn" id="bk">Back to the menu</button></div></section>`;
+  if (rec) UI.confetti();
+  $('again').onclick = startRace; wireBack();
+}
+
+/* ---------- read the names ---------- */
+const SWAP = [['e', 'ē'], ['th', 't'], ['ch', 'k'], ['ph', 'p'], ['ps', 'p'], ['y', 'u'], ['x', 'ks'], ['h', ''], ['o', 'ou'], ['rh', 'r']];
+function nearMiss(t) {
+  const out = new Set();
+  for (let i = 0; i < 40 && out.size < 6; i++) {
+    const [a, b] = LC.pick(SWAP); let w = t;
+    if (w.toLowerCase().includes(a)) w = w.replace(new RegExp(a, 'i'), m => m[0] === m[0].toUpperCase() && b ? b.charAt(0).toUpperCase() + b.slice(1) : b);
+    else if (b && w.toLowerCase().includes(b)) w = w.replace(new RegExp(b, 'i'), m => m[0] === m[0].toUpperCase() ? a.charAt(0).toUpperCase() + a.slice(1) : a);
+    if (w && w !== t && w.length > 2) out.add(w.charAt(0).toUpperCase() + w.slice(1));
+  }
+  return [...out];
+}
+function startNames() { G = { n: 0, of: 12, score: 0, missed: [], list: LC.shuffle(GK.NAMES ? GK.NAMES : LC.D.NAMES) }; nextName(); }
+function nextName() {
+  UI.topbar('The Alphabet', SUB);
+  if (G.n >= G.of) return endNames();
+  const [gk, , what] = G.list[G.n]; G.n++;
+  const tr = GK.transliterate(gk);
+  const wrong = LC.shuffle(nearMiss(tr)).slice(0, 3);
+  while (wrong.length < 3) { const o = GK.transliterate(LC.pick(LC.D.NAMES)[0]); if (o !== tr && !wrong.includes(o)) wrong.push(o); }
+  const q = { options: LC.shuffle([tr, ...wrong]), answer: tr };
+  app.innerHTML = `<div class="stats"><span>Name <b>${G.n}</b> / ${G.of}</span><span>Score <b>${G.score}</b></span></div>
+    <section class="panel"><div class="qbox"><div class="qask">How is this name written in English letters? (a ${UI.esc0(what)})</div>
+    <div class="qprompt"><span class="lat" style="font-size:3rem">${UI.esc(gk)}</span></div>
+    <div class="opts">${q.options.map((o, i) => `<button class="opt" data-i="${i}"><span class="k">${i + 1}</span>${UI.esc0(o)}</button>`).join('')}</div>
+    <div class="feedback" id="fb"></div><div class="row" style="justify-content:center" id="nx"></div></div></section>${back()}`;
+  wireBack();
+  const answer = i => {
+    if (app.querySelector('.opt:disabled')) return;
+    const ok = UI.markOptions(app, q, i);
+    if (ok) G.score++; else G.missed.push(`${gk} = ${tr}`);
+    const tip = [...gk.normalize('NFD')].some(c => c === '̔') ? ' Remember the rough breathing: it gives an h.' : '';
+    UI.say($('fb'), `${ok ? 'Right!' : 'Not quite.'} <span class="lat">${UI.esc(gk)}</span> = <b>${UI.esc0(tr)}</b>.${ok ? '' : tip}`, ok);
+    $('nx').innerHTML = `<button class="btn primary big" id="go">${G.n < G.of ? 'Next' : 'See results'}</button>`; $('go').focus(); $('go').onclick = nextName;
+    document.onkeydown = e => { if (e.key === 'Enter') { document.onkeydown = null; nextName(); } };
+  };
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= 4) answer(k - 1); };
+}
+function endNames() {
+  document.onkeydown = null;
+  app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2><div class="score">${G.score} / ${G.of}</div>
+    ${G.missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${G.missed.map(m => `<li class="lat">${UI.esc(m)}</li>`).join('')}</ul></div>` : ''}
+    <p class="muted">Ready for more? Try <a href="../transliteration/">Transliteration</a>, where you write the names yourself.</p>
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="bk">Back to the menu</button></div></section>`;
+  if (G.score >= 10) UI.confetti();
+  $('again').onclick = startNames; wireBack();
+}
+home();
+</script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
