@@ -8,17 +8,35 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
 <link rel="stylesheet" href="../../shared/style.css">
 <style>
-.jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
-.jar { aspect-ratio: 1; border-radius: 34% 34% 40% 40% / 16% 16% 52% 52%; border: 2px solid #6b2f12; background: radial-gradient(ellipse at 40% 35%, #e9955c, #b5532a 72%); color: #1d0e05; font-family: var(--f-display); font-size: 2rem; cursor: pointer; position: relative; box-shadow: inset 0 -10px 0 rgba(0,0,0,.18); transition: transform .15s; }
-.jar::before { content: ''; position: absolute; left: 6%; right: 6%; top: 24%; height: 9px; background: repeating-linear-gradient(90deg, #1d0e05 0 8px, transparent 8px 12px); opacity: .85; }
-.jar:hover:not(:disabled) { transform: translateY(-3px) scale(1.03); border-color: var(--brass-2); }
+.jars { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 14px 12px; padding: 6px 4px; }
+.jar { aspect-ratio: 100 / 112; background: none; border: 0; padding: 0; cursor: pointer; position: relative; transition: transform .15s; }
+.jar svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 5px 3px rgba(90,40,10,.28)); }
+.jar:hover:not(:disabled) { transform: translateY(-4px) scale(1.04); }
+.pithos .lid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.3,1.5,.5,1); }
+.jar:hover:not(:disabled) .lid { transform: translateY(-4px) rotate(-8deg); }
 .jar:disabled { cursor: default; }
-.jar.done { background: var(--ink-3); border-color: var(--line); color: var(--muted); font-size: .95rem; box-shadow: none; }
-.jar.done::before { display: none; }
+.pithos .tag { font-family: var(--f-greek); font-weight: 700; fill: #3a1606; }
+.jar.done svg { filter: grayscale(.3) drop-shadow(0 3px 2px rgba(90,40,10,.2)); }
+.jar.done .lid { transform: translate(36%, 40%) rotate(64deg); }
+.bigjar.open .lid { transform: translate(85%, -40%) rotate(55deg); }
+.jar.done .mouth { fill: #1d0a03; }
+.jar.done .tag.good { fill: #1f7a33; } .jar.done .tag.bad { fill: #a52a20; }
 .reveal { text-align: center; }
-.reveal .what { font-family: var(--f-display); font-size: 2.4rem; color: var(--brass-2); margin: 8px 0; }
-.reveal .what.bad { color: var(--bad); }
+.bigjar { position: relative; width: 170px; height: 190px; margin: 90px auto 14px; }
+.bigjar svg { width: 100%; height: 100%; overflow: visible; }
+.bigjar .lid { transition-delay: .35s; }
+.bigjar .puff { position: absolute; left: 50%; top: 8%; font-size: 1.8rem; opacity: 0; pointer-events: none; }
+.bigjar.open .puff { animation: fly 1.6s ease-out forwards; }
+.bigjar .puff:nth-child(2) { --dx: -90px; animation-delay: .5s; } .bigjar .puff:nth-child(3) { --dx: 70px; animation-delay: .65s; }
+.bigjar .puff:nth-child(4) { --dx: -40px; animation-delay: .8s; } .bigjar .puff:nth-child(5) { --dx: 110px; animation-delay: .95s; }
+@keyframes fly { 0% { opacity: 0; transform: translate(-50%, 30px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx, 0px)), -150px) scale(1.2) rotate(20deg); } }
+.reveal .what { position: absolute; left: -80px; right: -80px; top: 0; z-index: 4; font-family: var(--f-display); font-size: 2.6rem; color: var(--brass-2); margin: 0; opacity: 0; transform: translateY(60px) scale(.4); transition: transform .6s cubic-bezier(.3,1.5,.5,1) .8s, opacity .3s .8s; text-shadow: 0 2px 0 #fff, 0 0 18px rgba(255,200,60,.8); }
+.reveal .what.bad { color: var(--bad); text-shadow: 0 2px 0 #fff, 0 0 14px rgba(60,60,60,.6); }
+.reveal.go .what { opacity: 1; transform: translateY(-78px) scale(1); }
+.reveal .after { opacity: 0; transition: opacity .4s 1.2s; }
+.reveal.go .after { opacity: 1; }
 .choice { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .pithos .lid, .reveal .what, .reveal .after { transition: none !important; } .bigjar.open .puff { animation: none; } }
 </style>
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../shared/greek.css">
@@ -39,6 +57,22 @@ let G = null;
 const opt = { jars: 16, showOpts: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-mbox-opts') || '{}')); } catch (e) {}
 const LETTERS = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';
+/* a pithos (storage jar) in black-figure style, drawn as SVG; the lid lifts off when it is opened */
+const JAR_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="pjClay" cx="38%" cy="40%" r="70%"><stop offset="0" stop-color="#f0a466"/><stop offset=".6" stop-color="#c8662f"/><stop offset="1" stop-color="#8f3d16"/></radialGradient>
+  <pattern id="pjKey" width="16" height="9" patternUnits="userSpaceOnUse"><rect width="16" height="9" fill="#1d0a03"/><path d="M0 7.5H12V1.5H3V5H8" fill="none" stroke="#e9955c" stroke-width="1.4"/></pattern>
+  <clipPath id="pjBody"><path d="M33 22H67Q65 29 71 33Q91 46 90 68Q88 94 66 106H34Q12 94 10 68Q9 46 29 33Q35 29 33 22Z"/></clipPath>
+</defs></svg>`;
+const jarSVG = (txt, cls = '', small = '') => `<svg class="pithos" viewBox="0 0 100 112" aria-hidden="true">
+  <path d="M18 40Q4 40 8 52Q12 58 20 54" fill="none" stroke="#8f3d16" stroke-width="4"/><path d="M82 40Q96 40 92 52Q88 58 80 54" fill="none" stroke="#8f3d16" stroke-width="4"/>
+  <path d="M33 22H67Q65 29 71 33Q91 46 90 68Q88 94 66 106H34Q12 94 10 68Q9 46 29 33Q35 29 33 22Z" fill="url(#pjClay)" stroke="#5a230c" stroke-width="2"/>
+  <g clip-path="url(#pjBody)"><rect x="0" y="22" width="100" height="6" fill="#1d0a03"/><rect x="0" y="38" width="100" height="9" fill="url(#pjKey)"/><rect x="0" y="92" width="100" height="5" fill="#1d0a03"/>
+  <path d="M16 99q4-6 8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0" fill="none" stroke="#1d0a03" stroke-width="2"/></g>
+  <ellipse class="mouth" cx="50" cy="21" rx="18" ry="4" fill="#6b2c10" stroke="#5a230c" stroke-width="1.5"/>
+  <rect x="26" y="53" width="48" height="32" rx="7" fill="#f8e6c8" stroke="#1d0a03" stroke-width="1.6"/>
+  ${small ? `<text x="50" y="63" text-anchor="middle" font-size="8" class="tag">${small}</text><text x="50" y="78" text-anchor="middle" font-size="${txt.length > 6 ? 9 : 13}" class="tag ${cls}">${txt}</text>` : `<text x="50" y="78" text-anchor="middle" font-size="22" class="tag">${txt}</text>`}
+  <g class="lid"><ellipse cx="50" cy="18" rx="21" ry="5" fill="#a9481d" stroke="#5a230c" stroke-width="1.5"/><path d="M38 16Q50 6 62 16Z" fill="#c35a28" stroke="#5a230c" stroke-width="1.5"/><circle cx="50" cy="8" r="3.4" fill="#1d0a03"/></g>
+</svg>`;
 
 /* jar contents: kind, label, apply(team, teams) -> message */
 const CONTENTS = [
@@ -76,7 +110,7 @@ function board() {
   if (G.jars.every(b => b.open)) return finish();
   const t = G.teams[G.cur];
   app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>${UI.teamLabel(t)} <span>choose a jar</span></h2>
-    <div class="jars">${G.jars.map((b, i) => b.open ? `<button class="jar done" disabled>${b.id}<br>${UI.esc(b.label)}</button>` : `<button class="jar" data-b="${i}">${b.id}</button>`).join('')}</div></section>
+    ${JAR_DEFS}<div class="jars">${G.jars.map((b, i) => b.open ? `<button class="jar done" disabled aria-label="Jar ${b.id}: ${UI.esc(b.label)}">${jarSVG(UI.esc(b.label), b.good === false ? 'bad' : b.good ? 'good' : '', b.id)}</button>` : `<button class="jar" data-b="${i}" aria-label="Jar ${b.id}">${jarSVG(b.id)}</button>`).join('')}</div></section>
     <div class="row end"><button class="btn" id="end">End the game</button></div>`;
   app.querySelectorAll('[data-b]').forEach(el => el.onclick = () => question(+el.dataset.b));
   $('end').onclick = finish;
@@ -107,8 +141,12 @@ function openBox(owner) {
   const b = G.sel; b.open = true;
   const msg = owner ? `${UI.teamLabel(owner)}: ${b.apply(owner, G.teams)}` : 'Nobody gets it this time.';
   const ov = document.createElement('div'); ov.className = 'overlay';
-  ov.innerHTML = `<div class="card reveal" style="max-width:560px"><div class="muted">Jar ${b.id} contains…</div><div class="what${b.good === false ? ' bad' : ''}">${UI.esc(b.label)}</div><p style="font-size:1.25rem">${msg}</p><button class="btn primary big" id="ok">Next team</button></div>`;
+  const puff = b.good === false ? '💨' : b.good ? '🦋' : '✨';
+  ov.innerHTML = `<div class="card reveal" style="max-width:560px">${JAR_DEFS}<div class="muted">Jar ${b.id} contains…</div>
+    <div class="bigjar">${jarSVG(b.id)}${[1, 2, 3, 4].map(() => `<span class="puff" aria-hidden="true">${puff}</span>`).join('')}<div class="what${b.good === false ? ' bad' : ''}">${UI.esc(b.label)}</div></div>
+    <div class="after"><p style="font-size:1.25rem">${msg}</p><button class="btn primary big" id="ok">Next team</button></div></div>`;
   document.body.appendChild(ov); $('ok').focus();
+  requestAnimationFrame(() => requestAnimationFrame(() => { ov.querySelector('.bigjar').classList.add('open'); ov.querySelector('.reveal').classList.add('go'); }));
   $('ok').onclick = () => { ov.remove(); G.cur = (G.cur + 1) % G.teams.length; board(); };
 }
 function finish() {
