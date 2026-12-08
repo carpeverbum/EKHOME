@@ -17,7 +17,8 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/effuge.js?v=3"></script>
+<script src="../shared/derivations.js"></script>
+<script src="../shared/effuge.js?v=4"></script>
 <script>
 /* THE SIBYL'S CAVE (Antrum Sibyllae): the Sibyl of Cumae writes her prophecies
    on oak leaves, and the wind scatters them through the hundred tunnels of her
@@ -120,9 +121,16 @@ function riddleLock(G) {
   return mcq({ ask: 'Aenigma: the Sibyl’s riddle. Which Latin word am I?', prompt: r.q, answer: r.lat, wrongs: others, optLat: true,
     explain: `${r.lat} means “${r.n.en}”.`, hint: `I begin with the letter <b>${esc(r.lat[0])}</b>.` });
 }
+/* derivations are typed, not multiple choice: any English word from the root counts */
 function derivLock(G) {
-  const q = LC.derivativeQuestion(G.cfg);
-  return Object.assign(q, { ask: 'An oak leaf flutters past: ' + q.ask });
+  const q = Deriv.question(G.cfg, pick(['give', 'give', 'root']));
+  const e = q.e, root = q.kind === 'root';
+  return { type: 'typed', ask: 'An oak leaf flutters past. ' + (root ? 'Which Latin word does this English word come from?' : 'Type an English word that comes from this Latin word.'),
+    prompt: root ? q.word : `${e.key} (${e.meaning})`, lat: !root, placeholder: root ? 'the Latin word' : 'an English word',
+    answer: root ? (e.dict || e.key) : e.words.slice(0, 4).join(', '),
+    check: v => root ? Deriv.markRoot(e, v) : (r => r.ok || !!r.check)(Deriv.markEnglish(e, v)),
+    explain: root ? `${q.word} comes from ${e.key}, “${e.meaning}”.` : `English words from ${e.key} include ${e.words.slice(0, 5).join(', ')}.`,
+    hint: Deriv.hint(q) };
 }
 function scene(G) {
   const P = G.state.p, words = P[0].split(' '), n = words.length, t = G.frac || 0;

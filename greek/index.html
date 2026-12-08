@@ -40,6 +40,13 @@ main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
 .door .year { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--brass); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; }
 .door .name { font-family: var(--f-display); font-size: 1.35rem; letter-spacing: .05em; }
 .door .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 0; }
+.quick a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; text-decoration: none; color: inherit; background: linear-gradient(180deg, #fffdf7, #fff1d2); border: 2px solid #f2c46b; border-radius: 14px; transition: transform .15s, border-color .15s; }
+.quick a:hover { transform: translateY(-2px); border-color: var(--brass); }
+.quick .qi { font-size: 2rem; line-height: 1; }
+.quick b { display: block; font-family: var(--f-display); letter-spacing: .04em; font-size: 1.1rem; }
+.quick span.l { font-family: var(--f-latin); font-style: italic; color: var(--muted); font-size: .95rem; }
+.quick small { display: block; color: var(--muted); font-size: .85rem; }
 .door .count { font-size: .9rem; color: var(--muted); margin-top: 4px; }
 .door.teacher { border-style: dashed; }
 .door .lockmark { font-size: .9rem; }
@@ -142,9 +149,13 @@ const GAMES = [
   { href: 'pente-grammata/', emoji: '🟩', title: 'Pente Grammata', greek: 'πέντε γράμματα', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
     about: 'Guess the hidden Greek word in six tries, on a Greek keyboard. A new word every day for each level.' },
   { href: 'derivatives/', emoji: '🌳', title: 'Derivatives', greek: 'ῥίζαι', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
-    about: 'Which English words come from which Greek words? Practise for Question 3 and learn your vocabulary through its English family.' },
+    about: 'Type English words that come from Greek words, and find the Greek behind English words. Practise for Question 3: any real derivative counts.' },
   { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
+  { href: 'translation/', emoji: '✍️', title: 'Translation Practice', greek: 'μετάφρασις', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
+    about: 'Translate a short passage yourself, then mark it like a Common Entrance examiner, phrase by phrase, with the grammar each mark is for.' },
+  { href: 'daily/', emoji: '☀️', title: 'Daily Challenge', greek: 'ὁ ἀγὼν τῆς ἡμέρας', years: [7, 8], type: ['solo'], tags: ['Any grammar'],
+    about: 'Five quick questions, the same for everyone today: a word, a form, a derivation, a sentence and a fact about Greek life.' },
   { href: 'labyrinth/', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Any grammar', 'Translation'],
     about: 'Lead Theseus through the Labyrinth by choosing doors and translating the Greek on them. One wrong turn and the Minotaur finds you.' },
   { href: 'oh-no/', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
@@ -235,7 +246,11 @@ function viewHome() {
   return `<div class="doors">${doors}
     <a class="door ekphyge" href="#ekphyge"><span class="icon">${ICONS.ekphyge}</span><span class="name">ἔκφυγε!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
-  </div>`;
+  </div>
+    <div class="quick" aria-label="Quick practice">
+      <a href="daily/"><span class="qi" aria-hidden="true">☀️</span><span><b>Daily Challenge</b><span class="l">Ὁ ἀγὼν τῆς ἡμέρας</span><small>Five questions, new every day</small></span></a>
+      <a href="derivatives/"><span class="qi" aria-hidden="true">🌳</span><span><b>Derivations</b><span class="l">ῥίζαι</span><small>English words from Greek roots</small></span></a>
+    </div>`;
 }
 function viewYear(n) {
   const list = pupilGames(n), y = YEARS.find(x => x.n === n);
