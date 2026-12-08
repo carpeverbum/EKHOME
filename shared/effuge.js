@@ -1,30 +1,54 @@
 /* =====================================================================
-   EFFUGE! the escape-room engine, shared by every escape room on the
-   Latin site and the Greek one. Load it after the site's data, core and
-   ui.js (LC and UI must exist), and load ../shared/effuge.css with it.
+   EFFUGE! the escape-room engine, shared by every escape on the Latin site
+   and the Greek one. Load it after the site's data, core and ui.js (LC and
+   UI must exist), and load ../shared/effuge.css with it.
 
-   A room calls Effuge.run(room) with:
-     id, title, sub          name and top-bar subtitle; icon (an emoji)
-     story, howto            HTML for the opening screen
-     filter(topic)           which grammar points the room can use
-     locks(G)                how many locks (default: by level)
-     secs(G)                 seconds allowed per lock before the pace is applied
-     init(G)                 build the room's plan in G.state before the clock starts
-     makeLock(G)             the puzzle for lock number G.done (see below)
-     lockTitle(G)            a heading for the current lock
-     scene(G)                SVG/HTML of the room, redrawn as locks open
-     tick(G, el)             optional: update the scene every second
-     win(G), lose(G)         HTML for the end screens
-     hintIcon, hintName      what a hint token looks like ('🪙', 'coin')
-     lockIcon                emoji for an open lock in the progress row
+   An escape is a set of 5 to 10 ROOMS around a central hall, the AULA (the
+   αὐλή on the Greek site). Each room tests one grammar or vocabulary point:
+   open its locks and it gives up one LETTER of a secret password. Pupils go
+   back to the aula after every room, and either choose the next room or
+   (in order mode) unlock the next room along. With every letter found, the
+   jumbled letters make the password for the FINAL LOCK. Escaping shows a
+   certificate to show the teacher.
+
+   The rooms are made from the grammar points switched on in the settings,
+   so only those points are ever tested. An escape can add its own
+   signature rooms as well.
+
+   Effuge.run(E) takes:
+     id, title, sub, icon         name and top-bar subtitle; icon (an emoji)
+     story, howto                 HTML for the opening screen
+     filter(topic)                which grammar points can be switched on (default: all)
+     intro: [html, …] or intro(G) the story, shown before the clock starts
+     mission(G)                   optional: what the pupils must do, in the story's words
+     places: [[name, icon, line], …]  themed names for the rooms made from grammar
+                                  points, with a line of story for each
+     special: [{ id, name, icon, line, task, when(G), make(G, room) }]
+                                  signature rooms; make() returns a puzzle
+     perRoom(G)                   locks in each room (default 3)
+     maxRooms(G)                  most rooms (default by level, never more than 10)
+     secs(G)                      seconds allowed per lock before the pace is applied
+     collect, trayLabel, finalReady  words for what the rooms give, if not letters
+     words: [[word, English], …]  themed passwords (any length 5–10); the site's
+                                  vocabulary fills any gap
+     finale(G)                    optional: a puzzle for the final lock instead of the password
+     reward(G, room)              optional: HTML for what a room gives instead of a letter
+     lastLock(G, room)            optional: the puzzle for the last lock of every room
+     dress(G, puzzle, room)       optional: restyle every puzzle (labels for options…)
+     prepare(G)                   optional: set up G.state before the rooms are made
+     roomCount(G)                 optional: exactly this many rooms
+     init(G)                      optional: after the rooms are made (may change room.letter)
+     G.prize                      optional HTML for the certificate instead of the password
+     scene(G)                     SVG of the escape; G.done rooms of G.total are open
+     tick(G, el), caption(G)      optional: animate the scene; a line under it
+     win(G), lose(G)              HTML for the end screens
+     hintIcon, hintName           what a hint token looks like ('🪙', 'coin')
+     clockIcon, lockIcon          emojis for the clock and for an open room
 
    A puzzle is either
      { type: 'mcq', ask, prompt, lat, promptHTML?, options, optionsHTML?, labels?, answer, explain, hint? }
      { type: 'code', ask, promptHTML, answer: '47', explain, hint }
    LC.question() objects are already 'mcq' puzzles.
-
-   The clock: every wrong answer costs PENALTY seconds. A hint token takes away
-   wrong answers (or, for a code, shows a worked first step).
    ===================================================================== */
 (function (root) {
 'use strict';
@@ -37,8 +61,12 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const uniq = a => [...new Set(a)];
 const clock = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const GREEK = LC.LEVELS[0].id === 'l1';
+const HUB = GREEK ? 'αὐλή' : 'aula';
+const LANG = GREEK ? 'Greek' : 'Latin';
 const PENALTY = 20;
 const KEYS = '123456789';
+const MIN_ROOMS = 5, MAX_ROOMS = 10;
+const plain = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC');
 
 const PACES = [
   { id: 'relaxed', name: 'Relaxed', mult: 1.5 },
@@ -46,9 +74,13 @@ const PACES = [
   { id: 'tight', name: 'Against the clock', mult: 0.7 },
   { id: 'off', name: 'No timer', mult: 0 }
 ];
+const ORDERS = [
+  { id: 'free', name: 'Choose any room' },
+  { id: 'order', name: 'One room after another' }
+];
 const OPTS_KEY = 'effuge-opts';
 const REC_KEY = 'effuge-records';
-function loadOpts() { const o = { pace: 'standard', hints: 3 }; try { Object.assign(o, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (e) {} return o; }
+function loadOpts() { const o = { pace: 'standard', hints: 3, order: 'free', name: '' }; try { Object.assign(o, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (e) {} return o; }
 function saveOpts(o) { try { localStorage.setItem(OPTS_KEY, JSON.stringify(o)); } catch (e) {} }
 function records() { try { return JSON.parse(localStorage.getItem(REC_KEY) || '{}'); } catch (e) { return {}; } }
 
@@ -57,31 +89,130 @@ function mcq(o, n) {
   const wrongs = shuffle(uniq((o.wrongs || []).filter(w => w && w !== o.answer))).slice(0, (n || 4) - 1);
   return Object.assign({ type: 'mcq', explain: '' }, o, { options: shuffle([o.answer, ...wrongs]) });
 }
-/* LC.question with a topic, falling back to any switched-on topic */
+/* LC.question for the game in progress */
 function lcq(G, opts) {
   return LC.question(G.cfg, Object.assign({ seen: G.seen }, opts || {}));
 }
+const isWordList = t => LC.TOPIC[t] && LC.TOPIC[t].group === 'Word lists';
 /* topics the generator can really make questions for (some are reading lists only) */
 function workingTopics(cfg, list) {
   /* the Greek site's word-list switches choose vocabulary; they are not grammar points of their own */
-  return (list || cfg.topics).filter(t => !(LC.TOPIC[t] && LC.TOPIC[t].group === 'Word lists')).filter(t => { try { const q = LC.question(cfg, { topic: t }); return q && q.topic === t; } catch (e) { return false; } });
+  return (list || cfg.topics).filter(t => !isWordList(t)).filter(t => { try { const q = LC.question(cfg, { topic: t }); return q && q.topic === t; } catch (e) { return false; } });
+}
+const topicLabel = t => LC.TOPIC[t] ? LC.TOPIC[t].label : t;
+const groupOf = t => LC.TOPIC[t] ? LC.TOPIC[t].group : '';
+
+/* Share the topics out between n rooms, keeping each room to one group
+   (vocabulary, verbs, nouns…) where it can, and the sentences till last. */
+function shareTopics(topics, n) {
+  const order = LC.TOPICS.map(t => t.id);
+  const list = topics.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  if (!list.length || n <= 0) return [];
+  let units = list.map(t => [t]);
+  while (units.length > n) {
+    /* merge the smallest neighbouring pair in the same group, or else the smallest pair */
+    let best = -1, bestSize = 1e9;
+    for (const same of [true, false]) {
+      for (let i = 0; i < units.length - 1; i++) {
+        if (same && groupOf(units[i][0]) !== groupOf(units[i + 1][0])) continue;
+        const s = units[i].length + units[i + 1].length;
+        if (s < bestSize) { best = i; bestSize = s; }
+      }
+      if (best >= 0) break;
+    }
+    units.splice(best, 2, units[best].concat(units[best + 1]));
+  }
+  /* too few grammar points for the rooms: the extra rooms revise them again */
+  const base = units.slice();
+  for (let i = 0; units.length < n; i++) units.push(base[i % base.length].slice());
+  return units.map((ts, i) => ({ topics: ts, again: i >= base.length }));
+}
+function taskName(ts) {
+  const labs = ts.map(topicLabel);
+  return labs.length > 3 ? labs.slice(0, 2).join(' · ') + ` and ${labs.length - 2} more` : labs.join(' · ');
 }
 
-function run(R) {
+/* a password with as many letters as there are rooms */
+function vocabWords(G) {
+  const D = LC.D, tier = LC.LEVEL[G.cfg.level].tier, out = [];
+  const ok = w => /^[a-zα-ω]+$/i.test(plain(w).replace(/ς/g, 'σ'));
+  (D.NOUNS || []).forEach(n => { if (n.tier <= tier && !n.proper && !n.pl && ok(n.nom)) out.push([n.nom, n.en]); });
+  (D.VERBS || []).forEach(v => { if (v.tier <= tier && v.lemma && ok(v.lemma)) out.push([v.lemma, v.gl || String(v.en).split(/,\s*/).map(x => 'I ' + x).join(', ')]); });
+  (D.ADJECTIVES || []).forEach(a => { const w = a.lemma || (a.dict || '').split(' ')[0] || a.m; if (w && a.tier <= tier && ok(w)) out.push([w, a.en]); });
+  return out;
+}
+function choosePassword(G, n) {
+  const fit = list => list.filter(w => tiles(w[0]).length === n);
+  const themed = fit(E_words(G));
+  if (themed.length) return pick(themed);
+  const v = fit(vocabWords(G));
+  if (v.length) return pick(v);
+  /* nothing fits: any word of the right length from any level */
+  const all = fit(vocabWords({ cfg: { level: LC.LEVELS[LC.LEVELS.length - 1].id } }));
+  return all.length ? pick(all) : [GREEK ? 'ἐλευθερία'.slice(0, n) : 'libertatem'.slice(0, n), 'freedom'];
+}
+let E_words = () => [];
+/* the letters of a word, as capital tiles without accents */
+function tiles(w) { return [...plain(w).toUpperCase().replace(/[^A-ZΑ-Ω]/g, '')]; }
+
+function run(E) {
   const app = $('app');
-  let G = null, timer = null;
+  let G = null, timer = null, nowTimer = null;
   const opt = loadOpts();
-  const hintIcon = R.hintIcon || '🪙', hintName = R.hintName || 'hint token';
-  const recKey = cfg => (GREEK ? 'gk-' : '') + R.id + '-' + cfg.level;
+  const hintIcon = E.hintIcon || '🪙', hintName = E.hintName || 'hint token';
+  const recKey = cfg => (GREEK ? 'gk-' : '') + E.id + '-' + cfg.level;
+  const filter = E.filter || (t => !GREEK || true);
+  E_words = () => E.words || [];
 
   function top(cfg) {
-    UI.topbar(R.title, R.sub, cfg);
+    UI.topbar(E.title, E.sub, cfg);
     const b = document.querySelector('#top .brand');
-    if (b && R.icon && !b.querySelector('.gicon')) b.insertAdjacentHTML('afterbegin', `<span class="gicon" aria-hidden="true">${R.icon}</span>`);
+    if (b && E.icon && !b.querySelector('.gicon')) b.insertAdjacentHTML('afterbegin', `<span class="gicon" aria-hidden="true">${E.icon}</span>`);
   }
-  const cfgNow = () => UI.cfgFor(R.filter);
-  const lockCount = cfg => { const g = { cfg, li: LC.lvIndex(cfg.level), state: {} }; return R.locks ? R.locks(g) : [6, 7, 7, 8, 8, 8][g.li] || 7; };
-  const secsPer = g => R.secs ? R.secs(g) : 55;
+  const cfgNow = () => UI.cfgFor(filter);
+  const perRoom = g => E.perRoom ? E.perRoom(g) : 3;
+  const maxRooms = g => Math.min(MAX_ROOMS, E.maxRooms ? E.maxRooms(g) : (GREEK ? [7, 8] : [6, 7, 8, 9, 10, 10])[g.li] || 8);
+  const secsPer = g => E.secs ? E.secs(g) : 50;
+  const roundSecs = s => Math.max(60, Math.round(s / 15) * 15);
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  /* ---------------- the rooms ---------------- */
+  function buildRooms(g) {
+    const topics = g.preview ? g.cfg.topics.filter(t => !isWordList(t)) : workingTopics(g.cfg);
+    const specials = (E.special || []).filter(s => { try { return !s.when || s.when(g); } catch (e) { return false; } });
+    const max = maxRooms(g);
+    const total = E.roomCount ? E.roomCount(g) : Math.max(MIN_ROOMS, Math.min(max, specials.length + topics.length));
+    const sp = specials.slice(0, topics.length ? Math.max(1, total - 1) : total);
+    const shares = shareTopics(topics.length ? topics : g.cfg.topics.filter(t => !isWordList(t)), total - sp.length);
+    const places = (E.places || []).slice();
+    const auto = shares.map((s, i) => {
+      const pl = places[i % Math.max(1, places.length)] || [`Room ${i + 1}`, '🚪'];
+      const sents = s.topics.every(t => groupOf(t) === 'Sentences');
+      return { kind: 'topics', topics: s.topics, name: pl[0], icon: pl[1] || '🚪', line: pl[2] || '', task: (s.again ? 'More practice: ' : '') + taskName(s.topics), last: sents };
+    });
+    /* signature rooms go evenly among the others; sentence rooms go last */
+    const rooms = auto.filter(r => !r.last);
+    sp.forEach((s, i) => rooms.splice(Math.min(rooms.length, Math.round((i + 0.5) * (rooms.length + sp.length) / sp.length) - 0), 0, Object.assign({ kind: 'special' }, s)));
+    auto.filter(r => r.last).forEach(r => rooms.push(r));
+    return rooms.map((r, i) => Object.assign(r, { n: i, done: 0, solved: false, locks: perRoom(g) }));
+  }
+  function setupGame(cfg, preview) {
+    const li = LC.lvIndex(cfg.level);
+    const g = { cfg, li, state: {}, seen: new Set(), done: 0, frac: 0, preview: !!preview, mistakes: 0, hintsUsed: 0, log: [], pen: 0 };
+    if (E.prepare) E.prepare(g);
+    g.rooms = buildRooms(g);
+    g.total = g.rooms.length;
+    const [word, en] = choosePassword(g, g.total);
+    g.word = word; g.wordEn = en; g.tiles = tiles(word);
+    /* each room hides one letter, in a jumbled order */
+    let order = shuffle(g.tiles.map((_, i) => i));
+    if (g.total > 2) for (let k = 0; k < 5 && order.every((x, i) => x === i); k++) order = shuffle(order);
+    g.rooms.forEach((r, i) => { r.letter = g.tiles[order[i]]; });
+    try { if (E.init) E.init(g); } catch (e) { console.warn(e); }
+    return g;
+  }
+  const totalLocks = g => g.rooms.reduce((s, r) => s + r.locks, 0) + 1;
 
   /* ---------------- opening screen ---------------- */
   function setup() {
@@ -90,73 +221,88 @@ function run(R) {
     top();
     const cfg = cfgNow();
     const rec = records()[recKey(cfg)];
+    const pv = setupGame(cfg, true);
     app.innerHTML = `<section class="panel eff-intro">
-        <div class="eff-scene eff-preview" aria-hidden="true">${R.scene(previewG(cfg))}</div>
-        <div class="eff-story">${R.story}</div>
+        <div class="eff-scene eff-preview" aria-hidden="true">${E.scene(pv)}</div>
+        <div class="eff-story">${E.story}</div>
       </section>
       <section class="panel" id="lv"></section>
-      <section class="panel"><h2>The clock <span>and your ${esc(hintName)}s</span></h2>
+      <section class="panel"><h2>The rooms <span>and the clock</span></h2>
+        <div class="label">Rooms</div><div class="chips" id="order">${ORDERS.map(p => `<button class="chip" data-v="${p.id}" aria-pressed="${p.id === opt.order}">${esc(p.name)}</button>`).join('')}</div>
         <div class="label">Timer</div><div class="chips" id="pace">${PACES.map(p => `<button class="chip" data-v="${p.id}" aria-pressed="${p.id === opt.pace}">${esc(p.name)}</button>`).join('')}</div>
         <div class="label">${esc(cap(hintName))}s</div><div class="chips" id="hints">${[0, 1, 3, 5].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.hints}">${n ? hintIcon.repeat(Math.min(n, 5)) + ' ' + n : 'None'}</button>`).join('')}</div>
-        <p class="muted small" id="sum"></p>
+        <div class="label"><label for="pname">Your name, for the certificate</label></div>
+        <input id="pname" class="eff-name" maxlength="40" autocomplete="off" placeholder="Your name" value="${esc(opt.name || '')}">
+        <div id="sum"></div>
       </section>
-      <div class="row end"><button class="btn primary big" id="go">${esc(R.goLabel || 'Enter the room')}</button></div>
-      <section class="panel"><h2>How to escape</h2>${R.howto || ''}
+      <div class="row end"><button class="btn primary big" id="go">${esc(E.goLabel || 'Go in')}</button></div>
+      <section class="panel"><h2>How to escape</h2>${E.howto || ''}
         <ul class="eff-rules">
-          <li>Every right answer opens a lock. Open them all before the time runs out.</li>
+          <li>You start in the <b>${HUB}</b>, the hall in the middle. Around it are ${MIN_ROOMS} to ${MAX_ROOMS} rooms, and each one tests a different grammar point that is switched on.</li>
+          <li>Open all the locks in a room to find <b>one letter</b> of the password, then go back to the ${HUB}. ${opt.order === 'order' ? 'Each room unlocks the next one along.' : 'Choose any room next.'}</li>
+          <li>With every letter found, unjumble them to open the <b>final lock</b> and escape. Then show your certificate to your teacher!</li>
           <li>A wrong answer costs you ${PENALTY} seconds, and you get a new question for the same lock.</li>
-          <li>Stuck? Spend a ${esc(hintName)} ${hintIcon} to get rid of some wrong answers, or to see the first step of a code.</li>
+          <li>Stuck? Spend a ${esc(hintName)} ${hintIcon} to get rid of some wrong answers, to see the first step of a code, or to place a letter of the password.</li>
           <li>Escape with no mistakes and no ${esc(hintName)}s for three stars.</li>
         </ul>
         ${rec ? `<p class="eff-rec">Your best escape at ${esc(LC.LEVEL[cfg.level].name)}: ${'★'.repeat(rec.stars)}${'☆'.repeat(3 - rec.stars)} ${rec.left != null ? `with ${clock(rec.left)} to spare` : `in ${clock(rec.used)}`}.</p>` : ''}
       </section>`;
     const summary = () => {
-      const c = cfgNow(), n = lockCount(c), p = PACES.find(x => x.id === opt.pace);
-      const g = { cfg: c, li: LC.lvIndex(c.level), state: {} };
-      const secs = roundSecs(n * secsPer(g) * p.mult);
-      $('sum').textContent = `${LC.LEVEL[c.level].name}: ${n} locks${p.mult ? `, ${clock(secs)} on the clock` : ', no timer'}, ${opt.hints} ${hintName}${opt.hints === 1 ? '' : 's'}.`;
-      const pv = document.querySelector('.eff-preview'); if (pv) pv.innerHTML = R.scene(previewG(c));
+      const c = cfgNow(), g = setupGame(c, true), p = PACES.find(x => x.id === opt.pace);
+      const secs = roundSecs(totalLocks(g) * secsPer(g) * p.mult);
+      $('sum').innerHTML = `<p class="muted small">${esc(LC.LEVEL[c.level].name)}: ${g.total} rooms of ${plural(g.rooms[0].locks, 'lock')} each${p.mult ? `, ${clock(secs)} on the clock` : ', no timer'}, ${plural(opt.hints, hintName)}.</p>
+        <ol class="eff-roomlist">${g.rooms.map(r => `<li><span aria-hidden="true">${r.icon}</span> <b>${esc(r.name)}</b>: ${esc(r.task)}</li>`).join('')}</ol>`;
+      const el = document.querySelector('.eff-preview'); if (el) el.innerHTML = E.scene(g);
     };
-    UI.settingsPanel($('lv'), { filter: R.filter, onChange: summary });
+    UI.settingsPanel($('lv'), { filter, onChange: summary });
     const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); saveOpts(opt); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); summary(); });
-    chips('pace', 'pace', String); chips('hints', 'hints', Number);
+    chips('pace', 'pace', String); chips('hints', 'hints', Number); chips('order', 'order', String);
+    $('pname').oninput = () => { opt.name = $('pname').value.trim(); saveOpts(opt); };
     summary();
     $('go').onclick = start;
   }
-  function previewG(cfg) {
-    const g = { cfg, li: LC.lvIndex(cfg.level), state: {}, done: 0, frac: 0, preview: true, seen: new Set() };
-    g.total = lockCount(cfg);
-    try { if (R.init) R.init(g); } catch (e) { console.warn(e); }
-    return g;
-  }
-  const roundSecs = s => Math.max(60, Math.round(s / 15) * 15);
-  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
   /* ---------------- playing ---------------- */
   function start() {
-    const cfg = cfgNow();
-    const li = LC.lvIndex(cfg.level), pace = PACES.find(p => p.id === opt.pace);
-    /* pen: penalty seconds so far; the clock is worked out from the start time minus these */
-    G = { cfg, li, state: {}, seen: new Set(), done: 0, mistakes: 0, hints: opt.hints, hintsUsed: 0, frac: 0, timed: pace.mult > 0, log: [], pen: 0 };
+    const cfg = cfgNow(), pace = PACES.find(p => p.id === opt.pace);
+    G = setupGame(cfg, false);
+    Object.assign(G, { hints: opt.hints, timed: pace.mult > 0, order: opt.order, name: opt.name || '' });
     G.penalty = () => G.pen;
-    G.total = lockCount(cfg);
-    if (R.init) R.init(G);
-    G.timeTotal = roundSecs(G.total * secsPer(G) * (pace.mult || 1));
-    G.timeLeft = G.timeTotal; G.t0 = Date.now();
+    G.timeTotal = roundSecs(totalLocks(G) * secsPer(G) * (pace.mult || 1));
+    G.timeLeft = G.timeTotal;
     top(cfg);
-    app.innerHTML = `<div class="eff-hud panel" id="hud"></div>
-      <section class="panel eff-stage"><div class="eff-scene" id="scene"></div><div class="eff-caption" id="cap"></div></section>
-      <section class="panel eff-puzzle" id="pz"></section>
-      <div class="row end"><button class="btn sm" id="quit">Give up and leave the room</button></div>`;
-    $('quit').onclick = () => { if (!G.over) lose(true); };
-    nextLock();
+    stop();
+    intro();
+  }
+  /* the story so far: shown before the clock starts */
+  function intro() {
+    G.where = 'intro'; G.t0 = Date.now();
+    const paras = E.intro ? (typeof E.intro === 'function' ? E.intro(G) : E.intro) : [];
+    app.innerHTML = `<section class="panel eff-stage"><div class="eff-scene" id="scene"></div></section>
+      <section class="panel eff-tale">
+        <h2>${esc(E.title)}</h2>
+        ${paras.map((p, i) => `<p style="animation-delay:${(i * 0.45).toFixed(1)}s">${p}</p>`).join('')}
+        <div class="eff-tale-task" style="animation-delay:${(paras.length * 0.45).toFixed(1)}s">
+          <p><b>Your mission:</b> ${E.mission ? E.mission(G) : `get through all ${G.total} rooms, find a letter of the password in each, and open the final lock.`}</p>
+          <ol class="eff-roomlist">${G.rooms.map(r => `<li><span aria-hidden="true">${r.icon}</span> <b>${esc(r.name)}</b>: ${esc(r.task)}</li>`).join('')}</ol>
+          <p class="muted small">${G.timed ? `You have ${clock(G.timeTotal)}. The clock starts when you go in.` : 'There is no timer: take your time.'}</p>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn primary big" id="begin">${esc(E.beginLabel || 'Begin!')}</button></div>
+      </section>`;
+    drawScene();
+    $('begin').onclick = begin; $('begin').focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  function begin() {
+    G.t0 = Date.now(); G.started = new Date();
+    aula();
     stop();
     timer = setInterval(tick, 1000);
     tick();
   }
-  function stop() { if (timer) clearInterval(timer); timer = null; }
+  function stop() { if (timer) clearInterval(timer); timer = null; if (nowTimer) clearInterval(nowTimer); nowTimer = null; }
   function tick() {
-    if (!G || G.over) return stop();
+    if (!G || G.over) return;
     const used = (Date.now() - G.t0) / 1000;
     if (G.timed) {
       G.timeLeft = G.timeTotal - used - G.penalty();
@@ -164,51 +310,106 @@ function run(R) {
     } else G.timeLeft = null;
     G.frac = G.timed ? Math.min(1, 1 - G.timeLeft / G.timeTotal) : 0;
     hud();
-    const s = $('scene'); if (s) { s.style.setProperty('--t', G.frac.toFixed(3)); if (R.tick) R.tick(G, s); }
+    const s = $('scene'); if (s) { s.style.setProperty('--t', G.frac.toFixed(3)); if (E.tick) E.tick(G, s); }
   }
   function hud() {
     const h = $('hud'); if (!h) return;
     const used = (Date.now() - G.t0) / 1000;
     const pct = G.timed ? Math.max(0, G.timeLeft) / G.timeTotal : 1;
-    h.innerHTML = `<div class="eff-clock${G.timed && pct < .2 ? ' low' : ''}" title="${G.timed ? 'Time left' : 'Time taken'}"><span class="ico" aria-hidden="true">${R.clockIcon || '⏳'}</span><b>${G.timed ? clock(G.timeLeft) : clock(used)}</b>${G.timed ? `<span class="bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></span>` : '<span class="muted small">no timer</span>'}</div>
-      <div class="eff-pips" aria-label="${G.done} of ${G.total} locks open">${Array.from({ length: G.total }, (_, i) => `<span class="pip${i < G.done ? ' open' : i === G.done ? ' cur' : ''}">${i < G.done ? (R.lockIcon || '🔓') : '🔒'}</span>`).join('')}</div>
-      <button class="btn eff-hintbtn" id="hint"${G.hints && G.puzzle && !G.answered ? '' : ' disabled'} title="Use a ${esc(hintName)}">${G.hints ? hintIcon.repeat(Math.min(G.hints, 5)) : '–'} <span>${G.hints} ${esc(hintName)}${G.hints === 1 ? '' : 's'}</span></button>`;
+    const canHint = G.hints && G.puzzle && !G.answered && G.where !== 'aula';
+    h.innerHTML = `<div class="eff-clock${G.timed && pct < .2 ? ' low' : ''}" title="${G.timed ? 'Time left' : 'Time taken'}"><span class="ico" aria-hidden="true">${E.clockIcon || '⏳'}</span><b>${G.timed ? clock(G.timeLeft) : clock(used)}</b>${G.timed ? `<span class="bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></span>` : '<span class="muted small">no timer</span>'}</div>
+      <div class="eff-pips" aria-label="${G.done} of ${G.total} rooms done">${G.rooms.map(r => `<span class="pip${r.solved ? ' open' : G.room === r ? ' cur' : ''}" title="${esc(r.name)}">${r.solved ? (E.lockIcon || '🔓') : '🔒'}</span>`).join('')}</div>
+      <button class="btn eff-hintbtn" id="hint"${canHint ? '' : ' disabled'} title="Use a ${esc(hintName)}">${G.hints ? hintIcon.repeat(Math.min(G.hints, 5)) : '–'} <span>${plural(G.hints, esc(hintName))}</span></button>`;
     $('hint').onclick = useHint;
   }
   function drawScene(flash) {
     const s = $('scene'); if (!s) return;
     s.style.setProperty('--t', G.frac.toFixed(3));
-    s.innerHTML = R.scene(G);
+    s.innerHTML = E.scene(G);
     if (flash) { s.classList.remove('flash-open', 'flash-wrong'); void s.offsetWidth; s.classList.add('flash-' + flash); }
-    if (R.tick) R.tick(G, s);
-    if (R.caption && $('cap')) $('cap').innerHTML = R.caption(G);
+    if (E.tick) E.tick(G, s);
+    if (E.caption && $('cap')) $('cap').innerHTML = E.caption(G);
+  }
+  const roomOpen = r => !r.solved && (G.order !== 'order' || G.rooms.every(x => x.n >= r.n || x.solved));
+  const tray = () => `<div class="eff-tray" aria-label="Letters found so far">${G.rooms.map(r => `<span class="tile${r.solved ? ' got' : ''}${r.letter.length > 1 ? ' word' : ''}" title="${esc(r.name)}">${r.solved ? esc(r.letter) : '?'}</span>`).join('')}</div>`;
+
+  /* the aula: the hall in the middle, with a door to every room */
+  function aula(flash) {
+    G.where = 'aula'; G.room = null; G.puzzle = null; document.onkeydown = null;
+    const all = G.rooms.every(r => r.solved);
+    app.innerHTML = `<div class="eff-hud panel" id="hud"></div>
+      <section class="panel eff-stage"><div class="eff-scene" id="scene"></div><div class="eff-caption" id="cap"></div></section>
+      <section class="panel eff-aula">
+        <h2><span class="lat">${esc(GREEK ? 'ἡ αὐλή' : 'aula')}</span> <span>${GREEK ? 'the courtyard' : 'the hall'} · ${G.done} of ${G.total} rooms done</span></h2>
+        <div class="eff-code-row"><div class="label">${esc(E.trayLabel || 'The password letters you have found')}</div>${tray()}</div>
+        <div class="eff-doors">${G.rooms.map(r => {
+          const open = roomOpen(r), st = r.solved ? 'solved' : open ? 'open' : 'shut';
+          return `<button class="eff-door ${st}" data-r="${r.n}"${r.solved || !open ? ' disabled' : ''}>
+            <span class="num">${r.n + 1}</span><span class="ico" aria-hidden="true">${r.icon}</span>
+            <b>${esc(r.name)}</b><span class="task">${esc(r.task)}</span>
+            <span class="st">${r.solved ? `✓ ${r.letter.length > 1 ? '' : 'letter '}<span class="tile got${r.letter.length > 1 ? ' word' : ''}">${esc(r.letter)}</span>` : open ? (r.done ? `${r.done} of ${r.locks} locks open: go back in` : `${plural(r.locks, 'lock')}`) : '🔒 Open the room before it first'}</span></button>`;
+        }).join('')}
+          <button class="eff-door final ${all ? 'open' : 'shut'}" id="final"${all ? '' : ' disabled'}><span class="ico" aria-hidden="true">🗝️</span><b>${esc(E.finalName || 'The final lock')}</b><span class="task">${all ? esc(E.finalReady || 'Every letter found: unjumble the password!') : `Find all ${G.total} ${esc(E.collect || 'letters')} first`}</span></button>
+        </div>
+      </section>
+      <div class="row end"><button class="btn sm" id="quit">Give up and leave</button></div>`;
+    app.querySelectorAll('.eff-door[data-r]').forEach(b => b.onclick = () => enter(G.rooms[+b.dataset.r]));
+    $('final').onclick = finale;
+    $('quit').onclick = () => { if (!G.over) lose(true); };
+    drawScene(flash); hud();
+    const first = app.querySelector('.eff-door.open'); if (first) first.focus({ preventScroll: true });
+  }
+  function enter(r) {
+    G.where = 'room'; G.room = r;
+    app.innerHTML = `<div class="eff-hud panel" id="hud"></div>
+      <section class="panel eff-roomhead"><span class="ico" aria-hidden="true">${r.icon}</span><div><h2>${esc(r.name)}</h2>${r.line ? `<p class="eff-roomline">${r.line}</p>` : ''}<div class="muted">${esc(r.task)}</div></div>
+        <div class="eff-roompips" id="rp"></div></section>
+      <section class="panel eff-puzzle" id="pz"></section>
+      <div class="row end"><button class="btn sm" id="back">Back to the ${HUB}</button></div>`;
+    $('back').onclick = () => aula();
+    nextLock();
+  }
+  function roomPips() {
+    const r = G.room, el = $('rp'); if (!el || !r) return;
+    el.innerHTML = Array.from({ length: r.locks }, (_, i) => `<span class="pip${i < r.done ? ' open' : i === r.done ? ' cur' : ''}">${i < r.done ? '🔓' : '🔒'}</span>`).join('');
+  }
+  function makePuzzle() {
+    const r = G.room;
+    let p = null;
+    for (let i = 0; i < 6 && !p; i++) {
+      try {
+        p = E.lastLock && r.done === r.locks - 1 ? E.lastLock(G, r) : r.kind === 'special' ? r.make(G, r) : lcq(G, { topic: pick(r.topics) });
+        if (p && r.kind === 'topics' && p.topic && r.topics.length && !r.topics.includes(p.topic)) p = null;
+      } catch (e) { console.warn(e); p = null; }
+    }
+    if (!p) p = lcq(G);
+    if (!p.type) p.type = 'mcq';
+    if (E.dress) p = E.dress(G, p, r) || p;
+    return p;
   }
   function nextLock() {
     G.answered = false; G.removed = [];
-    let p = null;
-    for (let i = 0; i < 6 && !p; i++) { try { p = R.makeLock(G); } catch (e) { console.warn(e); } }
-    if (!p) p = lcq(G);
-    if (!p.type) p.type = 'mcq';
-    G.puzzle = p;
-    drawScene();
-    drawPuzzle();
-    hud();
+    G.puzzle = G.where === 'final' ? finalPuzzle() : makePuzzle();
+    drawPuzzle(); roomPips(); hud();
   }
   function drawPuzzle(msg) {
     const p = G.puzzle, pz = $('pz');
-    const head = R.lockTitle ? R.lockTitle(G) : `Lock ${G.done + 1} of ${G.total}`;
+    const head = G.where === 'final' ? (E.finalName || 'The final lock') : `Lock ${G.room.done + 1} of ${G.room.locks}`;
     const prompt = p.promptHTML != null ? p.promptHTML : (p.lat ? `<span class="lat">${esc(p.prompt)}</span>` : esc(p.prompt));
     const long = p.long || (p.options && p.options.some(x => String(x).length > 34));
     let body;
     if (p.type === 'code') {
       body = `<div class="eff-code" id="code">${p.answer.split('').map(() => '<span class="dig"></span>').join('')}</div>
         <div class="eff-pad" id="pad">${'1234567890'.split('').map(d => `<button class="btn" data-d="${d}">${d}</button>`).join('')}<button class="btn" data-d="back" title="Rub out">⌫</button><button class="btn primary" data-d="ok">Try the code</button></div>`;
+    } else if (p.type === 'word') {
+      body = `<div class="eff-slots" id="slots"></div><div class="eff-tray big" id="pool"></div>
+        <div class="row" style="justify-content:center"><button class="btn sm" id="clear">Start again</button></div>`;
     } else {
       body = `<div class="opts${long ? ' long' : ''}${p.labels ? ' labelled' : ''}">${p.options.map((x, i) => `<button class="opt${p.optLat ? ' lat' : ''}" data-i="${i}"${G.removed.includes(i) ? ' disabled style="visibility:hidden"' : ''}><span class="k">${KEYS[i] || ''}</span>${p.labels ? `<span class="eff-lab">${esc(p.labels[i])}</span>` : ''}${p.optionsHTML ? p.optionsHTML[i] : esc(x)}</button>`).join('')}</div>`;
     }
     pz.innerHTML = `<div class="eff-lockhead">${head}</div>
       <div class="qbox"><div class="qask">${esc(p.ask || '')}</div><div class="qprompt${long ? ' long' : ''}">${prompt}</div>${p.note ? `<div class="eff-note">${p.note}</div>` : ''}${body}
-      <div class="eff-hinttext" id="ht"${p.hintShown ? '' : ' hidden'}>${p.hint ? `${hintIcon} ${p.hint}` : ''}</div>
+      <div class="eff-hinttext" id="ht"${p.hintShown && p.hint ? '' : ' hidden'}>${p.hint ? `${hintIcon} ${p.hint}` : ''}</div>
       <div class="feedback" id="fb" role="status">${msg || ''}</div><div class="row" style="justify-content:center" id="after"></div></div>`;
     if (p.type === 'code') {
       G.typed = '';
@@ -219,15 +420,56 @@ function run(R) {
         else if (d === 'ok') { if (G.typed.length === p.answer.length) answer(G.typed === p.answer, G.typed); return; }
         else if (G.typed.length < p.answer.length) G.typed += d;
         show();
-        if (G.typed.length === p.answer.length && R.autoSubmit !== false) setTimeout(() => { if (!G.answered && G.typed.length === p.answer.length) answer(G.typed === p.answer, G.typed); }, 250);
+        if (G.typed.length === p.answer.length && E.autoSubmit !== false) setTimeout(() => { if (!G.answered && G.typed.length === p.answer.length) answer(G.typed === p.answer, G.typed); }, 250);
       };
       $('pad').onclick = e => { const b = e.target.closest('[data-d]'); if (b) press(b.dataset.d); };
       document.onkeydown = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('back'); else if (e.key === 'Enter') press('ok'); };
       show();
+    } else if (p.type === 'word') {
+      drawWord();
     } else {
       pz.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
       document.onkeydown = e => { const k = KEYS.indexOf(e.key); if (k >= 0 && k < p.options.length && !G.removed.includes(k)) choose(k); };
     }
+  }
+  /* the password puzzle: tap the jumbled letters into order */
+  function drawWord() {
+    const p = G.puzzle;
+    $('slots').innerHTML = p.slots.map((k, i) => `<button class="tile slot${k == null ? ' empty' : ''}${p.fixed[i] ? ' fixed' : ''}" data-s="${i}"${k == null || p.fixed[i] || G.answered ? ' disabled' : ''}>${k == null ? '' : esc(p.letters[k])}</button>`).join('');
+    $('pool').innerHTML = p.letters.map((l, k) => `<button class="tile" data-k="${k}"${p.slots.includes(k) || G.answered ? ' disabled style="visibility:hidden"' : ''}>${esc(l)}</button>`).join('');
+    $('pool').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || G.answered) return; const i = p.slots.indexOf(null); if (i < 0) return; p.slots[i] = +b.dataset.k; drawWord(); if (!p.slots.includes(null)) setTimeout(checkWord, 250); };
+    $('slots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || G.answered) return; p.slots[+b.dataset.s] = null; drawWord(); };
+    $('clear').onclick = () => { if (G.answered) return; p.slots = p.slots.map((k, i) => p.fixed[i] ? k : null); drawWord(); };
+    document.onkeydown = e => {
+      if (G.answered) return;
+      if (e.key === 'Backspace') { for (let i = p.slots.length - 1; i >= 0; i--) if (p.slots[i] != null && !p.fixed[i]) { p.slots[i] = null; break; } drawWord(); return; }
+      const ch = plain(e.key).toUpperCase(); const k = p.letters.findIndex((l, j) => l === ch && !p.slots.includes(j));
+      if (k >= 0) { const i = p.slots.indexOf(null); if (i >= 0) { p.slots[i] = k; drawWord(); if (!p.slots.includes(null)) setTimeout(checkWord, 250); } }
+    };
+  }
+  function checkWord() {
+    const p = G.puzzle; if (G.answered || p.slots.includes(null)) return;
+    const given = p.slots.map(k => p.letters[k]).join('');
+    answer(given === p.answer, given);
+  }
+  function finalPuzzle() {
+    if (E.finale) { const p = E.finale(G); if (p) return Object.assign({ type: 'mcq' }, p); }
+    const letters = G.rooms.map(r => r.letter);
+    return { type: 'word', ask: `Put the ${G.total} letters you found in the right order.`, promptHTML: `The password is the ${LANG} for <b>“${esc(G.wordEn)}”</b>.`, prompt: G.wordEn,
+      letters, slots: letters.map(() => null), fixed: letters.map(() => false), answer: G.tiles.join(''),
+      explain: `${G.word}: ${G.wordEn}.`, hint: 'Each ' + hintName + ' puts one more letter in its right place.' };
+  }
+  function finale() {
+    G.where = 'final'; G.room = null;
+    app.innerHTML = `<div class="eff-hud panel" id="hud"></div>
+      <section class="panel eff-stage"><div class="eff-scene" id="scene"></div><div class="eff-caption" id="cap"></div></section>
+      <section class="panel eff-puzzle eff-final" id="pz"></section>
+      <div class="row end"><button class="btn sm" id="back">Back to the ${HUB}</button></div>`;
+    $('back').onclick = () => aula();
+    drawScene();
+    if (!G.finalPuzzle) G.finalPuzzle = finalPuzzle();
+    G.answered = false; G.removed = []; G.puzzle = G.finalPuzzle;
+    drawPuzzle(); hud();
   }
   function choose(i) {
     if (G.answered) return;
@@ -239,33 +481,66 @@ function run(R) {
     const p = G.puzzle; G.answered = true; document.onkeydown = null;
     G.log.push({ ok, p, given });
     const fb = $('fb');
+    const praise = pick(E.praise || (GREEK ? ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!', 'Εὖ!'] : ['Recte!', 'Optime!', 'Bene!', 'Euge!']));
     if (ok) {
-      G.done++;
-      if (R.onRight) R.onRight(G, p);
-      UI.say(fb, `${pick(R.praise || (GREEK ? ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!', 'Εὖ!'] : ['Recte!', 'Optime!', 'Bene!', 'Euge!']))} ${R.openLine ? R.openLine(G) : 'The lock opens.'}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
       if (p.type === 'code') $('code').classList.add('right');
-      drawScene('open'); hud();
-      if (G.done >= G.total) return setTimeout(win, 1300);
-      setTimeout(() => { if (!G.over) nextLock(); }, p.explain && p.explain.length > 60 ? 2600 : 1700);
+      if (G.where === 'final') {
+        UI.say(fb, `${praise} The final lock springs open!`, true);
+        if ($('slots')) $('slots').classList.add('right');
+        return setTimeout(win, 1200);
+      }
+      const r = G.room; r.done++;
+      if (E.onRight) E.onRight(G, p);
+      roomPips(); hud();
+      if (r.done >= r.locks) {
+        r.solved = true; G.done++;
+        UI.say(fb, `${praise}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
+        const reward = E.reward ? E.reward(G, r) : `Behind the last lock is a letter of the password: <span class="tile got big">${esc(r.letter)}</span>`;
+        $('after').innerHTML = `<div class="eff-reward">${reward}</div><button class="btn primary" id="out">Back to the ${HUB}</button>`;
+        $('out').onclick = () => aula('open'); $('out').focus();
+        document.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aula('open'); } };
+        return;
+      }
+      UI.say(fb, `${praise} ${E.openLine ? E.openLine(G) : 'The lock opens.'}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
+      setTimeout(() => { if (!G.over && G.where === 'room' && G.room === r) nextLock(); }, p.explain && p.explain.length > 60 ? 2600 : 1700);
     } else {
       G.mistakes++;
       G.pen = (G.pen || 0) + (G.timed ? PENALTY : 0);
-      if (R.onWrong) R.onWrong(G, p);
+      if (E.onWrong) E.onWrong(G, p);
       const stop = /[.!?]$/.test(p.answer) ? '' : '.';
-      const right = p.type === 'code' ? `The code was <b>${esc(p.answer)}</b>.` : `The answer was <b>${p.optionsHTML ? p.optionsHTML[p.options.indexOf(p.answer)] : esc(p.answer)}</b>${stop}`;
-      UI.say(fb, `${R.wrongLine ? R.wrongLine(G) : (GREEK ? 'Οἴμοι! The lock holds.' : 'Eheu! The lock holds.')}${G.timed ? ` <b>−${PENALTY} seconds.</b>` : ''} ${right} ${p.explain ? esc(p.explain) : ''}`, false);
+      const right = p.type === 'word' ? 'Those letters do not make the password.' : p.type === 'code' ? `The code was <b>${esc(p.answer)}</b>.` : `The answer was <b>${p.optionsHTML ? p.optionsHTML[p.options.indexOf(p.answer)] : esc(p.answer)}</b>${stop}`;
+      UI.say(fb, `${E.wrongLine ? E.wrongLine(G) : (GREEK ? 'Οἴμοι! The lock holds.' : 'Eheu! The lock holds.')}${G.timed ? ` <b>−${PENALTY} seconds.</b>` : ''} ${right} ${p.type !== 'word' && p.explain ? esc(p.explain) : ''}`, false);
       if (p.type === 'code') $('code').classList.add('wrong');
-      drawScene('wrong'); tick();
+      if (p.type === 'word') $('slots').classList.add('wrong');
+      tick();
       if (G.over) return;
-      $('after').innerHTML = `<button class="btn primary" id="again">${esc(R.retryLabel || 'Try this lock again')}</button>`;
-      $('again').onclick = nextLock; $('again').focus();
-      document.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextLock(); } };
+      $('after').innerHTML = `<button class="btn primary" id="again">${esc(E.retryLabel || 'Try this lock again')}</button>`;
+      const again = () => {
+        if (p.type === 'word') { p.slots = p.slots.map((k, i) => p.fixed[i] ? k : null); G.answered = false; drawPuzzle(); hud(); }
+        else if (G.where === 'final') { G.finalPuzzle = finalPuzzle(); G.answered = false; G.removed = []; G.puzzle = G.finalPuzzle; drawPuzzle(); hud(); }
+        else nextLock();
+      };
+      $('again').onclick = again; $('again').focus();
+      document.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); again(); } };
     }
     hud();
   }
   function useHint() {
     const p = G.puzzle;
-    if (!G.hints || G.answered || !p) return;
+    if (!G.hints || G.answered || !p || G.where === 'aula') return;
+    if (p.type === 'word') {
+      /* put the next letter in its right place */
+      const i = p.fixed.findIndex(f => !f); if (i < 0) return;
+      const want = p.answer[i];
+      const placed = p.slots.map((k, j) => p.fixed[j] ? k : null);
+      const k = p.letters.findIndex((l, j) => l === want && !placed.includes(j));
+      if (k < 0) return;
+      p.slots = placed; p.slots[i] = k; p.fixed[i] = true;
+      G.hints--; G.hintsUsed++; p.hintShown = true;
+      drawPuzzle(); hud();
+      if (!p.slots.includes(null)) setTimeout(checkWord, 250);
+      return;
+    }
     G.hints--; G.hintsUsed++;
     if (p.type === 'mcq') {
       const wrong = p.options.map((x, i) => i).filter(i => p.options[i] !== p.answer && !G.removed.includes(i));
@@ -280,40 +555,66 @@ function run(R) {
   }
   function stars() { return G.mistakes === 0 && G.hintsUsed === 0 ? 3 : G.mistakes <= 2 ? 2 : 1; }
   function win() {
-    G.over = true; G.escaped = true; stop(); document.onkeydown = null;
+    G.over = true; G.escaped = true; G.done = G.total; stop(); document.onkeydown = null;
     const used = Math.round((Date.now() - G.t0) / 1000), st = stars();
     const recs = records(), k = recKey(G.cfg), old = recs[k];
     const better = !old || st > old.stars || (st === old.stars && (G.timed ? (old.left == null || G.timeLeft > old.left) : (old.used == null || used < old.used)));
     if (better) { recs[k] = { stars: st, left: G.timed ? Math.round(G.timeLeft) : null, used: G.timed ? null : used }; try { localStorage.setItem(REC_KEY, JSON.stringify(recs)); } catch (e) {} }
-    end(true, `<div class="eff-stars" aria-label="${st} stars">${'★'.repeat(st)}<span>${'☆'.repeat(3 - st)}</span></div>
-      <p class="eff-endline">${G.timed ? `${clock(G.timeLeft)} to spare` : `Time taken: ${clock(used)}`} · ${G.mistakes} mistake${G.mistakes === 1 ? '' : 's'} · ${G.hintsUsed} ${esc(hintName)}${G.hintsUsed === 1 ? '' : 's'} used${better && old ? ' · <b>a new best!</b>' : ''}</p>`);
+    const d = new Date();
+    const date = d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const topics = uniq(G.rooms.flatMap(r => r.kind === 'topics' ? r.topics : [])).map(topicLabel);
+    const cert = `<section class="panel eff-cert" aria-label="Certificate of escape">
+        <div class="eff-cert-top">${E.icon || '🗝️'} <span>${GREEK ? 'ἘΞΕΦΥΓΕΝ' : 'EVASIT'}</span> ${E.icon || '🗝️'}</div>
+        <p class="eff-cert-who">${G.name ? `<b>${esc(G.name)}</b> escaped from` : 'Escaped from'}</p>
+        <h2 class="eff-cert-title">${esc(E.title)}</h2>
+        <p class="eff-cert-pass">${G.prize || `Password: <span class="eff-tray">${G.tiles.map(l => `<span class="tile got">${esc(l)}</span>`).join('')}</span> <span class="muted">(${esc(G.word)}: ${esc(G.wordEn)})</span>`}</p>
+        <div class="eff-stars" aria-label="${st} stars">${'★'.repeat(st)}<span>${'☆'.repeat(3 - st)}</span></div>
+        <dl class="eff-cert-facts">
+          <div><dt>Level</dt><dd>${esc(LC.LEVEL[G.cfg.level].name)}</dd></div>
+          <div><dt>Rooms</dt><dd>${G.total} of ${G.total}</dd></div>
+          <div><dt>${G.timed ? 'Time to spare' : 'Time taken'}</dt><dd>${G.timed ? clock(G.timeLeft) : clock(used)}</dd></div>
+          <div><dt>Mistakes</dt><dd>${G.mistakes}</dd></div>
+          <div><dt>${esc(cap(hintName))}s used</dt><dd>${G.hintsUsed}</dd></div>
+          <div><dt>Timer</dt><dd>${esc(PACES.find(p => p.mult === 0 ? !G.timed : p.id === opt.pace).name)}</dd></div>
+        </dl>
+        ${topics.length ? `<p class="eff-cert-topics"><b>Grammar practised:</b> ${topics.map(esc).join(' · ')}</p>` : ''}
+        <p class="eff-cert-when">${esc(date)} · <span id="nowclock"></span></p>
+        <p class="eff-cert-show">Show this screen to your teacher!</p>
+      </section>`;
+    end(true, cert, better && old ? '<p class="eff-endline"><b>A new best for you!</b></p>' : '');
+    const nc = () => { const el = $('nowclock'); if (el) el.textContent = 'shown at ' + new Date().toLocaleTimeString('en-GB'); };
+    nc(); nowTimer = setInterval(nc, 1000);
     UI.confetti();
   }
   function lose(gaveUp) {
     G.over = true; G.caught = true; G.gaveUp = gaveUp; stop(); document.onkeydown = null;
-    end(false, `<p class="eff-endline">You opened ${G.done} of ${G.total} locks.</p>`);
+    end(false, '', `<p class="eff-endline">You finished ${G.done} of ${G.total} rooms.</p>`);
   }
-  function end(won, extra) {
-    G.frac = won ? G.frac : 1;
-    const wrongs = G.log.filter(x => !x.ok);
-    app.innerHTML = `<section class="panel eff-stage eff-end ${won ? 'won' : 'lost'}"><div class="eff-scene" id="scene"></div></section>
-      <section class="panel result"><h2>${won ? (R.winTitle || (GREEK ? 'Ἐξέφυγες! You escaped!' : 'Evasisti! You escaped!')) : (R.loseTitle || (GREEK ? 'Ἑάλως! You were caught!' : 'Captus es! You were caught!'))}</h2>
-        <div class="eff-endtext">${won ? R.win(G) : R.lose(G)}</div>${extra}
+  function end(won, cert, extra) {
+    G.where = 'end';
+    if (!won) G.frac = 1;
+    const wrongs = G.log.filter(x => !x.ok && x.p.type !== 'word');
+    app.innerHTML = `${won ? cert : ''}
+      <section class="panel eff-stage eff-end ${won ? 'won' : 'lost'}"><div class="eff-scene" id="scene"></div></section>
+      <section class="panel result"><h2>${won ? (E.winTitle || (GREEK ? 'Ἐξέφυγες! You escaped!' : 'Evasisti! You escaped!')) : (E.loseTitle || (GREEK ? 'Ἑάλως! You were caught!' : 'Captus es! You were caught!'))}</h2>
+        <div class="eff-endtext">${won ? E.win(G) : E.lose(G)}</div>${extra}
         <div class="row" style="justify-content:center"><button class="btn primary big" id="again">${won ? 'Play again' : 'Try again'}</button><button class="btn" id="set">Change the level or timer</button><a class="btn" href="${GREEK ? '../#ekphyge' : '../#effuge'}">Other escape rooms</a></div>
       </section>
       ${wrongs.length ? `<section class="panel"><h2>Look again <span>the locks that held</span></h2><ul class="eff-review">${wrongs.map(x => `<li>${x.p.promptHTML != null ? x.p.promptHTML : (x.p.lat ? `<span class="lat">${esc(x.p.prompt)}</span>` : esc(x.p.prompt))}<br><span class="muted">${esc(x.p.ask || '')}</span> → <b>${x.p.type === 'mcq' && x.p.optionsHTML ? x.p.optionsHTML[x.p.options.indexOf(x.p.answer)] : esc(x.p.answer)}</b>${x.p.explain ? ` <span class="muted">${esc(x.p.explain)}</span>` : ''}</li>`).join('')}</ul></section>` : ''}`;
     drawScene();
     $('again').onclick = start;
     $('set').onclick = setup;
+    window.scrollTo(0, 0);
   }
   setup();
   /* for testing in the browser console: Effuge.game() is the game in progress */
   root.Effuge.game = () => G;
+  root.Effuge.enter = n => enter(G.rooms[n]);
+  root.Effuge.finale = () => finale();
 }
 
 /* ---------------- small SVG helpers for the scenes ---------------- */
 const SVG = {
-  /* lerp */
   mix: (a, b, t) => a + (b - a) * t,
   /* an emoji placed in an SVG */
   emo: (x, y, s, e, extra) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" ${extra || ''}>${e}</text>`,
@@ -321,5 +622,5 @@ const SVG = {
   label: (x, y, s, t, fill, extra) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${fill || '#3a2608'}" stroke="#fffaf0" stroke-width="${s / 4}" paint-order="stroke" font-family="Cinzel, Georgia, serif" font-weight="700" ${extra || ''}>${t}</text>`
 };
 
-root.Effuge = { run, mcq, lcq, workingTopics, SVG, rnd, pick, shuffle, uniq, esc, clock, GREEK };
+root.Effuge = { run, mcq, lcq, workingTopics, shareTopics, tiles, SVG, rnd, pick, shuffle, uniq, esc, clock, GREEK, HUB };
 })(window);

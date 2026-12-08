@@ -19,8 +19,9 @@
 <script src="../shared/effuge.js"></script>
 <script>
 /* THE SIBYL'S CAVE (Antrum Sibyllae): the Sibyl of Cumae writes her prophecies
-   on oak leaves, and the wind scatters them. Solve a riddle or a derivation to
-   catch each leaf and reveal the next word. Then translate the whole prophecy
+   on oak leaves, and the wind scatters them through the hundred tunnels of her
+   cave. Each tunnel is a room: open its locks to catch a leaf with one word of
+   the prophecy on it. With every word found, translate the whole prophecy
    before the lamp goes out. */
 const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
 const D = LC.D;
@@ -124,17 +125,17 @@ function derivLock(G) {
 }
 function scene(G) {
   const P = G.state.p, words = P[0].split(' '), n = words.length, t = G.frac || 0;
-  const shown = Math.min(G.done, n);
+  const R = G.rooms || [];
   const leaf = (w, i) => {
     const a = Math.PI * (1.05 + i * 0.9 / Math.max(1, n - 1)), cx = 400 + Math.cos(a) * 300, cy = 182 + Math.sin(a) * 140;
-    const got = i < shown;
+    const got = R[i] ? R[i].solved || G.escaped : false;
     return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(i % 2 ? 8 : -8)})" ${got ? '' : 'opacity=".55"'}>
       <path d="M-46 0 Q-30-26 0-24 Q30-26 46 0 Q30 26 0 24 Q-30 26-46 0Z" fill="${got ? '#9fd36a' : '#4f6b3a'}" stroke="#3c5a28" stroke-width="2.5"/>
       <path d="M-40 0H40" stroke="#3c5a28" stroke-width="1.5" opacity=".6"/>
       <text x="0" y="5" text-anchor="middle" font-family="Alegreya, Georgia, serif" font-style="italic" font-weight="700" font-size="${w.length > 9 ? 12 : 15}" fill="#1f2d12">${got ? esc(w) : '?'}</text>
     </g>`;
   };
-  return `<svg viewBox="0 0 800 260" role="img" aria-label="The Sibyl’s cave. ${shown} of ${n} words of the prophecy found.">
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The Sibyl’s cave. ${G.done} of ${n} words of the prophecy found.">
     <defs><radialGradient id="cave" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#7a5a3a"/><stop offset=".6" stop-color="#3a2a1c"/><stop offset="1" stop-color="#1a120a"/></radialGradient>
       <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd56f" stop-opacity=".7"/><stop offset="1" stop-color="#ffd56f" stop-opacity="0"/></radialGradient></defs>
     <rect width="800" height="260" fill="#8fd0f5"/>
@@ -157,41 +158,64 @@ function scene(G) {
   </svg>`;
 }
 
+const TUNNELS = [
+  ['The tunnel of whispers', '🗣️', 'A hundred voices whisper at once. One of them is calling your name.'],
+  ['The bats’ tunnel', '🦇', 'Duck! The roof is alive with bats.'],
+  ['The tunnel of the golden bough', '🌿', 'Aeneas needed a golden bough to enter the Underworld. Is that one glinting?'],
+  ['The flooded tunnel', '💧', 'Wade through the cold black water, holding your lamp high.'],
+  ['The tunnel of Apollo', '☀️', 'The Sibyl’s god. His laurel is carved over the archway.'],
+  ['The narrow crack', '🪨', 'Breathe in, and squeeze sideways through the rock.'],
+  ['The echoing hall', '🔔', 'Every word you speak rings round the hall like a bell.'],
+  ['The tunnel of the dead', '💀', 'This one leads down to the Underworld. Do not go too far.'],
+  ['The Sibyl’s kitchen', '🍲', 'Even prophetesses need lunch. Something bubbles in a pot.'],
+  ['The draughty tunnel', '🌬️', 'The wind that scatters the leaves comes rushing through here.']
+];
+const prophecy = G => G.state.p;
 Effuge.run({
-  id: 'sibyl', title: 'The Sibyl’s Cave', sub: 'Antrum Sibyllae · catch the leaves, read the prophecy', icon: '🍃',
+  id: 'sibyl', title: 'The Sibyl’s Cave', sub: 'Antrum Sibyllae · gather the leaves, read the prophecy', icon: '🍃',
   hintIcon: '🌿', hintName: 'golden bough', lockIcon: '🍃', clockIcon: '🪔',
-  story: `<h2>The Sibyl’s Cave</h2><p>Like Aeneas, you have come to the cave of the <b>Sibyl of Cumae</b> to hear your future. But the Sibyl writes her prophecies on <b>oak leaves</b>, and the wind blows them all over the cave.</p>
-    <p>Solve her riddles and her questions about English words that come from Latin. Each right answer catches a leaf and reveals the next word. Then translate the whole prophecy before your lamp burns out.</p>`,
-  howto: `<p>The riddles describe a Latin word; choose the word that fits. The derivation questions ask which English word comes from a Latin word, or which Latin word an English word comes from. A golden bough 🌿 clears away wrong answers.</p>`,
-  filter: t => t.group === 'Vocabulary',
-  locks: G => (PROPHECIES[G.cfg.level] || PROPHECIES.y5)[0][0].split(' ').length + 1,
-  secs: G => [50, 50, 50, 50, 55, 55][G.li] || 50,
+  story: `<h2>The Sibyl’s Cave</h2><p>Like Aeneas, you have come to the cave of the <b>Sibyl of Cumae</b> to hear your future. But the Sibyl writes her prophecies on <b>oak leaves</b>, and the wind has blown them down the hundred tunnels of her cave.</p>
+    <p>Each tunnel hides one leaf with one word of the prophecy. Gather them all, then translate the prophecy before your lamp burns out.</p>`,
+  intro: [
+    'Cumae, on the coast of Italy. You have travelled for days to ask the most famous prophetess in the world one question: <i>what does my future hold?</i>',
+    'The <b>Sibyl</b> is very, very old. Apollo granted her as many years as grains of sand in her hand, but she forgot to ask to stay young. She looks at you, cackles, and scribbles on a handful of oak leaves.',
+    'Then a great gust of wind roars out of the rock, and the leaves are whirled away down the hundred tunnels of her cave. <i>“Find them,”</i> she croaks, <i>“and you shall know your fate. But your lamp will not last for ever.”</i>',
+    'You stand in the <b>aula</b>, the great hall at the heart of the cave, with your little clay lamp. Tunnels open all around you.'
+  ],
+  mission: G => `search all ${G.total} tunnels and catch the leaf in each: every leaf has one word of the prophecy. Then translate the whole prophecy before your lamp goes out.`,
+  howto: `<p>Each tunnel tests a different grammar point from the ones switched on below. Two special tunnels have the Sibyl’s riddles (which Latin word am I?) and her questions about English words that come from Latin. A golden bough 🌿 clears away wrong answers.</p>`,
+  collect: 'leaves', trayLabel: 'The words of the prophecy you have found', finalReady: 'Every leaf found: read the prophecy!',
+  places: TUNNELS,
+  special: [
+    { id: 'riddles', name: 'The riddle chamber', icon: '❓', line: 'The Sibyl’s riddles are scratched on the walls.', task: 'Riddles: which Latin word am I?', make: G => riddleLock(G) || derivLock(G) },
+    { id: 'derivs', name: 'The chamber of English words', icon: '🔤', line: 'English words, written in a strange modern hand. Where do they come from?', task: 'Derivations: English words from Latin', make: G => derivLock(G) }
+  ],
+  prepare(G) { const list = PROPHECIES[G.cfg.level] || PROPHECIES.y5; G.state.p = G.preview ? list[0] : pick(list); G.state.usedR = []; },
+  roomCount: G => prophecy(G)[0].split(' ').length,
   init(G) {
-    const list = PROPHECIES[G.cfg.level] || PROPHECIES.y5;
-    G.state.p = G.preview ? list[0] : pick(list);
-    G.state.usedR = [];
-    G.total = G.state.p[0].split(' ').length + 1;
+    const words = prophecy(G)[0].split(' ');
+    G.rooms.forEach((r, i) => { r.letter = words[i]; });
+    G.prize = `The prophecy: <span class="lat" style="font-size:1.3rem">${esc(prophecy(G)[0])}</span> <span class="muted">(${esc(prophecy(G)[1])})</span>`;
   },
-  makeLock(G) {
-    const P = G.state.p, words = P[0].split(' ');
-    if (G.done >= words.length) {
-      return mcq({ ask: 'Now translate the whole prophecy:', prompt: P[0] + '.', lat: true, answer: P[1], wrongs: P[2], long: true,
-        note: P[3] ? esc(P[3]) : '', explain: `The prophecy says: ${P[1]}`, hint: 'Find the verb first, then its subject (nominative) and object.' });
-    }
-    return (G.done % 2 ? derivLock(G) : riddleLock(G)) || derivLock(G);
+  reward: (G, r) => `You catch the leaf! It says: <span class="tile got big word">${esc(r.letter)}</span>`,
+  finale(G) {
+    const P = prophecy(G);
+    return mcq({ ask: 'You have every leaf. Now translate the whole prophecy:', prompt: P[0] + '.', lat: true, answer: P[1], wrongs: P[2], long: true,
+      note: P[3] ? esc(P[3]) : '', explain: `The prophecy says: ${P[1]}`, hint: 'Find the verb first, then its subject (nominative) and object.' });
   },
-  lockTitle: G => G.done >= G.state.p[0].split(' ').length ? 'The prophecy' : `Leaf ${G.done + 1} of ${G.state.p[0].split(' ').length}`,
+  finalName: 'The Sibyl’s prophecy',
+  secs: G => [50, 50, 50, 50, 55, 55][G.li] || 50,
   scene,
   tick(G, el) {
     const f = el.querySelector('#flame'); if (f) f.setAttribute('transform', `translate(16 -6) scale(${Math.max(.15, 1 - G.frac).toFixed(2)})`);
     const d = el.querySelector('#dark'); if (d) d.setAttribute('opacity', (G.frac * .5).toFixed(3));
   },
-  caption: G => G.done >= G.state.p[0].split(' ').length ? 'All the leaves are caught. What does the prophecy mean?' : G.frac > .7 ? 'Your lamp is flickering…' : 'The wind whistles through the hundred mouths of the cave.',
-  openLine: G => G.done > G.state.p[0].split(' ').length ? 'The Sibyl nods.' : 'You catch the leaf: another word of the prophecy!',
+  caption: G => G.done >= G.total ? 'All the leaves are caught. What does the prophecy mean?' : G.frac > .7 ? 'Your lamp is flickering…' : 'The wind whistles through the hundred mouths of the cave.',
+  openLine: () => 'A leaf flutters closer…',
   wrongLine: () => 'The leaf blows away into the dark.',
-  retryLabel: 'Try for another leaf',
-  win: G => `The Sibyl smiles: “${esc(G.state.p[1])}” Your future is clear, and you walk back out into the daylight.`,
-  lose: G => G.gaveUp ? 'You tiptoe out of the cave, none the wiser. Try again!' : 'Your lamp goes out, and the rest of the prophecy is lost in the dark. Try again!',
+  retryLabel: 'Try for the leaf again',
+  win: G => `The Sibyl smiles: “${esc(prophecy(G)[1])}” Your future is clear, and you walk back out into the daylight.`,
+  lose: G => G.gaveUp ? 'You tiptoe out of the cave, none the wiser. Try again!' : `Your lamp goes out with ${G.done} of ${G.total} leaves caught, and the rest of the prophecy is lost in the dark. Try again!`,
   loseTitle: 'Darkness!', winTitle: 'Evasisti! The prophecy is yours'
 });
 </script>

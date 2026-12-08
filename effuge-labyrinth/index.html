@@ -18,9 +18,10 @@
 <script src="../shared/ui.js"></script>
 <script src="../shared/effuge.js"></script>
 <script>
-/* THE MINOTAUR'S LABYRINTH (Labyrinthus): every junction is a parsing question.
-   Three passages lead on, each marked with a parse; only the right one goes
-   on. A wrong turn is a dead end, and the Minotaur comes closer. */
+/* THE MINOTAUR'S LABYRINTH (Labyrinthus): thrown into the Labyrinth, you
+   search its chambers for the letters of Daedalus' password. Every question
+   is a junction of passages: only the right one goes on. A wrong turn is a
+   dead end, and the Minotaur comes closer. */
 const { SVG, pick, shuffle, esc } = Effuge;
 const PARSE = ['v_pres12', 'v_pres345', 'v_sum', 'v_impf', 'v_perf', 'v_sumpast', 'v_fut', 'v_plup', 'v_irreg2', 'v_pass', 'v_irreg3', 'v_dep', 'n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n4', 'n5'];
 const PASSAGES = ['Left passage', 'Straight on', 'Right passage'];
@@ -66,32 +67,59 @@ function scene(G) {
   </svg>`;
 }
 
+const CHAMBERS = [
+  ['The Hall of Bones', '🦴', 'The floor crunches underfoot. Something has eaten well here.'],
+  ['Daedalus’ Workshop', '🪶', 'Wax, feathers and half-made wings lie on the bench.'],
+  ['The Painted Corridor', '🐬', 'Dolphins and bull-leapers dance along the walls.'],
+  ['The Well of Echoes', '🕳️', 'Every word you whisper comes back to you three times.'],
+  ['The Bull-Leapers’ Hall', '🤸', 'Paintings of acrobats somersaulting over a charging bull.'],
+  ['The Queen’s Storeroom', '🏺', 'Rows of giant jars, taller than you, full of olive oil.'],
+  ['The Double-Axe Shrine', '🪓', 'The labrys, the double axe, hangs above an altar.'],
+  ['The Dripping Cave', '💧', 'Water drips from the roof. Your torch hisses.'],
+  ['The Minotaur’s Lair', '🐂', 'It is empty… for now. Be quick.'],
+  ['The Hall of Mirrors', '🪞', 'Polished bronze shields show a hundred of you.']
+];
+const parseTopics = G => G.cfg.topics.filter(t => PARSE.includes(t));
 Effuge.run({
-  id: 'labyrinth', title: 'The Minotaur’s Labyrinth', sub: 'Labyrinthus · parse your way out', icon: '🐂',
+  id: 'labyrinth', title: 'The Minotaur’s Labyrinth', sub: 'Labyrinthus · find Daedalus’ password before the Minotaur finds you', icon: '🐂',
   hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: '🐂',
   story: `<h2>The Minotaur’s Labyrinth</h2><p>King Minos has thrown you into the Labyrinth that Daedalus built under his palace at Knossos. Somewhere in the dark, the <b>Minotaur</b> is hungry.</p>
-    <p>At every junction a word is carved into the wall, and each passage is marked with a different <b>parse</b>. Take the passage with the right parse. A wrong turn leads to a dead end, and costs you time.</p>`,
-  howto: `<p>Ariadne has given you a ball of thread. Each thread 🧶 you use rules out a wrong passage.</p>`,
-  filter: t => PARSE.includes(t.id),
-  secs: G => [45, 45, 45, 45, 50, 50][G.li] || 45,
-  init(G) { G.state.dead = []; },
-  makeLock(G) {
-    const q = Effuge.lcq(G, { dir: 'parse' });
+    <p>Daedalus left a secret door out of the Labyrinth, and hid the letters of its password in the chambers. Find them all before the Minotaur finds you.</p>`,
+  intro: [
+    'Every nine years, King Minos of Crete demands seven boys and seven girls from Athens. This year, you are one of them.',
+    'The guards march you down, down, down under the palace of Knossos, push you through a bronze door, and slam it behind you. You are in the <b>Labyrinth</b>. Somewhere in the dark, something snorts.',
+    'Before you left the ship, Princess Ariadne pressed a ball of thread into your hand and whispered: <i>“Daedalus, who built the Labyrinth, made a secret door in it. He hid one letter of its password in each of the chambers.”</i>',
+    'You light your torch. You are standing in the <b>aula</b>, the great central hall, and passages lead off to the chambers.'
+  ],
+  mission: G => `search all ${G.total} chambers, take the right passage at every junction, and find a letter of Daedalus’ password in each. Then open the secret door before the Minotaur finds you.`,
+  howto: `<p>Every question is a junction: each passage is marked with a different answer, and only the right one goes on. A wrong turn leads to a dead end and costs you time. Ariadne’s thread 🧶 rules out a wrong passage.</p>`,
+  places: CHAMBERS,
+  special: [
+    { id: 'parse', name: 'The Junction of Three Passages', icon: '🔱', line: 'Three passages, three parses carved over them. Only one is right.', task: 'Parsing: verbs and nouns', when: G => parseTopics(G).length > 0,
+      make: G => Effuge.lcq(G, { topic: pick(parseTopics(G)), dir: 'parse' }) }
+  ],
+  dress(G, q) {
+    if (q.type !== 'mcq' || q.options.length < 3) return q;
     const wrongs = shuffle(q.options.filter(o => o !== q.answer)).slice(0, 2);
     const options = shuffle([q.answer, ...wrongs]);
-    return Object.assign({}, q, { options, labels: PASSAGES.slice(0, options.length), long: true });
+    const out = Object.assign({}, q, { options, labels: PASSAGES.slice(0, options.length), long: true });
+    if (q.optionsHTML) out.optionsHTML = options.map(o => q.optionsHTML[q.options.indexOf(o)]);
+    return out;
   },
-  lockTitle: G => `Junction ${G.done + 1} of ${G.total}`,
-  onWrong(G, p) { G.state.dead.push({ i: G.done, k: (G.state.dead.length % 3) }); G.state.flash = 'dead'; setTimeout(() => { G.state.flash = ''; }, 1500); },
+  words: [['filum', 'thread'], ['taurus', 'bull'], ['monstrum', 'monster'], ['tenebrae', 'darkness'], ['ianua', 'door'], ['effugium', 'escape'], ['labyrinthus', 'labyrinth'], ['periculum', 'danger'], ['libertas', 'freedom'], ['clavis', 'key']],
+  secs: G => [45, 45, 45, 45, 50, 50][G.li] || 45,
+  init(G) { G.state.dead = []; },
+  onWrong(G, p) { G.state.dead.push({ i: Math.min(G.done, G.total - 1), k: (G.state.dead.length % 3) }); G.state.flash = 'dead'; setTimeout(() => { G.state.flash = ''; }, 1500); },
   onRight(G) { G.state.flash = ''; },
   scene,
   tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
   caption: G => G.frac > .7 ? 'You can hear the Minotaur breathing…' : G.frac > .35 ? 'Hooves echo somewhere in the dark.' : 'Unwind Ariadne’s thread behind you as you go.',
-  openLine: G => G.done >= G.total ? 'Daylight! The way out!' : 'The passage goes on. Keep going!',
+  openLine: () => 'The passage goes on. Keep going!',
   wrongLine: () => 'Dead end! You hurry back to the junction.',
   retryLabel: 'Back to the junction',
-  win: G => `You follow Ariadne’s thread out into the sunlight. Theseus himself could not have done it faster${G.mistakes ? '' : ', and you never took a wrong turn'}.`,
-  lose: G => G.gaveUp ? 'You sit down in the dark and wait for Theseus to rescue you. Try again!' : `The Minotaur blocks the passage at junction ${G.done + 1}. Try again: parse carefully at every turn.`,
+  finalName: 'Daedalus’ secret door',
+  win: G => `The secret door grinds open and you follow Ariadne’s thread out into the sunlight, where her ship is waiting. Theseus himself could not have done it faster${G.mistakes ? '' : ', and you never took a wrong turn'}.`,
+  lose: G => G.gaveUp ? 'You sit down in the dark and wait for Theseus to rescue you. Try again!' : `The Minotaur blocks the passage. You searched ${G.done} of ${G.total} chambers. Try again: choose carefully at every turn.`,
   loseTitle: 'The Minotaur caught you!', winTitle: 'Evasisti! You found the way out!'
 });
 </script>

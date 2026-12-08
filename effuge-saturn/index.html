@@ -25,8 +25,10 @@
 <script src="../shared/effuge.js"></script>
 <script>
 /* HEIST AT THE TEMPLE OF SATURN (Aerarium Saturni): the treasury of Rome was
-   kept under the Temple of Saturn in the Forum. Crack the code on every dial:
-   Roman numerals, Latin numbers, dates and verb endings each give a number. */
+   kept under the Temple of Saturn in the Forum. A crooked official has hidden
+   the city's grain money there; get it back by night. The signature rooms are
+   code-breaking rooms (Roman numerals, Latin numbers, dates, verb endings);
+   the rest test the grammar points switched on. */
 const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
 const D = LC.D;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -132,7 +134,7 @@ const GUARD = `<path d="M22-22V34" stroke="#6b4a24" stroke-width="3"/><path d="M
 function scene(G) {
   const n = G.total, t = G.frac || 0;
   const cols = Array.from({ length: 8 }, (_, i) => { const x = 250 + i * 43; return `<g transform="translate(${x} 70)"><rect x="-8" y="0" width="16" height="78" fill="#fffaf0" stroke="#b08a4a" stroke-width="2"/><path d="M-12 0h24M-12 78h24" stroke="#b08a4a" stroke-width="4"/><circle cx="-8" cy="-2" r="3" fill="none" stroke="#b08a4a" stroke-width="2"/><circle cx="8" cy="-2" r="3" fill="none" stroke="#b08a4a" stroke-width="2"/></g>`; }).join('');
-  const dials = Array.from({ length: n }, (_, i) => { const x = 400 + (i - (n - 1) / 2) * 34, ok = i < G.done, cur = i === G.done && !G.over;
+  const dials = Array.from({ length: n }, (_, i) => { const x = 400 + (i - (n - 1) / 2) * 34, ok = i < G.done, cur = false;
     return `<g transform="translate(${x} 205)"><circle r="13" fill="${ok ? '#ffd56f' : '#4b3b2a'}" stroke="${cur ? '#ffcf4a' : '#2a1d12'}" stroke-width="${cur ? 4 : 2}" ${cur ? 'class="pulse"' : ''}/><path d="M0-9v6" stroke="${ok ? '#6b3d00' : '#c9b48a'}" stroke-width="2.5" stroke-linecap="round" transform="rotate(${i * 47})"/></g>`; }).join('');
   /* the guard walks up and down, closer each time round */
   const gx = 400 + Math.sin(Date.now() / 2600) * SVG.mix(330, 80, t);
@@ -159,25 +161,52 @@ function scene(G) {
   </svg>`;
 }
 
+const PLACES = [
+  ['The Temple steps', '🏛️', 'Creep up the steps of the Temple of Saturn. Keep to the shadows.'],
+  ['The scribes’ office', '📜', 'The treasury clerks keep their records here, on wax tablets.'],
+  ['The Rostra', '📣', 'The speakers’ platform. A sleeping beggar mutters in his dreams.'],
+  ['The Basilica Julia', '⚖️', 'The law courts, empty at night. Someone has left a message on a bench.'],
+  ['The Golden Milestone', '🧭', 'All roads lead to Rome, and all distances are measured from here.'],
+  ['The Temple of Castor', '🐎', 'The twins’ temple. The city’s weights and measures are kept here.'],
+  ['The House of the Vestals', '🔥', 'The sacred fire never goes out. Tiptoe!'],
+  ['The Sacred Way', '🛤️', 'The road the generals march along in triumph.'],
+  ['The Mamertine Prison', '⛓️', 'The prison. You really do not want to end up here.'],
+  ['The Senate House', '🏛️', 'The Curia, where the senators argue all day long.']
+];
+const verbsOn = G => G.cfg.topics.some(t => ['v_pres12', 'v_pres345', 'v_impf', 'v_perf', 'v_fut', 'v_plup'].includes(t));
 Effuge.run({
-  id: 'saturn', title: 'Heist at the Temple of Saturn', sub: 'Aerarium Saturni · crack the treasury codes', icon: '💰',
+  id: 'saturn', title: 'Heist at the Temple of Saturn', sub: 'Aerarium Saturni · win back the grain money by night', icon: '💰',
   hintIcon: '🕯️', hintName: 'candle', lockIcon: '🔢', clockIcon: '💂',
-  story: `<h2>Heist at the Temple of Saturn</h2><p>Rome’s treasury, the <b>aerarium</b>, is hidden in the podium of the Temple of Saturn in the Forum. It is the middle of the night, and you are standing in front of its great bronze door.</p>
-    <p>The door has a row of dials, and every dial needs a <b>code</b>. The codes are hidden in Roman numerals, Latin numbers, Roman dates and verb endings. Crack them all before the guard’s torch finds you.</p>`,
-  howto: `<p>Type each code on the keypad, or with the number keys. Roman dates appear from CE Level 1, and tense codes from CE Level 1 too. A candle 🕯️ lights up the first step of a code.</p>`,
-  filter: t => t.group === 'Verbs' && ['v_pres12', 'v_pres345', 'v_impf', 'v_perf', 'v_fut', 'v_plup'].includes(t.id) || t.id === 'num',
+  story: `<h2>Heist at the Temple of Saturn</h2><p>Rome’s treasury, the <b>aerarium</b>, is hidden in the podium of the Temple of Saturn in the Forum. A crooked official has locked away the money meant to buy grain for the poor.</p>
+    <p>Creep round the Forum by night, crack the codes, find the letters of the password, and open the treasury door before the guard’s torch finds you.</p>`,
+  intro: [
+    'Rome, 70 BC. The price of bread is going up and up, and the poor are going hungry. Everyone knows why: the crooked quaestor Gaius Verres has hidden the city’s grain money in the treasury under the Temple of Saturn, and he means to keep it.',
+    'You have been sent by the great lawyer Cicero to get it back. Tonight. Before Verres can move it.',
+    'The treasury door has a word-lock. Verres’ slave, who hates his master, has told you that the letters of the password are hidden all round the Forum, and that each hiding place is locked with a puzzle.',
+    'It is midnight. You slip into the <b>aula</b> of the scribes’ hall on the edge of the Forum. A guard with a torch is walking his rounds…'
+  ],
+  mission: G => `search all ${G.total} places round the Forum, crack the puzzles, and find a letter of the password in each. Then open the treasury and win back the grain money before the guard catches you.`,
+  howto: `<p>The code rooms need a number: type it on the keypad, or with the number keys. Roman dates appear from CE Level 1, and tense codes from CE Level 1 too. The other rooms test the grammar points switched on below. A candle 🕯️ lights up the first step of a code, or blows out wrong answers.</p>`,
+  places: PLACES,
+  special: [
+    { id: 'numerals', name: 'The numeral dial', icon: '🔢', line: 'The first dial is marked with Roman numerals.', task: 'Roman numerals', make: G => pick([numeralCode, numeralCode, numeralChoice])(G) },
+    { id: 'person', name: 'The verb dial', icon: '🧮', line: 'Three verbs are carved on the dial. Each one gives a number.', task: 'Verb endings: person', when: verbsOn, make: personCode },
+    { id: 'words', name: 'The counting-house', icon: '🪙', line: 'The bankers’ sums are written out in Latin words.', task: 'Latin numbers', when: G => G.li >= 1, make: G => numberWords(G) || numeralCode(G) },
+    { id: 'tense', name: 'The tense dial', icon: '⏳', line: 'Three more verbs. This time, their tense is the code.', task: 'Verb endings: tense', when: G => G.li >= 2 && verbsOn(G) && LC.enabledTenses(G.cfg).length > 1, make: G => tenseCode(G) || personCode(G) },
+    { id: 'date', name: 'The calendar stone', icon: '📅', line: 'The Fasti, Rome’s calendar, carved in stone. The code is a date.', task: 'Roman dates', when: G => G.li >= 2, make: dateCode }
+  ],
+  words: [['aurum', 'gold'], ['argentum', 'silver'], ['pecunia', 'money'], ['frumentum', 'grain'], ['thesaurus', 'treasure'], ['aerarium', 'treasury'], ['Saturnus', 'Saturn'], ['custos', 'guard'], ['nox', 'night'], ['iustitia', 'justice'], ['panis', 'bread']],
   secs: G => [55, 60, 60, 60, 60, 60][G.li] || 60,
-  init(G) { G.state.used = new Set(); G.state.kinds = shuffle(kindsFor(G)); },
-  makeLock(G) { const K = G.state.kinds; for (let i = 0; i < K.length; i++) { const p = K[(G.done + i + G.mistakes) % K.length](G); if (p) return p; } return numeralCode(G); },
-  lockTitle: G => `Dial ${G.done + 1} of ${G.total}`,
+  init(G) { G.state.used = new Set(); },
   scene,
   tick(G, el) { el.innerHTML = scene(G); },
   caption: G => G.frac > .7 ? 'The guard’s footsteps are getting closer…' : 'Shh! A guard patrols the Forum with a torch.',
-  openLine: G => G.done >= G.total ? 'Click! The great bronze door swings open.' : 'Click! The dial turns.',
-  wrongLine: () => 'Clunk. Wrong code: the dial spins back.',
-  retryLabel: 'Try a new code',
-  win: G => 'The door swings open on piles of silver and gold. You fill one small bag, just enough to prove you were here, and slip away into the night.',
-  lose: G => G.gaveUp ? 'You decide crime does not pay, and tiptoe home. Try again!' : 'A torch shines in your face. “Quis es?” shouts the guard. Try again!',
+  openLine: () => 'Click! The dial turns.',
+  wrongLine: () => 'Clunk. Wrong: the dial spins back.',
+  retryLabel: 'Try again',
+  finalName: 'The treasury door',
+  win: G => 'The great bronze door swings open on piles of silver and gold. You take only the grain money, and by morning the bakers of Rome are selling cheap bread again. Cicero will see Verres in court.',
+  lose: G => G.gaveUp ? 'You decide this is a job for Cicero, and tiptoe home. Try again!' : `A torch shines in your face. “Quis es?” shouts the guard. You searched ${G.done} of ${G.total} places. Try again!`,
   loseTitle: 'Caught by the guard!', winTitle: 'Evasisti! The treasury is open'
 });
 </script>

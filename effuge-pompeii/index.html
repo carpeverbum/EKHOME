@@ -19,15 +19,27 @@
 <script src="../shared/effuge.js"></script>
 <script src="../shared/effuge-latin.js"></script>
 <script>
-/* ESCAPE POMPEII (Fuge Pompeios!): run through the town to the Sea Gate before
-   Vesuvius buries it. Every gate is locked with a case ending: make the
-   right ending, or say which case a form is. Only the cases being practised
-   are used: Year 5 (subject and object) sees only nominatives and accusatives. */
+/* ESCAPE POMPEII (Fuge Pompeios!): Vesuvius is erupting. Run through your
+   house and the town, rescuing your family and your things, and reach the
+   harbour before the ash buries Pompeii. Each room tests one grammar point;
+   the two signature rooms are case-ending locks. Only the cases being
+   practised are used: Year 5 (subject and object) sees only nominatives and
+   accusatives. */
 const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
-const PLACES = ['the House of the Faun', 'the Bakery of Modestus', 'the Forum', 'the Temple of Apollo', 'the Stabian Baths', 'the Great Theatre', 'the Street of Abundance'];
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th'];
-const NOUNISH = ['n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n4', 'n5', 'adj12', 'adj3', 'prep', 'pron2'];
-
+const NOUNS = ['n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n4', 'n5'];
+const PLACES = [
+  ['The cubiculum', '🛏️', 'Your little brother Lucius is hiding under the bed. Coax him out!'],
+  ['The culina', '🍞', 'Fill a bag with bread, figs and a flask of water for the journey.'],
+  ['The lararium', '🏺', 'Rescue the little statues of the household gods.'],
+  ['The peristylium', '🐕', 'Your dog Cerberus is cowering under the fig tree.'],
+  ['The bakery next door', '🥖', 'Modestus the baker’s donkey is still tied to the millstone.'],
+  ['The Stabian Baths', '🛁', 'Your best friend Julia was at the baths. Find her!'],
+  ['The Street of Abundance', '🛒', 'The street is full of shouting people and falling stones.'],
+  ['The Temple of Apollo', '☀️', 'Your grandmother is praying to Apollo. Bring her with you.'],
+  ['The Great Theatre', '🎭', 'Cut through the theatre: the actors have all fled.'],
+  ['The Forum', '🏛️', 'The quickest way to the sea is across the Forum.']
+];
 function endingLock(G) {
   const d = pick(EL.declensions(G.cfg)), n = pick(EL.nounPool(G.cfg, d.decl));
   const cs = EL.cells(n, d.cases), t = pick(cs), same = cs.filter(x => x.f === t.f);
@@ -48,18 +60,11 @@ function parseLock(G) {
   const singles = cs.filter(x => !same.some(s => s.c === x.c && s.num === x.num)).map(x => EL.label(x.c, x.num));
   const wrongs = shuffle(others).concat(shuffle(singles)).filter(w => w !== answer);
   const subjObj = d.cases.length === 2;
-  return mcq({ ask: `Scratched on the gate is one word. ${subjObj ? 'Which case and number is it: subject (nominative) or object (accusative)?' : 'Which case and number is it?'}`, prompt: t.f, lat: true,
+  return mcq({ ask: `Scratched on a brick is one word. ${subjObj ? 'Which case and number is it: subject (nominative) or object (accusative)?' : 'Which case and number is it?'}`, prompt: t.f, lat: true,
     note: `${esc(n.nom)}, ${esc(n.gen)}: ${esc(n.en)}`, answer, wrongs: uniq(wrongs),
     explain: `${t.f} ${same.length > 1 ? 'can be' : 'is'} ${answer}.`,
     hint: same.length > 1 ? 'This form can be more than one case: the right answer lists every one you are practising.' : `Look at the ending, and remember ${n.nom} is ${ORD[n.decl]} declension.` });
 }
-function extraLock(G) {
-  const ts = G.cfg.topics.filter(t => ['adj12', 'adj3', 'prep', 'pron2'].includes(t));
-  if (!ts.length) return null;
-  const q = Effuge.lcq(G, { topic: pick(ts) });
-  return Object.assign(q, { ask: 'The gatekeeper’s riddle: ' + q.ask });
-}
-
 /* ---------- the scene ---------- */
 function gateXs(n) { return Array.from({ length: n }, (_, i) => 300 + i * (390 / Math.max(1, n - 1))); }
 function scene(G) {
@@ -107,30 +112,39 @@ function scene(G) {
   </svg>`;
 }
 
+const anyNouns = G => G.cfg.topics.some(t => NOUNS.includes(t));
 Effuge.run({
-  id: 'pompeii', title: 'Escape Pompeii', sub: 'Fuge Pompeios! · every gate is locked with a case ending', icon: '🌋',
+  id: 'pompeii', title: 'Escape Pompeii', sub: 'Fuge Pompeios! · get everyone to the harbour before the ash falls', icon: '🌋',
   hintIcon: '🪙', hintName: 'coin', lockIcon: '🚪', clockIcon: '🌋',
-  story: `<h2>Escape Pompeii</h2><p><span class="lat">a.d. IX Kal. Sept. LXXIX</span>: the 24th of August, AD 79. The ground shakes, and a great cloud shaped like a pine tree rises over Vesuvius.</p>
-    <p>You must run through the town to the <b>Porta Marina</b>, where Pliny’s ships are waiting. But every gate on the way is locked, and each lock is a <b>case ending</b>.</p>`,
-  howto: `<p>Some locks are dials: turn the dial to the ending that makes the case you are asked for. Others have one word scratched on them: say which case and number it is. If a form could be more than one case, the right answer lists every case you are practising, in the order nominative, vocative, accusative, genitive, dative, ablative.</p>`,
-  filter: t => NOUNISH.includes(t.id),
-  secs: G => [50, 50, 50, 55, 55, 55][G.li] || 55,
-  makeLock(G) {
-    if (G.done % 4 === 3) { const x = extraLock(G); if (x) return x; }
-    return G.done % 2 ? parseLock(G) : endingLock(G);
-  },
-  lockTitle: G => G.done === G.total - 1 ? `Last gate: the Porta Marina` : `Gate ${G.done + 1} of ${G.total}: ${PLACES[G.done % PLACES.length]}`,
+  story: `<h2>Escape Pompeii</h2><p>It is the 24th of August, AD 79, and Vesuvius is erupting. Your family, your friends and everything you own are scattered through the house and the town.</p>
+    <p>Go from room to room, rescue them, and find the letters of the secret password that opens the <b>Porta Marina</b>, the Sea Gate, where the ships are waiting.</p>`,
+  intro: [
+    '<span class="lat">a.d. IX Kal. Sept.</span>: the 24th of August, AD 79. It is just after lunch when the ground starts to shake.',
+    'From the roof you see it: a great cloud rising over Vesuvius, shaped like an umbrella pine. Small grey stones begin to rattle on the tiles. <b>The mountain is erupting.</b>',
+    'Your father has gone ahead to the harbour, where Pliny’s ships are waiting. He has left you a message: <i>“Bring Lucius, Grandmother and the household gods. The Sea Gate is locked tonight: the password is hidden in the rooms. Hurry!”</i>',
+    'You stand in the <b>aula</b>, the great hall of your house. Every room around you has its door locked, and every lock is a puzzle.'
+  ],
+  mission: G => `go through all ${G.total} rooms, rescue what is inside, and find a letter of the password in each. Put the letters together to open the Porta Marina before the ash buries the town.`,
+  howto: `<p>Each room is a different grammar point from the ones switched on below. Some rooms are case-ending locks: turn the dial to make the case you are asked for, or say which case a word is. If a form could be more than one case, the right answer lists every case you are practising, in the order nominative, vocative, accusative, genitive, dative, ablative.</p>`,
+  places: PLACES,
+  special: [
+    { id: 'dial', name: 'Father’s strongbox', icon: '🗃️', line: 'The family’s savings are inside, and the lock is a dial of case endings.', task: 'Case endings: make the right form', when: anyNouns, make: G => endingLock(G) },
+    { id: 'wall', name: 'The graffiti wall', icon: '🧱', line: 'Someone has scratched a word on every brick. Which case is it?', task: 'Case endings: name the case', when: anyNouns, make: G => parseLock(G) }
+  ],
+  words: [['fugite', 'flee! (to more than one person)'], ['navis', 'ship'], ['portus', 'harbour'], ['ignis', 'fire'], ['cinis', 'ash'], ['salus', 'safety'], ['mons', 'mountain'], ['periculum', 'danger'], ['festinate', 'hurry! (to more than one person)'], ['libertas', 'freedom']],
+  secs: G => [45, 45, 45, 50, 50, 50][G.li] || 50,
   scene,
   tick(G, el) {
     const p = el.querySelector('#plume'); if (p) p.setAttribute('transform', `translate(132 78) scale(${(0.3 + G.frac * 1.1).toFixed(3)})`);
     const a = el.querySelector('#ash rect'); if (a) a.setAttribute('opacity', (G.frac * .45).toFixed(3));
   },
   caption: G => G.frac > .75 ? 'The ash is falling thickly now. Hurry!' : G.frac > .4 ? 'Pumice stones rattle on the roofs.' : 'The cloud over Vesuvius is growing.',
-  openLine: G => G.done >= G.total ? 'The Porta Marina swings open!' : 'The gate creaks open. Run!',
-  wrongLine: () => 'Eheu! The gate stays shut, and the ash keeps falling.',
-  win: G => `You reach the harbour and leap aboard as the ships push off. Behind you, Vesuvius buries Pompeii, to be found again 1,700 years later.`,
-  lose: G => G.gaveUp ? 'You hide in a cellar and hope for the best. Try again to make it to the ships!' : `The cloud of ash rolls down the mountain and the town disappears beneath it. You reached gate ${G.done + 1}. Try again: the ships will wait for you this time.`,
-  loseTitle: 'Eheu! Vesuvius wins this time'
+  openLine: () => 'The lock clicks. One more!',
+  wrongLine: () => 'Eheu! The lock holds, and the ash keeps falling.',
+  finalName: 'The Porta Marina',
+  win: G => `The Sea Gate swings open. With Lucius on your back, Grandmother on your arm and Cerberus at your heels, you leap aboard as the ships push off. Behind you, Vesuvius buries Pompeii, to be found again 1,700 years later.`,
+  lose: G => G.gaveUp ? 'You hide in a cellar and hope for the best. Try again to make it to the ships!' : `The cloud of ash rolls down the mountain and the town disappears beneath it. You rescued ${G.done} of ${G.total} rooms. Try again: the ships will wait for you this time.`,
+  loseTitle: 'Eheu! Vesuvius wins this time', winTitle: 'Evasisti! You reached the ships!'
 });
 </script>
 <script src="../shared/redi.js" data-default="effuge"></script>

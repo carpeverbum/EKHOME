@@ -27,8 +27,9 @@
 <script src="../shared/effuge.js"></script>
 <script>
 /* DETECTIVE IN THE FORUM (Quis senatorem necavit?): a senator has been murdered
-   in the Forum. Translate the clues carved and scratched around the Forum, and
-   use them to work out which of the suspects is the assassin.
+   in the Forum. Search the places round the Forum: each one tests a grammar
+   point, and its last lock is a clue to translate. With every clue in your
+   notebook, unmask the assassin.
    Every game makes a new case: a new assassin, new suspects and new clues.
    The Latin of the clues follows the level: present tense and subject/object
    at Year 5, then prepositions, past tenses, the passive and, at scholarship,
@@ -123,8 +124,8 @@ function makeCase(li, preview) {
     clues.push(f);
     left = left.filter(s => !f.out.includes(s));
   }
-  /* at least three clues: add true ones that do not rule anybody else out */
-  for (const f of shuffle(facts.filter(f => f.d !== 'alibi' && !clues.includes(f)))) { if (clues.length >= 3) break; clues.push(f); }
+  /* at least five clues (one for each place searched): add true ones that do not rule anybody else out */
+  for (const f of shuffle(facts.filter(f => f.d !== 'alibi' && !clues.includes(f)))) { if (clues.length >= 5) break; clues.push(f); }
   return { sus, killer, clues: preview ? clues : shuffle(clues), crossed: new Set() };
 }
 function clueText(f, li) {
@@ -178,8 +179,8 @@ function scene(G) {
   </svg>`;
 }
 function notebook(G) {
-  const C = G.state.c, got = C.clues.slice(0, Math.min(G.done, C.clues.length));
-  return `<div class="notebook"><b>📓 Your notebook</b> <span class="muted">· click a suspect to cross them off</span>${got.length ? `<ol>${got.map(f => `<li>${esc(clueText(f, G.li).en)}</li>`).join('')}</ol>` : '<div class="muted">No clues yet. Translate the first inscription.</div>'}</div>`;
+  const C = G.state.c, got = (G.rooms || []).filter(r => r.solved).map(r => C.clues[r.n]);
+  return `<div class="notebook"><b>📓 Your notebook</b> <span class="muted">· click a suspect to cross them off</span>${got.length ? `<ol>${got.map(f => `<li>${esc(clueText(f, G.li).en)}</li>`).join('')}</ol>` : '<div class="muted">No clues yet. Search a place round the Forum.</div>'}</div>`;
 }
 
 document.addEventListener('click', e => {
@@ -190,36 +191,61 @@ document.addEventListener('click', e => {
   const el = document.getElementById('scene'); if (el) el.innerHTML = scene(G);
 });
 
+const PLACES = [
+  ['The Senate House steps', '🏛️', 'Where the body was found. There is still a dark stain on the marble.'],
+  ['The Rostra', '📣', 'The speakers’ platform. A crowd gathered here at dawn.'],
+  ['The Basilica Julia', '⚖️', 'The law courts. Bored citizens scratch games into the steps.'],
+  ['The Temple of Vesta', '🔥', 'The Vestal Virgins see everything that passes their door.'],
+  ['The fishmonger’s stall', '🐟', 'He has been here since before dawn, and he never stops talking.'],
+  ['The Temple of Castor', '🐎', 'Bankers count their coins between the columns.'],
+  ['The barber’s shop', '💈', 'Everyone gossips at the barber’s.'],
+  ['The Arch of Augustus', '🏟️', 'A beggar sits under the arch every day.'],
+  ['The public latrines', '🚽', 'Twenty seats in a row and no walls. People talk here, too.'],
+  ['The Sacred Way', '🛤️', 'The main road through the Forum. Footprints in the dust…']
+];
+const where = ['carved on a column', 'scratched on a wall', 'chalked on the steps', 'painted on a shop front', 'written on a wax tablet dropped in the street'];
 Effuge.run({
   id: 'forum', title: 'Detective in the Forum', sub: 'Quis senatorem necavit? · who killed the senator?', icon: '🔍',
   hintIcon: '🕯️', hintName: 'lamp', lockIcon: '🔎', clockIcon: '🌇',
   story: `<h2>Detective in the Forum</h2><p>At dawn, a senator was found dead on the steps of the Senate House. The <b>assassin</b> (<span class="lat">sicarius</span>) is still somewhere in the Forum, and will slip out of Rome at sunset.</p>
-    <p>Witnesses have left clues carved on stones and scratched on walls. Translate each clue, note what it tells you, and cross off the suspects it rules out. Then <b>unmask the assassin</b>.</p>`,
-  howto: `<p>Every case is new: a different assassin and different suspects each time. Look carefully at each suspect: what they are carrying, how they look, and what they are drinking. Your notebook keeps every clue you have translated. A lamp 🕯️ rules out wrong answers.</p>`,
-  filter: t => ['v_pres12', 'v_pres345', 'v_sum', 'n1_na', 'n2_na', 'n1_all', 'n2_all', 'prep', 'v_impf', 'v_perf', 'v_plup', 'v_pass', 's_indst'].includes(t.id),
-  locks: G => { G.state.c = G.state.c || makeCase(G.li, true); return G.state.c.clues.length + 1; },
-  secs: G => [55, 55, 60, 60, 65, 65][G.li] || 60,
-  init(G) { G.state.c = makeCase(G.li, G.preview); G.total = G.state.c.clues.length + 1; },
-  makeLock(G) {
-    const C = G.state.c;
-    if (G.done >= C.clues.length) {
-      const options = shuffle(C.sus.map(s => s.name));
-      return { type: 'mcq', ask: 'Who is the assassin? Use your notebook.', prompt: 'Quis est sicarius?', lat: true, options, answer: C.killer.name, long: false,
-        explain: `It was ${C.killer.name}: ${C.clues.filter(f => f.d !== 'alibi').map(f => clueText(f, G.li).en.replace(/\.$/, '').replace(/^The /, 'the ')).join('; ')}.`,
-        hint: 'Go through your notebook one clue at a time, crossing off everyone each clue rules out.' };
-    }
-    const f = C.clues[G.done], c = clueText(f, G.li);
-    const where = pick(['carved on a column', 'scratched on the wall of the Basilica', 'chalked on the steps of the Senate House', 'painted on a shop front', 'written on a wax tablet dropped in the street']);
-    return Effuge.mcq({ ask: `Clue ${G.done + 1}, ${where}. What does it say?`, prompt: c.lat,
+    <p>Search the Forum place by place. Each place hides a clue in Latin: translate it, cross off the suspects it rules out, and <b>unmask the assassin</b> before the sun goes down.</p>`,
+  intro: [
+    'Rome, the Ides of March. At dawn, Senator Marcus Gallus was found dead on the steps of the Senate House, with a dagger wound in his back.',
+    'The city gates are being watched, but the gatekeepers can only hold everyone until <b>sunset</b>. After that, the assassin will walk free.',
+    'The chief of the <i>vigiles</i>, Rome’s night-watchmen, has rounded up the suspects, and you have been called in to solve the case. <i>“Witnesses have left clues all over the Forum,”</i> he grumbles, <i>“but they’re all in Latin, and my men can’t read.”</i>',
+    'You stand in the <b>aula</b> of the vigiles’ station on the edge of the Forum, notebook in hand. The suspects glare at you.'
+  ],
+  mission: G => `search all ${G.total} places round the Forum and translate the clue hidden in each. Use the clues to cross off suspects, then unmask the assassin before sunset.`,
+  howto: `<p>Every case is new: a different assassin and different suspects each time. Each place tests a grammar point from the ones switched on below, and its last lock is the clue. Look carefully at each suspect: what they are carrying, how they look, and what they are drinking. Click a suspect to cross them off. Your notebook keeps every clue. A lamp 🕯️ rules out wrong answers.</p>`,
+  collect: 'clues', trayLabel: 'The clues you have found', finalReady: 'Every clue found: who is the assassin?',
+  places: PLACES,
+  prepare(G) { G.state.c = makeCase(G.li, G.preview); },
+  roomCount: G => Math.min(10, G.state.c.clues.length),
+  init(G) {
+    G.rooms.forEach(r => { r.letter = '📜'; r.locks = 2; });
+    G.prize = `Unmasked: <b style="font-size:1.4rem">${esc(G.state.c.killer.name)}</b> <span class="muted">(the assassin)</span>`;
+  },
+  lastLock(G, r) {
+    const C = G.state.c, f = C.clues[r.n], c = clueText(f, G.li);
+    return Effuge.mcq({ ask: `A clue, ${where[r.n % where.length]}. What does it say?`, prompt: c.lat,
       promptHTML: `<span class="eff-inscr">${esc(inscribe(c.lat))}</span><span class="eff-trans">${esc(c.lat)}</span><span class="eff-gloss">${esc(GLOSS[G.li])}</span>`,
       answer: c.en, wrongs: wrongsFor(f, G.li, c), long: true, explain: '', hint: 'Find the verb and its tense first, then the subject and the object.' });
   },
-  lockTitle: G => G.done >= G.state.c.clues.length ? 'Unmask the assassin' : `Clue ${G.done + 1} of ${G.state.c.clues.length}`,
+  reward: (G, r) => `📓 Into your notebook: <b>${esc(clueText(G.state.c.clues[r.n], G.li).en)}</b>`,
+  finale(G) {
+    const C = G.state.c, options = shuffle(C.sus.map(s => s.name));
+    return { type: 'mcq', ask: 'Who is the assassin? Use your notebook.', prompt: 'Quis est sicarius?', lat: true, options, answer: C.killer.name, long: false,
+      note: notebook(G),
+      explain: `It was ${C.killer.name}: ${C.clues.filter(f => f.d !== 'alibi').map(f => clueText(f, G.li).en.replace(/\.$/, '').replace(/^The /, 'the ')).join('; ')}.`,
+      hint: 'Go through your notebook one clue at a time, crossing off everyone each clue rules out.' };
+  },
+  finalName: 'Unmask the assassin',
+  secs: G => [45, 45, 50, 50, 55, 55][G.li] || 50,
   scene,
   caption: G => notebook(G),
   tick(G, el) { const s = el.querySelector('#sky'); if (s) s.setAttribute('fill', `hsl(${(205 - G.frac * 180).toFixed(0)} ${(70 + G.frac * 10).toFixed(0)}% ${(75 - G.frac * 25).toFixed(0)}%)`); },
-  openLine: G => G.done > G.state.c.clues.length ? 'Caught! The vigiles drag the assassin away.' : 'Into your notebook it goes.',
-  wrongLine: () => 'That is not what it says.',
+  openLine: () => 'Good. Keep searching.',
+  wrongLine: () => 'That is not right.',
   retryLabel: 'Look again',
   win: G => `${esc(G.state.c.killer.name)} was the assassin! The vigiles arrest them just as the sun sets. Rome is safe, thanks to you.`,
   lose: G => G.gaveUp ? `You hand the case over to the vigiles. (It was ${esc(G.state.c.killer.name)}.)` : `The sun sets, and the assassin slips out through the city gate. It was ${esc(G.state.c.killer.name)}! Try a new case.`,
