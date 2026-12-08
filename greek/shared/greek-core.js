@@ -174,7 +174,7 @@ function transliterate(word, long) {
 const cap2 = (s, up) => up ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 /* for checking an English spelling of a Greek word: allow the usual choices */
 const latinish = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '')
-  .replace(/c(?!h)/g, 'k').replace(/y/g, 'u').replace(/us$/, 'os').replace(/ou/g, 'u');
+  .replace(/kh/g, 'ch').replace(/c(?!h)/g, 'k').replace(/y/g, 'u').replace(/ae/g, 'ai').replace(/oe/g, 'oi').replace(/([^e])us$/, '$1os').replace(/ou/g, 'u');
 
 /* Greek numerals, for dates */
 function greekNumeral(n) {
