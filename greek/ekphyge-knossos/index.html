@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape from Knossos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/effuge.js"></script>
+<script>
+/* ESCAPE FROM KNOSSOS (ὁ λαβύρινθος): you are Theseus, and you have just
+   defeated the Minotaur. The way out is a maze of parsing questions. At every junction
+   three passages are marked with a parse; only the right one leads on. The
+   palace guards of King Minos are searching the passages for you. */
+const { SVG, pick, shuffle, esc } = Effuge;
+const PARSE = ['v_pres', 'v_eimi', 'v_fut', 'v_impf', 'v_aor', 'v_irr', 'art', 'n1f', 'n1m', 'n2', 'n3', 'adj'];
+const PASSAGES = ['Left passage', 'Straight on', 'Right passage'];
+
+function route(n) {
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: 70 + i * (650 / n), y: [190, 70, 150, 60, 196, 110, 180, 84, 140][i % 9] }));
+}
+function scene(G) {
+  const n = G.total, P = route(n), t = G.frac || 0, at = Math.min(G.done, n);
+  const seg = (a, b, w, c) => `<path d="M${a.x} ${a.y} H${(a.x + b.x) / 2} V${b.y} H${b.x}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  let corridors = '', lit = '', thread = '';
+  for (let i = 0; i < n; i++) {
+    corridors += seg(P[i], P[i + 1], 30, '#2e2a26');
+    corridors += `<path d="M${P[i].x} ${P[i].y} v${P[i].y > 120 ? -46 : 46} h${i % 2 ? -22 : 22}" stroke="#2e2a26" stroke-width="22" fill="none" stroke-linejoin="round"/>`;
+    if (i < at) { lit += seg(P[i], P[i + 1], 22, '#f0dcb0'); thread += seg(P[i], P[i + 1], 3.5, '#d42c2c'); }
+  }
+  const dead = (G.state.dead || []).map(d => { const p = P[d.i], dy = d.k === 0 ? -1 : 1, dx = d.k === 1 ? 26 : 0;
+    return `<path d="M${p.x} ${p.y} v${dy * 40} h${dx}" stroke="#6b5a48" stroke-width="16" fill="none" stroke-linejoin="round"/>${SVG.emo(p.x + dx, p.y + dy * 44, 16, '✖️')}`; }).join('');
+  const me = G.escaped ? P[n] : P[at];
+  const k = Math.pow(t, 1.6), gx = SVG.mix(400, me.x + 26, k), gy = SVG.mix(236, me.y, k);
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="A map of the Labyrinth at Knossos. ${G.done} of ${n} junctions passed.">
+    <defs><pattern id="mz" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#b8402f"/><path d="M0 17H30V3H6V12H20V8H13" fill="none" stroke="#e9c27a" stroke-width="3"/></pattern>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0"/><stop offset="1" stop-color="#ffd56f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="260" fill="url(#mz)"/>
+    <rect width="800" height="260" fill="#1c1a18" opacity=".35"/>
+    ${corridors}${dead}${lit}${thread}
+    <circle cx="${P[n].x}" cy="${P[n].y}" r="46" fill="url(#sun)"/>
+    ${SVG.emo(P[n].x + 4, P[n].y, 30, '☀️', 'class="pulse"')}
+    ${SVG.label(P[n].x, P[n].y + 40, 13, 'ΕΞΟΔΟΣ', '#6b3d00')}
+    ${SVG.emo(P[0].x - 34, P[0].y, 24, '🐂')}${SVG.label(P[0].x - 30, P[0].y + 26, 9, 'ΜΙΝΩΤΑΥΡΟΣ', '#5a3a10')}
+    ${P.slice(0, n).map((p, i) => i >= at ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="${i === at ? '#ffcf4a' : '#5a4632'}" ${i === at && !G.over ? 'class="pulse"' : ''}/>` : '').join('')}
+    ${G.state.flash ? SVG.label(me.x, me.y - 34, 16, 'Dead end!', '#c0341d') : ''}
+    ${SVG.emo(gx, gy, 30, '💂', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🦸', G.over ? '' : 'class="bob"')}</g>
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".45"/>' + SVG.label(400, 130, 28, 'Minos’ guards have found you!', '#ff6b5b') : ''}
+  </svg>`;
+}
+
+const PALACE = [
+  ['The throne room (ὁ θρόνος)', '🪑', 'Minos’ gypsum throne, guarded by painted griffins.'],
+  ['The bull-leapers’ hall (οἱ ταῦροι)', '🤸', 'Acrobats somersault over charging bulls in the paintings.'],
+  ['The dolphin room (οἱ δελφῖνες)', '🐬', 'The queen’s rooms, painted with blue dolphins.'],
+  ['The storerooms (αἱ ἀποθῆκαι)', '🏺', 'Giant jars of oil and grain, taller than you.'],
+  ['Daedalus’ workshop (τὸ ἐργαστήριον)', '🪶', 'Wax and feathers: Daedalus is planning something.'],
+  ['The shrine of the double axe (ὁ λάβρυς)', '🪓', 'The labrys hangs above a bloodstained altar.'],
+  ['The grand staircase (ἡ κλῖμαξ)', '🪜', 'Five flights, lit by a shaft of sunlight. Freedom is up there somewhere.'],
+  ['The guards’ room (οἱ φύλακες)', '💂', 'Their spears lean by the door. Tiptoe!'],
+  ['The dark well (τὸ φρέαρ)', '🕳️', 'Drip… drip… drip…'],
+  ['The Minotaur’s lair (τὸ ἄντρον)', '🐂', 'The beast lies still where you left it. Do not look.']
+];
+const parseTopics = G => G.cfg.topics.filter(t => PARSE.includes(t));
+Effuge.run({
+  id: 'gk-labyrinth', title: 'Escape from Knossos', sub: 'ὁ λαβύρινθος · Theseus’ escape from the Labyrinth', icon: '🐂',
+  hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: '💂',
+  story: `<h2>Escape from Knossos</h2><p>You are <b>Theseus</b>. Deep in the Labyrinth that Daedalus built for King Minos, you have just defeated the Minotaur. Now you must find your way out, and Minos’ guards have heard the noise.</p>
+    <p>Ariadne has hidden the letters of the password for the palace’s sea-gate in the halls of Knossos. Find them all and escape to the ships.</p>`,
+  intro: [
+    'You are <b>Theseus</b>, prince of Athens. You came to Crete as one of the fourteen young Athenians to be fed to the Minotaur, but you had other plans.',
+    'Deep in the Labyrinth, the fight is over. The Minotaur lies still. But the bellowing echoed all through the palace of Knossos, and now King Minos’ guards are pouring down the stairs with torches.',
+    'Princess Ariadne’s thread leads you back… but she has left a message tied to the end of it: <i>“The sea-gate is locked with a word. I have hidden its letters in the halls of the palace. Hurry, my love: the ship is waiting.”</i>',
+    'You climb out into the <b>αὐλή</b>, the great central courtyard of Knossos, where the bull-leapers perform. Halls and passages lead off on every side.'
+  ],
+  mission: G => `search all ${G.total} halls of the palace, take the right passage at every junction, and find one letter of the password in each. Then open the sea-gate and sail away with Ariadne.`,
+  howto: `<p>Every question is a junction: each passage is marked with a different answer, and only the right one goes on. A wrong turn is a dead end and costs you time. Ariadne’s thread 🧶 rules out a wrong passage.</p>`,
+  places: PALACE,
+  special: [
+    { id: 'parse', name: 'The junction of three passages', icon: '🔱', line: 'Three passages, with a parse carved over each. Only one is right.', task: 'Parsing: verbs, nouns and the article', when: G => parseTopics(G).length > 0,
+      make: G => Effuge.lcq(G, { topic: pick(parseTopics(G)), dir: 'parse' }) }
+  ],
+  dress(G, q) {
+    if (q.type !== 'mcq' || q.options.length < 3) return q;
+    const wrongs = shuffle(q.options.filter(o => o !== q.answer)).slice(0, 2);
+    const options = shuffle([q.answer, ...wrongs]);
+    const out = Object.assign({}, q, { options, labels: PASSAGES.slice(0, options.length), long: true });
+    if (q.optionsHTML) out.optionsHTML = options.map(o => q.optionsHTML[q.options.indexOf(o)]);
+    return out;
+  },
+  words: [['ταῦρος', 'bull'], ['θάλασσα', 'sea'], ['ναῦς', 'ship'], ['νῆσος', 'island'], ['θύρα', 'door'], ['φυγή', 'escape'], ['ἐλευθερία', 'freedom'], ['κίνδυνος', 'danger']],
+  secs: G => [45, 50][G.li] || 45,
+  init(G) { G.state.dead = []; },
+  onWrong(G) { G.state.dead.push({ i: Math.min(G.done, G.total - 1), k: G.state.dead.length % 3 }); G.state.flash = 1; setTimeout(() => { G.state.flash = 0; }, 1500); },
+  onRight(G) { G.state.flash = 0; },
+  scene,
+  tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
+  caption: G => G.frac > .7 ? 'Torchlight flickers in the passage behind you…' : G.frac > .35 ? 'You hear the guards’ footsteps echoing.' : 'The Minotaur lies still. Now find the way out!',
+  openLine: () => 'The passage goes on. Keep going!',
+  wrongLine: () => 'Οἴμοι! Dead end! You hurry back to the junction.',
+  retryLabel: 'Back to the junction',
+  finalName: 'The sea-gate',
+  win: G => 'The sea-gate swings open. You and Ariadne run down to the harbour, leap aboard, and sail away from Crete before Minos even knows you have gone.',
+  lose: G => G.gaveUp ? 'You sit down in the dark to wait. Try again!' : `Minos’ guards catch you after ${G.done} of ${G.total} halls. Try again: choose carefully at every turn.`,
+  loseTitle: 'Ἑάλως! The guards caught you', winTitle: 'Ἐξέφυγες! Away from Crete!'
+});
+</script>
+<script src="../shared/redi.js" data-default="ekphyge"></script>
+</body>
+</html>

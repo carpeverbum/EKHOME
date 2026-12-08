@@ -79,6 +79,13 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
 <link rel="stylesheet" href="shared/greek.css">
+<style>
+/* the ἔκφυγε! door sits before the Teacher door, so both get their own colours here */
+.doors .door.ekphyge { background: linear-gradient(180deg, #fff, #ffe2c4); border-color: #f2a93b; }
+.doors .door.ekphyge .name { font-family: var(--f-greek, serif); }
+.doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
+.effuge-intro { color: var(--muted); margin: -8px 0 18px; }
+</style>
 </head>
 <body>
 <header>
@@ -132,12 +139,10 @@ const GAMES = [
     about: 'Guess the hidden Greek word in six tries, on a Greek keyboard. A new word every day for each level.' },
   { href: 'derivatives/', emoji: '🌳', title: 'Derivatives', greek: 'ῥίζαι', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
     about: 'Which English words come from which Greek words? Practise for Question 3 and learn your vocabulary through its English family.' },
-  { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Translation'],
+  { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
-  { href: 'labyrinth/', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Translation'],
+  { href: 'labyrinth/', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Any grammar', 'Translation'],
     about: 'Lead Theseus through the Labyrinth by choosing doors and translating the Greek on them. One wrong turn and the Minotaur finds you.' },
-  { href: 'effuge-odysseus/', emoji: '⛵', title: 'Odysseus’s Return', greek: 'ὁ τοῦ Ὀδυσσέως νόστος', years: [7, 8], type: ['solo'], tags: ['Escape room', 'Any grammar'],
-    about: 'An escape room: sail home to Ithaca before Poseidon’s storm catches you. Every island is a grammar point, with a timer and Athena’s owls as hints.' },
   { href: 'oh-no/', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
     about: 'Pick a numbered square and answer its question. Behind it may be points, a Double, a Swap, or an Οἴμοι! that wipes out your score.' },
   { href: 'grave-robbers/', emoji: '🪲', title: 'Grammar Grave Robbers', greek: 'φεῦγε ἐκ τῆς πυραμίδος!', years: [7, 8], type: ['teacher'], players: 'Whole class', tags: ['Any topic'],
@@ -150,11 +155,40 @@ const GAMES = [
     about: 'A category board for either level: the categories are the grammar points you choose.' },
   { href: 'honeycomb/', emoji: '🐝', title: 'Honeycomb', greek: 'κηρίον', years: [7, 8], type: ['teacher'], players: '2 teams', tags: ['Vocabulary'],
     about: 'Win hexagons by giving Greek answers that start with their letters. Make a path across the board to win.' },
-  { href: 'auction/', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Translation'],
+  { href: 'auction/', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any grammar', 'Translation'],
     about: 'Teams bid their drachmas on Greek translations they believe are right. Only the true ones score.' },
 ];
 
+/* =====================================================================
+   ἔκφυγε! (escape!) the escape rooms. They live behind their own door on
+   the homepage, not on the year-group pages. Each has both levels, a timer
+   and hint tokens; they share ../shared/effuge.js with the Latin site.
+   To add a room: add one entry here, linking to its folder.
+   ===================================================================== */
+const ROOMS = [
+  { href: 'ekphyge-horse/', emoji: '🐴', title: 'The Wooden Horse', greek: 'ὁ δούρειος ἵππος', tags: ['Any grammar', 'Transliteration'],
+    about: 'Climb out of the Wooden Horse and creep through sleeping Troy, finding the letters of the password for the Scaean Gate before dawn.' },
+  { href: 'ekphyge-thermopylae/', emoji: '🛡️', title: 'The Pass at Thermopylae', greek: 'αἱ Θερμοπύλαι', tags: ['Any grammar', 'Numerals', 'Alphabet'],
+    about: 'Carry Leonidas’ warning south before the Immortals come. Crack codes in Greek numerals, the alphabet and verb endings round the pass.' },
+  { href: 'ekphyge-delphi/', emoji: '🏛️', title: 'The Oracle at Delphi', greek: 'τὸ μαντεῖον', tags: ['Any grammar', 'Riddles', 'Derivations'],
+    about: 'Apollo’s answer is scattered round the holy places of Delphi. Find a word of it in each, then translate the prophecy.' },
+  { href: 'ekphyge-knossos/', emoji: '🐂', title: 'Escape from Knossos', greek: 'ὁ λαβύρινθος', tags: ['Any grammar', 'Parsing'],
+    about: 'You are Theseus, and the Minotaur is defeated. Search the palace of Knossos for Ariadne’s password before Minos’ guards find you.' },
+  { href: 'ekphyge-marathon/', emoji: '🏃', title: 'The Run from Marathon', greek: 'ὁ δρόμος ἐκ Μαραθῶνος', tags: ['Any grammar', 'Translation'],
+    about: 'Race the Persian fleet to Athens with the news of victory, finding the letters of the city’s password along the road.' },
+  { href: 'effuge-odysseus/', emoji: '⛵', title: 'Odysseus’s Return', greek: 'ὁ τοῦ Ὀδυσσέως νόστος', tags: ['Any grammar'],
+    about: 'Sail home to Ithaca before Poseidon’s storm catches you. Find a letter on every island to make the word that calms the sea.' },
+];
+function roomTile(r, from) {
+  const tags = ['<span class="tag solo">Solo</span>', '<span class="tag">Years 7–8</span>'].concat(r.tags.map(t => `<span class="tag">${esc(t)}</span>`));
+  return `<a class="tile" href="${r.href}?from=${from}">
+    <div class="art" aria-hidden="true">${r.emoji}</div>
+    <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.greek)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
+  </a>`;
+}
+
 const ICONS = {
+  ekphyge: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 58V18a18 18 0 0 1 36 0v40z" fill="#3a2a1a" fill-opacity=".85"/><path d="M14 58h36"/><path d="M22 58V22a10 10 0 0 1 20 0v36" fill="#ffd56f" fill-opacity=".85"/><circle cx="37" cy="40" r="2" fill="currentColor"/><path d="M48 30l10-6M50 38h10M48 46l10 6" stroke="#f2a93b"/></svg>',
   hoplite: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M50 6 14 58" stroke-width="2.6"/><path d="M50 6l-2 8 6-5z" fill="currentColor"/><circle cx="30" cy="34" r="20" fill="#b3261e" fill-opacity=".7"/><circle cx="30" cy="34" r="15" stroke-width="1.6" opacity=".7"/><path d="M24 40l6-14 6 14" stroke-width="3"/></svg>',
   lochagos: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 22q24-22 48 0q-10-6-24-6t-24 6z" fill="#b3261e" fill-opacity=".85"/><path d="M14 30q0-14 18-14t18 14v18l-8 8v-12h-4l-2 8h-8l-2-8h-4v12l-8-8z" fill="currentColor" fill-opacity=".25"/><path d="M22 32h7v8h-7zM35 32h7v8h-7z" fill="#2b2418" fill-opacity=".55" stroke-width="1.6"/><path d="M32 30v14" stroke-width="2"/></svg>',
   strategos: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 56C12 52 6 36 14 20M36 56c16-4 22-20 14-36"/><g fill="#6f8f3a" fill-opacity=".8"><path d="M12 46q-6-2-7-8q6 1 7 8z"/><path d="M9 36q-5-4-4-10q5 3 4 10z"/><path d="M10 27q-2-6 1-11q3 5-1 11z"/><path d="M19 53q-6 1-10-4q6-1 10 4z"/><path d="M52 46q6-2 7-8q-6 1-7 8z"/><path d="M55 36q5-4 4-10q-5 3-4 10z"/><path d="M54 27q2-6-1-11q-3 5 1 11z"/><path d="M45 53q6 1 10-4q-6-1-10 4z"/></g><ellipse cx="32" cy="34" rx="11" ry="13" fill="#9a8a6a" fill-opacity=".6"/><circle cx="27.5" cy="29" r="4" fill="#fff"/><circle cx="36.5" cy="29" r="4" fill="#fff"/><circle cx="28" cy="29.5" r="1.8" fill="currentColor"/><circle cx="37" cy="29.5" r="1.8" fill="currentColor"/><path d="M30.5 34l1.5 3 1.5-3z" fill="#f2a93b"/><path d="M23 22l3 4M41 22l-3 4"/></svg>'
@@ -195,6 +229,7 @@ function viewHome() {
     return `<a class="door" href="#year${y.n}"><span class="icon">${y.icon}</span><span class="name">${y.rank}</span><span class="latin">${y.english}</span><span class="year">Year ${y.n} · ${y.level}</span><span class="count">${c ? c + (c === 1 ? ' activity' : ' activities') : 'Coming soon'}</span></a>`;
   }).join('');
   return `<div class="doors">${doors}
+    <a class="door ekphyge" href="#ekphyge"><span class="icon">${ICONS.ekphyge}</span><span class="name">ἔκφυγε!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
   </div>`;
 }
@@ -202,6 +237,11 @@ function viewYear(n) {
   const list = pupilGames(n), y = YEARS.find(x => x.n === n);
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n} · ${y.level}</small></h2></div>
     ${list.length ? `<div class="grid">${list.map(g => tile(g, 'year' + n)).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
+}
+function viewEkphyge() {
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${ICONS.ekphyge}</span><h2>ἔκφυγε!<small>escape rooms</small></h2></div>
+    <p class="effuge-intro">Can you escape? Each escape starts with a story. From the αὐλή, the central courtyard, you visit 5 to 8 rooms, and each one tests a different grammar point and gives you a letter of the password for the final lock. There is a timer and there are hint tokens, and escaping gives you a certificate to show your teacher. Choose Level 1 or Level 2 inside each escape, and switch on the grammar you want to practise.</p>
+    <div class="grid">${ROOMS.map(r => roomTile(r, 'ekphyge')).join('')}</div>`;
 }
 function viewTeacher() {
   const head = `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${TEACHER.icon}</span><h2>${TEACHER.rank}<small>Teacher</small></h2></div>`;
@@ -211,13 +251,14 @@ function viewTeacher() {
   const tGames = GAMES.filter(g => g.type.includes('teacher')), others = GAMES.filter(g => !g.type.includes('teacher'));
   return head + `<h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
-    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>`;
+    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
+    <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>`;
 }
 function route() {
   const h = location.hash.slice(1), app = document.getElementById('app');
   const m = h.match(/^year([78])$/);
-  if (m || h === 'teacher') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
-  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : viewHome();
+  if (m || h === 'teacher' || h === 'ekphyge') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'ekphyge' ? viewEkphyge() : viewHome();
   const f = document.getElementById('tform');
   if (f) {
     document.getElementById('tpw').focus();

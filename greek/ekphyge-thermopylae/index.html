@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Pass at Thermopylae</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/effuge.css">
+<style>
+.codeforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.codeforms span { font-family: var(--f-greek); color: var(--brass-2); background: #fff6dd; border: 2px solid #e8c77e; border-radius: 8px; padding: 2px 14px; }
+.codekey { font-size: .95rem; color: var(--muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/effuge.js"></script>
+<script>
+/* THE PASS AT THERMOPYLAE (αἱ Θερμοπύλαι): 480 BC. The Persians have found the
+   mountain path round the pass. Leonidas sends you to warn the Greek army, but
+   the gates in the old Phocian Wall are locked with codes: Greek numerals,
+   the order of the alphabet, numbers in Greek, and the person or tense of
+   verbs. Get through before the Immortals arrive. */
+const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
+const D = LC.D;
+const LETTERS = GK.ALPHABET.map(a => a.c);                /* α β γ … ω */
+const VAL = { 'α': 1, 'β': 2, 'γ': 3, 'δ': 4, 'ε': 5, 'ϛ': 6, 'ζ': 7, 'η': 8, 'θ': 9, 'ι': 10, 'κ': 20, 'λ': 30, 'μ': 40, 'ν': 50, 'ξ': 60, 'ο': 70, 'π': 80, 'ϟ': 90, 'ρ': 100, 'σ': 200, 'τ': 300, 'υ': 400, 'φ': 500, 'χ': 600, 'ψ': 700, 'ω': 800, 'ϡ': 900 };
+const TENSES = [['pres', 'present'], ['impf', 'imperfect'], ['fut', 'future'], ['aor', 'aorist']];
+
+/* Greek numerals: letters for units, tens and hundreds, with a stroke ʹ after them */
+function numeralCode(G) {
+  const max = [99, 999][G.li] || 99;
+  let n; do { n = 11 + Effuge.rnd(max - 10); } while (G.state.used.has(n));
+  if (!G.state.used.size && G.li >= 1) n = 300;       /* Leonidas' three hundred */
+  G.state.used.add(n);
+  const g = GK.greekNumeral(n), parts = g.replace('ʹ', '').split('').map(ch => `${ch} = ${VAL[ch]}`).join(', ');
+  return { type: 'code', ask: 'The gate is marked with a Greek numeral. What number is it?', promptHTML: `<span class="lat" style="font-size:2.6rem">${g}</span>`, prompt: g, answer: String(n),
+    explain: `${g}: ${parts}, so ${n}.`, hint: `Each letter is a number: α–θ are 1–9 (ϛ, “stigma”, is 6), ι–π are 10–80 (ϟ, “koppa”, is 90), ρ–ω are 100–800. Add them up. The first letter here is ${parts.split(', ')[0]}.` };
+}
+/* the alphabet: each letter's place, from the first nine letters */
+function alphabetCode(G) {
+  const nine = LETTERS.slice(0, 9), pickd = shuffle(nine).slice(0, 3);
+  const code = pickd.map(l => nine.indexOf(l) + 1).join('');
+  return { type: 'code', ask: 'Each letter gives one number: its place in the alphabet (α = 1, β = 2 …).', promptHTML: `<span class="lat" style="font-size:2.6rem;letter-spacing:.3em">${pickd.join(' ')}</span>`,
+    prompt: pickd.join(' '), answer: code, explain: pickd.map(l => `${l} = ${GK.ALPHABET.find(a => a.c === l).name}, letter ${nine.indexOf(l) + 1}`).join('; ') + '.',
+    hint: `The alphabet starts ${nine.join(' ')}.` };
+}
+/* the person of three verbs */
+function verbs(G) { const tier = LC.LEVEL[G.cfg.level].tier; return D.VERBS.filter(v => v.tier <= tier && !v.irr && v.lemma !== 'εἰμί' && v.lemma !== 'ἦλθον' && !/ /.test(v.lemma)); }
+function personCode(G) {
+  const tenses = LC.enabledTenses(G.cfg), forms = [];
+  for (let k = 0; forms.length < 3 && k < 80; k++) {
+    const v = pick(verbs(G)), cells = LC.verbCells(v, tenses);
+    if (!cells.length) continue;
+    const c = pick(cells);
+    if (cells.some(x => x.f === c.f && x.p !== c.p) || forms.some(f => f.f === c.f)) continue;
+    forms.push(c);
+  }
+  return { type: 'code', ask: 'Each verb gives one number: its person. 1 = I, 2 = you (sg.), 3 = he/she/it, 4 = we, 5 = you (pl.), 6 = they.',
+    promptHTML: `<div class="codeforms">${forms.map(c => `<span class="lat">${esc(c.f)}</span>`).join('')}</div>`, prompt: forms.map(c => c.f).join(', '), answer: forms.map(c => c.p + 1).join(''),
+    explain: forms.map(c => `${c.f} = “${c.en}” (${c.p + 1})`).join('; ') + '.', hint: `The first verb, <span class="lat">${esc(forms[0].f)}</span>, means “${esc(forms[0].en)}”.` };
+}
+function tenseCode(G) {
+  const tenses = LC.enabledTenses(G.cfg);
+  if (tenses.length < 2) return null;
+  const key = TENSES.filter(t => tenses.includes(t[0])), forms = [];
+  for (let k = 0; forms.length < 3 && k < 80; k++) {
+    const v = pick(verbs(G)), cells = LC.verbCells(v, tenses);
+    if (!cells.length) continue;
+    const c = pick(cells);
+    if (cells.some(x => x.f === c.f && x.tense !== c.tense) || forms.some(f => f.f === c.f)) continue;
+    forms.push(c);
+  }
+  const num = t => key.findIndex(k => k[0] === t) + 1;
+  return { type: 'code', ask: 'Each verb gives one number: its tense.', promptHTML: `<div class="codeforms">${forms.map(c => `<span class="lat">${esc(c.f)}</span>`).join('')}</div><div class="codekey">${key.map((k, i) => `${i + 1} = ${k[1]}`).join(' · ')}</div>`,
+    prompt: forms.map(c => c.f).join(', '), answer: forms.map(c => num(c.tense)).join(''),
+    explain: forms.map(c => `${c.f} is ${TENSES.find(t => t[0] === c.tense)[1]} (${num(c.tense)})`).join('; ') + '.', hint: `The first verb, <span class="lat">${esc(forms[0].f)}</span>, means “${esc(forms[0].en)}”.` };
+}
+/* Greek number words (Level 2) */
+function numberWords(G) {
+  if (!G.cfg.topics.includes('num')) return null;
+  const W = [['εἷς', 1], ['μία', 1], ['δύο', 2], ['τρεῖς', 3], ['τρία', 3]];
+  const a = pick(W), b = pick(W), c = pick(W);
+  const v = a[1] + b[1] + c[1];
+  return { type: 'code', ask: 'Three numbers are carved on the gate, in Greek words. Add them up.', promptHTML: `<span class="lat">${a[0]}</span> + <span class="lat">${b[0]}</span> + <span class="lat">${c[0]}</span>`,
+    prompt: `${a[0]} + ${b[0]} + ${c[0]}`, answer: String(v), explain: `${a[0]} = ${a[1]}, ${b[0]} = ${b[1]}, ${c[0]} = ${c[1]}: ${v}.`, hint: 'εἷς and μία both mean one; τρεῖς and τρία both mean three.' };
+}
+/* a numeral to match (multiple choice) */
+function numeralChoice(G) {
+  const n = 11 + Effuge.rnd(([99, 999][G.li] || 99) - 10);
+  const wrongs = uniq([n + 1, n - 1, n + 10, n - 10, n + 100, n - 100].filter(x => x > 0 && x < 1000).map(GK.greekNumeral)).filter(x => x !== GK.greekNumeral(n));
+  return mcq({ ask: 'This gate wants the number written as a Greek numeral. Which is it?', prompt: String(n), answer: GK.greekNumeral(n), wrongs, optLat: true,
+    explain: `${n} is ${GK.greekNumeral(n)}.`, hint: 'Hundreds first (ρ = 100, σ = 200, τ = 300 …), then tens (ι = 10, κ = 20 …), then units.' });
+}
+function kinds(G) { const k = [numeralCode, alphabetCode, personCode, numeralChoice, tenseCode]; if (G.li >= 1) k.push(numberWords, numeralCode); return k; }
+
+function scene(G) {
+  const n = G.total, t = G.frac || 0;
+  const wall = Array.from({ length: n }, (_, i) => { const x = 150 + i * (480 / Math.max(1, n - 1)), ok = i < G.done, cur = i === G.done && !G.over;
+    return `<g transform="translate(${x} 190)"><rect x="-22" y="-44" width="44" height="50" fill="#cdb68a" stroke="#8a6a3a" stroke-width="2.5"/>
+      <rect x="-12" y="-30" width="24" height="36" fill="${ok ? '#ffe08a' : '#4a3626'}" stroke="#6b4a24" stroke-width="2"/>
+      ${ok ? '' : '<path d="M-12-18h24M-12-6h24" stroke="#2a1d12" stroke-width="2"/>'}
+      ${cur ? '<rect x="-25" y="-47" width="50" height="56" rx="3" fill="none" stroke="#ffcf4a" stroke-width="3" class="pulse"/>' : ''}
+      ${SVG.label(0, -52, 12, ok ? '✓' : GK.greekNumeral(i + 1), ok ? '#1f7a33' : '#5a3a10')}</g>`; }).join('');
+  const meX = G.escaped ? 730 : G.done === 0 ? 110 : 150 + (Math.min(G.done, n) - 1) * (480 / Math.max(1, n - 1)) + 30;
+  const pX = SVG.mix(-40, meX - 40, Math.pow(t, 1.4));
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The pass at Thermopylae. ${G.done} of ${n} gates open.">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf9a"/><stop offset="1" stop-color="#bfe7ff"/></linearGradient></defs>
+    <rect width="800" height="260" fill="url(#sk)"/>
+    <path d="M0 150 L80 40 L170 120 L260 20 L360 110 L460 30 L560 120 L660 50 L800 140 V260 H0Z" fill="#9c8a6a" stroke="#6b5a42" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M0 170 Q200 130 400 160 T800 150 V260 H0Z" fill="#b9a57c"/>
+    <path d="M0 236 Q400 210 800 240 V260 H0Z" fill="#4aa3df"/>${SVG.label(80, 252, 10, 'ΘΑΛΑΣΣΑ', '#0f3a5c')}
+    <g opacity=".6" fill="#fff">${[[200, 140], [520, 130]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="18" ry="6"/>`).join('')}</g>
+    <rect x="120" y="194" width="560" height="10" fill="#a8865a"/>
+    ${wall}
+    ${SVG.label(400, 26, 14, 'ΘΕΡΜΟΠΥΛΑΙ', '#5a3a10')}
+    <g transform="translate(${pX.toFixed(1)} 216)">${SVG.emo(0, 0, 26, '🏹')}${SVG.emo(-26, 4, 22, '🏹')}${SVG.label(-12, 26, 9, 'ΑΘΑΝΑΤΟΙ', '#7a1d10')}</g>
+    <g data-mover="me">${SVG.emo(meX, 214, 30, G.caught ? '😱' : G.escaped ? '🙌' : '🏃', G.over ? '' : 'class="bob"')}</g>
+    ${SVG.emo(760, 200, 30, '🛡️')}${SVG.label(760, 230, 10, 'ΕΛΛΗΝΕΣ', '#1f5a12')}
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".4"/>' + SVG.label(400, 120, 26, 'The Immortals have caught you!', '#ffd56f') : ''}
+  </svg>`;
+}
+
+const PASS = [
+  ['The Spartan camp (τὸ στρατόπεδον)', '⛺', 'The Spartans are combing their long hair before the battle, as they always do.'],
+  ['The hot springs (τὰ θερμά)', '♨️', 'The “Hot Gates” are named after these steaming springs.'],
+  ['The narrow road (ἡ ὁδός)', '🛤️', 'Cliffs on one side, the sea on the other. Only one wagon wide.'],
+  ['The Phocians’ post (οἱ Φωκεῖς)', '🛡️', 'The Phocians were meant to guard the mountain path. Where are they?'],
+  ['The goat path (ἡ ἀτραπός)', '🐐', 'The secret path over the mountain. The traitor Ephialtes showed it to the Persians.'],
+  ['The Thespians’ shields (οἱ Θεσπιεῖς)', '🛡️', 'Seven hundred Thespians have chosen to stay and fight with the Spartans.'],
+  ['The shore (ὁ αἰγιαλός)', '🌊', 'The Greek fleet is fighting the Persians out at sea.'],
+  ['The watch-tower (ἡ σκοπιά)', '🗼', 'From here you can see the Persian camp. It goes on for ever.'],
+  ['The little hill (ὁ κολωνός)', '⛰️', 'Where the last of the Three Hundred will make their stand.'],
+  ['The village of Alpenoi (Ἀλπηνοί)', '🏘️', 'The last village before the open road south.']
+];
+const verbsOn = G => G.cfg.topics.some(t => ['v_pres', 'v_fut', 'v_impf', 'v_aor'].includes(t));
+Effuge.run({
+  id: 'gk-thermopylae', title: 'The Pass at Thermopylae', sub: 'αἱ Θερμοπύλαι · carry Leonidas’ warning before the Immortals come', icon: '🛡️',
+  hintIcon: '🔥', hintName: 'beacon', lockIcon: '🔓', clockIcon: '🏹',
+  story: `<h2>The Pass at Thermopylae</h2><p>It is 480 BC. A traitor has shown the Persians the mountain path round the pass, and the king’s <b>Immortals</b> are coming. King <b>Leonidas</b> sends you to warn the rest of the Greek army.</p>
+    <p>The way south is barred by the old Phocian Wall, and its gate has a word-lock. Find the letters of the password round the pass, and get through before the Immortals catch you.</p>`,
+  intro: [
+    'Thermopylae, 480 BC. For two days, King <b>Leonidas</b> and his three hundred Spartans have held the narrow pass against the whole Persian army.',
+    'But tonight a traitor called Ephialtes has shown the Persians a secret goat path over the mountain. By dawn, the king’s ten thousand <b>Immortals</b> will be behind the Greeks.',
+    'Leonidas calls you to him. <i>“Run south and warn the army. Tell them to save themselves: we Spartans will stay. The gate in the Phocian Wall is locked with a word, and our scouts have hidden its letters round the pass. Go!”</i>',
+    'You stand in the <b>αὐλή</b>, the courtyard of the old Phocian fort, as the first arrows start to fall.'
+  ],
+  mission: G => `search all ${G.total} places round the pass and find one letter of the password in each. Then open the gate in the Phocian Wall and carry Leonidas’ warning south.`,
+  howto: `<p>The code rooms need a number: type it on the keypad, or with the number keys. Greek numerals use letters: α = 1, ι = 10, ρ = 100. The other places test the grammar points switched on below. A beacon 🔥 lights up the first step of a code, or burns away wrong answers.</p>`,
+  places: PASS,
+  special: [
+    { id: 'numerals', name: 'The milestone (ὁ λίθος)', icon: '🪨', line: 'A number is carved on it, in Greek numerals.', task: 'Greek numerals', make: G => pick([numeralCode, numeralCode, numeralChoice])(G) },
+    { id: 'alphabet', name: 'The Spartan scytale (ἡ σκυτάλη)', icon: '📜', line: 'A secret message wound round a stick. Each letter is a number.', task: 'The Greek alphabet', make: alphabetCode },
+    { id: 'person', name: 'The shield wall (αἱ ἀσπίδες)', icon: '🛡️', line: 'Verbs are painted on the shields. Each one gives a number: its person.', task: 'Verb endings: person', when: verbsOn, make: personCode },
+    { id: 'tense', name: 'The Persian arrows (οἱ οἰστοί)', icon: '🏹', line: 'Notes tied to Persian arrows. The tense of each verb is the code.', task: 'Verb endings: tense', when: G => verbsOn(G) && LC.enabledTenses(G.cfg).length > 1, make: G => tenseCode(G) || personCode(G) },
+    { id: 'numbers', name: 'The counting stones', icon: '🧮', line: 'Sums written out in Greek words.', task: 'Greek numbers', when: G => G.cfg.topics.includes('num'), make: G => numberWords(G) || numeralCode(G) }
+  ],
+  words: [['ἀσπίς', 'shield'], ['μάχη', 'battle'], ['νίκη', 'victory'], ['στρατιά', 'army'], ['πολέμιοι', 'the enemy'], ['ἐλευθερία', 'freedom'], ['Ἕλληνες', 'the Greeks'], ['βάρβαροι', 'foreigners']],
+  secs: G => 55,
+  init(G) { G.state.used = new Set(); },
+  scene,
+  tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
+  caption: G => G.frac > .7 ? 'Arrows whistle past you!' : G.frac > .35 ? 'You can hear the Immortals on the mountain path.' : 'Behind you, the Spartans hold the narrow pass.',
+  openLine: () => 'Εὖ γε! The lock turns.',
+  wrongLine: () => 'Οἴμοι! Wrong.',
+  retryLabel: 'Try again',
+  finalName: 'The gate in the Phocian Wall',
+  win: G => 'You reach the Greek camp and give Leonidas’ warning. The army escapes south to fight another day, and next year the Greeks will win at Salamis and Plataea. The Three Hundred will never be forgotten.',
+  lose: G => G.gaveUp ? 'You hide among the rocks. Try again!' : `The Immortals surround you after ${G.done} of ${G.total} places. Try again: the Greeks need your warning!`,
+  loseTitle: 'Ἑάλως! The Immortals caught you', winTitle: 'Ἐξέφυγες! The warning gets through'
+});
+</script>
+<script src="../shared/redi.js" data-default="ekphyge"></script>
+</body>
+</html>

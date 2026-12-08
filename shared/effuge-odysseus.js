@@ -1,49 +1,48 @@
 /* =====================================================================
    ODYSSEUS'S RETURN (Reditus Ulixis / ὁ τοῦ Ὀδυσσέως νόστος): an Effuge!
-   escape room shared by the Latin site and the Greek site. Each island on
-   the way home to Ithaca is one grammar point; answer two questions on it to
-   sail on before Poseidon's storm catches the ship.
+   escape shared by the Latin site and the Greek site. Athena sends you from
+   her hall to the islands of Odysseus' voyage; each island is one grammar
+   point and hides a letter of the word that will calm Poseidon's storm.
    Load after effuge.js. Works with either LC (Latin or Greek).
    ===================================================================== */
 (function () {
 'use strict';
 const { SVG, pick, shuffle, esc, GREEK } = Effuge;
-const PER_ISLAND = 2;
+/* [Latin-site name, Greek-site name, icon, a line of story] */
 const ISLANDS = [
-  ['Ismarus', 'the Cicones’ city', 'Ἴσμαρος'],
-  ['The Lotus-Eaters', 'who forget their homes', 'Λωτοφάγοι'],
-  ['The Cyclops’ Island', 'Polyphemus’ cave', 'Κύκλωπες'],
-  ['Aeolus’ Island', 'the bag of winds', 'Αἰολίη'],
-  ['Aeaea', 'Circe’s palace', 'Αἰαίη'],
-  ['The Sirens’ Rocks', 'the deadly song', 'Σειρῆνες'],
-  ['Scylla and Charybdis', 'the monster and the whirlpool', 'Σκύλλα'],
-  ['Ogygia', 'Calypso’s island', 'Ὠγυγίη']
+  ['Ismarus', 'Ἴσμαρος', '🏘️', 'The city of the Cicones. Your crew are feasting on the beach when they should be rowing.'],
+  ['The Lotus-Eaters', 'οἱ Λωτοφάγοι', '🌸', 'Eat the lotus and you forget your home for ever. Do not eat the lotus!'],
+  ['The Cyclops’ cave', 'ὁ Κύκλωψ', '👁️', 'Polyphemus is asleep, and the boulder is across the door. Tell him your name is Nobody.'],
+  ['Aeolus’ island', 'Αἰολίη', '🌬️', 'The king of the winds gives you a bag. Whatever you do, do not open it.'],
+  ['The Laestrygonians', 'οἱ Λαιστρυγόνες', '🪨', 'Giants on the cliffs are throwing rocks at the ships!'],
+  ['Circe’s palace', 'Κίρκη', '🐖', 'Circe has turned half your crew into pigs. Hermes has given you a herb to protect you.'],
+  ['The Sirens’ rocks', 'αἱ Σειρῆνες', '🎶', 'Wax in the crew’s ears; tie yourself to the mast, and listen.'],
+  ['Scylla and Charybdis', 'Σκύλλα καὶ Χάρυβδις', '🐙', 'A six-headed monster on one side, a whirlpool on the other. Steer!'],
+  ['The cattle of the Sun', 'Θρινακίη', '🐄', 'The Sun god’s cattle graze here. Your crew are very hungry…'],
+  ['Calypso’s island', 'Ὠγυγίη', '🏝️', 'The nymph Calypso wants you to stay for ever. Build a raft!']
 ];
+const PLACES = ISLANDS.map(i => [GREEK ? i[1] : i[0], i[2], i[3]]);
 /* the islands' places on the map, from Troy (left) to Ithaca (right) */
-const SPOTS = [[118, 70], [190, 186], [262, 96], [336, 196], [410, 84], [486, 186], [560, 92], [636, 178]];
+const SPOTS = [[110, 70], [172, 186], [234, 96], [296, 200], [358, 76], [420, 186], [482, 92], [544, 200], [606, 80], [664, 180]];
 
-function islandCount(G) {
-  if (GREEK) return [6, 7][G.li] || 6;
-  return [5, 6, 6, 7, 7, 7][G.li] || 6;
-}
 function scene(G) {
-  const I = G.state.islands || [], n = I.length, t = G.frac || 0;
+  const I = G.rooms || [], n = I.length, t = G.frac || 0;
   const spots = n ? I.map((_, i) => SPOTS[Math.round(i * (SPOTS.length - 1) / Math.max(1, n - 1))]) : [];
-  const done = Math.floor(G.done / PER_ISLAND);
+  const done = G.done;
   const isle = (isl, i) => {
-    const [x, y] = spots[i], past = i < done, cur = i === done && !G.over;
+    const [x, y] = spots[i], past = isl.solved, cur = G.room === isl && !G.over;
     return `<g transform="translate(${x} ${y})">
       <ellipse cx="0" cy="6" rx="40" ry="16" fill="#f3dca0"/><ellipse cx="0" cy="0" rx="32" ry="14" fill="${past ? '#7fc35b' : '#a8d97f'}"/>
       <path d="M-10-4q4-14 10-8q6-6 10 8z" fill="#5c9b3a"/>
       ${cur ? '<ellipse cx="0" cy="3" rx="46" ry="21" fill="none" stroke="#ffcf4a" stroke-width="3" class="pulse"/>' : ''}
-      ${SVG.label(0, y < 140 ? -24 : 34, 11, esc(GREEK ? isl.name[2] : isl.name[0]), '#0f3a5c')}
+      ${SVG.label(0, y < 140 ? -24 : 34, 10, esc(isl.name), '#0f3a5c')}
       ${past ? SVG.emo(22, -10, 14, '✅') : ''}
     </g>`;
   };
   /* where the ship is: at the island being worked on, or home */
   let sx = 46, sy = 130;
   if (G.escaped) { sx = 730; sy = 130; }
-  else if (n && done < n) { [sx, sy] = spots[done]; sx -= 44; sy += 4; }
+  else if (n && (G.room || G.last)) { [sx, sy] = spots[(G.room || G.last).n]; sx -= 44; sy += 4; }
   const route = n ? `M46 130 ${spots.map(([x, y]) => `L${x} ${y}`).join(' ')} L736 132` : '';
   const stormX = SVG.mix(-80, sx - 40, Math.pow(t, 1.3));
   return `<svg viewBox="0 0 800 260" role="img" aria-label="A map of Odysseus’s voyage. ${done} of ${n} islands passed.">
@@ -59,47 +58,36 @@ function scene(G) {
       <path d="M-10 18l-10 26h12l-8 24" stroke="#ffd56f" stroke-width="4" fill="none" stroke-linejoin="round"/>
       <g stroke="#cfe6ff" stroke-width="2" opacity=".8">${Array.from({ length: 8 }, (_, i) => `<path d="M${-56 + i * 15} 26l-5 ${30 + t * 80}"/>`).join('')}</g>
     </g>
-    ${SVG.emo(sx, sy, 34, G.caught ? '🌊' : '⛵', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${SVG.emo(sx, sy, 34, G.caught ? '🌊' : '⛵', G.over ? '' : 'class="bob"')}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#0d1f33" opacity=".45"/>' + SVG.label(400, 130, 28, 'Poseidon’s storm!', '#cfe6ff') : ''}
   </svg>`;
 }
 
 Effuge.run({
-  id: 'odysseus', title: 'Odysseus’s Return', sub: GREEK ? 'ὁ νόστος · every island is a grammar point' : 'Reditus Ulixis · every island is a grammar point', icon: '⛵',
+  id: 'odysseus', title: 'Odysseus’s Return', sub: GREEK ? 'ὁ νόστος · sail home to Ithaca before the storm' : 'Reditus Ulixis · sail home to Ithaca before the storm', icon: '⛵',
   hintIcon: '🦉', hintName: 'owl', lockIcon: '🏝️', clockIcon: '⛈️',
   story: `<h2>Odysseus’s Return</h2><p>Troy has fallen, and Odysseus${GREEK ? '' : ' (the Romans called him Ulixes)'} sets sail for home. But Poseidon is angry, and his storm is chasing your ship across the sea.</p>
-    <p>Every island on the way to <b>Ithaca</b> tests one <b>grammar point</b>. Answer two questions on each island to sail on, and reach home before the storm catches you.</p>`,
-  howto: `<p>The islands are the grammar points switched on below, so you can choose which ones to face. If you switch on only a few, some will come round again. Athena’s owl 🦉 tells you which answers are wrong.</p>`,
-  filter: () => true,
-  locks: G => islandCount(G) * PER_ISLAND,
+    <p>Athena will help you. Visit the islands of the voyage, find a letter on each, and put together the word that will calm the storm and bring you home to <b>Ithaca</b>.</p>`,
+  intro: [
+    `Troy has fallen at last, after ten long years of war. You are ${GREEK ? 'Odysseus' : 'Ulixes (the Greeks call him Odysseus)'}, the cleverest of the Greeks, and all you want is to go home to Ithaca, to your wife Penelope and your son Telemachus.`,
+    'But you blinded Poseidon’s son, the Cyclops, and the god of the sea is furious. Black clouds are gathering behind your ship. <b>Poseidon’s storm</b> is coming.',
+    `Grey-eyed Athena, your friend among the gods, calls you to her shining hall. <i>“There is one word that will calm my uncle’s anger,”</i> she says. <i>“I have hidden its letters on the islands of your voyage. Find them all, and you will reach home.”</i>`,
+    `You stand in Athena’s <b>${GREEK ? 'αὐλή' : 'aula'}</b>, her great hall, and look down at the wine-dark sea, dotted with islands.`
+  ],
+  mission: G => `visit all ${G.total} islands, find a letter on each, then put the letters together to calm Poseidon’s storm and sail home to Ithaca.`,
+  howto: `<p>The islands are the grammar points switched on below, so you can choose which ones to face. If you switch on only a few, some come round again. Athena’s owl 🦉 tells you which answers are wrong.</p>`,
+  places: PLACES,
+  words: GREEK ? [['θάλαττα', 'sea'], ['ναῦται', 'sailors'], ['νῆσος', 'island'], ['οἰκία', 'house'], ['ἄνεμος', 'wind'], ['πατρίς', 'fatherland'], ['εἰρήνη', 'peace'], ['Ποσειδῶν', 'Poseidon']]
+    : [['patria', 'homeland'], ['navis', 'ship'], ['insula', 'island'], ['domus', 'home'], ['ventus', 'wind'], ['tempestas', 'storm'], ['Penelope', 'Penelope'], ['Neptunus', 'Neptune']],
   secs: G => GREEK ? 50 : [40, 40, 45, 45, 50, 50][G.li] || 45,
-  init(G) {
-    const n = islandCount(G);
-    let topics = G.preview ? G.cfg.topics.slice() : Effuge.workingTopics(G.cfg);
-    if (!topics.length) topics = G.cfg.topics.slice();
-    topics = G.preview ? topics : shuffle(topics);
-    /* sentences are the hardest, so keep them for the last islands */
-    topics.sort((a, b) => (/^s_|^sent|^unseen/.test(a) ? 1 : 0) - (/^s_|^sent|^unseen/.test(b) ? 1 : 0));
-    const pickN = [];
-    for (let i = 0; i < n; i++) pickN.push(topics[i % Math.max(1, topics.length)]);
-    G.state.islands = ISLANDS.slice(0, n).map((name, i) => ({ name, topic: pickN[i] }));
-  },
-  makeLock(G) {
-    const isl = G.state.islands[Math.floor(G.done / PER_ISLAND)];
-    return Effuge.lcq(G, isl.topic ? { topic: isl.topic } : {});
-  },
-  lockTitle(G) {
-    const i = Math.floor(G.done / PER_ISLAND), isl = G.state.islands[i];
-    const lab = LC.TOPIC[isl.topic] ? LC.TOPIC[isl.topic].label : 'Mixed grammar';
-    return `Island ${i + 1} of ${G.state.islands.length}: ${esc(isl.name[0])} (${esc(isl.name[1])}) · ${esc(lab)} · question ${G.done % PER_ISLAND + 1} of ${PER_ISLAND}`;
-  },
   scene,
   tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
   caption: G => G.frac > .7 ? 'The waves are huge, and the sail is tearing!' : G.frac > .35 ? 'Thunder rumbles behind you. Poseidon has not forgotten.' : 'A fair wind fills the sail. Ithaca is far away.',
-  openLine: G => G.done >= G.total ? 'Ithaca! Home at last!' : G.done % PER_ISLAND ? 'Well done: one more question on this island.' : 'The crew push off for the next island!',
-  wrongLine: () => 'Eheu! The crew lose their way, and the storm comes closer.',
-  win: G => 'Twenty years after he left, Odysseus steps onto the beach of Ithaca. You beat the storm home, and Penelope is waiting.',
-  lose: G => G.gaveUp ? 'You decide to stay with the Lotus-Eaters and forget all about home. Try again!' : 'Poseidon’s storm smashes the ship, and you are washed up on a strange shore. Try again!',
-  loseTitle: 'Shipwrecked!', winTitle: 'Evasisti! Home to Ithaca'
+  openLine: () => 'The crew cheer. On to the next lock!',
+  wrongLine: () => GREEK ? 'Οἴμοι! The crew lose their way, and the storm comes closer.' : 'Eheu! The crew lose their way, and the storm comes closer.',
+  finalName: 'Calm the storm',
+  win: G => 'You speak the word, and Poseidon’s storm melts away. Twenty years after you left, you step onto the beach of Ithaca. Penelope is waiting, and your old dog Argos wags his tail.',
+  lose: G => G.gaveUp ? 'You decide to stay with the Lotus-Eaters and forget all about home. Try again!' : `Poseidon’s storm smashes the ship after ${G.done} of ${G.total} islands, and you are washed up on a strange shore. Try again!`,
+  loseTitle: 'Shipwrecked!', winTitle: GREEK ? 'Ἐξέφυγες! Home to Ithaca' : 'Evasisti! Home to Ithaca'
 });
 })();

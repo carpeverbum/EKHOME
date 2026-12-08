@@ -171,20 +171,20 @@ const GAMES = [
    To add a room: add one entry here, linking to its folder.
    ===================================================================== */
 const ROOMS = [
-  { href: 'effuge-pompeii/', emoji: '🌋', title: 'Escape Pompeii', latin: 'Fuge Pompeios!', tags: ['Noun endings'],
-    about: 'Vesuvius is erupting! Run to the harbour before the ash falls. Every gate is locked with a case ending.' },
-  { href: 'effuge-labyrinth/', emoji: '🐂', title: 'The Minotaur’s Labyrinth', latin: 'Labyrinthus', tags: ['Parsing'],
-    about: 'Every junction is a parsing question. Take the passage with the right parse: a wrong turn is a dead end, and the Minotaur is coming.' },
-  { href: 'effuge-colosseum/', emoji: '🦁', title: 'Locked in the Colosseum', latin: 'Carceres Amphitheatri', tags: ['Verbs and tenses'],
-    about: 'Translate the guards’ orders to open the cells under the arena, one tense on every door, and escape through the Gate of Life.' },
-  { href: 'effuge-sibyl/', emoji: '🍃', title: 'The Sibyl’s Cave', latin: 'Antrum Sibyllae', tags: ['Vocabulary', 'Derivations'],
-    about: 'Solve riddles and derivations to catch the Sibyl’s oak leaves. Each one shows a word of her prophecy. Then translate it.' },
-  { href: 'effuge-saturn/', emoji: '💰', title: 'Heist at the Temple of Saturn', latin: 'Aerarium Saturni', tags: ['Numerals', 'Dates', 'Verb endings'],
-    about: 'Crack the treasury door. Its codes are hidden in Roman numerals, Latin numbers, Roman dates and verb endings.' },
+  { href: 'effuge-pompeii/', emoji: '🌋', title: 'Escape Pompeii', latin: 'Fuge Pompeios!', tags: ['Any grammar', 'Case endings'],
+    about: 'Vesuvius is erupting! Rescue your family and your things from the house and the town, then reach the ships before the ash falls.' },
+  { href: 'effuge-labyrinth/', emoji: '🐂', title: 'The Minotaur’s Labyrinth', latin: 'Labyrinthus', tags: ['Any grammar', 'Parsing'],
+    about: 'Thrown into the Labyrinth, search its chambers for the letters of Daedalus’ secret password. Every question is a junction: a wrong turn is a dead end, and the Minotaur is coming.' },
+  { href: 'effuge-colosseum/', emoji: '🦁', title: 'Locked in the Colosseum', latin: 'Carceres Amphitheatri', tags: ['Any grammar', 'Verbs'],
+    about: 'Free the prisoners cell by cell under the arena, and escape through the Gate of Life before the lions are let loose.' },
+  { href: 'effuge-sibyl/', emoji: '🍃', title: 'The Sibyl’s Cave', latin: 'Antrum Sibyllae', tags: ['Any grammar', 'Riddles', 'Derivations'],
+    about: 'The Sibyl’s prophecy has blown down the tunnels of her cave. Find a word of it in every tunnel, then translate it before your lamp goes out.' },
+  { href: 'effuge-saturn/', emoji: '💰', title: 'Heist at the Temple of Saturn', latin: 'Aerarium Saturni', tags: ['Any grammar', 'Numerals', 'Dates'],
+    about: 'Win back Rome’s stolen grain money by night. Crack codes in Roman numerals, Latin numbers, Roman dates and verb endings round the Forum.' },
   { href: 'effuge-odysseus/', emoji: '⛵', title: 'Odysseus’s Return', latin: 'Reditus Ulixis', tags: ['Any grammar'],
-    about: 'Sail home to Ithaca before Poseidon’s storm catches you. Every island is a grammar point that you choose.' },
-  { href: 'effuge-forum/', emoji: '🔍', title: 'Detective in the Forum', latin: 'Quis senatorem necavit?', tags: ['Translation'],
-    about: 'A senator has been murdered. Translate the clues carved around the Forum to unmask the assassin. A new case every game.' },
+    about: 'Sail home to Ithaca before Poseidon’s storm catches you. Find a letter on every island to make the word that calms the sea.' },
+  { href: 'effuge-forum/', emoji: '🔍', title: 'Detective in the Forum', latin: 'Quis senatorem necavit?', tags: ['Any grammar', 'Translation'],
+    about: 'A senator has been murdered. Search the Forum place by place, translate the clue hidden in each, and unmask the assassin before sunset. A new case every game.' },
 ];
 function roomTile(r, from) {
   const tags = ['<span class="tag solo">Solo</span>', '<span class="tag">Year 5 to Scholarship</span>'].concat(r.tags.map(t => `<span class="tag">${esc(t)}</span>`));
@@ -254,7 +254,7 @@ function viewYear(n) {
 
 function viewEffuge() {
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${ICONS.effuge}</span><h2>Effuge!<small>escape rooms</small></h2></div>
-    <p class="effuge-intro">Can you escape? Each room has its own story, a timer and hint tokens. Choose your level inside each room, from Year 5 to Scholarship, and switch on the grammar you want to practise.</p>
+    <p class="effuge-intro">Can you escape? Each escape starts with a story. From the aula, the central hall, you visit 5 to 10 rooms, and each one tests a different grammar point and gives you a letter of the password for the final lock. There is a timer and there are hint tokens, and escaping gives you a certificate to show your teacher. Choose your level inside each escape, from Year 5 to Scholarship, and switch on the grammar you want to practise.</p>
     <div class="grid">${ROOMS.map(r => roomTile(r, 'effuge')).join('')}</div>`;
 }
 

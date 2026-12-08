@@ -16,7 +16,7 @@
    ===================================================================== */
 (function () {
   var KEY = 'greekGames-from';
-  var NAMES = { year7: 'Hoplites (Year 7)', year8: 'Lochagos (Year 8)', teacher: 'Strategos (Teacher)' };
+  var NAMES = { year7: 'Hoplites (Year 7)', year8: 'Lochagos (Year 8)', teacher: 'Strategos (Teacher)', ekphyge: 'ἔκφυγε! (escape rooms)' };
   var ok = function (v) { return Object.prototype.hasOwnProperty.call(NAMES, v) ? v : ''; };
   var me = document.currentScript;
 

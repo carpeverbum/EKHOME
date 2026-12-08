@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Wooden Horse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/effuge.js"></script>
+<script>
+/* THE WOODEN HORSE (ὁ δούρειος ἵππος): you are hidden inside the Wooden Horse
+   in the middle of Troy. Before dawn, every Greek hero must climb down and the
+   city gates must be opened for the army. Each lock is a hero's name to read
+   in Greek letters, or a sentence to translate. */
+const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
+const D = LC.D;
+const HEROES = D.NAMES;   /* [Greek, English letters, what it is] */
+/* letters that beginners muddle with English ones: ρ is not p, ν is not v … */
+const LOOK = [['ρ', 'r', 'p'], ['ν', 'n', 'v'], ['η', 'e', 'n'], ['ω', 'o', 'w'], ['γ', 'g', 'y'], ['χ', 'ch', 'x'], ['υ', 'y', 'u']];
+const bare = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function fakes(gk, real) {
+  const out = [];
+  LOOK.forEach(([g, r, f]) => {
+    if (!bare(gk).includes(g)) return;
+    const i = real.toLowerCase().lastIndexOf(r);
+    if (i < 0) return;
+    let w = real.slice(0, i) + f + real.slice(i + r.length);
+    if (i === 0) w = w.charAt(0).toUpperCase() + w.slice(1);
+    out.push(w);
+  });
+  return uniq(out).filter(w => w !== real);
+}
+function nameLock(G) {
+  let h; do { h = pick(HEROES); } while (G.state.usedN.includes(h[0]) && G.state.usedN.length < HEROES.length);
+  G.state.usedN.push(h[0]);
+  const real = GK.transliterate(h[0]);
+  if (Effuge.rnd(3)) {
+    const others = shuffle(HEROES.filter(x => x !== h && bare(x[0])[0] === bare(h[0])[0])).map(x => GK.transliterate(x[0]));
+    return mcq({ ask: 'Each hero must whisper the password before climbing down the rope. Read it in English letters:', prompt: h[0], lat: true, answer: real,
+      wrongs: uniq(shuffle(fakes(h[0], real)).slice(0, 2).concat(others, shuffle(HEROES).map(x => GK.transliterate(x[0])))).filter(w => w !== real).slice(0, 3),
+      explain: `${h[0]} is ${real}, a ${h[2]}.`, hint: 'Watch out for the letters that look like English ones: ρ is r, ν is n, η is e, ω is o, γ is g and χ is ch.' });
+  }
+  const others = shuffle(HEROES.filter(x => x !== h)).slice(0, 6).map(x => x[0]);
+  return mcq({ ask: 'The next password must be scratched on the hatch in Greek letters. Which is right?', prompt: real, lat: false, answer: h[0], wrongs: others, optLat: true,
+    explain: `${real} (a ${h[2]}) is ${h[0]} in Greek.`, hint: `The name begins with the letter ${bare(h[0])[0]}.` });
+}
+function lineLock(G) {
+  const st = G.cfg.topics.filter(t => t.startsWith('s_'));
+  const q = Effuge.lcq(G, st.length ? { topic: pick(st) } : { dir: 'toEn' });
+  return Object.assign(q, { ask: 'Odysseus passes you a note in the dark. ' + q.ask });
+}
+
+function scene(G) {
+  const n = G.total, t = G.frac || 0, out = Math.min(G.done, n);
+  const sky = `hsl(${(235 - t * 200).toFixed(0)} ${(45 + t * 30).toFixed(0)}% ${(18 + t * 45).toFixed(0)}%)`;
+  const heroes = Array.from({ length: out }, (_, i) => SVG.emo(250 + i * (440 / Math.max(1, n)), 214, 22, i === n - 1 ? '🙌' : '🪖')).join('');
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The Wooden Horse inside Troy. ${out} of ${n} locks opened.">
+    <rect width="800" height="260" fill="${sky}" id="sky"/>
+    ${t < .6 ? `<g fill="#fff">${[[80, 30], [160, 60], [610, 40], [700, 80], [520, 20], [330, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')}</g>${SVG.emo(680, 46, 30, '🌙')}` : SVG.emo(740, SVG.mix(260, 60, (t - .6) / .4), 40, '🌅')}
+    <g fill="#d9c48f" stroke="#8a6a3a" stroke-width="2"><rect x="0" y="90" width="800" height="18"/>${Array.from({ length: 20 }, (_, i) => `<rect x="${i * 40 + 4}" y="78" width="24" height="14"/>`).join('')}</g>
+    <rect x="0" y="108" width="800" height="152" fill="#cdb68a"/>
+    <path d="M0 150 H800" stroke="#b39b6c" stroke-width="2"/>
+    <g transform="translate(150 150)">
+      <rect x="-70" y="-50" width="120" height="56" rx="20" fill="#a0723c" stroke="#5a3a1c" stroke-width="3"/>
+      <path d="M40-40 L70-96 L92-92 L74-36Z" fill="#a0723c" stroke="#5a3a1c" stroke-width="3"/>
+      <path d="M70-96 l-6-12 14 6z" fill="#5a3a1c"/><circle cx="80" cy="-86" r="3" fill="#2a1d12"/>
+      <path d="M62-96 q-14 10-18 34" stroke="#5a3a1c" stroke-width="6" fill="none"/>
+      <path d="M-58 6v40M-30 6v40M10 6v40M38 6v40" stroke="#5a3a1c" stroke-width="8"/>
+      <rect x="-76" y="46" width="132" height="10" rx="3" fill="#7a4f22"/><circle cx="-60" cy="58" r="7" fill="#5a3a1c"/><circle cx="40" cy="58" r="7" fill="#5a3a1c"/>
+      <rect x="-26" y="2" width="24" height="16" fill="${out ? '#2a1d12' : '#8a5a2a'}" stroke="#5a3a1c" stroke-width="2"/>
+      ${out < n ? '<path d="M-14 18 V70" stroke="#c9a46a" stroke-width="2" stroke-dasharray="3 3"/>' : ''}
+    </g>
+    ${heroes}
+    <g transform="translate(740 160)">
+      <rect x="-40" y="-70" width="80" height="110" fill="#d9c48f" stroke="#8a6a3a" stroke-width="3"/>
+      <path d="M-26 40v-70a26 26 0 0 1 52 0v70z" fill="${G.escaped ? '#ffe7a8' : '#5a3a1c'}" stroke="#3a2412" stroke-width="2"/>
+      ${G.escaped ? SVG.emo(0, 10, 26, '⚔️') : '<path d="M-26 0h52" stroke="#2a1d12" stroke-width="6"/>'}
+      ${SVG.label(0, -78, 11, 'ΠΥΛΑΙ', '#5a3a10')}
+    </g>
+    ${SVG.label(400, 70, 14, 'ΤΡΟΙΑ', t > .5 ? '#5a3a10' : '#ffe08a')}
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".35"/>' + SVG.label(400, 140, 26, 'The Trojans have found you!', '#ffd56f') : ''}
+  </svg>`;
+}
+
+const TROY = [
+  ['The Scaean Gate (αἱ Σκαιαὶ πύλαι)', '🚪', 'The great western gate. Two Trojan guards are snoring beside it.'],
+  ['The walls (τὰ τείχη)', '🧱', 'Poseidon and Apollo built these walls, so the Trojans say.'],
+  ['Priam’s palace (τὰ βασίλεια)', '👑', 'Old King Priam is asleep, dreaming that the war is over.'],
+  ['The temple of Athena (ὁ νεώς)', '🦉', 'Athena is on the Greeks’ side. Her statue seems to smile at you.'],
+  ['The tower (ὁ πύργος)', '🗼', 'Helen once stood here and named the Greek heroes for Priam.'],
+  ['The market-place (ἡ ἀγορά)', '🫒', 'Empty stalls, still sticky with spilt wine from the feast.'],
+  ['The stables (οἱ ἱππῶνες)', '🐎', 'Troy is famous for its horses. Real ones, this time.'],
+  ['The spring (ἡ κρήνη)', '⛲', 'Trojan women fetch water here every morning. Not long till morning now…'],
+  ['Hector’s house (ἡ οἰκία)', '🏠', 'Hector, the greatest Trojan, is dead. His shield still hangs by the door.'],
+  ['The beacon hill (ὁ λόφος)', '🔥', 'Light the beacon, and the Greek fleet will sail back from Tenedos.']
+];
+const sentOn = G => G.cfg.topics.some(t => t.startsWith('s_'));
+Effuge.run({
+  id: 'gk-horse', title: 'The Wooden Horse', sub: 'ὁ δούρειος ἵππος · open the gates of Troy before dawn', icon: '🐴',
+  hintIcon: '🕯️', hintName: 'lamp', lockIcon: '🪖', clockIcon: '🌅',
+  story: `<h2>The Wooden Horse</h2><p>The Trojans have dragged the great Wooden Horse into their city, and now they are asleep after their feast. You are hidden inside with the Greek heroes.</p>
+    <p>Climb out, creep through sleeping Troy, and find the letters of the password that opens the <b>Scaean Gate</b> before dawn.</p>`,
+  intro: [
+    'For ten long years the Greeks have besieged Troy, and for ten long years the walls have held. Then clever Odysseus had an idea.',
+    'Now you are crammed inside a giant <b>wooden horse</b> with Odysseus, Menelaus and thirty of the best Greek warriors. The Trojans, thinking the Greeks have sailed home, have dragged the horse into their city as a gift to Athena. All evening they have feasted and sung. Now, at last, they are asleep.',
+    'Odysseus whispers in the dark: <i>“The Scaean Gate is barred with a word-lock. Sinon, our spy, has found out the password, and he has hidden its letters round the city for us. Find them all, and open the gate before the sun comes up.”</i>',
+    'The trapdoor creaks open. You slide down the rope into the <b>αὐλή</b>, the moonlit courtyard of Athena’s temple, where the horse stands.'
+  ],
+  mission: G => `search all ${G.total} places in sleeping Troy and find one letter of the password in each. Then open the Scaean Gate for the Greek army before dawn.`,
+  howto: `<p>Each place tests a different grammar point from the ones switched on below. In the horse’s belly, the heroes need their passwords read in Greek letters: watch out for letters that look like English ones, because ρ is r, not p. A lamp 🕯️ rules out wrong answers.</p>`,
+  places: TROY,
+  special: [
+    { id: 'names', name: 'The horse’s belly (ἡ γαστήρ)', icon: '🐴', line: 'The heroes still inside must each whisper a password before they climb down.', task: 'Names in Greek letters', make: nameLock },
+    { id: 'notes', name: 'Odysseus’ notes', icon: '📝', line: 'Odysseus passes you notes in the dark. What do they say?', task: 'Translating sentences', when: sentOn, make: lineLock }
+  ],
+  words: [['ἵππος', 'horse'], ['πύλαι', 'gates'], ['νίκη', 'victory'], ['δῶρον', 'gift'], ['πόλεμος', 'war'], ['στρατιά', 'army'], ['πολέμιοι', 'the enemy'], ['ναῦται', 'sailors']],
+  secs: G => 45,
+  init(G) { G.state.usedN = []; },
+  scene,
+  tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
+  caption: G => G.frac > .7 ? 'The sky is getting lighter. The Trojans will wake soon!' : G.frac > .35 ? 'A Trojan guard snores by the gate.' : 'Shh! The whole city is asleep.',
+  openLine: () => 'Εὖ γε! Not a sound. Keep going.',
+  wrongLine: () => 'Οἴμοι! Someone’s shield clanks.',
+  finalName: 'The Scaean Gate',
+  win: G => 'The Scaean Gate swings open, the beacon blazes, and the Greek army pours into Troy. The ten-year war is over, and Odysseus’ trick has worked.',
+  lose: G => G.gaveUp ? 'You climb back inside the horse to hide. Try again!' : `Dawn breaks after ${G.done} of ${G.total} places, and the Trojans find the heroes climbing out of the horse. Try again!`,
+  loseTitle: 'Ἑάλως! The Trojans woke up', winTitle: 'Ἐξέφυγες! Troy is taken'
+});
+</script>
+<script src="../shared/redi.js" data-default="ekphyge"></script>
+</body>
+</html>

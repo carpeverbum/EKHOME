@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Oracle at Delphi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/effuge.js"></script>
+<script>
+/* THE ORACLE AT DELPHI (τὸ μαντεῖον): the Pythia speaks Apollo's answer in
+   riddles. Solve her riddles and the questions about English words that come
+   from Greek; each right answer lights one word of the prophecy on the temple
+   wall. Then translate the whole prophecy before the sacred flame goes out. */
+const { SVG, mcq, pick, shuffle, esc } = Effuge;
+const D = LC.D;
+const RIDDLES = [
+  ['ἵππος', 'I have four legs and a long mane. The Greeks hid inside a wooden one of me.'],
+  ['ναύτης', 'I live on a ship, I pull an oar, and I pray to Poseidon before every voyage.'],
+  ['θάλασσα', 'I am wide and salty, and the Greeks sail across me from island to island.'],
+  ['ποταμός', 'I flow from the mountains to the sea. The Styx is one of me.'],
+  ['δένδρον', 'I have leaves and roots. The olive is Athena’s favourite one of me.'],
+  ['ἰατρός', 'When you are ill, you call for me. Hippocrates was the most famous of me.'],
+  ['στρατιώτης', 'I carry a shield and a spear, and I march with the army.'],
+  ['ἐπιστολή', 'You write me, fold me and send me with a messenger.'],
+  ['δῶρον', 'You give me to a friend. The Trojans thought the Wooden Horse was one of me.'],
+  ['ἀγορά', 'I am the open square in the middle of a Greek city, full of stalls and talk.'],
+  ['θεός', 'Zeus, Apollo and Poseidon are each one of me.'],
+  ['θεά', 'Athena, Hera and Artemis are each one of me.'],
+  ['χρυσός', 'I am a yellow metal. Midas turned everything he touched into me.'],
+  ['πλοῖον', 'I have oars and a sail, and I carry people across the sea.'],
+  ['ὅπλα', 'A hoplite is named after us: his shield, his spear and his armour.'],
+  ['ὁδός', 'You travel along me. The Sacred one of me leads from Athens to Eleusis.'],
+  ['νίκη', 'I am what every army and every athlete wants. A goddess with wings has my name.'],
+  ['μάχη', 'Marathon and Thermopylae were each one of me.'],
+  ['οἰκία', 'A family lives inside me, with a courtyard in the middle.'],
+  ['δοῦλος', 'I belong to a master, and I work without pay.'],
+  ['κριτής', 'I listen to both sides and then I decide who is right.'],
+  ['ἀγρός', 'The farmer ploughs me and grows his barley in me.'],
+  ['ἥλιος', 'I drive my golden chariot across the sky every day.'],
+  ['βίβλος', 'I am a roll of papyrus with writing on me.'],
+  ['νῆσος', 'The sea surrounds me on every side. Crete and Ithaca are each one of me.'],
+  ['ὕπνος', 'I am the brother of Death, and I come to you every night.'],
+  ['ἀδελφός', 'I have the same mother and father as you.'],
+  ['στρατηγός', 'I lead the army. Pericles and Themistocles were each elected as one of me.'],
+  ['ποιητής', 'Homer was the most famous of me.'],
+  ['ναῦς', 'A trireme is one of me, with three banks of oars.'],
+  ['νύξ', 'When I come, the moon and stars come out.'],
+  ['ὕδωρ', 'You drink me, and fish swim in me.'],
+  ['βασιλεύς', 'Xerxes was the great one of me, who ruled the Persians.'],
+  ['κῆρυξ', 'I shout the news in the agora, and I carry messages between enemies in war.'],
+  ['πόλις', 'Athens and Sparta are each one of me.'],
+  ['φύλαξ', 'I stand at the gate all night and let nobody in.'],
+  ['γέρων', 'My hair is white and I have lived a very long time.'],
+  ['εἰρήνη', 'I am the opposite of war.']
+].map(([gk, q]) => ({ gk, q, n: D.NOUNS.find(n => n.nom === gk) })).filter(r => r.n);
+
+/* [the prophecy, the right English, three wrong ones, a note on words] */
+const PROPHECIES = {
+  l1: [
+    ['ὁ θεὸς τοὺς Ἀθηναίους σῴζει', 'The god saves the Athenians.', ['The Athenians save the god.', 'The gods save the Athenians.', 'The god saves the Athenian.'], ''],
+    ['οἱ βάρβαροι εἰς τὴν θάλασσαν φεύγουσιν', 'The barbarians flee into the sea.', ['The barbarians flee from the sea.', 'The barbarian flees into the sea.', 'The barbarians will flee into the sea.'], ''],
+    ['ὁ στρατηγὸς τὴν στρατιὰν εἰς τὴν νῆσον ἄξει', 'The general will lead the army to the island.', ['The general is leading the army to the island.', 'The army will lead the general to the island.', 'The general will lead the army from the island.'], '']
+  ],
+  l2: [
+    ['τὸ ξύλινον τεῖχος τοὺς Ἀθηναίους σῴσει', 'The wooden wall will save the Athenians.', ['The Athenians will save the wooden wall.', 'The wooden wall saved the Athenians.', 'The wooden walls will save the Athenian.'], 'ξύλινος: wooden; τεῖχος: wall'],
+    ['ὁ βασιλεὺς τῶν Περσῶν τὴν πόλιν ἔλαβεν', 'The king of the Persians captured the city.', ['The king of the Persians was capturing the city.', 'The Persians captured the king’s city.', 'The king of the Persians will capture the city.'], 'οἱ Πέρσαι: the Persians'],
+    ['αἱ νῆες τὴν Ἑλλάδα σῴσουσιν', 'The ships will save Greece.', ['The ships saved Greece.', 'Greece will save the ships.', 'The ship will save Greece.'], 'ἡ Ἑλλάς, τῆς Ἑλλάδος: Greece']
+  ]
+};
+
+function riddleLock(G) {
+  const tier = LC.LEVEL[G.cfg.level].tier;
+  const pool = RIDDLES.filter(r => r.n.tier <= tier && !G.state.usedR.includes(r.gk));
+  if (!pool.length) return null;
+  const r = pick(pool); G.state.usedR.push(r.gk);
+  const others = shuffle(D.NOUNS.filter(n => n.tier <= tier && n.nom !== r.gk && !n.proper)).slice(0, 3).map(n => n.nom);
+  return mcq({ ask: 'The Pythia’s riddle: which Greek word am I?', prompt: r.q, answer: r.gk, wrongs: others, optLat: true,
+    explain: `${r.gk} means “${r.n.en}”.`, hint: `I begin with the letter <span class="lat">${esc(r.gk.normalize('NFD').replace(/[̀-ͯ]/g, '')[0].toLowerCase())}</span>.` });
+}
+function derivLock(G) { const q = LC.derivativeQuestion(G.cfg); return Object.assign(q, { ask: 'Apollo’s priest asks: ' + q.ask }); }
+const words = G => G.state.p[0].split(' ');
+
+function scene(G) {
+  const W = words(G), n = W.length, t = G.frac || 0, shown = G.done, R = G.rooms || [];
+  const slab = (w, i) => { const x = 140 + i * (520 / Math.max(1, n - 1)), got = G.escaped || (R[i] && R[i].solved);
+    return `<g transform="translate(${x.toFixed(1)} 112)"><rect x="-38" y="-16" width="76" height="32" rx="3" fill="${got ? '#fff3c4' : '#d8cdb4'}" stroke="#a8925e" stroke-width="2"/>
+      <text x="0" y="6" text-anchor="middle" font-family="Gentium Book Plus, Georgia, serif" font-size="${w.length > 9 ? 12 : 15}" font-weight="700" fill="#3a2608">${got ? esc(w) : '?'}</text></g>`; };
+  const cols = Array.from({ length: 6 }, (_, i) => `<rect x="${118 + i * 113}" y="140" width="18" height="70" fill="#fffaf0" stroke="#b08a4a" stroke-width="2"/>`).join('');
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The temple of Apollo at Delphi. ${shown} of ${n} words of the prophecy shown.">
+    <defs><linearGradient id="dsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe7ff"/><stop offset="1" stop-color="#ffe7b8"/></linearGradient>
+      <radialGradient id="fl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd56f" stop-opacity=".7"/><stop offset="1" stop-color="#ffd56f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="260" fill="url(#dsk)"/>
+    <path d="M0 120 L90 40 L190 100 L300 30 L420 90 L540 20 L660 90 L800 50 V260 H0Z" fill="#a9b98a" stroke="#7a8a5a" stroke-width="2"/>
+    <path d="M100 86 L400 52 L700 86Z" fill="#fff3d6" stroke="#b08a4a" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="96" y="86" width="608" height="50" fill="#f5ead0" stroke="#b08a4a" stroke-width="2"/>
+    ${W.map(slab).join('')}
+    ${cols}
+    <rect x="90" y="210" width="620" height="12" fill="#e9dcc0" stroke="#b08a4a" stroke-width="2"/><rect x="80" y="222" width="640" height="12" fill="#e9dcc0" stroke="#b08a4a" stroke-width="2"/>
+    ${SVG.label(400, 76, 12, 'ΓΝΩΘΙ ΣΕΑΥΤΟΝ', '#7a4a10')}
+    <g transform="translate(400 196)"><path d="M-16 12 L0-6 L16 12" stroke="#b08a4a" stroke-width="4" fill="none"/><ellipse cx="0" cy="-6" rx="18" ry="5" fill="#c99a44"/></g>
+    ${SVG.emo(452, 186, 40, '🧝‍♀️', G.over ? '' : 'class="bob"')}
+    <g transform="translate(340 200)"><ellipse cx="0" cy="0" rx="${(50 - t * 40).toFixed(0)}" ry="${(30 - t * 24).toFixed(0)}" fill="url(#fl)"/>
+      <g id="flame" transform="scale(${Math.max(.15, 1 - t).toFixed(2)})"><path d="M0 0 Q-10-14 0-32 Q10-14 0 0Z" fill="#ff8a2a" class="flicker"/></g></g>
+    <rect width="800" height="260" fill="#120c08" opacity="${(t * .45).toFixed(3)}" id="dark"/>
+    ${SVG.label(400, 252, 11, 'ΔΕΛΦΟΙ', '#5a3a10')}
+    ${G.caught ? SVG.label(400, 160, 26, 'The sacred flame goes out…', '#ffd56f') : ''}
+  </svg>`;
+}
+
+const PRECINCT = [
+  ['The Sacred Way (ἡ ἱερὰ ὁδός)', '🛤️', 'The winding path up to the temple, lined with statues and treasure-houses.'],
+  ['The Athenian Treasury (ὁ θησαυρός)', '🏦', 'The Athenians built it to thank Apollo for Marathon.'],
+  ['The Castalian Spring (ἡ Κασταλία)', '💧', 'Every visitor must wash here before they may ask the god anything.'],
+  ['The Omphalos (ὁ ὀμφαλός)', '🥚', 'The navel of the world: Zeus’ two eagles met exactly here.'],
+  ['The theatre (τὸ θέατρον)', '🎭', 'Rows of stone seats look out over the valley.'],
+  ['The stadium (τὸ στάδιον)', '🏃', 'The Pythian Games are held here every four years.'],
+  ['The altar of the Chians (ὁ βωμός)', '🔥', 'A great altar of black and white marble. Smoke drifts up from it.'],
+  ['The Sphinx of the Naxians (ἡ Σφίγξ)', '🦁', 'She sits high on her column and watches everyone who passes.'],
+  ['The Rock of the Sibyl (ἡ πέτρα)', '🪨', 'Before the temple was built, a prophetess sang from this rock.'],
+  ['The gymnasium (τὸ γυμνάσιον)', '🤸', 'Young athletes train here for the Games.']
+];
+Effuge.run({
+  id: 'gk-delphi', title: 'The Oracle at Delphi', sub: 'τὸ μαντεῖον · gather Apollo’s prophecy word by word', icon: '🏛️',
+  hintIcon: '🌿', hintName: 'laurel leaf', lockIcon: '📜', clockIcon: '🔥',
+  story: `<h2>The Oracle at Delphi</h2><p>You have climbed Mount Parnassus to <b>Delphi</b> to ask Apollo a question. The priestess, the <b>Pythia</b>, has given her answer… but in pieces, scattered round the sacred precinct.</p>
+    <p>Visit each place, find one word of the prophecy there, and then translate Apollo’s answer before the sacred flame burns out.</p>`,
+  intro: [
+    'Greece, 480 BC. The great king of Persia, Xerxes, is marching on Greece with the biggest army the world has ever seen. The Athenians are terrified.',
+    'They have sent <b>you</b> to Delphi, high on the slopes of Mount Parnassus, to ask Apollo what they should do. You have washed in the Castalian spring and sacrificed a goat. Now the Pythia sits on her tripod, breathing in the sweet smoke.',
+    'She sways… she mutters… and then, with a shriek, she flings her answer to the winds. <i>“The god has spoken,”</i> says the priest calmly. <i>“His words have gone to the holy places of Delphi. Find them, before the sacred flame goes out.”</i>',
+    'You stand in the <b>αὐλή</b>, the courtyard in front of Apollo’s temple. Over the door is carved <b>ΓΝΩΘΙ ΣΕΑΥΤΟΝ</b>: know yourself.'
+  ],
+  mission: G => `visit all ${G.total} holy places and find one word of the prophecy in each. Then translate Apollo’s answer before the sacred flame goes out.`,
+  howto: `<p>Each place tests a different grammar point from the ones switched on below. Two special places have the Pythia’s riddles (which Greek word am I?) and the priest’s questions about English words that come from Greek. A laurel leaf 🌿 clears away wrong answers.</p>`,
+  collect: 'words', trayLabel: 'The words of the prophecy you have found', finalReady: 'Every word found: what does Apollo say?',
+  places: PRECINCT,
+  special: [
+    { id: 'riddles', name: 'The Pythia’s tripod (ὁ τρίπους)', icon: '🏺', line: 'The Pythia whispers riddles through the smoke.', task: 'Riddles: which Greek word am I?', make: G => riddleLock(G) || derivLock(G) },
+    { id: 'derivs', name: 'The priests’ house', icon: '🔤', line: 'The priests are puzzling over English words that come from Greek.', task: 'Derivations: English words from Greek', make: G => derivLock(G) }
+  ],
+  prepare(G) { const list = PROPHECIES[G.cfg.level] || PROPHECIES.l1; G.state.p = G.preview ? list[0] : pick(list); G.state.usedR = []; },
+  roomCount: G => words(G).length,
+  init(G) {
+    G.rooms.forEach((r, i) => { r.letter = words(G)[i]; });
+    G.prize = `Apollo’s answer: <span class="lat" style="font-size:1.3rem">${esc(G.state.p[0])}</span> <span class="muted">(${esc(G.state.p[1])})</span>`;
+  },
+  reward: (G, r) => `A word of the prophecy glows on the temple: <span class="tile got big word">${esc(r.letter)}</span>`,
+  finale(G) {
+    const P = G.state.p;
+    return mcq({ ask: 'You have every word. Now translate the whole prophecy:', prompt: P[0] + '.', lat: true, answer: P[1], wrongs: P[2], long: true,
+      note: P[3] ? esc(P[3]) : '', explain: `The prophecy says: ${P[1]}`, hint: 'Find the verb first, then its subject (nominative) and object (accusative).' });
+  },
+  finalName: 'Apollo’s answer',
+  secs: G => 50,
+  scene,
+  tick(G, el) {
+    const f = el.querySelector('#flame'); if (f) f.setAttribute('transform', `scale(${Math.max(.15, 1 - G.frac).toFixed(2)})`);
+    const d = el.querySelector('#dark'); if (d) d.setAttribute('opacity', (G.frac * .45).toFixed(3));
+  },
+  caption: G => G.done >= G.total ? 'Every word is lit. What does Apollo say?' : G.frac > .7 ? 'The sacred flame is burning low…' : 'Sweet smoke curls up from the tripod.',
+  openLine: () => 'Εὖ γε! On to the next lock.',
+  wrongLine: () => 'Οἴμοι! The Pythia shakes her head.',
+  retryLabel: 'Ask again',
+  win: G => `Apollo has spoken: “${esc(G.state.p[1])}” You hurry back down the mountain to Athens with the god’s answer.`,
+  lose: G => G.gaveUp ? 'You leave Delphi without an answer. Try again!' : `The sacred flame goes out with ${G.done} of ${G.total} words found, and the Pythia falls silent. Try again!`,
+  loseTitle: 'Darkness!', winTitle: 'Ἐξέφυγες! Apollo has spoken'
+});
+</script>
+<script src="../shared/redi.js" data-default="ekphyge"></script>
+</body>
+</html>
