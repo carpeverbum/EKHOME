@@ -826,6 +826,44 @@ function questions(cfg, n, opts) {
   return out;
 }
 
+/* ======================= QUESTIONS OF ONE KIND (Grammar Grave Robbers) ======================= */
+/* Some games promise a particular kind of question ("What does it mean?", "What form is it?").
+   Not every generator honours opts.dir, so these helpers check what each question actually asks.
+   kinds: 'meaning' (Greek → English), 'form' (parse a Greek form), 'latin' (choose the right Greek). */
+function kindOf(q) {
+  const a = q.ask || '';
+  if (/come from/.test(a)) return 'other';
+  if (q.lat === false) return 'latin';
+  if (/^(What does this|Which is the best translation)/.test(a)) return 'meaning';
+  if (/^(What is this form|What case|Which case|Is this the positive)/.test(a) || /^Which form of .* is this\?/.test(a)) return 'form';
+  if (/fits the gap|goes with this noun|1st person singular\) of|^Which is the present infinitive/.test(a)) return 'latin';
+  return 'other';
+}
+/* what a noun form means in English, case by case */
+const CASE_EN = { nom: e => `the ${e} (subject)`, voc: e => `O ${e}!`, acc: e => `the ${e} (object)`, gen: e => `of the ${e}`, dat: e => `to / for the ${e}` };
+function nounMeaningQuestion(cfg, topic) {
+  const n = pick(nounPool(cfg, topic));
+  const cells = nounCells(n, CASES), c = pick(cells.filter(x => x.c !== 'voc' || rnd(3) === 0));
+  const meanings = f => uniq(cells.filter(x => x.f === f).map(x => CASE_EN[x.c](enNoun(n, x.num)))).join(', or ');
+  const answer = meanings(c.f);
+  const wrong = uniq(cells.filter(x => x.f !== c.f).map(x => meanings(x.f))).filter(w => w !== answer);
+  return mcq(topic, `What does this mean? (${nounDict(n)})`, c.f, true, answer, wrong, `${c.f}: ${answer}.`);
+}
+/* one question of the given kind from the topics switched on, or null if they cannot make that kind */
+function questionOfKind(cfg, kind) {
+  const dir = { meaning: 'toEn', form: 'parse', latin: 'toLat' }[kind];
+  const topics = cfg.topics.filter(t => GEN[t] && !t.startsWith('s_'));
+  if (!topics.length) return null;
+  for (let tries = 0; tries < 80; tries++) {
+    const topic = pick(topics);
+    try {
+      const q = kind === 'meaning' && NOUN_TOPIC[topic] ? nounMeaningQuestion(cfg, topic) : GEN[topic](cfg, topic, dir);
+      if (q && q.options.length >= 2 && q.options.includes(q.answer) && kindOf(q) === kind) return q;
+    } catch (e) { /* try another */ }
+  }
+  return null;
+}
+
 /* ======================= SORT ROUNDS (Whack-a-Mole) ======================= */
 function sortRound(cfg, size) {
   size = size || 24;
@@ -981,4 +1019,5 @@ root.LC = { LEVELS, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvInde
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, rnd, pick, shuffle, uniq, cap };
 root.GK = { recessive, persistent, accentOf, putAccent, accentAt, gravify, sentenceOf, noAccents, bare, bareH, ALPHABET, transliterate, latinish, greekNumeral, olympiad, greekDate,
   tenseForms, imperatives, presInf, decline, nounDict, adjForms, adjDict, ART, CASES, CASE_NAME, VERBS, NOUNS, ADJ, vocabList, tiers, enTense, timeQuestion };
+root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
 })(typeof window !== 'undefined' ? window : globalThis);

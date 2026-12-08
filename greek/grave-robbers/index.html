@@ -61,13 +61,23 @@
 <script>
 /* GRAMMAR GRAVE ROBBERS: teacher-hosted class activity.
    The class has stolen the Pharaoh's treasure and must escape the pyramid.
-   Four levels of four questions from the sphinx (plus a surprise Level 5).
+   Up to four levels of four questions from the sphinx (plus a surprise Level 5).
+   Each level asks ONE kind of question, getting harder as you climb out:
+   meaning → parsing → into Greek → sentence translation → translation aloud.
+   A level is skipped if the grammar chosen cannot make that kind of question.
    A right answer moves the thief one room nearer the exit; a wrong answer
    lets the scarab beetles bite. Lose every life and the beetles catch you. */
 const $ = id => document.getElementById(id);
 const app = $('app');
 const TITLE = 'Grammar Grave Robbers', SUB = 'φεῦγε ἐκ τῆς πυραμίδος! · escape the pyramid';
 const PER_LEVEL = 4;
+/* the levels, easiest first; every question in a level is of that level's kind */
+const KINDS = [
+  { k: 'meaning', name: 'Meaning', what: 'What does it mean? Choose the English.' },
+  { k: 'form', name: 'Parsing', what: 'What form is it? Parse the word.' },
+  { k: 'latin', name: 'Into Greek', what: 'How do you say it in Greek? Choose the right Greek form.' },
+  { k: 'sentence', name: 'Translation', what: 'Choose the best translation of the sentence.' },
+  { k: 'aloud', name: 'Translation aloud', what: 'Translate the sentence aloud, with no options to help you!', bonus: true }];
 const opt = { lives: 3, showOpts: true, bonus: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-graverobbers-opts') || '{}')); } catch (e) {}
 const saveOpt = () => { try { localStorage.setItem('gk-graverobbers-opts', JSON.stringify(opt)); } catch (e) {} };
@@ -89,14 +99,15 @@ const SPHINX = `<svg class="sx" viewBox="0 0 120 90" aria-hidden="true">
 function setup() {
   UI.topbar(TITLE, SUB);
   app.innerHTML = `<section class="panel"><div class="sphinx-says">${SPHINX}<div class="qwrap"><h2>You stole the Pharaoh’s treasure!</h2>
-      <p>To escape, the class must answer the sphinx’s questions. The pyramid has 4 levels with 4 questions each. Every right answer gets you one room closer to the exit.</p>
+      <p>To escape, the class must answer the sphinx’s questions. The pyramid has up to 4 levels with 4 questions each, and each level is harder than the last. Every right answer gets you one room closer to the exit.</p>
       <p>Be careful! If you answer wrongly, the scarab beetles will bite. Lose all your lives and the beetles catch you!</p></div></div></section>
     <section class="panel" id="lv"></section>
     <section class="panel"><h2>Options</h2>
       <div class="label">Lives</div><div class="chips" id="lvs">${[[1, 'One (no mistakes!)'], [3, 'Three'], [5, 'Five']].map(([n, t]) => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.lives}">${t}</button>`).join('')}</div>
       <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show the options on screen</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Class answers on the board, then I reveal</button></div>
       <div class="label">Surprise Level 5</div><div class="chips" id="bn"><button class="chip" data-v="1" aria-pressed="${opt.bonus}">On</button><button class="chip" data-v="0" aria-pressed="${!opt.bonus}">Off</button></div>
-      <p class="muted small">Level 1: what does it mean? · Level 2: what form is it? · Level 3: say it in Greek · Level 4: translate a sentence · Level 5: translate a sentence aloud, with no options.</p>
+      <p class="muted small">Level 1, Meaning: what does a word mean? · Level 2, Parsing: what form is it? · Level 3, Into Greek: choose the right Greek form · Level 4, Translation: choose the best translation of a sentence · Level 5, Translation aloud: translate a sentence with no options.</p>
+      <p class="muted small">If the grammar you choose cannot make one kind of question (vocabulary has nothing to parse, for example), that level is left out and the others move up.</p>
     </section>
     <div class="row end"><button class="btn primary big" id="go">Enter the pyramid</button></div>`;
   UI.settingsPanel($('lv'));
@@ -108,33 +119,44 @@ function setup() {
 
 let G = null;
 function start() {
-  G = { cfg: UI.getCfg(), level: 1, room: 0, lives: opt.lives, seen: new Set(), q: null, right: 0, wrong: 0 };
+  const cfg = UI.getCfg();
+  /* keep only the levels the chosen grammar can fill with the right kind of question */
+  const levels = KINDS.filter(L => L.bonus ? opt.bonus : L.k === 'sentence' ? !!sentenceQ(cfg) : !!LC.questionOfKind(cfg, L.k));
+  G = { cfg, levels, level: 1, room: 0, lives: opt.lives, seen: new Set(), q: null, right: 0, wrong: 0 };
   levelIntro();
 }
-const maxLevel = () => opt.bonus ? 5 : 4;
+const maxLevel = () => G.levels.length;
+const lv = () => G.levels[G.level - 1];
+const isBonus = () => !!lv().bonus;
 
 /* ---------- questions: each pyramid level asks a different kind ---------- */
 function sentenceQ(cfg) {
-  const s = LC.sentence(cfg);
-  const wrong = (s.wrong || []).filter(w => w !== s.english);
-  return { ask: 'Which is the best translation?', prompt: s.latin.replace(/\.$/, '') + '.', lat: true, answer: s.english,
-    options: LC.shuffle([s.english, ...LC.shuffle(wrong).slice(0, 3)]), explain: `${s.latin} = ${s.english}`, long: true, sentence: s };
-}
-function makeQ() {
-  const cfg = G.cfg, L = G.level;
-  for (let i = 0; i < 30; i++) {
-    let q;
+  for (let i = 0; i < 10; i++) {
     try {
-      if (L === 1) q = LC.question(cfg, { dir: 'toEn', shortOnly: true });
-      else if (L === 2) q = LC.question(cfg, { dir: 'parse', shortOnly: true });
-      else if (L === 3) q = LC.question(cfg, { dir: 'toLat', shortOnly: true });
-      else if (L === 4) { q = sentenceQ(cfg); if (q.options.length < 2) q = LC.question(cfg); }
-      else { const s = LC.sentence(cfg); q = { ask: 'Translate this sentence aloud. No options this time!', prompt: s.latin, lat: true, answer: s.english, options: [s.english], explain: `${s.latin} = ${s.english}`, sayIt: true, sentence: s }; }
-    } catch (e) { q = LC.question(cfg); }
-    const k = q.prompt + '|' + q.answer;
-    if (!G.seen.has(k) || i > 25) { G.seen.add(k); return q; }
+      const s = LC.sentence(cfg);
+      const wrong = uniqWrong(s);
+      if (wrong.length) return { ask: 'Which is the best translation?', prompt: s.greek.replace(/\.$/, '') + '.', lat: true, answer: s.english,
+        options: LC.shuffle([s.english, ...LC.shuffle(wrong).slice(0, 3)]), explain: `${s.greek} = ${s.english}`, long: true, sentence: s };
+    } catch (e) { /* try again */ }
   }
-  return LC.question(cfg);
+  return null;
+}
+const uniqWrong = s => [...new Set((s.wrong || []).filter(w => w !== s.english))];
+function aloudQ(cfg) {
+  const s = LC.sentence(cfg);
+  return { ask: 'Translate this sentence aloud. No options this time!', prompt: s.greek, lat: true, answer: s.english, options: [s.english], explain: `${s.greek} = ${s.english}`, sayIt: true, sentence: s };
+}
+/* every question in a level is of that level's kind: never a stray question of another kind */
+function makeQ() {
+  const cfg = G.cfg, k = lv().k;
+  let q = null;
+  for (let i = 0; i < 30; i++) {
+    try { q = k === 'sentence' ? sentenceQ(cfg) : k === 'aloud' ? aloudQ(cfg) : LC.questionOfKind(cfg, k); } catch (e) { q = null; }
+    if (!q) continue;
+    const key = q.prompt + '|' + q.answer;
+    if (!G.seen.has(key) || i > 25) { G.seen.add(key); return q; }
+  }
+  return q || (k === 'aloud' ? aloudQ(cfg) : sentenceQ(cfg));
 }
 
 /* ---------- scene ---------- */
@@ -145,7 +167,7 @@ function scene() {
   const hearts = Array.from({ length: opt.lives }, (_, i) => i < G.lives ? '❤️' : '🪲').join('');
   return `<div class="tomb" aria-label="Level ${G.level}, room ${pos} of ${PER_LEVEL}, ${G.lives} lives left">
     <div class="pyr a"></div><div class="pyr b"></div><div class="pyr c"></div>
-    <div class="lvtag">${G.level === 5 ? 'Level 5!' : 'Level ' + G.level}</div>
+    <div class="lvtag">Level ${G.level}${isBonus() ? "!" : ""}</div>
     <div class="lives" title="Lives">${hearts}</div>
     <div class="corridor">${rooms.map((r, i) => r === 'start' ? `<div class="room start"></div>` : r === 'exit' ? `<div class="room exit" title="Exit">🚪</div>`
       : `<div class="room${i <= pos ? ' done' : ''}">${i <= pos ? '✓' : r}</div>`).join('')}</div>
@@ -156,10 +178,9 @@ function scene() {
 function levelIntro() {
   UI.topbar(TITLE, SUB, G.cfg);
   const L = G.level;
-  const what = ['', 'What does it mean?', 'What form is it?', 'How do you say it in Greek?', 'Translate the sentence.', 'Translate the sentence aloud, with no options to help you!'][L];
   app.innerHTML = `${scene()}<section class="panel bigmsg">
-    <h2>${L === 5 ? 'Surprise! There is a Level 5!' : L === 1 ? 'Let’s start!' : 'Level ' + L}</h2>${SPHINX}
-    <p>The sphinx says… <b>${what}</b></p>
+    <h2>${isBonus() ? `Surprise! There is a Level ${L}: ${lv().name}!` : `Level ${L}: ${lv().name}`}</h2>${SPHINX}
+    <p>The sphinx says… <b>${lv().what}</b></p>
     <div class="row" style="justify-content:center"><button class="btn primary big" id="go">Go!</button></div></section>`;
   $('go').onclick = ask; $('go').focus();
 }
@@ -169,7 +190,7 @@ function ask() {
   const q = G.q, reveal = q.sayIt || !opt.showOpts;
   UI.topbar(TITLE, SUB, G.cfg);
   app.innerHTML = `${scene()}<section class="panel"><div class="sphinx-says">${SPHINX}<div class="qwrap">
-    <h2>The sphinx says… <span>question ${G.room + 1} of ${PER_LEVEL}</span></h2>
+    <h2>The sphinx says… <span>${lv().name} · question ${G.room + 1} of ${PER_LEVEL}</span></h2>
     ${q.sayIt ? `<div class="qbox"><div class="qask">${UI.esc(q.ask)}</div><div class="bigprompt">${UI.esc(q.prompt)}</div><div class="feedback" id="fb" role="status"></div></div>`
       : UI.questionHTML(q, { hideOptions: !opt.showOpts })}
     ${reveal ? `<div class="teacher-row"><button class="btn primary" id="rev">Reveal the answer</button></div>` : ''}
@@ -231,7 +252,7 @@ function levelDone() {
   const L = G.level;
   app.innerHTML = `${scene()}<section class="panel bigmsg"><h2>Yay! You finished Level ${L}!</h2>${SPHINX}
     <p>${G.lives} ${G.lives === 1 ? 'life' : 'lives'} left.</p>
-    <div class="row" style="justify-content:center"><button class="btn primary big" id="go">On to ${L + 1 === 5 ? '…' : 'Level ' + (L + 1)}</button></div></section>`;
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="go">On to ${G.levels[L].bonus ? '…' : 'Level ' + (L + 1)}</button></div></section>`;
   UI.confetti();
   $('go').onclick = () => { G.level++; G.room = 0; levelIntro(); }; $('go').focus();
 }
