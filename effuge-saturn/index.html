@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Heist at the Temple of Saturn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/effuge.css">
+<style>
+.codeforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.codeforms span { font-family: var(--f-latin); color: var(--brass-2); background: #fff6dd; border: 2px solid #e8c77e; border-radius: 8px; padding: 2px 14px; }
+.codekey { font-size: .95rem; color: var(--muted); margin-top: 10px; }
+.numeral { font-family: var(--f-display); letter-spacing: .12em; color: #6b2414; }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/effuge.js"></script>
+<script>
+/* HEIST AT THE TEMPLE OF SATURN (Aerarium Saturni): the treasury of Rome was
+   kept under the Temple of Saturn in the Forum. Crack the code on every dial:
+   Roman numerals, Latin numbers, dates and verb endings each give a number. */
+const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
+const D = LC.D;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const TENSES = [['pres', 'present'], ['impf', 'imperfect'], ['fut', 'future'], ['perf', 'perfect'], ['plup', 'pluperfect']];
+const PERSONS = ['I', 'you (sg.)', 'he/she/it', 'we', 'you (pl.)', 'they'];
+
+/* ---------- Roman numerals ---------- */
+const RN = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+const roman = n => { let r = ''; RN.forEach(([a, b]) => { while (n >= a) { r += b; n -= a; } }); return r; };
+/* the numeral split into thousands, hundreds, tens and units: "XL (40) + VII (7)" */
+function parts(n) {
+  const out = []; [1000, 100, 10, 1].forEach(p => { const d = Math.floor(n / p) % (p === 1000 ? 10 : 10) * p; if (d) out.push(`${roman(d)} = ${d}`); });
+  return out.join(', ');
+}
+const MAXN = [20, 100, 500, 2000, 2000, 3000];
+
+function numeralCode(G) {
+  const max = MAXN[G.li] || 100;
+  let n; do { n = 1 + Effuge.rnd(max); } while (G.state.used.has('n' + n) || (G.li >= 3 && n < 40));
+  G.state.used.add('n' + n);
+  return { type: 'code', ask: 'The dial is marked with a Roman numeral. What number is it?', promptHTML: `<span class="numeral">${roman(n)}</span>`, prompt: roman(n), answer: String(n),
+    explain: `${roman(n)}: ${parts(n)}, so ${n}.`, hint: `Split it up: ${parts(n).split(', ')[0]}…` };
+}
+function numeralChoice(G) {
+  const max = MAXN[G.li] || 100;
+  const n = 4 + Effuge.rnd(max - 4);
+  const wrongs = uniq([n + 1, n - 1, n + 10, n - 10, n + 5, n - 5].filter(x => x > 0).map(roman)).filter(x => x !== roman(n));
+  /* the classic mistake: IL for 49, IC for 99 */
+  if ([50, 100, 500, 1000].includes(n + 1)) wrongs.unshift('I' + roman(n + 1));
+  return mcq({ ask: 'The next lock wants a numeral, not a number. Which numeral is this?', prompt: String(n), answer: roman(n), wrongs: wrongs.filter(w => w !== roman(n)), optLat: false,
+    explain: `${n} is ${roman(n)}: ${parts(n)}.`, hint: 'Work from the biggest part to the smallest: thousands, hundreds, tens, then units.' });
+}
+function numberWords(G) {
+  const tier = LC.LEVEL[G.cfg.level].tier;
+  const ns = D.NUMBERS.filter(r => +r[2] <= tier && +r[1] <= 100);
+  if (ns.length < 3) return null;
+  const a = pick(ns), b = pick(ns.filter(x => x !== a));
+  const [x, y] = +a[1] >= +b[1] ? [a, b] : [b, a];
+  const add = Effuge.rnd(2) || +x[1] === +y[1];
+  const v = add ? +x[1] + +y[1] : +x[1] - +y[1];
+  return { type: 'code', ask: 'Two numbers are carved on the dial, in Latin words. Work out the sum.', promptHTML: `<span class="lat">${x[0]}</span> ${add ? '+' : '−'} <span class="lat">${y[0]}</span>`, prompt: `${x[0]} ${add ? '+' : '-'} ${y[0]}`,
+    answer: String(v), explain: `${x[0]} = ${x[1]} and ${y[0]} = ${y[1]}, so the code is ${v}.`, hint: `${x[0]} means ${x[1]}.` };
+}
+function verbPool(G) {
+  const on = id => G.cfg.topics.includes(id), tier = LC.LEVEL[G.cfg.level].tier;
+  const c12 = on('v_pres12') || !on('v_pres345'), c345 = on('v_pres345') || !on('v_pres12');
+  return D.VERBS.filter(v => v.tier <= tier && (v.conj <= 2 ? c12 : c345));
+}
+function personCode(G) {
+  const tenses = LC.enabledTenses(G.cfg), forms = [];
+  for (let k = 0; forms.length < 3 && k < 60; k++) {
+    const v = pick(verbPool(G)), cells = LC.verbCells(v, { tenses }).filter(c => c.voice === 'act' && c.mood === 'ind' && tenses.includes(c.tense));
+    const c = pick(cells);
+    if (cells.some(x => x.f === c.f && x.p !== c.p) || forms.some(f => f.f === c.f)) continue;
+    forms.push(c);
+  }
+  const code = forms.map(c => c.p + 1).join('');
+  return { type: 'code', ask: 'Each verb gives one number: its person. 1 = I, 2 = you (sg.), 3 = he/she/it, 4 = we, 5 = you (pl.), 6 = they.',
+    promptHTML: `<div class="codeforms">${forms.map(c => `<span>${esc(c.f)}</span>`).join('')}</div>`, prompt: forms.map(c => c.f).join(', '), answer: code,
+    explain: forms.map(c => `${c.f} = ${c.en} (${c.p + 1})`).join('; ') + '.', hint: `The first verb, <b>${esc(forms[0].f)}</b>, means “${esc(forms[0].en)}”.` };
+}
+function tenseCode(G) {
+  const tenses = LC.enabledTenses(G.cfg);
+  if (tenses.length < 2) return null;
+  const key = TENSES.filter(t => tenses.includes(t[0])), forms = [];
+  for (let k = 0; forms.length < 3 && k < 80; k++) {
+    const v = pick(verbPool(G)), cells = LC.verbCells(v, { tenses }).filter(c => c.voice === 'act' && c.mood === 'ind' && tenses.includes(c.tense));
+    const c = pick(cells);
+    if (cells.some(x => x.f === c.f && x.tense !== c.tense) || forms.some(f => f.f === c.f)) continue;
+    forms.push(c);
+  }
+  const num = t => key.findIndex(k => k[0] === t) + 1;
+  return { type: 'code', ask: 'Each verb gives one number: its tense.', promptHTML: `<div class="codeforms">${forms.map(c => `<span>${esc(c.f)}</span>`).join('')}</div><div class="codekey">${key.map((k, i) => `${i + 1} = ${k[1]}`).join(' · ')}</div>`,
+    prompt: forms.map(c => c.f).join(', '), answer: forms.map(c => num(c.tense)).join(''),
+    explain: forms.map(c => `${c.f} is ${TENSES.find(t => t[0] === c.tense)[1]} (${num(c.tense)})`).join('; ') + '.', hint: `The first verb, <b>${esc(forms[0].f)}</b>, means “${esc(forms[0].en)}”.` };
+}
+const ord = d => d + ([11, 12, 13].includes(d) ? 'th' : ['th', 'st', 'nd', 'rd'][d % 10] || 'th');
+function dateCode(G) {
+  const m = Effuge.rnd(12), dim = new Date(2026, m + 1, 0).getDate();
+  const nones = [2, 4, 6, 9].includes(m) ? 7 : 5, ides = nones + 8;
+  const d = G.li <= 2 ? pick([1, nones, ides]) : 1 + Effuge.rnd(dim);
+  const lat = UI.latinDate(new Date(2026, m, d)).replace(/\s[MDCLXVI]+$/, '');
+  const dd = String(d).padStart(2, '0');
+  return { type: 'code', ask: 'The dial is set by a Roman date. Which day of the month is it in our calendar? (Two digits: the 5th is 05.)', promptHTML: `<span class="lat">${esc(lat)}</span>`, prompt: lat, answer: dd,
+    explain: `${lat} is the ${ord(d)} of ${MONTHS[m]}.`,
+    hint: `Kalends = the 1st. Nones = the 5th, but the 7th in March, May, July and October. Ides = the 13th, but the 15th in those months.${G.li > 2 ? ' “a.d.” means count back to that day, counting both ends.' : ''}` };
+}
+function kindsFor(G) {
+  const k = [numeralCode, personCode, numeralChoice];
+  if (G.li >= 1) k.push(numberWords);
+  if (G.li >= 2) k.push(tenseCode, dateCode);
+  if (G.li >= 3) k.push(numeralCode, dateCode);
+  return k;
+}
+
+/* a Roman guard: helmet and crest, red tunic, shield and spear */
+const GUARD = `<path d="M22-22V34" stroke="#6b4a24" stroke-width="3"/><path d="M18-26l4-8 4 8z" fill="#c9ced6"/>
+  <rect x="-9" y="2" width="18" height="22" rx="4" fill="#c0341d" stroke="#7a1d10" stroke-width="2"/>
+  <path d="M-6 24v10M6 24v10" stroke="#7a4f22" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="0" cy="-6" r="8" fill="#f3c9a0" stroke="#8a5a3a" stroke-width="1.5"/>
+  <path d="M-9-7a9 9 0 0 1 18 0z" fill="#c9ced6" stroke="#6b7480" stroke-width="1.5"/><path d="M-8-15q8-9 16 0" stroke="#d42c2c" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="-20" y="0" width="13" height="22" rx="3" fill="#b3261e" stroke="#f2c14e" stroke-width="2"/>`;
+function scene(G) {
+  const n = G.total, t = G.frac || 0;
+  const cols = Array.from({ length: 8 }, (_, i) => { const x = 250 + i * 43; return `<g transform="translate(${x} 70)"><rect x="-8" y="0" width="16" height="78" fill="#fffaf0" stroke="#b08a4a" stroke-width="2"/><path d="M-12 0h24M-12 78h24" stroke="#b08a4a" stroke-width="4"/><circle cx="-8" cy="-2" r="3" fill="none" stroke="#b08a4a" stroke-width="2"/><circle cx="8" cy="-2" r="3" fill="none" stroke="#b08a4a" stroke-width="2"/></g>`; }).join('');
+  const dials = Array.from({ length: n }, (_, i) => { const x = 400 + (i - (n - 1) / 2) * 34, ok = i < G.done, cur = i === G.done && !G.over;
+    return `<g transform="translate(${x} 205)"><circle r="13" fill="${ok ? '#ffd56f' : '#4b3b2a'}" stroke="${cur ? '#ffcf4a' : '#2a1d12'}" stroke-width="${cur ? 4 : 2}" ${cur ? 'class="pulse"' : ''}/><path d="M0-9v6" stroke="${ok ? '#6b3d00' : '#c9b48a'}" stroke-width="2.5" stroke-linecap="round" transform="rotate(${i * 47})"/></g>`; }).join('');
+  /* the guard walks up and down, closer each time round */
+  const gx = 400 + Math.sin(Date.now() / 2600) * SVG.mix(330, 80, t);
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The treasury under the Temple of Saturn. ${G.done} of ${n} dials cracked.">
+    <defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b55"/><stop offset="1" stop-color="#4b5d8f"/></linearGradient>
+      <radialGradient id="torch" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd56f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd56f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="260" fill="url(#night)"/>
+    <g fill="#fff">${[[60, 30], [140, 60], [690, 40], [740, 90], [520, 22], [200, 20], [610, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8"/>`).join('')}</g>
+    ${SVG.emo(700, 52, 34, '🌙')}
+    <path d="M226 70 L400 26 L574 70Z" fill="#fff3d6" stroke="#b08a4a" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="222" y="62" width="356" height="10" fill="#fff3d6" stroke="#b08a4a" stroke-width="2"/>
+    ${SVG.label(400, 56, 11, 'SATVRNO', '#8a5a14')}
+    ${cols}
+    <rect x="200" y="148" width="400" height="88" fill="#e6d2a6" stroke="#a07f4f" stroke-width="3"/>
+    <path d="M200 160H600M200 224H600" stroke="#c9ad74" stroke-width="2"/>
+    <rect x="${400 - n * 17 - 14}" y="176" width="${n * 34 + 28}" height="56" rx="6" fill="${G.escaped ? '#2a1d12' : '#7a6a58'}" stroke="#3d3128" stroke-width="3"/>
+    ${G.escaped ? SVG.emo(380, 204, 26, '💰') + SVG.emo(420, 206, 22, '🪙') : dials}
+    ${SVG.label(400, 170, 10, 'AERARIVM', '#5a3a10')}
+    <rect x="0" y="236" width="800" height="24" fill="#bfa77a"/>
+    ${G.escaped ? '' : `<ellipse cx="${gx.toFixed(1)}" cy="226" rx="70" ry="30" fill="url(#torch)"/>
+    <g transform="translate(${gx.toFixed(1)} 200)">${GUARD}</g>${SVG.emo(gx + 22, 186, 16, '🔥', 'class="flicker"')}`}
+    ${SVG.emo(G.escaped ? 700 : 150, 216, 30, G.caught ? '😱' : '🥷', G.over ? '' : 'class="bob"')}
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".35"/>' + SVG.label(400, 120, 28, 'Caught by the guard!', '#ff6b5b') : ''}
+  </svg>`;
+}
+
+Effuge.run({
+  id: 'saturn', title: 'Heist at the Temple of Saturn', sub: 'Aerarium Saturni · crack the treasury codes', icon: '💰',
+  hintIcon: '🕯️', hintName: 'candle', lockIcon: '🔢', clockIcon: '💂',
+  story: `<h2>Heist at the Temple of Saturn</h2><p>Rome’s treasury, the <b>aerarium</b>, is hidden in the podium of the Temple of Saturn in the Forum. It is the middle of the night, and you are standing in front of its great bronze door.</p>
+    <p>The door has a row of dials, and every dial needs a <b>code</b>. The codes are hidden in Roman numerals, Latin numbers, Roman dates and verb endings. Crack them all before the guard’s torch finds you.</p>`,
+  howto: `<p>Type each code on the keypad, or with the number keys. Roman dates appear from CE Level 1, and tense codes from CE Level 1 too. A candle 🕯️ lights up the first step of a code.</p>`,
+  filter: t => t.group === 'Verbs' && ['v_pres12', 'v_pres345', 'v_impf', 'v_perf', 'v_fut', 'v_plup'].includes(t.id) || t.id === 'num',
+  secs: G => [55, 60, 60, 60, 60, 60][G.li] || 60,
+  init(G) { G.state.used = new Set(); G.state.kinds = shuffle(kindsFor(G)); },
+  makeLock(G) { const K = G.state.kinds; for (let i = 0; i < K.length; i++) { const p = K[(G.done + i + G.mistakes) % K.length](G); if (p) return p; } return numeralCode(G); },
+  lockTitle: G => `Dial ${G.done + 1} of ${G.total}`,
+  scene,
+  tick(G, el) { el.innerHTML = scene(G); },
+  caption: G => G.frac > .7 ? 'The guard’s footsteps are getting closer…' : 'Shh! A guard patrols the Forum with a torch.',
+  openLine: G => G.done >= G.total ? 'Click! The great bronze door swings open.' : 'Click! The dial turns.',
+  wrongLine: () => 'Clunk. Wrong code: the dial spins back.',
+  retryLabel: 'Try a new code',
+  win: G => 'The door swings open on piles of silver and gold. You fill one small bag, just enough to prove you were here, and slip away into the night.',
+  lose: G => G.gaveUp ? 'You decide crime does not pay, and tiptoe home. Try again!' : 'A torch shines in your face. “Quis es?” shouts the guard. Try again!',
+  loseTitle: 'Caught by the guard!', winTitle: 'Evasisti! The treasury is open'
+});
+</script>
+<script src="../shared/redi.js" data-default="effuge"></script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escape Pompeii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/effuge.js"></script>
+<script src="../shared/effuge-latin.js"></script>
+<script>
+/* ESCAPE POMPEII (Fuge Pompeios!): run through the town to the Sea Gate before
+   Vesuvius buries it. Every gate is locked with a case ending: make the
+   right ending, or say which case a form is. Only the cases being practised
+   are used: Year 5 (subject and object) sees only nominatives and accusatives. */
+const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
+const PLACES = ['the House of the Faun', 'the Bakery of Modestus', 'the Forum', 'the Temple of Apollo', 'the Stabian Baths', 'the Great Theatre', 'the Street of Abundance'];
+const ORD = ['', '1st', '2nd', '3rd', '4th', '5th'];
+const NOUNISH = ['n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n4', 'n5', 'adj12', 'adj3', 'prep', 'pron2'];
+
+function endingLock(G) {
+  const d = pick(EL.declensions(G.cfg)), n = pick(EL.nounPool(G.cfg, d.decl));
+  const cs = EL.cells(n, d.cases), t = pick(cs), same = cs.filter(x => x.f === t.f);
+  const stem = EL.stemOf(n);
+  const show = f => f.startsWith(stem) && f.length > stem.length ? `<span class="stem">${esc(stem)}</span><b class="end">${esc(f.slice(stem.length))}</b>` : `<b class="end">${esc(f)}</b>`;
+  const wrongs = shuffle(uniq(cs.filter(x => x.f !== t.f).map(x => x.f))).slice(0, 3);
+  const options = shuffle([t.f, ...wrongs]);
+  return { type: 'mcq', ask: 'The lock is a dial of endings. Turn it to make:', promptHTML: `the <b>${EL.label(t.c, t.num)}</b> of <span class="lat">${esc(n.nom)}</span> <span class="muted" style="font-size:1.2rem">(${esc(n.en)})</span>`,
+    prompt: `${EL.label(t.c, t.num)} of ${n.nom}`, options, optionsHTML: options.map(show), optLat: true, answer: t.f,
+    explain: `${t.f} is the ${EL.caseDesc(same)} of ${n.nom}.`,
+    hint: `${n.nom}, ${n.gen} (${n.g === 'm' ? 'masculine' : n.g === 'f' ? 'feminine' : 'neuter'}) is ${ORD[n.decl]} declension. Its stem is <b>${esc(stem)}-</b>.` };
+}
+function parseLock(G) {
+  const d = pick(EL.declensions(G.cfg)), n = pick(EL.nounPool(G.cfg, d.decl));
+  const cs = EL.cells(n, d.cases), t = pick(cs), same = cs.filter(x => x.f === t.f);
+  const answer = EL.caseDesc(same);
+  const others = uniq(cs.filter(x => x.f !== t.f).map(x => EL.caseDesc(cs.filter(y => y.f === x.f))));
+  const singles = cs.filter(x => !same.some(s => s.c === x.c && s.num === x.num)).map(x => EL.label(x.c, x.num));
+  const wrongs = shuffle(others).concat(shuffle(singles)).filter(w => w !== answer);
+  const subjObj = d.cases.length === 2;
+  return mcq({ ask: `Scratched on the gate is one word. ${subjObj ? 'Which case and number is it: subject (nominative) or object (accusative)?' : 'Which case and number is it?'}`, prompt: t.f, lat: true,
+    note: `${esc(n.nom)}, ${esc(n.gen)}: ${esc(n.en)}`, answer, wrongs: uniq(wrongs),
+    explain: `${t.f} ${same.length > 1 ? 'can be' : 'is'} ${answer}.`,
+    hint: same.length > 1 ? 'This form can be more than one case: the right answer lists every one you are practising.' : `Look at the ending, and remember ${n.nom} is ${ORD[n.decl]} declension.` });
+}
+function extraLock(G) {
+  const ts = G.cfg.topics.filter(t => ['adj12', 'adj3', 'prep', 'pron2'].includes(t));
+  if (!ts.length) return null;
+  const q = Effuge.lcq(G, { topic: pick(ts) });
+  return Object.assign(q, { ask: 'The gatekeeper’s riddle: ' + q.ask });
+}
+
+/* ---------- the scene ---------- */
+function gateXs(n) { return Array.from({ length: n }, (_, i) => 300 + i * (390 / Math.max(1, n - 1))); }
+function scene(G) {
+  const n = G.total, xs = gateXs(n), t = G.frac || 0;
+  const gate = (x, i) => {
+    const open = i < G.done, cur = i === G.done && !G.over, last = i === n - 1;
+    return `<g transform="translate(${x} 186)">
+      <rect x="-19" y="-44" width="38" height="50" fill="${last ? '#f1dfb8' : '#e9d3a6'}" stroke="#a88555" stroke-width="2.5"/>
+      <path d="M-11 6v-30a11 11 0 0 1 22 0v30z" fill="${open ? '#3b2a17' : '#6b4a26'}" stroke="#7a5630" stroke-width="2"/>
+      ${open ? '<path d="M-11 6v-30a11 11 0 0 1 22 0v30z" fill="#ffe08a" opacity=".55"/>' : '<g stroke="#2e1f0f" stroke-width="2"><path d="M-6-31v37M0-35v41M6-31v37M-11-14h22M-11-2h22"/></g>'}
+      <rect x="-22" y="-50" width="44" height="7" rx="2" fill="#d4b98a" stroke="#a88555" stroke-width="2"/>
+      ${cur ? '<rect x="-23" y="-51" width="46" height="58" rx="4" fill="none" stroke="#ffcf4a" stroke-width="3" class="pulse"/>' : ''}
+      ${SVG.label(0, -58, 12, open ? '✓' : String(i + 1), open ? '#1f7a33' : '#5a3a10')}
+    </g>`;
+  };
+  const runnerX = G.escaped ? 752 : G.done === 0 ? 262 : xs[Math.min(G.done, n) - 1] + 24;
+  const stones = Array.from({ length: Math.round(4 + t * 26) }, (_, i) => { const x = (i * 97 + 31) % 800, y = (i * 53 + 17) % 180; return `<circle cx="${x}" cy="${y}" r="${1.5 + (i % 3)}" fill="#6b5a4a" opacity=".7"/>`; }).join('');
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="Vesuvius erupts behind Pompeii. ${G.done} of ${n} gates open.">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#ffe7b8"/></linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#ff8a2a"/><stop offset="1" stop-color="#ff4a1a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="260" fill="url(#sky)"/>
+    <g class="drift"><g fill="#fff" opacity=".9"><ellipse cx="560" cy="40" rx="34" ry="12"/><ellipse cx="580" cy="31" rx="20" ry="12"/><ellipse cx="700" cy="60" rx="26" ry="9"/></g></g>
+    <g id="plume" transform="translate(132 78) scale(${(0.3 + t * 1.1).toFixed(3)})">
+      <path d="M-14 0 Q-22-60 -8-120" stroke="#7a6a5e" stroke-width="22" fill="none" stroke-linecap="round"/>
+      <g fill="#8d7d70"><ellipse cx="0" cy="-130" rx="70" ry="26"/><ellipse cx="-50" cy="-140" rx="40" ry="22"/><ellipse cx="46" cy="-146" rx="46" ry="24"/><ellipse cx="0" cy="-160" rx="52" ry="24"/></g>
+      <g fill="#b3a598"><ellipse cx="-30" cy="-150" rx="22" ry="12"/><ellipse cx="22" cy="-166" rx="26" ry="12"/></g>
+    </g>
+    <path d="M-10 214 L92 86 Q132 70 172 86 L300 214Z" fill="#8a6a4a" stroke="#6b4e32" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M24 214 Q70 170 110 168 Q160 166 200 186 L270 214Z" fill="#7fb05a" opacity=".85"/>
+    <ellipse cx="132" cy="82" rx="40" ry="10" fill="url(#glow)" class="pulse"/>
+    <g stroke="#ff6a1a" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9">
+      <path d="M118 90 Q100 120 86 150" stroke-dasharray="80" stroke-dashoffset="${(80 - t * 80).toFixed(1)}"/>
+      <path d="M150 90 Q170 130 196 160" stroke-dasharray="90" stroke-dashoffset="${(90 - Math.max(0, t - .3) * 130).toFixed(1)}"/>
+    </g>
+    <g id="ash"><rect width="800" height="260" fill="#3d3434" opacity="${(t * .45).toFixed(3)}"/>${stones}</g>
+    <rect x="0" y="190" width="800" height="70" fill="#e3cd98"/>
+    <path d="M230 214 H730" stroke="#c9ad74" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>
+    <g fill="#f3e2bd" stroke="#b08a5a" stroke-width="2"><rect x="235" y="150" width="34" height="40"/><path d="M231 150h42l-21-14z" fill="#d9734a"/><rect x="560" y="140" width="40" height="50"/><path d="M556 140h48l-24-16z" fill="#d9734a"/></g>
+    <rect x="726" y="190" width="74" height="70" fill="#4aa3df"/><path d="M726 204 q9-5 18 0 t18 0 t18 0 t18 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+    ${xs.map(gate).join('')}
+    ${SVG.emo(766, 196, 34, '⛵', 'class="bob"')}
+    ${SVG.emo(runnerX, 214, 30, G.caught ? '😱' : G.escaped ? '🙌' : '🏃', G.over ? '' : 'class="bob"')}
+    ${SVG.label(752, 245, 11, 'Porta Marina', '#0f4a72')}
+    ${G.caught ? '<rect width="800" height="260" fill="#3d3434" opacity=".55"/>' + SVG.label(400, 130, 30, 'Vesuvius erupts!', '#c0341d') : ''}
+  </svg>`;
+}
+
+Effuge.run({
+  id: 'pompeii', title: 'Escape Pompeii', sub: 'Fuge Pompeios! · every gate is locked with a case ending', icon: '🌋',
+  hintIcon: '🪙', hintName: 'coin', lockIcon: '🚪', clockIcon: '🌋',
+  story: `<h2>Escape Pompeii</h2><p><span class="lat">a.d. IX Kal. Sept. LXXIX</span>: the 24th of August, AD 79. The ground shakes, and a great cloud shaped like a pine tree rises over Vesuvius.</p>
+    <p>You must run through the town to the <b>Porta Marina</b>, where Pliny’s ships are waiting. But every gate on the way is locked, and each lock is a <b>case ending</b>.</p>`,
+  howto: `<p>Some locks are dials: turn the dial to the ending that makes the case you are asked for. Others have one word scratched on them: say which case and number it is. If a form could be more than one case, the right answer lists every case you are practising, in the order nominative, vocative, accusative, genitive, dative, ablative.</p>`,
+  filter: t => NOUNISH.includes(t.id),
+  secs: G => [50, 50, 50, 55, 55, 55][G.li] || 55,
+  makeLock(G) {
+    if (G.done % 4 === 3) { const x = extraLock(G); if (x) return x; }
+    return G.done % 2 ? parseLock(G) : endingLock(G);
+  },
+  lockTitle: G => G.done === G.total - 1 ? `Last gate: the Porta Marina` : `Gate ${G.done + 1} of ${G.total}: ${PLACES[G.done % PLACES.length]}`,
+  scene,
+  tick(G, el) {
+    const p = el.querySelector('#plume'); if (p) p.setAttribute('transform', `translate(132 78) scale(${(0.3 + G.frac * 1.1).toFixed(3)})`);
+    const a = el.querySelector('#ash rect'); if (a) a.setAttribute('opacity', (G.frac * .45).toFixed(3));
+  },
+  caption: G => G.frac > .75 ? 'The ash is falling thickly now. Hurry!' : G.frac > .4 ? 'Pumice stones rattle on the roofs.' : 'The cloud over Vesuvius is growing.',
+  openLine: G => G.done >= G.total ? 'The Porta Marina swings open!' : 'The gate creaks open. Run!',
+  wrongLine: () => 'Eheu! The gate stays shut, and the ash keeps falling.',
+  win: G => `You reach the harbour and leap aboard as the ships push off. Behind you, Vesuvius buries Pompeii, to be found again 1,700 years later.`,
+  lose: G => G.gaveUp ? 'You hide in a cellar and hope for the best. Try again to make it to the ships!' : `The cloud of ash rolls down the mountain and the town disappears beneath it. You reached gate ${G.done + 1}. Try again: the ships will wait for you this time.`,
+  loseTitle: 'Eheu! Vesuvius wins this time'
+});
+</script>
+<script src="../shared/redi.js" data-default="effuge"></script>
+</body>
+</html>

@@ -16,7 +16,7 @@
    ===================================================================== */
 (function () {
   var KEY = 'latinGames-from';
-  var NAMES = { year5: 'Tiro (Year 5)', year6: 'Miles (Year 6)', year7: 'Optio (Year 7)', year8: 'Centurio (Year 8)', teacher: 'Legatus (Teacher)' };
+  var NAMES = { year5: 'Tiro (Year 5)', year6: 'Miles (Year 6)', year7: 'Optio (Year 7)', year8: 'Centurio (Year 8)', teacher: 'Legatus (Teacher)', effuge: 'Effuge! (escape rooms)' };
   var ok = function (v) { return Object.prototype.hasOwnProperty.call(NAMES, v) ? v : ''; };
   var me = document.currentScript;
 

@@ -76,6 +76,12 @@ header { position: relative; }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
 </style>
 <link rel="stylesheet" href="shared/theme.css">
+<style>
+/* the Effuge! door sits before the Teacher door, so both get their own colours here */
+.doors .door.effuge { background: linear-gradient(180deg, #fff, #ffe2c4); border-color: #f2a93b; }
+.doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
+.effuge-intro { color: var(--muted); margin: -8px 0 18px; }
+</style>
 </head>
 <body>
 <header>
@@ -158,12 +164,43 @@ const GAMES = [
     about: 'A team quiz board for the classroom screen: five categories, harder questions for more points.' },
 ];
 
+/* =====================================================================
+   EFFUGE! (escape!) the escape rooms. They live behind their own door on the
+   homepage, not on the year-group pages. Every room has levels from Year 5
+   to Scholarship, a timer and hint tokens; they share ../shared/effuge.js.
+   To add a room: add one entry here, linking to its folder.
+   ===================================================================== */
+const ROOMS = [
+  { href: 'effuge-pompeii/', emoji: '🌋', title: 'Escape Pompeii', latin: 'Fuge Pompeios!', tags: ['Noun endings'],
+    about: 'Vesuvius is erupting! Run to the harbour before the ash falls. Every gate is locked with a case ending.' },
+  { href: 'effuge-labyrinth/', emoji: '🐂', title: 'The Minotaur’s Labyrinth', latin: 'Labyrinthus', tags: ['Parsing'],
+    about: 'Every junction is a parsing question. Take the passage with the right parse: a wrong turn is a dead end, and the Minotaur is coming.' },
+  { href: 'effuge-colosseum/', emoji: '🦁', title: 'Locked in the Colosseum', latin: 'Carceres Amphitheatri', tags: ['Verbs and tenses'],
+    about: 'Translate the guards’ orders to open the cells under the arena, one tense on every door, and escape through the Gate of Life.' },
+  { href: 'effuge-sibyl/', emoji: '🍃', title: 'The Sibyl’s Cave', latin: 'Antrum Sibyllae', tags: ['Vocabulary', 'Derivations'],
+    about: 'Solve riddles and derivations to catch the Sibyl’s oak leaves. Each one shows a word of her prophecy. Then translate it.' },
+  { href: 'effuge-saturn/', emoji: '💰', title: 'Heist at the Temple of Saturn', latin: 'Aerarium Saturni', tags: ['Numerals', 'Dates', 'Verb endings'],
+    about: 'Crack the treasury door. Its codes are hidden in Roman numerals, Latin numbers, Roman dates and verb endings.' },
+  { href: 'effuge-odysseus/', emoji: '⛵', title: 'Odysseus’s Return', latin: 'Reditus Ulixis', tags: ['Any grammar'],
+    about: 'Sail home to Ithaca before Poseidon’s storm catches you. Every island is a grammar point that you choose.' },
+  { href: 'effuge-forum/', emoji: '🔍', title: 'Detective in the Forum', latin: 'Quis senatorem necavit?', tags: ['Translation'],
+    about: 'A senator has been murdered. Translate the clues carved around the Forum to unmask the assassin. A new case every game.' },
+];
+function roomTile(r, from) {
+  const tags = ['<span class="tag solo">Solo</span>', '<span class="tag">Year 5 to Scholarship</span>'].concat(r.tags.map(t => `<span class="tag">${esc(t)}</span>`));
+  return `<a class="tile" href="${r.href}?from=${from}">
+    <div class="art" aria-hidden="true">${r.emoji}</div>
+    <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.latin)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
+  </a>`;
+}
+
 /* Year groups are named after Roman army ranks, from recruit to centurion. */
 const ICONS = {
   tiro: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 8 32 4l4 4v30h-8z" fill="#a0723c" fill-opacity=".5"/><path d="M32 10v24" stroke-width="1.2" opacity=".6"/><path d="M21 38h22v4H21z" fill="currentColor" fill-opacity=".3"/><path d="M29.5 42h5v12h-5z"/><circle cx="32" cy="57" r="3.5" fill="currentColor" fill-opacity=".3"/></svg>',
   miles: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 8q16-4 32 0v48q-16 4-32 0z" fill="#8a1c1c" fill-opacity=".55"/><path d="M32 7v12M32 45v13"/><path d="M17 32h9M38 32h9"/><circle cx="32" cy="32" r="6" fill="currentColor" fill-opacity=".35"/><path d="M20 14l5 5M44 14l-5 5M20 50l5-5M44 50l-5-5" stroke-width="1.6"/></svg>',
   optio: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M27 21q-3-12 5-18q8 6 5 18z" fill="#b3261e" fill-opacity=".8"/><path d="M32 6v14" stroke-width="1.2" opacity=".6"/><path d="M14 40q0-20 18-20t18 20z" fill="currentColor" fill-opacity=".25"/><path d="M12 40h40l-2 6H14z"/><path d="M22 46v8l6 4M42 46v8l-6 4"/><path d="M18 33h28" stroke-width="1.6"/></svg>',
   centurio: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 26q0-14 26-14t26 14q-6-4-26-4t-26 4z" fill="#b3261e" fill-opacity=".8"/><path d="M14 42q0-20 18-20t18 20z" fill="currentColor" fill-opacity=".25"/><path d="M12 42h40l-2 6H14z"/><path d="M22 48v6l6 4M42 48v6l-6 4"/><path d="M18 35h28" stroke-width="1.6"/></svg>',
+  effuge: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 58V18a18 18 0 0 1 36 0v40z" fill="#3a2a1a" fill-opacity=".85"/><path d="M14 58h36"/><path d="M22 58V22a10 10 0 0 1 20 0v36" fill="#ffd56f" fill-opacity=".85"/><circle cx="37" cy="40" r="2" fill="currentColor"/><path d="M48 30l10-6M50 38h10M48 46l10 6" stroke="#f2a93b"/></svg>',
   legatus: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 54C12 50 6 34 14 18M36 54c16-4 22-20 14-36"/><g fill="#6f9a4a" fill-opacity=".7"><path d="M12 44q-6-2-7-8q6 1 7 8z"/><path d="M9 34q-5-4-4-10q5 3 4 10z"/><path d="M10 25q-2-6 1-11q3 5-1 11z"/><path d="M19 51q-6 1-10-4q6-1 10 4z"/><path d="M14 22q4-3 5-8q-5 2-5 8z"/><path d="M52 44q6-2 7-8q-6 1-7 8z"/><path d="M55 34q5-4 4-10q-5 3-4 10z"/><path d="M54 25q2-6-1-11q-3 5 1 11z"/><path d="M45 51q6 1 10-4q-6-1-10 4z"/><path d="M50 22q-4-3-5-8q5 2 5 8z"/></g><path d="M28 54l4 4 4-4"/></svg>',
 };
 const YEARS = [
@@ -203,6 +240,7 @@ function viewHome() {
     return `<a class="door" href="#year${y.n}"><span class="icon">${y.icon}</span><span class="name">${y.rank}</span><span class="latin">${y.english}</span><span class="year">Year ${y.n}</span><span class="count">${c ? c + (c === 1 ? ' activity' : ' activities') : 'Coming soon'}</span></a>`;
   }).join('');
   return `<div class="doors">${doors}
+    <a class="door effuge" href="#effuge"><span class="icon">${ICONS.effuge}</span><span class="name">Effuge!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
   </div>`;
 }
@@ -214,6 +252,12 @@ function viewYear(n) {
     ${list.length ? `<div class="grid">${list.map(g => tile(g, 'year' + n)).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
 }
 
+function viewEffuge() {
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${ICONS.effuge}</span><h2>Effuge!<small>escape rooms</small></h2></div>
+    <p class="effuge-intro">Can you escape? Each room has its own story, a timer and hint tokens. Choose your level inside each room, from Year 5 to Scholarship, and switch on the grammar you want to practise.</p>
+    <div class="grid">${ROOMS.map(r => roomTile(r, 'effuge')).join('')}</div>`;
+}
+
 function viewTeacher() {
   const head = `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${TEACHER.icon}</span><h2>${TEACHER.rank}<small>Teacher</small></h2></div>`;
   if (!isTeacher()) return head + `<div class="lock"><p>This section is for teachers. Please enter the teacher password.</p>
@@ -223,15 +267,16 @@ function viewTeacher() {
   const others = GAMES.filter(g => !g.type.includes('teacher'));
   return head + `<h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
-    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>`;
+    <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
+    <h3 class="section-title">Effuge! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>`;
 }
 
 function route() {
   const h = location.hash.slice(1);
   const app = document.getElementById('app');
   const m = h.match(/^year([5-8])$/);
-  if (m || h === 'teacher') { try { sessionStorage.setItem('latinGames-from', h); } catch (e) {} }
-  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : viewHome();
+  if (m || h === 'teacher' || h === 'effuge') { try { sessionStorage.setItem('latinGames-from', h); } catch (e) {} }
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'effuge' ? viewEffuge() : viewHome();
   const f = document.getElementById('tform');
   if (f) {
     document.getElementById('tpw').focus();

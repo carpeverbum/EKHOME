@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Locked in the Colosseum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/effuge.js"></script>
+<script>
+/* LOCKED IN THE COLOSSEUM (Carceres Amphitheatri): you are locked in the cells
+   under the arena. Each cell door is one tense (at Year 5, one kind of present
+   tense). Translate the guards' orders scratched on it, twice, to raise its
+   bars. The last gate is the Porta Sanavivaria, the Gate of Life. */
+const { SVG, pick, shuffle, esc } = Effuge;
+const DOORS = [
+  /* [label, short label for the plaque, topics] */
+  ['Present tense: 1st and 2nd conjugations', 'Present 1–2', ['v_pres12'], 'y5'],
+  ['Present tense: 3rd, 4th and mixed conjugations', 'Present 3–4', ['v_pres345'], 'y5'],
+  ['sum: I am', 'sum', ['v_sum'], 'y5'],
+  ['Present tense', 'Present', ['v_pres12', 'v_pres345', 'v_sum']],
+  ['Imperatives: the guards’ orders', 'Orders', ['v_imper']],
+  ['Imperfect tense', 'Imperfect', ['v_impf']],
+  ['Perfect tense', 'Perfect', ['v_perf', 'v_sumpast']],
+  ['Future tense', 'Future', ['v_fut']],
+  ['Pluperfect tense', 'Pluperfect', ['v_plup']],
+  ['possum and eo', 'possum, eo', ['v_irreg2']],
+  ['The passive', 'Passive', ['v_pass']],
+  ['volo, nolo and fero', 'volo, nolo', ['v_irreg3']],
+  ['Deponent verbs', 'Deponent', ['v_dep']],
+  ['Infinitives', 'Infinitive', ['v_inf', 'v_infall']],
+  ['Participles', 'Participle', ['v_part', 'v_futpart']],
+  ['The subjunctive', 'Subjunctive', ['v_subj1', 'v_subj2']]
+];
+const VERBISH = DOORS.flatMap(d => d[2]).concat(['s_svo', 's_purp', 's_indcom', 's_ablabs', 's_indst', 's_cum']);
+const BARS = 2;
+
+function plan(cfg) {
+  const on = id => cfg.topics.includes(id);
+  const y5 = cfg.level === 'y5';
+  /* Year 5 splits the present tense into three doors; later levels have one present door */
+  let doors = DOORS.filter(d => (y5 ? d[3] === 'y5' || !d[2].includes('v_pres12') : d[3] !== 'y5') && d[2].some(on))
+    .map(d => ({ label: d[0], short: d[1], topics: d[2].filter(on) }));
+  if (doors.length > 6) doors = doors.slice(0, 6);
+  if (!doors.length) doors = [{ label: 'Present tense', short: 'Present', topics: [] }];
+  /* always at least three cells to break out of */
+  for (let i = 0; doors.length < 3; i++) doors.push(Object.assign({}, doors[i]));
+  const sent = cfg.topics.filter(t => t.startsWith('s_'));
+  return { doors, sent };
+}
+function scene(G) {
+  const P = G.state.plan || plan(G.cfg), D = P.doors.length, t = G.frac || 0;
+  const door = (d, i) => {
+    const x = 60 + i * (540 / D) + 270 / D, lift = Math.min(BARS, Math.max(0, G.done - i * BARS)) / BARS, cur = Math.floor(G.done / BARS) === i && G.done < D * BARS && !G.over;
+    return `<g transform="translate(${x} 150)">
+      <rect x="-38" y="-70" width="76" height="98" rx="4" fill="#e6d2a6" stroke="#a07f4f" stroke-width="3"/>
+      <path d="M-28 26v-62a28 28 0 0 1 56 0v62z" fill="${lift >= 1 ? '#ffe9a8' : '#2a1d12'}"/>
+      ${lift >= 1 ? SVG.emo(0, 0, 22, '✨') : ''}
+      <g transform="translate(0 ${(-lift * 74).toFixed(1)})"><g stroke="#4b4038" stroke-width="5" stroke-linecap="round"><path d="M-18-40v64M-6-58v82M6-58v82M18-40v64"/><path d="M-26-20h52M-28 6h56" stroke-width="4"/></g></g>
+      <rect x="-44" y="-86" width="88" height="20" rx="4" fill="${lift >= 1 ? '#9ddc95' : '#fff3d6'}" stroke="${lift >= 1 ? '#2f9e44' : '#a07f4f'}" stroke-width="2"/>
+      <text x="0" y="-72" text-anchor="middle" font-size="${d.short.length > 10 ? 10 : 12}" font-family="Alegreya Sans, sans-serif" font-weight="700" fill="#3a2608">${esc(d.short)}</text>
+      ${cur ? '<rect x="-42" y="-64" width="84" height="96" rx="6" fill="none" stroke="#ffcf4a" stroke-width="3" class="pulse"/>' : ''}
+      ${lift > 0 && lift < 1 ? SVG.label(0, 44, 11, 'one more!', '#b35a00') : ''}
+    </g>`;
+  };
+  const gateOpen = G.escaped;
+  const lionX = SVG.mix(-20, 600, Math.pow(t, 1.5)), cageUp = Math.min(1, t * 3);
+  const atDoor = Math.min(Math.floor(G.done / BARS), D);
+  const meX = G.escaped ? 720 : atDoor >= D ? 690 : 60 + atDoor * (540 / D) + 270 / D + 46;
+  const crowd = Array.from({ length: 60 }, (_, i) => `<circle cx="${8 + i * 13.3}" cy="${18 + (i % 3) * 7}" r="5" fill="${['#e2655a', '#5b9be0', '#f2c14e', '#6fbf73', '#c9a0e8', '#ffb27a'][i % 6]}"/>`).join('');
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The cells under the Colosseum. ${G.done} of ${G.total} bars raised.">
+    <defs><pattern id="brick" width="48" height="24" patternUnits="userSpaceOnUse"><rect width="48" height="24" fill="#c9a777"/><path d="M0 1H48M0 13H48M1 1V13M25 13V25" stroke="#a8875a" stroke-width="2"/></pattern>
+      <linearGradient id="sunbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></linearGradient></defs>
+    <rect width="800" height="260" fill="url(#brick)"/>
+    <rect width="800" height="46" fill="#8fd0f5"/>${crowd}
+    <rect y="40" width="800" height="14" fill="#7a5d3c"/><g stroke="#4b4038" stroke-width="4">${Array.from({ length: 40 }, (_, i) => `<path d="M${i * 20 + 10} 40v14"/>`).join('')}</g>
+    <rect y="200" width="800" height="60" fill="#d8bf8a"/><path d="M0 200H800" stroke="#a07f4f" stroke-width="3"/>
+    ${P.doors.map(door).join('')}
+    <g transform="translate(720 150)">
+      <rect x="-48" y="-86" width="96" height="114" rx="4" fill="#e6d2a6" stroke="#a07f4f" stroke-width="3"/>
+      <path d="M-36 28v-76a36 36 0 0 1 72 0v76z" fill="${gateOpen ? '#fff6c0' : '#2a1d12'}"/>
+      ${gateOpen ? '<path d="M-36 28v-76a36 36 0 0 1 72 0v76z" fill="url(#sunbeam)"/>' : `<g stroke="#4b4038" stroke-width="6"><path d="M-22-60v88M-8-80v108M8-80v108M22-60v88M-34-30h68M-36 0h72"/></g>`}
+      ${SVG.label(0, -94, 11, 'Porta Sanavivaria', '#6b3d00')}
+    </g>
+    <g transform="translate(${lionX.toFixed(1)} 214)">${SVG.emo(0, 0, 36, '🦁', G.over ? '' : 'class="bob"')}</g>
+    <g transform="translate(14 150)"><rect x="-14" y="-40" width="40" height="70" fill="#2a1d12"/><g transform="translate(0 ${(-cageUp * 60).toFixed(1)})" stroke="#4b4038" stroke-width="4"><path d="M-8-40v70M4-40v70M16-40v70"/></g></g>
+    ${SVG.emo(meX, 214, 30, G.caught ? '😱' : G.escaped ? '🙌' : '🧑', G.over ? '' : 'class="bob"')}
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".4"/>' + SVG.label(400, 120, 28, 'The lions are loose!', '#ff6b5b') : ''}
+  </svg>`;
+}
+
+Effuge.run({
+  id: 'colosseum', title: 'Locked in the Colosseum', sub: 'Carceres Amphitheatri · one tense on every door', icon: '🦁',
+  hintIcon: '🗝️', hintName: 'bent nail', lockIcon: '⛓️', clockIcon: '🦁',
+  story: `<h2>Locked in the Colosseum</h2><p>You have been thrown into the cells under the arena of the Flavian Amphitheatre. Above you, fifty thousand Romans are cheering, and the lions are waiting for their dinner.</p>
+    <p>Every cell door is fixed to <b>one tense</b>, and the guards have scratched their orders on it. Translate the Latin to lift the bars, door by door, until you reach the <b>Porta Sanavivaria</b>, the Gate of Life.</p>`,
+  howto: `<p>Each door has two bars to lift: answer two questions about its tense. The doors you face depend on the grammar points you switch on below, so you can choose your own tenses. A bent nail 🗝️ can pick away at a lock: it rules out wrong answers.</p>`,
+  filter: t => VERBISH.includes(t.id),
+  locks(G) { const P = plan(G.cfg); return P.doors.length * BARS + 1; },
+  secs: G => [45, 45, 50, 50, 55, 55][G.li] || 50,
+  init(G) { G.state.plan = plan(G.cfg); },
+  makeLock(G) {
+    const P = G.state.plan, D = P.doors.length;
+    if (G.done >= D * BARS) {
+      const q = P.sent.length ? Effuge.lcq(G, { topic: pick(P.sent) }) : Effuge.lcq(G, { topic: pick(P.doors.flatMap(d => d.topics).concat(['v_pres12'])), dir: 'toEn' });
+      return Object.assign(q, { ask: 'The gatekeeper shouts an order: ' + q.ask });
+    }
+    const d = P.doors[Math.floor(G.done / BARS)];
+    const topic = d.topics.length ? pick(d.topics) : undefined;
+    const q = Effuge.lcq(G, topic ? { topic, dir: pick(['toEn', 'toEn', 'toLat', 'parse']) } : { dir: 'toEn' });
+    return q;
+  },
+  lockTitle(G) {
+    const P = G.state.plan, D = P.doors.length;
+    if (G.done >= D * BARS) return 'The Porta Sanavivaria: the Gate of Life';
+    const i = Math.floor(G.done / BARS);
+    return `Cell door ${i + 1} of ${D}: ${esc(P.doors[i].label)} · bar ${G.done % BARS + 1} of ${BARS}`;
+  },
+  scene,
+  tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
+  caption: G => G.frac > .7 ? 'The lion’s cage is open! Run!' : G.frac > .3 ? 'The trumpets sound: the beast hunt is about to begin.' : 'The crowd above roars. Nobody is coming to let you out.',
+  openLine: G => G.done >= G.total ? 'The Gate of Life swings open!' : G.done % BARS ? 'One bar rises with a clank.' : 'The bars are up: on to the next door!',
+  wrongLine: () => 'Eheu! The bar slams down again.',
+  win: G => 'You run out of the Gate of Life into the sunlight, and the crowd cheers for you instead of the lions. Libertas!',
+  lose: G => G.gaveUp ? 'You decide the cell is cosy enough. Try again to escape!' : 'The lion pads down the corridor towards you… Try again: open the doors faster this time.',
+  loseTitle: 'The lions are loose!'
+});
+</script>
+<script src="../shared/redi.js" data-default="effuge"></script>
+</body>
+</html>

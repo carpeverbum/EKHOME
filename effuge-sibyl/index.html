@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Sibyl’s Cave</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/effuge.js"></script>
+<script>
+/* THE SIBYL'S CAVE (Antrum Sibyllae): the Sibyl of Cumae writes her prophecies
+   on oak leaves, and the wind scatters them. Solve a riddle or a derivation to
+   catch each leaf and reveal the next word. Then translate the whole prophecy
+   before the lamp goes out. */
+const { SVG, mcq, pick, shuffle, uniq, esc } = Effuge;
+const D = LC.D;
+
+/* Riddles: the answer is a noun from the word lists; it is only used once
+   the pupil's level has reached that word. */
+const RIDDLES = [
+  ['equus', 'I have four legs and a mane. I pull chariots round the Circus Maximus, and I eat hay.'],
+  ['nauta', 'I live on a ship. I know the winds and the waves, and I pray to Neptune before every voyage.'],
+  ['agricola', 'I plough the fields and pray to Ceres for a good harvest.'],
+  ['gladius', 'I am short and sharp, and I hang at a legionary’s right side.'],
+  ['insula', 'Water surrounds me on every side. Sicily is one of me, and so is Britain.'],
+  ['aqua', 'I flow along the aqueducts and fill the baths and fountains of Rome.'],
+  ['templum', 'A god lives inside me. I have columns at the front and an altar outside.'],
+  ['murus', 'Hadrian built a very long one of me across the north of Britain.'],
+  ['cena', 'I am the main meal of the day. Romans eat me lying down in the late afternoon.'],
+  ['epistula', 'Pliny wrote hundreds of me. A messenger carries me, sealed with wax.'],
+  ['vinum', 'I come from grapes, and Romans mix me with water before they drink me.'],
+  ['silva', 'I am full of trees. Wolves and boars hide in me.'],
+  ['magister', 'I teach boys and girls to read and write, and I keep a cane by my chair.'],
+  ['regina', 'I rule a country, but I am not a king. Dido of Carthage was one of me.'],
+  ['via', 'The Appian is the most famous of me, and all of me lead to Rome.'],
+  ['bellum', 'I am the opposite of peace.'],
+  ['donum', 'You give me to a friend. The Greeks pretended the Wooden Horse was one of me.'],
+  ['mensa', 'I have four legs but I never walk. Dinner is served on me.'],
+  ['servus', 'I belong to a master, and I work without pay.'],
+  ['deus', 'Jupiter, Mars and Neptune are each one of me.'],
+  ['dea', 'Juno, Minerva and Venus are each one of me.'],
+  ['filia', 'I am a girl, and my father is the head of the family.'],
+  ['hasta', 'I am long and wooden, with an iron point. Soldiers throw me in battle.'],
+  ['ager', 'The farmer ploughs me and sows his seeds in me.'],
+  ['oppidum', 'I am smaller than a city, but I have walls, a forum and houses.'],
+  ['liber', 'You are reading me now, though a Roman would have unrolled me.'],
+  ['ventus', 'Aeolus keeps me tied up in a bag. I fill the sails of ships.'],
+  ['caelum', 'Birds fly across me, and Jupiter throws his thunderbolts from me.'],
+  ['aurum', 'I am a yellow metal. Midas turned everything he touched into me.'],
+  ['scutum', 'I am large, curved and painted. A legionary hides behind me.'],
+  ['sagitta', 'A bow shoots me. Cupid’s are made of gold.'],
+  ['hortus', 'Flowers, herbs and vegetables grow in me behind a Roman house.'],
+  ['poeta', 'Virgil, Ovid and Horace were each one of me.'],
+  ['nuntius', 'I run as fast as I can, carrying news.'],
+  ['pecunia', 'Sesterces and denarii: you buy things with me.'],
+  ['unda', 'The sea is made of me, rolling onto the shore.'],
+  ['navis', 'I have oars and a sail, and I carry sailors across the sea.'],
+  ['mons', 'Vesuvius and Olympus are each one of me.'],
+  ['urbs', 'Rome is the most famous of me. I am bigger than a town.'],
+  ['rex', 'Tarquin the Proud was the last one of me that Rome had.'],
+  ['miles', 'I march twenty miles a day with my kit on my back, for the legion.'],
+  ['flumen', 'The Tiber and the Thames are each one of me.'],
+  ['nox', 'When I come, the moon and the stars come out.'],
+  ['mare', 'I am salty and huge. The Romans called me “our” one.'],
+  ['leo', 'I am the king of the beasts, and I fight in the arena.'],
+  ['tempestas', 'I am wind, rain and thunder all at once. Sailors fear me.'],
+  ['custos', 'I stand at the gate all night and let nobody in.'],
+  ['imperator', 'I lead the whole army, and my soldiers cheer my name after a victory.'],
+  ['senatus', 'Three hundred old men meet in me to run the Roman state.'],
+  ['manus', 'I have five fingers.'],
+  ['exercitus', 'I am made of many legions marching together.']
+].map(([lat, q]) => ({ lat, q, n: D.NOUNS.find(n => n.nom === lat) })).filter(r => r.n);
+
+/* Prophecies for each level: [Latin, the right English, three wrong ones, a note on names] */
+const PROPHECIES = {
+  y5: [
+    ['Troiani novam terram mox habent', 'The Trojans soon have a new land.', ['The Trojans soon see a new land.', 'A new land soon has the Trojans.', 'The Trojan soon has new lands.'], 'Troiani: the Trojans'],
+    ['dea Aeneam et Troianos amat', 'The goddess loves Aeneas and the Trojans.', ['Aeneas and the Trojans love the goddess.', 'The goddesses love Aeneas and the Trojans.', 'The goddess loves Aeneas and the Trojan.'], 'Aeneas, Aeneam: Aeneas; Troiani: the Trojans']
+  ],
+  y6: [
+    ['Aeneas cum sociis ad Italiam navigat', 'Aeneas sails to Italy with his companions.', ['Aeneas sails from Italy with his companions.', 'His companions sail to Italy with Aeneas.', 'Aeneas sails to Italy with his companion.'], 'socius: companion, ally'],
+    ['Sibylla Aeneae viam in silva ostendit', 'The Sibyl shows Aeneas the way in the wood.', ['Aeneas shows the Sibyl the way in the wood.', 'The Sibyl shows Aeneas the way into the wood.', 'The Sibyl shows Aeneas the roads in the wood.'], 'Aeneae: to Aeneas']
+  ],
+  ce1: [
+    ['Aeneas cum Sibylla in silvam ambulavit', 'Aeneas walked into the wood with the Sibyl.', ['Aeneas was walking into the wood with the Sibyl.', 'Aeneas walked in the wood with the Sibyl.', 'The Sibyl walked into the wood with Aeneas.'], ''],
+    ['Troiani diu per undas navigabant', 'The Trojans were sailing across the waves for a long time.', ['The Trojans sailed across the waves for a long time.', 'The Trojans were sailing across the wave for a long time.', 'The Trojans are sailing across the waves for a long time.'], 'Troiani: the Trojans']
+  ],
+  ce2: [
+    ['Romani urbem magnam in Italia aedificabunt', 'The Romans will build a great city in Italy.', ['The Romans were building a great city in Italy.', 'The Romans had built a great city in Italy.', 'The Roman will build great cities in Italy.'], ''],
+    ['rex Latinorum filiam Aeneae dabit', 'The king of the Latins will give his daughter to Aeneas.', ['Aeneas will give his daughter to the king of the Latins.', 'The king of the Latins had given his daughter to Aeneas.', 'The king of the Latins will give his daughters to Aeneas.'], 'Latini: the Latins, a people of Italy']
+  ],
+  ce3: [
+    ['magna urbs ab Aeneae filiis aedificabitur', 'A great city will be built by the sons of Aeneas.', ['A great city was built by the sons of Aeneas.', 'The sons of Aeneas will be built by a great city.', 'A great city will be built for the son of Aeneas.'], ''],
+    ['Aeneas in Italiam navigavit ut novam patriam inveniret', 'Aeneas sailed to Italy to find a new homeland.', ['Aeneas sailed to Italy because he found a new homeland.', 'Aeneas sailed to Italy and found a new homeland.', 'Aeneas will sail to Italy to find a new homeland.'], '']
+  ],
+  sch: [
+    ['Sibylla dixit Aenean patrem in Elysio visurum esse', 'The Sibyl said that Aeneas would see his father in Elysium.', ['The Sibyl said that Aeneas had seen his father in Elysium.', 'The Sibyl said that his father would see Aeneas in Elysium.', 'The Sibyl says that Aeneas will see his father in Elysium.'], 'Aenean: Greek accusative of Aeneas; Elysium: the home of the blessed dead'],
+    ['Troia capta Aeneas fata secutus in Italiam pervenit', 'When Troy had been captured, Aeneas, following the fates, reached Italy.', ['Aeneas captured Troy and, following the fates, reached Italy.', 'When Troy was captured, the fates followed Aeneas into Italy.', 'When Troy had been captured, Aeneas followed the fates but did not reach Italy.'], 'Troia: Troy; fata: the fates; pervenio: I arrive, I reach']
+  ]
+};
+
+function riddleLock(G) {
+  const tier = LC.LEVEL[G.cfg.level].tier;
+  const pool = RIDDLES.filter(r => r.n.tier <= tier && !G.state.usedR.includes(r.lat));
+  if (!pool.length) return null;
+  const r = pick(pool); G.state.usedR.push(r.lat);
+  const others = shuffle(D.NOUNS.filter(n => n.tier <= tier && n.nom !== r.lat && !n.flags.includes('pl'))).slice(0, 3).map(n => n.nom);
+  return mcq({ ask: 'Aenigma: the Sibyl’s riddle. Which Latin word am I?', prompt: r.q, answer: r.lat, wrongs: others, optLat: true,
+    explain: `${r.lat} means “${r.n.en}”.`, hint: `I begin with the letter <b>${esc(r.lat[0])}</b>.` });
+}
+function derivLock(G) {
+  const q = LC.derivativeQuestion(G.cfg);
+  return Object.assign(q, { ask: 'An oak leaf flutters past: ' + q.ask });
+}
+function scene(G) {
+  const P = G.state.p, words = P[0].split(' '), n = words.length, t = G.frac || 0;
+  const shown = Math.min(G.done, n);
+  const leaf = (w, i) => {
+    const a = Math.PI * (1.05 + i * 0.9 / Math.max(1, n - 1)), cx = 400 + Math.cos(a) * 300, cy = 182 + Math.sin(a) * 140;
+    const got = i < shown;
+    return `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${(i % 2 ? 8 : -8)})" ${got ? '' : 'opacity=".55"'}>
+      <path d="M-46 0 Q-30-26 0-24 Q30-26 46 0 Q30 26 0 24 Q-30 26-46 0Z" fill="${got ? '#9fd36a' : '#4f6b3a'}" stroke="#3c5a28" stroke-width="2.5"/>
+      <path d="M-40 0H40" stroke="#3c5a28" stroke-width="1.5" opacity=".6"/>
+      <text x="0" y="5" text-anchor="middle" font-family="Alegreya, Georgia, serif" font-style="italic" font-weight="700" font-size="${w.length > 9 ? 12 : 15}" fill="#1f2d12">${got ? esc(w) : '?'}</text>
+    </g>`;
+  };
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The Sibyl’s cave. ${shown} of ${n} words of the prophecy found.">
+    <defs><radialGradient id="cave" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#7a5a3a"/><stop offset=".6" stop-color="#3a2a1c"/><stop offset="1" stop-color="#1a120a"/></radialGradient>
+      <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd56f" stop-opacity=".7"/><stop offset="1" stop-color="#ffd56f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="260" fill="#8fd0f5"/>
+    <path d="M0 0H800V260H0Z M120 260 Q110 70 400 50 Q690 70 680 260Z" fill="#a8865a" fill-rule="evenodd"/>
+    <path d="M120 260 Q110 70 400 50 Q690 70 680 260Z" fill="url(#cave)"/>
+    <g fill="#8c6a48" opacity=".8"><path d="M0 0H800V30Q600 50 400 38Q200 50 0 30Z"/></g>
+    <ellipse cx="400" cy="200" rx="${(200 - t * 120).toFixed(0)}" ry="${(90 - t * 50).toFixed(0)}" fill="url(#lamp)" id="glow"/>
+    ${words.map(leaf).join('')}
+    <g transform="translate(400 196)">
+      <path d="M-22 48 L0 6 L22 48 M-14 48 L0 20 L14 48" stroke="#b08a4a" stroke-width="4" fill="none"/>
+      <ellipse cx="0" cy="6" rx="26" ry="8" fill="#c99a44" stroke="#8a6a2a" stroke-width="2"/>
+      <g class="drift" opacity=".6"><path d="M-6 0 q-10-20 4-34 q12-14 0-30" stroke="#e8e0d4" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    </g>
+    ${SVG.emo(470, 178, 52, '🧙‍♀️', G.over ? '' : 'class="bob"')}
+    <g transform="translate(320 224)"><path d="M-18 6 Q0 16 18 6 L12-2 H-12Z" fill="#c9733a" stroke="#7a3f1c" stroke-width="2"/>
+      <g id="flame" transform="translate(16 -6) scale(${Math.max(.15, 1 - t).toFixed(2)})"><path d="M0 0 Q-8-12 0-26 Q8-12 0 0Z" fill="#ffb02e" class="flicker"/></g></g>
+    <rect width="800" height="260" fill="#0d0805" opacity="${(t * .5).toFixed(3)}" id="dark"/>
+    ${G.caught ? SVG.label(400, 130, 28, 'The lamp goes out…', '#ffd56f') : ''}
+    ${G.escaped ? SVG.label(400, 245, 16, P[1], '#1f5a12') : ''}
+  </svg>`;
+}
+
+Effuge.run({
+  id: 'sibyl', title: 'The Sibyl’s Cave', sub: 'Antrum Sibyllae · catch the leaves, read the prophecy', icon: '🍃',
+  hintIcon: '🌿', hintName: 'golden bough', lockIcon: '🍃', clockIcon: '🪔',
+  story: `<h2>The Sibyl’s Cave</h2><p>Like Aeneas, you have come to the cave of the <b>Sibyl of Cumae</b> to hear your future. But the Sibyl writes her prophecies on <b>oak leaves</b>, and the wind blows them all over the cave.</p>
+    <p>Solve her riddles and her questions about English words that come from Latin. Each right answer catches a leaf and reveals the next word. Then translate the whole prophecy before your lamp burns out.</p>`,
+  howto: `<p>The riddles describe a Latin word; choose the word that fits. The derivation questions ask which English word comes from a Latin word, or which Latin word an English word comes from. A golden bough 🌿 clears away wrong answers.</p>`,
+  filter: t => t.group === 'Vocabulary',
+  locks: G => (PROPHECIES[G.cfg.level] || PROPHECIES.y5)[0][0].split(' ').length + 1,
+  secs: G => [50, 50, 50, 50, 55, 55][G.li] || 50,
+  init(G) {
+    const list = PROPHECIES[G.cfg.level] || PROPHECIES.y5;
+    G.state.p = G.preview ? list[0] : pick(list);
+    G.state.usedR = [];
+    G.total = G.state.p[0].split(' ').length + 1;
+  },
+  makeLock(G) {
+    const P = G.state.p, words = P[0].split(' ');
+    if (G.done >= words.length) {
+      return mcq({ ask: 'Now translate the whole prophecy:', prompt: P[0] + '.', lat: true, answer: P[1], wrongs: P[2], long: true,
+        note: P[3] ? esc(P[3]) : '', explain: `The prophecy says: ${P[1]}`, hint: 'Find the verb first, then its subject (nominative) and object.' });
+    }
+    return (G.done % 2 ? derivLock(G) : riddleLock(G)) || derivLock(G);
+  },
+  lockTitle: G => G.done >= G.state.p[0].split(' ').length ? 'The prophecy' : `Leaf ${G.done + 1} of ${G.state.p[0].split(' ').length}`,
+  scene,
+  tick(G, el) {
+    const f = el.querySelector('#flame'); if (f) f.setAttribute('transform', `translate(16 -6) scale(${Math.max(.15, 1 - G.frac).toFixed(2)})`);
+    const d = el.querySelector('#dark'); if (d) d.setAttribute('opacity', (G.frac * .5).toFixed(3));
+  },
+  caption: G => G.done >= G.state.p[0].split(' ').length ? 'All the leaves are caught. What does the prophecy mean?' : G.frac > .7 ? 'Your lamp is flickering…' : 'The wind whistles through the hundred mouths of the cave.',
+  openLine: G => G.done > G.state.p[0].split(' ').length ? 'The Sibyl nods.' : 'You catch the leaf: another word of the prophecy!',
+  wrongLine: () => 'The leaf blows away into the dark.',
+  retryLabel: 'Try for another leaf',
+  win: G => `The Sibyl smiles: “${esc(G.state.p[1])}” Your future is clear, and you walk back out into the daylight.`,
+  lose: G => G.gaveUp ? 'You tiptoe out of the cave, none the wiser. Try again!' : 'Your lamp goes out, and the rest of the prophecy is lost in the dark. Try again!',
+  loseTitle: 'Darkness!', winTitle: 'Evasisti! The prophecy is yours'
+});
+</script>
+<script src="../shared/redi.js" data-default="effuge"></script>
+</body>
+</html>
