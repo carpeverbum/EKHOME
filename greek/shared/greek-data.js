@@ -375,5 +375,21 @@ const NAMES = [
   ['Ἑλλάς', 'Hellas', 'country'], ['Αἴγυπτος', 'Aigyptos', 'country'], ['Μακεδονία', 'Makedonia', 'country'], ['Θερμοπύλαι', 'Thermopylai', 'place']
 ];
 
-root.GREEK_DATA = { VERBS, IRREG, NOUNS, ADJECTIVES, OTHER, PREPS, PRONOUNS, NUMBERS, DERIVATIVES, NAMES };
+/* the usual English spellings of the names above, keyed by their transliteration.
+   Pupils may give either. Roman names (Hercules, Ulysses, Minerva) are not
+   included, as they are different names, not spellings. Small differences
+   (c/k, ch/kh, y/u, -us/-os, ae/ai) are allowed anyway by GK.latinish. */
+const ENGLISH_NAMES = {
+  Athene: ['Athena'], Apollon: ['Apollo'], Dionysos: ['Dionysus'], Hephaistos: ['Hephaestus'],
+  Achilleus: ['Achilles'], Hektor: ['Hector'], Herakles: ['Heracles'], Iason: ['Jason'], Menelaos: ['Menelaus'],
+  Priamos: ['Priam'], Helene: ['Helen', 'Helena'], Telemachos: ['Telemachus'], Medousa: ['Medusa'], Kyklops: ['Cyclops'],
+  Minotauros: ['Minotaur'], Pegasos: ['Pegasus'], Sokrates: ['Socrates'], Platon: ['Plato'], Aristoteles: ['Aristotle'],
+  Perikles: ['Pericles'], Themistokles: ['Themistocles'], Dareios: ['Darius'], Homeros: ['Homer'], Herodotos: ['Herodotus'],
+  Sophokles: ['Sophocles'], Alexandros: ['Alexander'], Philippos: ['Philip'], Sparte: ['Sparta'], Korinthos: ['Corinth'],
+  Thebai: ['Thebes', 'Thebae'], Delphoi: ['Delphi'], Olympos: ['Olympus'], Troia: ['Troy'], Krete: ['Crete'], Ithake: ['Ithaca'],
+  Mykenai: ['Mycenae'], Athenai: ['Athens'], Rhodos: ['Rhodes'], Aigyptos: ['Egypt'], Makedonia: ['Macedonia', 'Macedon'],
+  Thermopylai: ['Thermopylae']
+};
+
+root.GREEK_DATA = { VERBS, IRREG, NOUNS, ADJECTIVES, OTHER, PREPS, PRONOUNS, NUMBERS, DERIVATIVES, NAMES, ENGLISH_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);
