@@ -176,8 +176,11 @@ function enPlural(n) {
 const enNoun = (n, num) => num === 'pl' ? enPlural(n) : n.en;
 
 /* ======================= NOUNS ======================= */
-const CASES = ['nom', 'acc', 'gen', 'dat', 'abl'];
-const CASE_NAME = { nom: 'nominative', acc: 'accusative', gen: 'genitive', dat: 'dative', abl: 'ablative' };
+/* Form arrays are stored nom, acc, gen, dat, abl, voc (the vocative is added last so older index-based code still works).
+   CASE_ORDER is the UK teaching order, used whenever cases are listed or shown in a table. */
+const CASES = ['nom', 'acc', 'gen', 'dat', 'abl', 'voc'];
+const CASE_ORDER = ['nom', 'voc', 'acc', 'gen', 'dat', 'abl'];
+const CASE_NAME = { nom: 'nominative', voc: 'vocative', acc: 'accusative', gen: 'genitive', dat: 'dative', abl: 'ablative' };
 const NUM_NAME = { sg: 'singular', pl: 'plural' };
 const has = (n, f) => n.flags.includes(f);
 function declNum(n) {
@@ -206,7 +209,13 @@ function decline(n) {
   else { const s = nom.slice(0, -2); sg = [nom, s + 'em', s + (s.endsWith('i') ? 'ei' : 'ei'), s + 'ei', s + 'e']; pl = [s + 'es', s + 'es', s + 'erum', s + 'ebus', s + 'ebus']; }
   if (has(n, 'pl')) sg = null;
   if (has(n, 'sg')) pl = null;
+  if (sg) sg.push(vocSg(n)); if (pl) pl.push(pl[0]);   /* vocative: same as the nominative except 2nd-declension -us nouns */
   return { sg, pl };
+}
+function vocSg(n) {
+  const nom = n.nom;
+  if (n.decl !== 2 || n.g === 'n' || !nom.endsWith('us') || nom === 'deus') return nom;
+  return nom.endsWith('ius') ? nom.slice(0, -2) : nom.slice(0, -2) + 'e';   /* filius > fili, servus > serve */
 }
 /* work out declension from the genitive */
 D.NOUNS.forEach(n => {
@@ -226,12 +235,29 @@ function nounCells(n, cases) {
   return out;
 }
 const parseLabel = (c, num) => `${CASE_NAME[c]} ${NUM_NAME[num]}`;
+const orList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+/* every case and number a set of cells covers, UK style and order:
+   "nominative, vocative or accusative singular"; "genitive or dative singular, or nominative or vocative plural" */
+function caseDesc(cells) {
+  return ['sg', 'pl'].map(num => {
+    const cs = CASE_ORDER.filter(c => cells.some(x => x.num === num && x.c === c));
+    return cs.length ? `${orList(cs.map(c => CASE_NAME[c]))} ${NUM_NAME[num]}` : '';
+  }).filter(Boolean).join(', or ');
+}
+/* all the cells (any case) that share a form */
+const formCells = (n, f) => nounCells(n, CASES).filter(x => x.f === f);
 
 /* ======================= ADJECTIVES ======================= */
 const GENDERS = ['m', 'f', 'n'];
 const G_NAME = { m: 'masculine', f: 'feminine', n: 'neuter' };
+/* returns {m:{sg,pl}, f:{sg,pl}, n:{sg,pl}}, each array nom, acc, gen, dat, abl, voc */
 function adjForms(a) {
-  /* returns {m:{sg,pl}, f:{sg,pl}, n:{sg,pl}} */
+  const F = adjForms5(a), m = a.dict.split(' ')[0];
+  GENDERS.forEach(g => ['sg', 'pl'].forEach(num => { const arr = F[g][num]; if (arr) arr.push(arr[0]); }));
+  if (a.type === 12 && F.m.sg && m.endsWith('us')) F.m.sg[5] = m === 'meus' ? 'mi' : m.slice(0, -2) + 'e';   /* bone, mi */
+  return F;
+}
+function adjForms5(a) {
   const p = a.dict.split(' ');
   if (a.type === 12) {
     const [m, f] = p; const s = f.slice(0, -1);
@@ -536,33 +562,37 @@ function subjunctiveQuestion(cfg, topic) {
 
 /* nouns */
 function nounTopicInfo(topic) {
-  return { n1_na: [1, ['nom', 'acc']], n2_na: [2, ['nom', 'acc']], n1_all: [1, CASES], n2_all: [2, CASES], n3: [3, CASES], n5: [5, CASES], n4: [4, CASES] }[topic];
+  return { n1_na: [1, ['nom', 'acc']], n2_na: [2, ['nom', 'acc']], n1_all: [1, CASE_ORDER], n2_all: [2, CASE_ORDER], n3: [3, CASE_ORDER], n5: [5, CASE_ORDER], n4: [4, CASE_ORDER] }[topic];
 }
 /* the cases switched on for a declension (all cases if any 'all cases' topic is on) */
 function casesFor(cfg, decl) {
   const cs = cfg.topics.map(nounTopicInfo).filter(i => i && i[0] === decl).flatMap(i => i[1]);
-  return cs.length ? CASES.filter(c => cs.includes(c)) : CASES;
+  return cs.length ? CASE_ORDER.filter(c => cs.includes(c)) : CASE_ORDER;
 }
 function nounQuestion(cfg, topic, dir) {
   const decl = nounTopicInfo(topic)[0], cases = casesFor(cfg, decl);
   const n = pick(pool(D.NOUNS, tierOf(cfg), x => x.decl === decl));
   const cells = nounCells(n, cases), c = pick(cells);
-  const same = cells.filter(x => x.f === c.f);
-  const okLabels = same.map(x => parseLabel(x.c, x.num));
+  const here = cells.filter(x => x.f === c.f);          /* the cases being practised */
+  const same = formCells(n, c.f), answer = caseDesc(same); /* every case it could be, vocative included */
   const allLabels = []; cases.forEach(cs => ['sg', 'pl'].forEach(nm => allLabels.push(parseLabel(cs, nm))));
   dir = dir || pick(cases.length === 2 ? ['role', 'parse', 'toLat'] : ['parse', 'parse', 'toLat']);
-  if (dir === 'role' && cases.length === 2 && same.every(x => x.c === same[0].c)) {
+  if (dir === 'role' && cases.length === 2 && here.every(x => x.c === here[0].c)) {
     const subj = c.c === 'nom';
     const en = enNoun(n, c.num);
+    const why = same.length > here.length ? `${c.f} can be ${answer}. As the ${subj ? 'subject' : 'object'} of a sentence it is ${caseDesc(here)}.` : `${c.f} is ${answer}, so it is the ${subj ? 'subject' : 'object'}.`;
     return mcq(topic, `In a sentence, is this word the subject or the object?`, c.f, true, subj ? `Subject (the ${en} doing the action)` : `Object (the ${en} receiving the action)`,
-      [subj ? `Object (the ${en} receiving the action)` : `Subject (the ${en} doing the action)`], `${c.f} is ${okLabels.join(' or ')}, so it is the ${subj ? 'subject' : 'object'}.`);
+      [subj ? `Object (the ${en} receiving the action)` : `Subject (the ${en} doing the action)`], why);
   }
   if (dir === 'toLat') {
     const wrong = cells.filter(x => x.f !== c.f).map(x => x.f);
     return mcq(topic, `Give the ${parseLabel(c.c, c.num)} of ${n.nom} (${n.en}).`, parseLabel(c.c, c.num) + ' of ' + n.nom, false, c.f, wrong, `${n.nom}, ${n.gen}: the ${parseLabel(c.c, c.num)} is ${c.f}.`);
   }
-  const answer = okLabels.length > 1 ? okLabels.join(' or ') : okLabels[0];
-  return mcq(topic, `What case and number is this? (${n.nom}, ${n.en})`, c.f, true, answer, allLabels.filter(l => !okLabels.includes(l)), `${c.f} can be ${okLabels.join(' or ')}.`);
+  /* wrong answers: the full descriptions of this noun's other forms, then single labels it cannot be */
+  const okLabels = same.map(x => parseLabel(x.c, x.num));
+  const wrongs = uniq(cells.filter(x => x.f !== c.f).map(x => caseDesc(formCells(n, x.f))));
+  const extra = shuffle(allLabels.filter(l => !okLabels.includes(l)));
+  return mcq(topic, `What case and number is this? (${n.nom}, ${n.en})`, c.f, true, answer, wrongs.length >= 3 ? wrongs : wrongs.concat(extra), `${c.f} ${same.length > 1 ? 'can be' : 'is'} ${answer}.`);
 }
 function adjQuestion(cfg, topic) {
   const adjs = pool(ADJ, tierOf(cfg), a => (topic === 'adj3' ? a.type === 3 : a.type === 12) && a.lemma !== 'ceteri');
@@ -575,11 +605,13 @@ function adjQuestion(cfg, topic) {
   const g = n.g;
   const F = adjForms(a), arr = F[g][cell.num];
   const right = arr[CASES.indexOf(cell.c)];
-  const key = g + cell.num + cell.c;
+  /* the noun form may be several cases (puella: nom., voc. or abl.), so every matching adjective form is right */
+  const same = formCells(n, cell.f);
+  const okForms = uniq(same.map(x => F[g][x.num] && F[g][x.num][CASES.indexOf(x.c)]).filter(Boolean));
   const wrongs = [];
-  GENDERS.forEach(gg => ['sg', 'pl'].forEach(nm => { const r = F[gg][nm]; if (r) r.forEach(f => { if (!adjParses(a, f).includes(key)) wrongs.push(f); }); }));
+  GENDERS.forEach(gg => ['sg', 'pl'].forEach(nm => { const r = F[gg][nm]; if (r) r.forEach(f => { if (!okForms.includes(f)) wrongs.push(f); }); }));
   return mcq(topic, `Which form of ${a.lemma} (${a.en}) agrees with this noun?`, cell.f, true, right, wrongs,
-    `${cell.f} is ${parseLabel(cell.c, cell.num)} and ${G_NAME[g]} (${n.nom}, ${n.gen}, ${g}.), so the adjective is ${right}.`);
+    `${cell.f} (${n.nom}, ${n.gen}, ${g}.) is ${G_NAME[g]} and ${same.length > 1 ? 'can be' : 'is'} ${caseDesc(same)}, so the adjective ${okForms.length > 1 ? 'can be ' + orList(okForms) : 'is ' + right}.`);
 }
 function compQuestion(cfg) {
   const row = pick(D.COMPARISON), [pos, comp, sup, ep, ec, es] = row;
@@ -948,8 +980,8 @@ function sortRound(cfg, size) {
     const n = pick(pool(D.NOUNS, tierOf(cfg), x => x.decl === decl));
     const cells = nounCells(n, cs), want = rnd(3) === 0, cands = cells.filter(c => test(c) === want);
     if (!cands.length) continue;
-    const c = pick(cands), same = cells.filter(x => x.f === c.f);
-    add(c.f, same.some(test), `${c.f} (${n.nom}, ${n.en}): ${same.map(s => parseLabel(s.c, s.num)).join(' or ')}.`);
+    const c = pick(cands), here = cells.filter(x => x.f === c.f), same = formCells(n, c.f);
+    add(c.f, here.some(test), `${c.f} (${n.nom}, ${n.en}): ${caseDesc(same)}.`);
   }
   return { label, items };
 }
@@ -976,7 +1008,7 @@ function nounTable(cfg, minCols) {
   const cases = uniq(infos.flatMap(i => i[1])), decls = uniq(infos.map(i => i[0]));
   const nouns = shuffle(pool(D.NOUNS, tierOf(cfg), n => decls.includes(n.decl) && !has(n, 'pl') && !has(n, 'sg'))).slice(0, Math.max(2, Math.ceil(minCols / 2)));
   const cols = []; nouns.forEach(n => ['sg', 'pl'].forEach(num => cols.push([n, num])));
-  const rowsC = CASES.filter(c => cases.includes(c));
+  const rowsC = CASE_ORDER.filter(c => cases.includes(c));
   const cells = rowsC.map(cs => cols.map(([n, num]) => {
     const f = nForm(n, cs, num);
     return { f, desc: `${n.nom}, ${parseLabel(cs, num)}`, en: enNoun(n, num), faces: [n.nom + ' (' + n.en + ')', CASE_NAME[cs], NUM_NAME[num]] };
