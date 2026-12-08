@@ -1,0 +1,101 @@
+/* The shared look for every game page (not the homepages).
+   Loaded by base.css, so every page that has a scene gets it.
+   Latin pages: Roman fresco (plaster panels framed in Pompeian red and ochre).
+   Greek pages: black- and red-figure pottery (terracotta and black, with a
+   Greek-key border). Buttons: marble, with bronze for the main action and
+   terracotta for a chosen option. Titles are cut like inscriptions.
+   Greek pages are picked out with :has(), because only they load greek.css. */
+
+:root {
+  --ek-plaster: rgba(255, 252, 245, .94);
+  --ek-red: #a8342a;        /* Pompeian red */
+  --ek-ochre: #e0a93e;
+  --ek-head: #8e2f20;       /* headings on Latin pages */
+  --ek-bronze-1: #f7cf7d; --ek-bronze-2: #e0a040; --ek-bronze-3: #c07a22; --ek-bronze-edge: #8a5212;
+  --ek-terracotta: #e8935c; --ek-terracotta-edge: #b5582a;
+  --ek-marble-edge: #d6cdbc;
+  /* a clear font for questions and instructions; the accessible-font switch can override this */
+  --f-question: var(--f-body);
+}
+html:has(link[href$="greek.css"]) {
+  --ek-plaster: rgba(255, 250, 242, .94);
+  --ek-head: #9a3d16;       /* terracotta, dark enough for text */
+}
+
+/* ---------- panels ---------- */
+.panel:not(.eff-cert) {
+  background-color: var(--ek-plaster);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-color: #e9d7b5;
+}
+/* Latin: a fresco frame, a Pompeian-red band and a thin ochre line along the top */
+html:not(:has(link[href$="greek.css"])) .panel:not(.eff-cert) {
+  box-shadow: inset 0 6px 0 var(--ek-red), inset 0 9px 0 var(--ek-ochre), 0 4px 14px rgba(140, 100, 30, .10);
+  padding-top: 26px;
+}
+/* Greek: a black-on-terracotta Greek key along the top */
+html:has(link[href$="greek.css"]) .panel:not(.eff-cert) {
+  background-image: url("img/meander.svg");
+  background-repeat: repeat-x; background-position: left top; background-size: auto 12px;
+  padding-top: 28px;
+  box-shadow: 0 4px 14px rgba(120, 60, 20, .12);
+}
+.overlay .card { border-color: var(--ek-bronze-3); box-shadow: 0 18px 40px rgba(40, 20, 0, .25); }
+
+/* ---------- lettering ---------- */
+/* titles: capitals cut into stone */
+.brand, main h1, .panel h2, .result h2, .overlay .card h2 {
+  letter-spacing: .07em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .9), 0 -1px 0 rgba(90, 50, 10, .18);
+}
+.panel h2, .overlay .card h2 { color: var(--ek-head); }
+/* questions: a clear, plain font */
+.qask { font-family: var(--f-question); font-size: 1.08rem; color: #5a5040; letter-spacing: .01em; }
+.opt { font-family: var(--f-question); }
+
+/* ---------- buttons ---------- */
+/* marble */
+.btn, .chip, .opt, .domum {
+  background-color: #fbfaf6;
+  background-image: url("img/marble.svg"), linear-gradient(160deg, #ffffff 0%, #f6f3ec 48%, #fdfcf8 56%, #eee9de 100%);
+  background-size: 160px 60px, 100% 100%;
+  border-color: var(--ek-marble-edge);
+}
+.btn { box-shadow: 0 2px 0 var(--ek-marble-edge); }
+.btn:hover:not(:disabled), .chip:hover { border-color: var(--ek-bronze-3); }
+.opt { box-shadow: 0 3px 0 var(--ek-marble-edge); }
+.opt:hover:not(:disabled) { border-color: var(--ek-bronze-2); }
+/* bronze: the main action on each screen */
+.btn.primary {
+  background-color: var(--ek-bronze-2);
+  background-image: linear-gradient(180deg, var(--ek-bronze-1) 0%, var(--ek-bronze-2) 52%, var(--ek-bronze-3) 100%);
+  border-color: var(--ek-bronze-edge); color: #241200;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 3px 0 var(--ek-bronze-edge);
+  text-shadow: 0 1px 0 rgba(255, 230, 170, .6);
+}
+.btn.primary:hover:not(:disabled) { background-image: linear-gradient(180deg, #ffe0a0 0%, #eeb456 52%, #cf8a30 100%); }
+.btn.primary:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 1px 0 var(--ek-bronze-edge); }
+/* terracotta: the option you have picked */
+.chip[aria-pressed="true"] {
+  background-color: var(--ek-terracotta);
+  background-image: linear-gradient(180deg, #f2a774, #e08550);
+  border-color: var(--ek-terracotta-edge); color: #2a1000;
+}
+/* Home and Back: marble pills with a bronze rim */
+.domum { border-color: var(--ek-bronze-3); box-shadow: 0 2px 0 rgba(138, 82, 18, .35); color: #874200; }
+.domum:hover, .domum:focus-visible { background-image: linear-gradient(180deg, var(--ek-bronze-1), var(--ek-bronze-2)); color: #241200; }
+
+/* ---------- transitions between screens ---------- */
+@keyframes ek-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ek-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ek-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes ek-bump { 0% { transform: scale(1); } 35% { transform: scale(1.28); } 100% { transform: scale(1); } }
+main > .panel, main > section > .panel, #app > .panel, .qbox, .result { animation: ek-in .38s cubic-bezier(.2, .7, .3, 1) both; }
+.overlay { animation: ek-fade .25s ease-out both; }
+.overlay .card { animation: ek-pop .3s cubic-bezier(.2, .8, .3, 1.2) both; }
+.team .sc.ek-bump { animation: ek-bump .45s ease-out; display: inline-block; }
+.opt.right { animation: ek-bump .4s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
