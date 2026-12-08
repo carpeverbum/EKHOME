@@ -1,0 +1,8 @@
+/* Scene: an Athenian potters’ quarter */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd4b0 0%, #ffe6cc 40%, #fff4e6 85%);
+  --scene-left: url("img/pottery-l.svg");
+  --scene-right: url("img/pottery-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

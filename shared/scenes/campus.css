@@ -1,0 +1,8 @@
+/* Scene: a tug of war on the Campus Martius */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #b6e0ff 0%, #def1ff 40%, #f7fbe9 85%);
+  --scene-left: url("img/campus-l.svg");
+  --scene-right: url("img/campus-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+}

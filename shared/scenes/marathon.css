@@ -1,0 +1,8 @@
+/* Scene: the road from Marathon to Athens */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffe0a0 0%, #fff0cc 40%, #fbf8e8 85%);
+  --scene-left: url("img/marathon-l.svg");
+  --scene-right: url("img/marathon-r.svg");
+  --scene-ground: url("img/ground-road.svg");
+}

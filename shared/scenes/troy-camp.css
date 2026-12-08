@@ -1,0 +1,8 @@
+/* Scene: the Greek camp on the beach at Troy */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd9a8 0%, #ffe9c8 40%, #fff6e6 85%);
+  --scene-left: url("img/troy-camp-l.svg");
+  --scene-right: url("img/troy-camp-r.svg");
+  --scene-ground: url("img/ground-beach.svg");
+}

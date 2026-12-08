@@ -1,0 +1,8 @@
+/* Scene: a Roman garden full of molehills */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe7ff 0%, #e3f5ff 40%, #f7fbe6 85%);
+  --scene-left: url("img/hortus-l.svg");
+  --scene-right: url("img/hortus-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+}

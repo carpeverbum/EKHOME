@@ -1,0 +1,8 @@
+/* Scene: a Greek olive grove full of molehills */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe7ff 0%, #e3f5ff 40%, #f7f6e2 85%);
+  --scene-left: url("img/olive-farm-l.svg");
+  --scene-right: url("img/olive-farm-r.svg");
+  --scene-ground: url("img/ground-dryGrass.svg");
+}

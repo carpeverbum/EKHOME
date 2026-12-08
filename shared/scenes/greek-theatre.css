@@ -1,0 +1,8 @@
+/* Scene: a Greek theatre in the hills */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #d6c8ff 0%, #ebe4ff 35%, #fff6ea 75%);
+  --scene-left: url("img/greek-theatre-l.svg");
+  --scene-right: url("img/greek-theatre-r.svg");
+  --scene-ground: url("img/ground-sand.svg");
+}

@@ -1,0 +1,8 @@
+/* Scene: a Roman tavern street */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd8a8 0%, #ffe8c8 40%, #fff6e6 80%);
+  --scene-left: url("img/taberna-l.svg");
+  --scene-right: url("img/taberna-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

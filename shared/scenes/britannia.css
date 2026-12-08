@@ -1,0 +1,9 @@
+/* Scene: green hills, Hadrian’s Wall and a Roman road */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #b8c9d8 0%, #d6e2ea 35%, #eef2ee 70%, #f7f6ea 95%);
+  --scene-left: url("img/britannia-l.svg");
+  --scene-right: url("img/britannia-r.svg");
+  --scene-ground: url("img/ground-road.svg");
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}
