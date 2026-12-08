@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="../shared/theme.css">
-<link rel="stylesheet" href="../shared/effuge.css?v=2">
+<link rel="stylesheet" href="../shared/effuge.css?v=3">
 <style>
 .codeforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .codeforms span { font-family: var(--f-latin); color: var(--brass-2); background: #fff6dd; border: 2px solid #e8c77e; border-radius: 8px; padding: 2px 14px; }
@@ -22,7 +22,7 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/effuge.js?v=2"></script>
+<script src="../shared/effuge.js?v=3"></script>
 <script>
 /* HEIST AT THE TEMPLE OF SATURN (Aerarium Saturni): the treasury of Rome was
    kept under the Temple of Saturn in the Forum. A crooked official has hidden
@@ -175,6 +175,7 @@ const PLACES = [
 ];
 const verbsOn = G => G.cfg.topics.some(t => ['v_pres12', 'v_pres345', 'v_impf', 'v_perf', 'v_fut', 'v_plup'].includes(t));
 Effuge.run({
+  doorStyle: 'bronze',
   id: 'saturn', title: 'Heist at the Temple of Saturn', sub: 'Aerarium Saturni · win back the grain money by night', icon: '💰',
   hintIcon: '🕯️', hintName: 'candle', lockIcon: '🔢', clockIcon: '💂',
   story: `<h2>Heist at the Temple of Saturn</h2><p>Rome’s treasury, the <b>aerarium</b>, is hidden in the podium of the Temple of Saturn in the Forum. A crooked official has locked away the money meant to buy grain for the poor.</p>
@@ -189,7 +190,7 @@ Effuge.run({
   howto: `<p>The code rooms need a number: type it on the keypad, or with the number keys. Roman dates appear from CE Level 1, and tense codes from CE Level 1 too. The other rooms test the grammar points switched on below. A candle 🕯️ lights up the first step of a code, or blows out wrong answers.</p>`,
   places: PLACES,
   special: [
-    { id: 'numerals', name: 'The numeral dial', icon: '🔢', line: 'The first dial is marked with Roman numerals.', task: 'Roman numerals', make: G => pick([numeralCode, numeralCode, numeralChoice])(G) },
+    { id: 'numerals', style: 'chest', name: 'The numeral dial', icon: '🔢', line: 'The first dial is marked with Roman numerals.', task: 'Roman numerals', make: G => pick([numeralCode, numeralCode, numeralChoice])(G) },
     { id: 'person', name: 'The verb dial', icon: '🧮', line: 'Three verbs are carved on the dial. Each one gives a number.', task: 'Verb endings: person', when: verbsOn, make: personCode },
     { id: 'words', name: 'The counting-house', icon: '🪙', line: 'The bankers’ sums are written out in Latin words.', task: 'Latin numbers', when: G => G.li >= 1, make: G => numberWords(G) || numeralCode(G) },
     { id: 'tense', name: 'The tense dial', icon: '⏳', line: 'Three more verbs. This time, their tense is the code.', task: 'Verb endings: tense', when: G => G.li >= 2 && verbsOn(G) && LC.enabledTenses(G.cfg).length > 1, make: G => tenseCode(G) || personCode(G) },

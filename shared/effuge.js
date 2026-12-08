@@ -47,6 +47,7 @@
      win(G), lose(G)              HTML for the end screens
      hintIcon, hintName           what a hint token looks like ('🪙', 'coin')
      clockIcon, lockIcon          emojis for the clock and for an open room
+     doorStyle, finalStyle        'wood', 'bars', 'bronze' or 'chest' (a room can set style too)
 
    A puzzle is either
      { type: 'mcq', ask, prompt, lat, promptHTML?, options, optionsHTML?, labels?, answer, explain, hint? }
@@ -171,6 +172,22 @@ function run(E) {
   const filter = E.filter || (t => !GREEK || true);
   E_words = () => E.words || [];
 
+
+  const styleOf = r => r.style || E.doorStyle || 'wood';
+  const letterHTML = r => `<span class="ltr${r.letter.length > 1 ? ' word' : ''}">${esc(r.letter)}</span>`;
+  /* the moment a room is finished: a key turns, and its door (gate, lid…) opens */
+  function showUnlock(style, inside, caption, then) {
+    const old = document.querySelector('.eff-unlock'); if (old) old.remove();
+    const ov = document.createElement('div');
+    ov.className = 'eff-unlock'; ov.setAttribute('role', 'status');
+    ov.innerHTML = `<div class="box"><div class="cap">${esc(caption)}</div><div class="eff-keywrap ${style}">${doorArt(style, { size: 'big', inside })}<div class="eff-keyin">${keyArt('flip')}</div></div></div>`;
+    document.body.appendChild(ov);
+    let done = false;
+    const close = () => { if (done) return; done = true; ov.classList.add('gone'); setTimeout(() => { ov.remove(); if (then) then(); }, 330); };
+    ov.onclick = close;
+    setTimeout(() => { const a = ov.querySelector('.eff-art'); if (a) a.classList.add('open'); }, 900);
+    setTimeout(close, 3000);
+  }
   function top(cfg) {
     UI.topbar(E.title, E.sub, cfg);
     const b = document.querySelector('#top .brand');
@@ -344,7 +361,7 @@ function run(E) {
     const pct = G.timed ? Math.max(0, G.timeLeft) / G.timeTotal : 1;
     const canHint = G.hints && G.puzzle && !G.answered && G.where !== 'aula';
     h.innerHTML = `<div class="eff-clock${G.timed && pct < .2 ? ' low' : ''}" title="${G.timed ? 'Time left' : 'Time taken'}"><span class="ico" aria-hidden="true">${E.clockIcon || '⏳'}</span><b>${G.timed ? clock(G.timeLeft) : clock(used)}</b>${G.timed ? `<span class="bar"><i style="width:${(pct * 100).toFixed(1)}%"></i></span>` : '<span class="muted small">no timer</span>'}</div>
-      <div class="eff-pips" aria-label="${G.done} of ${G.total} rooms done">${G.rooms.map(r => `<span class="pip${r.solved ? ' open' : G.room === r ? ' cur' : ''}" title="${esc(r.name)}">${r.solved ? (E.lockIcon || '🔓') : '🔒'}</span>`).join('')}</div>
+      <div class="eff-pips" aria-label="${G.done} of ${G.total} rooms done">${G.rooms.map(r => `<span class="pl${r.solved ? ' open' : G.room === r ? ' cur' : ''}" title="${esc(r.name)}">${padlock(r.solved)}</span>`).join('')}</div>
       <button class="btn eff-hintbtn" id="hint"${canHint ? '' : ' disabled'} title="Use a ${esc(hintName)}">${G.hints ? hintIcon.repeat(Math.min(G.hints, 5)) : '–'} <span>${plural(G.hints, esc(hintName))}</span></button>`;
     $('hint').onclick = useHint;
   }
@@ -372,11 +389,12 @@ function run(E) {
         <div class="eff-doors">${G.rooms.map(r => {
           const open = roomOpen(r), st = r.solved ? 'solved' : open ? 'open' : 'shut';
           return `<button class="eff-door ${st}${r === G.just ? ' just' : ''}" data-r="${r.n}"${r.solved || !open ? ' disabled' : ''}>
-            <span class="num">${r.n + 1}</span><span class="ico" aria-hidden="true">${r.icon}</span>
+            <span class="num">${r.n + 1}</span><span class="plaque" aria-hidden="true">${r.icon}</span>
+            <span class="doorpic" aria-hidden="true">${doorArt(styleOf(r), { open: r.solved && r !== G.just, inside: r.solved ? letterHTML(r) : '', lock: !r.solved && !open })}</span>
             <b>${esc(r.name)}</b><span class="task">${esc(r.task)}</span>
-            <span class="st">${r.solved ? `✓ ${r.letter.length > 1 ? '' : 'letter '}<span class="tile got${r.letter.length > 1 ? ' word' : ''}">${esc(r.letter)}</span>` : open ? (r.done ? `${r.done} of ${r.locks} locks open: go back in` : `${plural(r.locks, 'lock')}`) : '🔒 Open the room before it first'}</span></button>`;
+            <span class="st">${r.solved ? `✓ ${r.letter.length > 1 || E.collect ? '' : 'letter '}<span class="tile got${r.letter.length > 1 ? ' word' : ''}">${esc(r.letter)}</span>` : open ? (r.done ? `${r.done} of ${r.locks} locks open: go back in` : `${plural(r.locks, 'lock')}`) : '🔒 Open the room before it first'}</span></button>`;
         }).join('')}
-          <button class="eff-door final ${all ? 'open' : 'shut'}" id="final"${all ? '' : ' disabled'}><span class="ico" aria-hidden="true">🗝️</span><b>${esc(E.finalName || 'The final lock')}</b><span class="task">${all ? esc(E.finalReady || 'Every letter found: unjumble the password!') : `Find all ${G.total} ${esc(E.collect || 'letters')} first`}</span></button>
+          <button class="eff-door final ${all ? 'open' : 'shut'}" id="final"${all ? '' : ' disabled'}><span class="keyrow" aria-hidden="true">${all ? keyArt() : ''}<span class="doorpic">${doorArt(E.finalStyle || 'bronze', { lock: true })}</span>${all ? keyArt('flip') : ''}</span><b>${esc(E.finalName || 'The final lock')}</b><span class="task">${all ? esc(E.finalReady || 'Every letter found: unjumble the password!') : `Find all ${G.total} ${esc(E.collect || 'letters')} first`}</span></button>
         </div>
       </section>
       <div class="row end"><button class="btn sm" id="quit">Give up and leave</button></div>`;
@@ -384,6 +402,8 @@ function run(E) {
     $('final').onclick = finale;
     $('quit').onclick = () => { if (!G.over) lose(true); };
     drawScene(flash); hud();
+    /* the door of the room just finished swings open as you come back into the aula */
+    if (G.just) { const b = app.querySelector(`.eff-door[data-r="${G.just.n}"] .eff-art`); if (b) setTimeout(() => b.classList.add('open'), 250); }
     G.just = null;
     const first = app.querySelector('.eff-door.open'); if (first) first.focus({ preventScroll: true });
   }
@@ -401,7 +421,9 @@ function run(E) {
   }
   function roomPips() {
     const r = G.room, el = $('rp'); if (!el || !r) return;
-    el.innerHTML = Array.from({ length: r.locks }, (_, i) => `<span class="pip${i < r.done ? ' open' : i === r.done ? ' cur' : ''}">${i < r.done ? '🔓' : '🔒'}</span>`).join('');
+    el.innerHTML = Array.from({ length: r.locks }, (_, i) => `<span class="pl${i < r.done ? ' open' : i === r.done ? ' cur' : ''}" title="Lock ${i + 1}">${padlock(i < r.done - (r.springing ? 1 : 0))}</span>`).join('');
+    /* the lock just opened springs open in front of you */
+    if (r.springing) { const last = el.querySelectorAll('.eff-padlock')[r.done - 1]; r.springing = false; if (last) requestAnimationFrame(() => requestAnimationFrame(() => last.classList.add('open'))); }
   }
   function makePuzzle() {
     const r = G.room;
@@ -517,9 +539,9 @@ function run(E) {
       if (G.where === 'final') {
         UI.say(fb, `${praise} The final lock springs open!`, true);
         if ($('slots')) $('slots').classList.add('right');
-        return setTimeout(win, 1200);
+        return setTimeout(() => showUnlock(E.finalStyle || 'bronze', `<span class="ltr">${E.icon || '☀️'}</span>`, E.finalOpen || `${E.finalName || 'The final lock'}: open!`, win), 700);
       }
-      const r = G.room; r.done++;
+      const r = G.room; r.done++; r.springing = true;
       if (E.onRight) E.onRight(G, p);
       roomPips(); hud();
       if (r.done >= r.locks) {
@@ -529,6 +551,7 @@ function run(E) {
         $('after').innerHTML = `<div class="eff-reward">${reward}</div><button class="btn primary" id="out">Back to the ${HUB}</button>`;
         $('out').onclick = () => aula('open'); $('out').focus();
         document.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aula('open'); } };
+        setTimeout(() => { if (!G.over && G.room === r) showUnlock(styleOf(r), letterHTML(r), `${r.name}: unlocked!`); }, 500);
         return;
       }
       UI.say(fb, `${praise} ${E.openLine ? E.openLine(G) : 'The lock opens.'}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
@@ -643,14 +666,108 @@ function run(E) {
   root.Effuge.finale = () => finale();
 }
 
+
+/* ---------------- pictures: doors, gates, keys and locks ----------------
+   Drawn as layers of HTML and SVG so a door leaf can really swing open in 3D.
+   Styles: 'wood' (planked door, iron straps, studs and hinges), 'bars' (an
+   iron portcullis that rises), 'bronze' (double temple doors with studs and
+   ring handles), 'chest' (a strongbox whose lid lifts). */
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="effWood" x1="0" x2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset=".5" stop-color="#9a6232"/><stop offset="1" stop-color="#6e4019"/></linearGradient>
+  <linearGradient id="effWoodDk" x1="0" x2="1"><stop offset="0" stop-color="#5a3415"/><stop offset="1" stop-color="#7a4a22"/></linearGradient>
+  <linearGradient id="effIron" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5d636b"/><stop offset="1" stop-color="#2f3338"/></linearGradient>
+  <linearGradient id="effBronze" x1="0" x2="1"><stop offset="0" stop-color="#8a5a1c"/><stop offset=".45" stop-color="#d9a441"/><stop offset=".55" stop-color="#e8bc5e"/><stop offset="1" stop-color="#8a5a1c"/></linearGradient>
+  <linearGradient id="effBrass" x1="0" x2="1"><stop offset="0" stop-color="#b07a1e"/><stop offset=".5" stop-color="#f2c75c"/><stop offset="1" stop-color="#a06d18"/></linearGradient>
+  <linearGradient id="effStone" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9dcc0"/><stop offset="1" stop-color="#c8b48c"/></linearGradient>
+  <radialGradient id="effGlow" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#fff6c8"/><stop offset=".6" stop-color="#ffd56f"/><stop offset="1" stop-color="#e0a030"/></radialGradient>
+  <clipPath id="effArch"><path d="M6 150V46A44 44 0 0 1 94 46V150Z"/></clipPath>
+</defs></svg>`;
+function ensureDefs() { if (!document.getElementById('effWood')) document.body.insertAdjacentHTML('afterbegin', DEFS); }
+const studs = (xs, ys, r) => xs.flatMap(x => ys.map(y => `<circle cx="${x}" cy="${y}" r="${r || 2.2}" fill="#2b2b2b" stroke="#8a8f96" stroke-width=".8"/>`)).join('');
+const keyhole = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k || 1})"><rect x="-6" y="-9" width="12" height="18" rx="2" fill="url(#effBrass)" stroke="#6b4a10" stroke-width="1"/><circle cx="0" cy="-2" r="2.4" fill="#1a1208"/><path d="M-1.3-1h2.6l1 6h-4.6z" fill="#1a1208"/></g>`;
+const LEAF = {
+  /* one planked door, hinged on the left */
+  wood: () => `<svg viewBox="0 0 100 150" preserveAspectRatio="none"><path d="M6 150V46A44 44 0 0 1 94 46V150Z" fill="url(#effWood)" stroke="#3d2210" stroke-width="3"/>
+    <g clip-path="url(#effArch)" stroke="#4a2a10" stroke-width="2" opacity=".75">${[22, 39, 56, 73].map(x => `<path d="M${x} 0V150"/>`).join('')}</g>
+    <g clip-path="url(#effArch)" opacity=".18" stroke="#000">${[14, 31, 48, 65, 82].map((x, i) => `<path d="M${x} ${20 + i * 7}q3 20 0 40M${x + 4} ${80 + i * 5}q-3 18 0 30" fill="none"/>`).join('')}</g>
+    <g clip-path="url(#effArch)">${[44, 112].map(y => `<rect x="0" y="${y}" width="100" height="9" fill="url(#effIron)"/>${studs([14, 30, 46, 62, 78, 90], [y + 4.5])}`).join('')}</g>
+    ${[44, 112].map(y => `<path d="M2 ${y + 1}h20a4 4 0 0 1 0 7H2z" fill="#2f3338" stroke="#111" stroke-width="1"/><circle cx="4" cy="${y + 4.5}" r="3.5" fill="#3a3f45" stroke="#111"/>`).join('')}
+    <circle cx="78" cy="84" r="8" fill="none" stroke="#2f3338" stroke-width="3.2"/><circle cx="78" cy="76" r="3.2" fill="#3a3f45" stroke="#111"/>
+    ${keyhole(78, 100)}</svg>`,
+  /* an iron portcullis that rises */
+  bars: () => `<svg viewBox="0 0 100 150" preserveAspectRatio="none">
+    <g stroke="#4a4f56" stroke-width="7" stroke-linecap="square">${[12, 30, 50, 70, 88].map(x => `<path d="M${x} 4V140"/>`).join('')}</g>
+    <g stroke="#2f3338" stroke-width="5">${[24, 62, 100].map(y => `<path d="M6 ${y}H94"/>`).join('')}</g>
+    ${studs([12, 30, 50, 70, 88], [24, 62, 100], 2.4)}
+    <g fill="#2f3338">${[12, 30, 50, 70, 88].map(x => `<path d="M${x - 4} 138h8l-4 12z"/>`).join('')}</g>
+    <g stroke="#b4bac2" stroke-width="2" opacity=".8">${[12, 30, 50, 70, 88].map(x => `<path d="M${x - 1.5} 6V136"/>`).join('')}</g></svg>`,
+  /* half of a pair of bronze temple doors; side 'l' or 'r' */
+  bronze: side => `<svg viewBox="0 0 50 150" preserveAspectRatio="none"><rect x="1" y="1" width="48" height="148" fill="url(#effBronze)" stroke="#5a3a0c" stroke-width="2"/>
+    ${[[6, 8, 38, 60], [6, 78, 38, 64]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="none" stroke="#7a4e14" stroke-width="2.2"/><rect x="${x + 4}" y="${y + 4}" width="${w - 8}" height="${h - 8}" rx="1" fill="#000" opacity=".08"/>`).join('')}
+    ${studs([11, 25, 39], [14, 38, 62, 84, 108, 134], 1.8)}
+    <g transform="translate(${side === 'l' ? 41 : 9} 76)"><circle r="7" fill="none" stroke="#5a3a0c" stroke-width="3"/><circle cy="-7" r="4" fill="url(#effBrass)" stroke="#5a3a0c"/></g></svg>`,
+  /* the lid of a strongbox */
+  chest: () => `<svg viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M4 40V20Q60-6 116 20V40Z" fill="url(#effWood)" stroke="#3d2210" stroke-width="3"/>
+    ${[18, 60, 102].map(x => `<path d="M${x - 5} 40V${x === 60 ? 8 : 14}h10V40" fill="url(#effIron)" stroke="#111" stroke-width="1"/>`).join('')}${studs([18, 60, 102], [30], 1.8)}</svg>`
+};
+/* the frame round a door, and what you see through it when it opens */
+function doorArt(style, opts) {
+  ensureDefs();
+  opts = opts || {};
+  const st = LEAF[style] ? style : 'wood';
+  const inside = `<div class="eff-through">${opts.inside || ''}</div>`;
+  if (st === 'chest') {
+    return `<div class="eff-art chest${opts.open ? ' open' : ''}${opts.size ? ' ' + opts.size : ''}">
+      <svg class="frame" viewBox="0 0 120 150"><ellipse cx="60" cy="140" rx="56" ry="8" fill="#000" opacity=".18"/>
+        <rect x="4" y="62" width="112" height="76" rx="3" fill="url(#effWood)" stroke="#3d2210" stroke-width="3"/>
+        <rect x="8" y="58" width="104" height="10" fill="url(#effGlow)" opacity="${opts.open ? 1 : 0}"/>
+        ${[18, 102].map(x => `<path d="M${x - 6} 62V138h12V62" fill="url(#effIron)" stroke="#111"/>`).join('')}<rect x="4" y="96" width="112" height="9" fill="url(#effIron)"/>${studs([18, 40, 80, 102], [100.5], 1.8)}
+        ${keyhole(60, 82, 1.3)}</svg>
+      ${inside}<div class="leaf lid">${LEAF.chest()}</div></div>`;
+  }
+  const frame = st === 'bronze'
+    ? `<svg class="frame" viewBox="0 0 120 170"><path d="M0 170V14h120V170" fill="url(#effStone)" stroke="#a08458" stroke-width="2"/><path d="M-2 14L60 0L122 14Z" fill="#e9dcc0" stroke="#a08458" stroke-width="2"/>
+        <rect x="10" y="18" width="100" height="152" fill="#1d140b"/>${[4, 112].map(x => `<rect x="${x}" y="18" width="4" height="152" fill="#cdb995"/>`).join('')}</svg>`
+    : `<svg class="frame" viewBox="0 0 120 170"><path d="M0 170V50A60 58 0 0 1 120 50V170Z" fill="url(#effStone)" stroke="#a08458" stroke-width="2"/>
+        ${Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (i / 8); return `<path d="M${60 - Math.cos(a) * 50} ${54 - Math.sin(a) * 50}L${60 - Math.cos(a) * 60} ${54 - Math.sin(a) * 60}" stroke="#a08458" stroke-width="1.5"/>`; }).join('')}
+        <path d="M10 170V54A50 50 0 0 1 110 54V170Z" fill="#1d140b"/>${[70, 100, 130].map(y => `<path d="M0 ${y}h10M110 ${y}h10" stroke="#a08458" stroke-width="1.5"/>`).join('')}
+        <rect x="6" y="164" width="108" height="6" fill="#bfa77a"/></svg>`;
+  const leaves = st === 'bronze' ? `<div class="leaf l">${LEAF.bronze('l')}</div><div class="leaf r">${LEAF.bronze('r')}</div>` : `<div class="leaf">${LEAF[st]()}</div>`;
+  return `<div class="eff-art ${st}${opts.open ? ' open' : ''}${opts.size ? ' ' + opts.size : ''}">${frame}<div class="opening">${inside}${leaves}</div>${opts.lock ? `<div class="eff-artlock">${padlock(false)}</div>` : ''}</div>`;
+}
+/* a padlock, shut or sprung open */
+function padlock(open) {
+  ensureDefs();
+  return `<svg class="eff-padlock${open ? ' open' : ''}" viewBox="0 0 40 48" aria-hidden="true">
+    <path class="shackle" d="M10 22V14a10 10 0 0 1 20 0v8" fill="none" stroke="#6b7078" stroke-width="5" stroke-linecap="round"/>
+    <rect x="4" y="20" width="32" height="26" rx="5" fill="url(#effBrass)" stroke="#6b4a10" stroke-width="1.6"/>
+    <circle cx="20" cy="30" r="3.4" fill="#2a1a06"/><path d="M18.6 31h2.8l1 8h-4.8z" fill="#2a1a06"/></svg>`;
+}
+/* a proper key: a bow to hold, a shaft, and bits cut to fit the lock */
+function keyArt(cls) {
+  ensureDefs();
+  return `<svg class="eff-key ${cls || ''}" viewBox="0 0 120 44" aria-hidden="true">
+    <g fill="url(#effBrass)" stroke="#6b4a10" stroke-width="1.6">
+      <path d="M20 4a18 18 0 1 0 .01 0Zm0 9a9 9 0 1 1-.01 0Z" fill-rule="evenodd"/>
+      <rect x="36" y="18.5" width="72" height="7" rx="2"/>
+      <path d="M88 25h6v10h-6zM98 25h8v14h-4v-5h-4z"/>
+    </g><circle cx="20" cy="22" r="4" fill="none" stroke="#f9e3a0" stroke-width="1" opacity=".7"/></svg>`;
+}
+
 /* ---------------- small SVG helpers for the scenes ---------------- */
 const SVG = {
   mix: (a, b, t) => a + (b - a) * t,
   /* an emoji placed in an SVG */
   emo: (x, y, s, e, extra) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" ${extra || ''}>${e}</text>`,
+  /* a small door for a scene: a planked leaf in its doorway, swung open (light showing) when open is true */
+  door: (x, y, w, h, open, style) => {
+    ensureDefs();
+    const leaf = (LEAF[style] || LEAF.wood)().replace('<svg ', `<svg x="${open ? x : x}" y="${y}" width="${open ? w * 0.22 : w}" height="${h}" `);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${open ? 'url(#effGlow)' : '#1d140b'}"/>${leaf}`;
+  },
   /* text with a white halo, for labels on busy backgrounds */
   label: (x, y, s, t, fill, extra) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${fill || '#3a2608'}" stroke="#fffaf0" stroke-width="${s / 4}" paint-order="stroke" font-family="Cinzel, Georgia, serif" font-weight="700" ${extra || ''}>${t}</text>`
 };
 
-root.Effuge = { run, mcq, lcq, workingTopics, shareTopics, tiles, SVG, rnd, pick, shuffle, uniq, esc, clock, GREEK, HUB };
+root.Effuge = { run, doorArt, padlock, keyArt, mcq, lcq, workingTopics, shareTopics, tiles, SVG, rnd, pick, shuffle, uniq, esc, clock, GREEK, HUB };
 })(window);

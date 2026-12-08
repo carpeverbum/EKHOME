@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="../shared/style.css">
 <link rel="stylesheet" href="../shared/theme.css">
-<link rel="stylesheet" href="../shared/effuge.css?v=2">
+<link rel="stylesheet" href="../shared/effuge.css?v=3">
 </head>
 <body>
 <header class="topbar" id="top"></header>
@@ -16,7 +16,7 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/effuge.js?v=2"></script>
+<script src="../shared/effuge.js?v=3"></script>
 <script>
 /* LOCKED IN THE COLOSSEUM (Carceres Amphitheatri): you are a prisoner in
    the cells under the arena. Each cell holds a fellow prisoner and tests one
@@ -79,6 +79,7 @@ function scene(G) {
 
 const verbTopics = G => G.cfg.topics.filter(t => VERBS.includes(t));
 Effuge.run({
+  doorStyle: 'bars',
   id: 'colosseum', title: 'Locked in the Colosseum', sub: 'Carceres Amphitheatri · free the prisoners and reach the Gate of Life', icon: '🦁',
   hintIcon: '🗝️', hintName: 'bent nail', lockIcon: '⛓️', clockIcon: '🦁',
   story: `<h2>Locked in the Colosseum</h2><p>You have been thrown into the cells under the arena of the Flavian Amphitheatre. Above you, fifty thousand Romans are cheering, and the lions are waiting for their dinner.</p>
