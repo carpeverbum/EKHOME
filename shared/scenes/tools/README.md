@@ -17,3 +17,17 @@ The homepages (`index.html`, `greek/index.html`) have no scene on purpose.
 
 To add a scene for a new game: add a `scene(...)` entry in `scenes.py`, add the
 page to `mapping.py`, then run `build.py` and `apply.py`.
+
+## The shared look and the living scenery
+
+- `../look.css` is the art style for every game page: fresco panels on Latin
+  pages, Greek-key (black- and red-figure) panels on Greek pages, marble
+  buttons, bronze for the main action, terracotta for a chosen option,
+  inscription-style titles, a clear question font (`--f-question`) and the
+  fade-in between screens. `img/meander.svg` and `img/marble.svg` are drawn by
+  hand, not by `build.py`.
+- `../../flair.js` (loaded by both copies of `redi.js`) adds the character in
+  the corner, the walkers, the glow on a right answer, the escape-room sky that
+  darkens as the clock runs down, and the finish celebration. It only watches
+  the page and never changes how a game works. With "reduce motion" switched
+  on, nothing moves.
