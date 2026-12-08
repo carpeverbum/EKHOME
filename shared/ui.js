@@ -180,6 +180,13 @@ function markOptions(container, q, i) {
   container.querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
   return ok;
 }
+/* passing: after a wrong answer the question passes once to the next team.
+   tryOption marks only the wrong choice, so the answer stays hidden for them. */
+function tryOption(container, q, i, canPass) {
+  if (q.options[i] === q.answer || !canPass) return markOptions(container, q, i);
+  const b = container.querySelectorAll('.opt')[i]; b.disabled = true; b.classList.add('wrong');
+  return false;
+}
 /* typed answers: ignore case, accents, macrons and extra spaces */
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim().replace(/j/g, 'i');
 
@@ -194,5 +201,5 @@ function confetti() { /* a small celebration, no libraries */
 }
 
 root.UI = { esc, latinDate, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
-  questionHTML, markOptions, norm, say, confetti };
+  questionHTML, markOptions, tryOption, norm, say, confetti };
 })(window);

@@ -47,7 +47,7 @@ const LDATE = () => `<span class="ldate" title="Today’s date the Greek way: ye
 function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 const TEMPLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9.5 12 4l9.5 5.5z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 9.5h17M4 11h16"/><path d="M5.5 11.5v7M9 11.5v7M12.5 11.5v7M16 11.5v7M19 11.5v7" stroke-width="1.4"/><path d="M3 18.5h18M2 20.5h20"/></svg>';
 const DOMUM = `<a class="domum" href="../" title="Back to the Greek activities homepage">${TEMPLE}Οἴκαδε</a>`;
-const GAME_ICON = { 'Battleships': '⛵', 'Labyrinth': '🐂', 'Chariot Race': '🏇', 'Oh No!': '😱', 'Grammar Grave Robbers': '🪲', 'Pandora’s Jar': '🏺', 'Quiz Board': '🧮', 'Honeycomb': '🐝', 'Agora Auction': '💰',
+const GAME_ICON = { 'Battleships': '⛵', 'Labyrinth': '🐂', 'Chariot Race': '🏇', 'Oh No!': '😱', 'Grammar Grave Robbers': '🪲', 'Pandora’s Jar': '🏺', 'Lost Kit': '🪖', 'Quiz Board': '🧮', 'Honeycomb': '🐝', 'Agora Auction': '💰',
   'Verb and Noun Dice': '🎲', 'Whack-a-Mole': '🔨', 'Pente Grammata': '🟩', 'Derivatives': '🌳', 'Unseen Builder': '🧩', 'The Alphabet': '🔤', 'Transliteration': '✍️', 'Vocab Quiz': '⚡' };
 function topbar(title, sub, cfg) {
   const lv = cfg ? `<span class="lvbadge" title="Level">${esc0(LC.LEVEL[cfg.level].name)}</span>` : '';
@@ -177,6 +177,13 @@ function markOptions(container, q, i) {
   container.querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
   return ok;
 }
+/* passing: after a wrong answer the question passes once to the next team.
+   tryOption marks only the wrong choice, so the answer stays hidden for them. */
+function tryOption(container, q, i, canPass) {
+  if (q.options[i] === q.answer || !canPass) return markOptions(container, q, i);
+  const b = container.querySelectorAll('.opt')[i]; b.disabled = true; b.classList.add('wrong');
+  return false;
+}
 /* typed answers: ignore accents, breathings, iota subscripts, final sigma, (ν) and spaces.
    An answer like "ἦ / ἦν" accepts either form. */
 const norm = s => GK.bare(s);
@@ -271,5 +278,5 @@ function greekInput(input, opts) {
 const KBD_HINT = 'Type with the keys shown on the Greek keyboard (u = θ, j = ξ, c = ψ, v = ω, x = χ). Accents are not needed; σ at the end of a word becomes ς by itself.';
 
 root.UI = { esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
-  questionHTML, markOptions, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
+  questionHTML, markOptions, tryOption, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
 })(window);
