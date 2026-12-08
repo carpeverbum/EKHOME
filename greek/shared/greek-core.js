@@ -392,6 +392,14 @@ function nounCells(n, cases) {
   return out;
 }
 const parseLabel = (c, num) => `${CASE_NAME[c]} ${NUM_NAME[num]}`;
+const orList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+/* every case and number a set of cells covers, UK style: "nominative or vocative plural" */
+function caseDesc(cells) {
+  return ['sg', 'pl'].map(num => {
+    const cs = CASES.filter(c => cells.some(x => x.num === num && x.c === c));
+    return cs.length ? `${orList(cs.map(c => CASE_NAME[c]))} ${NUM_NAME[num]}` : '';
+  }).filter(Boolean).join(', or ');
+}
 const declOf = n => n.t[0] === '3' ? 3 : n.t[0] === '2' ? 2 : n.t === 'x' ? 1 : (n.t === '1m' || n.t === '1ma') ? '1m' : '1f';
 
 /* ======================= ADJECTIVES ======================= */
@@ -516,17 +524,23 @@ function nounQuestion(cfg, topic, dir) {
     const wrong = cells.filter(x => x.f !== c.f).map(x => x.f);
     return mcq(topic, `Give this form of ${n.nom} (${head(n.en)}):`, parseLabel(c.c, c.num), false, c.f, wrong, `${parseLabel(c.c, c.num)} of ${n.nom}: ${c.f}.`);
   }
-  const okL = same.map(s => parseLabel(s.c, s.num));
-  return mcq(topic, `What case and number is this? (${nounDict(n)})`, c.f, true, okL.join(' or '), allLabels.filter(l => !okL.includes(l)), `${c.f} can be ${okL.join(' or ')}.`);
+  const okL = same.map(s => parseLabel(s.c, s.num)), answer = caseDesc(same);
+  /* wrong answers: the full descriptions of this noun's other forms, then single labels it cannot be */
+  const wrongs = uniq(cells.filter(x => x.f !== c.f).map(x => caseDesc(cells.filter(y => y.f === x.f))));
+  return mcq(topic, `What case and number is this? (${nounDict(n)})`, c.f, true, answer, wrongs.length >= 3 ? wrongs : wrongs.concat(shuffle(allLabels.filter(l => !okL.includes(l)))), `${c.f} ${same.length > 1 ? 'can be' : 'is'} ${answer}.`);
 }
 function articleQuestion(cfg) {
   const n = pick(pool(NOUNS, cfg, x => !x.proper));
   const cells = nounCells(n, ['nom', 'acc', 'gen', 'dat']);
   const c = pick(cells);
   const a = artOf(n, c.c, c.num);
+  /* a form can be more than one case (χώρας: genitive singular or accusative plural), so any matching article is right */
+  const same = cells.filter(x => x.f === c.f), okA = uniq(same.map(x => artOf(n, x.c, x.num)));
   const all = uniq(['m', 'f', 'n'].flatMap(g => ['sg', 'pl'].flatMap(num => ART[g][num].filter(Boolean))));
-  const wrong = all.filter(x => x !== a);
-  return mcq('art', `Which form of the article goes with this noun? (${nounDict(n)})`, c.f, true, a, wrong, `${a} ${c.f}: ${parseLabel(c.c, c.num)}.`);
+  const wrong = all.filter(x => !okA.includes(x));
+  const every = nounCells(n, CASES).filter(x => x.f === c.f), d = caseDesc(every);
+  const why = okA.length > 1 ? `${c.f} can be ${d}, so the article can be ${orList(okA)}.` : every.length > 1 ? `${a} ${c.f}: ${c.f} can be ${d}.` : `${a} ${c.f}: ${d}.`;
+  return mcq('art', `Which form of the article goes with this noun? (${nounDict(n)})`, c.f, true, a, wrong, why);
 }
 /* --- adjectives --- */
 function adjQuestion(cfg) {
@@ -916,7 +930,7 @@ function sortRound(cfg, size) {
     const n = pick(ns), cells = nounCells(n, CASES), want = rnd(3) === 0, cands = cells.filter(c => test(c) === want);
     if (!cands.length) continue;
     const c = pick(cands), same = cells.filter(x => x.f === c.f);
-    add(c.f, same.some(test), `${c.f} (${n.nom}, ${head(n.en)}): ${uniq(same.map(s => parseLabel(s.c, s.num))).join(' or ')}.`);
+    add(c.f, same.some(test), `${c.f} (${n.nom}, ${head(n.en)}): ${caseDesc(same)}.`);
   }
   return { label, items };
 }
