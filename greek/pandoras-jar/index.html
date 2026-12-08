@@ -155,8 +155,10 @@ function ask() {
 }
 function passOn() {
   document.onkeydown = null;
-  UI.say($('fb'), `Not quite! ${nextTeamName()} can have a go at the same question.`, false);
-  $('after').innerHTML = `<button class="btn primary big" id="pass">Pass to ${nextTeamName()}</button>`;
+  app.querySelectorAll('.opt').forEach(b => b.disabled = true); /* no more answers until the teacher chooses */
+  UI.say($('fb'), `Not quite! Pass the question to ${nextTeamName()}, or continue?`, false);
+  $('after').innerHTML = `<button class="btn big" id="cont">Continue</button><button class="btn primary big" id="pass">Pass to ${nextTeamName()}</button>`;
+  $('cont').onclick = () => { if (G.wrongOpt >= 0) UI.markOptions(app, G.q, G.wrongOpt); judged(false, G.shown); };
   $('pass').onclick = () => { G.passed = true; G.ans = (G.cur + 1) % G.teams.length; ask(); };
   $('pass').focus();
 }
