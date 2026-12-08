@@ -186,16 +186,19 @@ const LEVELS = [
 
 /* helper: 'word|meaning; word|meaning' -> [[w,m],...] */
 const L = s => s.split(';').map(x => x.trim()).filter(Boolean).map(x => x.split('|').map(y => y.trim()));
+/* Verbs are listed in the "I" form (voco), so their meanings are shown as "I call", not "call". */
+const iForm = en => en.split(/,\s*/).map(m => /^I /.test(m) ? m : 'I ' + m.replace(/^be\b/, 'am')).join(', ');
+const VL = s => L(s).map(([w, m]) => [w, iForm(m)]);
 
 /* ---------- Level 1: parts of speech (Level 1 list only) ---------- */
 const N1_1 = L('agricola|farmer; ancilla|slave-girl; aqua|water; cena|dinner; dea|goddess; domina|mistress; epistula|letter; femina|woman; filia|daughter; hasta|spear; incola|inhabitant; insula|island; ira|anger; nauta|sailor; patria|country; pecunia|money; poeta|poet; puella|girl; regina|queen; sagitta|arrow; silva|wood; terra|land; turba|crowd; unda|wave; via|road; villa|villa');
 const N1_2 = L('ager|field; amicus|friend; aurum|gold; auxilium|help; bellum|war; caelum|sky; captivus|prisoner; cibus|food; consilium|plan; deus|god; dominus|master; equus|horse; filius|son; forum|forum; gladius|sword; hortus|garden; liber|book; libertus|freedman; locus|place; magister|teacher; maritus|husband; murus|wall; nuntius|messenger; oppidum|town; periculum|danger; proelium|battle; puer|boy; scutum|shield; servus|slave; socius|ally; templum|temple; ventus|wind; verbum|word; vinum|wine; vir|man');
-const V1_1 = L('aedifico|build; ambulo|walk; amo|love; canto|sing; clamo|shout; do|give; festino|hurry; habito|live; intro|enter; laboro|work; laudo|praise; navigo|sail; neco|kill; oppugno|attack; paro|prepare; porto|carry; pugno|fight; rogo|ask; specto|watch; sto|stand; supero|overcome; voco|call');
-const V1_2 = L('deleo|destroy; habeo|have; iubeo|order; maneo|remain; moneo|warn; moveo|move; respondeo|reply; rideo|laugh; teneo|hold; terreo|frighten; timeo|fear; video|see');
-const V1_3 = L('bibo|drink; constituo|decide; consumo|eat; curro|run; dico|say; discedo|depart; duco|lead; lego|read; ludo|play; mitto|send; ostendo|show; pono|place; rego|rule; scribo|write');
-const V1_4 = L('audio|hear; dormio|sleep; venio|come');
-const V1_5 = L('capio|take; cupio|want; facio|make, do; iacio|throw');
-const V1_IRR = L('sum|be; absum|be absent; adsum|be present');
+const V1_1 = VL('aedifico|build; ambulo|walk; amo|love; canto|sing; clamo|shout; do|give; festino|hurry; habito|live; intro|enter; laboro|work; laudo|praise; navigo|sail; neco|kill; oppugno|attack; paro|prepare; porto|carry; pugno|fight; rogo|ask; specto|watch; sto|stand; supero|overcome; voco|call');
+const V1_2 = VL('deleo|destroy; habeo|have; iubeo|order; maneo|remain; moneo|warn; moveo|move; respondeo|reply; rideo|laugh; teneo|hold; terreo|frighten; timeo|fear; video|see');
+const V1_3 = VL('bibo|drink; constituo|decide; consumo|eat; curro|run; dico|say; discedo|depart; duco|lead; lego|read; ludo|play; mitto|send; ostendo|show; pono|place; rego|rule; scribo|write');
+const V1_4 = VL('audio|hear; dormio|sleep; venio|come');
+const V1_5 = VL('capio|take; cupio|want; facio|make, do; iacio|throw');
+const V1_IRR = VL('sum|be; absum|be absent; adsum|be present');
 const LEVEL1 = [
   [...N1_1, ...N1_2],
   [...V1_1, ...V1_2, ...V1_3, ...V1_4, ...V1_5, ...V1_IRR],
@@ -213,11 +216,11 @@ const LEVEL2 = [
   [...N1_1, ...L('copiae|forces; mora|delay')],
   [...N1_2, ...L('arma|weapons; donum|gift; liberi|children')],
   L('civis|citizen; clamor|shout; comes|companion; corpus|body; dux|leader; flumen|river; frater|brother; homo|man, person; hostes|enemy; iter|journey; iuvenis|young man; lux|light; mare|sea; mater|mother; miles|soldier; mons|mountain; mors|death; mulier|woman; navis|ship; nomen|name; parens|parent; pars|part; pater|father; rex|king; senex|old man; soror|sister; urbs|city; uxor|wife; virtus|courage; vox|voice; vulnus|wound'),
-  [...V1_1, ...L('appropinquo|approach; erro|wander; exspecto|wait for; libero|free; narro|tell; nuntio|announce; occupo|seize; saluto|greet; servo|save; vulnero|wound')],
-  [...V1_2, ...L('debeo|ought, owe')],
-  [...V1_3, ...L('colligo|collect; defendo|defend; gero|wage, wear; occido|kill; reduco|lead back; ruo|rush; trado|hand over; vinco|conquer')],
-  [...V1_4, ...L('advenio|arrive; invenio|find; punio|punish')],
-  [...V1_5, ...L('accipio|receive; conspicio|catch sight of; effugio|escape; fugio|flee')],
+  [...V1_1, ...VL('appropinquo|approach; erro|wander; exspecto|wait for; libero|free; narro|tell; nuntio|announce; occupo|seize; saluto|greet; servo|save; vulnero|wound')],
+  [...V1_2, ...VL('debeo|ought, owe')],
+  [...V1_3, ...VL('colligo|collect; defendo|defend; gero|wage, wear; occido|kill; reduco|lead back; ruo|rush; trado|hand over; vinco|conquer')],
+  [...V1_4, ...VL('advenio|arrive; invenio|find; punio|punish')],
+  [...V1_5, ...VL('accipio|receive; conspicio|catch sight of; effugio|escape; fugio|flee')],
   L('audax|bold; crudelis|cruel; difficilis|difficult; facilis|easy; felix|lucky; fortis|brave; ingens|huge; nobilis|noble; omnis|all, every; sapiens|wise; tristis|sad')
 ];
 
@@ -319,7 +322,7 @@ const SUM_SUBJ = ['essem','esses','esset','essemus','essetis','essent'];
 
 function mkVerb(row, dep) {
   const p = row[0].split(' ');
-  const v = { lemma: p[0], inf: p[1], conj: row[1], mean: row[2], dep: !!dep };
+  const v = { lemma: p[0], inf: p[1], conj: row[1], mean: iForm(row[2]), dep: !!dep };
   if (dep) { v.ppp = p[2]; v.fap = row[3] || p[2].slice(0, -2) + 'urus'; v.t = false;
     v.stem = v.conj === 1 ? v.inf.slice(0, -2) : v.inf.slice(0, -1); }
   else { v.perf = p[2].slice(0, -1); v.sup = p[3] === '-' ? null : p[3]; v.t = row[3] === 't' && !!v.sup;
@@ -436,7 +439,7 @@ function makeCard(level, cat) {
         return { latin: f, eng: `from ${n[0]}, ${n[4]}`, tags, why: `${f} (from ${n[0]}, ${n[4]}) can be: ${parses.map(p => p[1]).join('; ')}.` };
       }
     }
-    const verbs = [...VLIST, { lemma: 'sum', mean: 'be', irr: IRREG_L3.sum }, { lemma: 'possum', mean: 'be able', irr: IRREG_L3.possum }];
+    const verbs = [...VLIST, { lemma: 'sum', mean: 'I am', irr: IRREG_L3.sum }, { lemma: 'possum', mean: 'I am able', irr: IRREG_L3.possum }];
     const v = Math.random() < 0.12 ? pick(verbs.slice(-2)) : pick(VLIST);
     const all = l3Forms(v), choices = all.filter(x => x.cat === cat);
     const ch = pick(choices), same = all.filter(x => x.f === ch.f);
