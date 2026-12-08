@@ -1,0 +1,9 @@
+/* Scene: torchlit stone maze with the Minotaur lurking */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #8b7b6a 0%, #b9a58a 30%, #e8d9bf 60%, #f6ecd9 85%);
+  --scene-left: url("img/labyrinth-roman-l.svg");
+  --scene-right: url("img/labyrinth-roman-r.svg");
+  --scene-ground: url("img/ground-stone.svg");
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}

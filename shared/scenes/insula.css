@@ -1,0 +1,8 @@
+/* Scene: tall Roman apartment blocks (insulae) */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #c5e6ff 0%, #e6f4ff 40%, #fff6e0 85%);
+  --scene-left: url("img/insula-l.svg");
+  --scene-right: url("img/insula-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

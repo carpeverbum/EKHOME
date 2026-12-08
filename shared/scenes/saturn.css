@@ -1,0 +1,10 @@
+/* Scene: the Temple of Saturn by moonlight */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #4b5486 0%, #7b7fae 25%, #b8b3d1 50%, #e9e2ee 75%, #f8f1ea 95%);
+  --scene-left: url("img/saturn-l.svg");
+  --scene-right: url("img/saturn-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+  --scene-pattern: url("img/pattern-stars.svg") 0 0 / auto repeat;
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}

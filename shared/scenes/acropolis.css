@@ -1,0 +1,8 @@
+/* Scene: the Acropolis of Athens */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd9b0 0%, #ffe9cc 40%, #fff6e8 85%);
+  --scene-left: url("img/acropolis-l.svg");
+  --scene-right: url("img/acropolis-r.svg");
+  --scene-ground: url("img/ground-dryGrass.svg");
+}

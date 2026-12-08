@@ -1,0 +1,10 @@
+/* Scene: misty Delphi beneath Mount Parnassus */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #c5d8e8 0%, #dfe9f1 35%, #f3f4ee 70%, #fbf6e8 95%);
+  --scene-left: url("img/delphi-l.svg");
+  --scene-right: url("img/delphi-r.svg");
+  --scene-ground: url("img/ground-rock.svg");
+  --scene-pattern: url("img/pattern-mist.svg") 0 0 / auto repeat;
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}

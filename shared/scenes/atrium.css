@@ -1,0 +1,8 @@
+/* Scene: the atrium of a Roman house, with a treasure chest */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe7ff 0%, #e3f5ff 35%, #fff4dc 75%);
+  --scene-left: url("img/atrium-l.svg");
+  --scene-right: url("img/atrium-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

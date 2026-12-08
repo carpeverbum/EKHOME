@@ -1,0 +1,8 @@
+/* Scene: the Forum at dusk */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #f4b6a0 0%, #f9d2b2 30%, #fde9d3 65%, #fff6e6 90%);
+  --scene-left: url("img/forum-l.svg");
+  --scene-right: url("img/forum-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

@@ -1,0 +1,8 @@
+/* Scene: a Roman legionary fort */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe1f5 0%, #e0f1fb 40%, #f6f8e9 80%);
+  --scene-left: url("img/castra-l.svg");
+  --scene-right: url("img/castra-r.svg");
+  --scene-ground: url("img/ground-dryGrass.svg");
+}

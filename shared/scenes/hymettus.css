@@ -1,0 +1,9 @@
+/* Scene: Mount Hymettus, famous for its honey */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #c9d8ff 0%, #e6ecff 35%, #fff4e6 75%);
+  --scene-left: url("img/hymettus-l.svg");
+  --scene-right: url("img/hymettus-r.svg");
+  --scene-ground: url("img/ground-dryGrass.svg");
+  --scene-pattern: url("img/pattern-bees.svg") 0 0 / auto repeat;
+}

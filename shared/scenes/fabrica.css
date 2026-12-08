@@ -1,0 +1,8 @@
+/* Scene: a Roman blacksmith’s workshop */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd2a6 0%, #ffe5c8 40%, #fff4e6 85%);
+  --scene-left: url("img/fabrica-l.svg");
+  --scene-right: url("img/fabrica-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

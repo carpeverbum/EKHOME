@@ -1,0 +1,8 @@
+/* Scene: an aqueduct striding across the countryside */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe7ff 0%, #e0f3ff 40%, #fbf8e6 85%);
+  --scene-left: url("img/aqueduct-l.svg");
+  --scene-right: url("img/aqueduct-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+}

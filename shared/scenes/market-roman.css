@@ -1,0 +1,8 @@
+/* Scene: a busy Roman market */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffe0a8 0%, #fff0d0 45%, #fff8ea 85%);
+  --scene-left: url("img/market-roman-l.svg");
+  --scene-right: url("img/market-roman-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

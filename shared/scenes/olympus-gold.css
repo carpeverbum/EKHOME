@@ -1,0 +1,9 @@
+/* Scene: golden clouds of Olympus and Pandora’s jar */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffe39a 0%, #fff0c4 40%, #fffaea 85%);
+  --scene-left: url("img/olympus-gold-l.svg");
+  --scene-right: url("img/olympus-gold-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+  --scene-pattern: url("img/pattern-sparkle.svg") 0 0 / auto repeat;
+}

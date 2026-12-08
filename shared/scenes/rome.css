@@ -1,0 +1,8 @@
+/* Scene: the hills of Rome */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd7b0 0%, #ffe8cc 40%, #fff6e8 85%);
+  --scene-left: url("img/rome-l.svg");
+  --scene-right: url("img/rome-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+}

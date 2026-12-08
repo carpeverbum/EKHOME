@@ -1,0 +1,8 @@
+/* Scene: a Roman theatre stage */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd0d8 0%, #ffe6e0 35%, #fff3e6 75%);
+  --scene-left: url("img/theatre-roman-l.svg");
+  --scene-right: url("img/theatre-roman-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}
