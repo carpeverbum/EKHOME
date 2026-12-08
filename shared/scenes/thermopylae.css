@@ -1,0 +1,8 @@
+/* Scene: the narrow pass at Thermopylae between mountains and sea */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd6a0 0%, #ffe8c4 40%, #fff6e2 85%);
+  --scene-left: url("img/thermopylae-l.svg");
+  --scene-right: url("img/thermopylae-r.svg");
+  --scene-ground: url("img/ground-rock.svg");
+}

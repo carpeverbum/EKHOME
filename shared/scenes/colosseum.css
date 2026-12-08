@@ -1,0 +1,9 @@
+/* Scene: sunlit arena with the Colosseum */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd9a0 0%, #ffe9c2 35%, #fff4dc 70%);
+  --scene-left: url("img/colosseum-l.svg");
+  --scene-right: url("img/colosseum-r.svg");
+  --scene-ground: url("img/ground-sand.svg");
+  --scene-pattern: url("img/pattern-dust.svg") 0 0 / auto repeat;
+}

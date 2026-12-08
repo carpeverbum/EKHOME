@@ -1,0 +1,8 @@
+/* Scene: the palace of Knossos with its red columns */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffd4b8 0%, #ffe6d2 40%, #fff6ea 85%);
+  --scene-left: url("img/knossos-l.svg");
+  --scene-right: url("img/knossos-r.svg");
+  --scene-ground: url("img/ground-stone.svg");
+}

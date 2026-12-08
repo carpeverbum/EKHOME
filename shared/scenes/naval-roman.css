@@ -1,0 +1,8 @@
+/* Scene: two Roman war galleys at sea */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #8fcaf2 0%, #c4e5fa 40%, #eaf6ff 70%, #fff8e8 95%);
+  --scene-left: url("img/naval-roman-l.svg");
+  --scene-right: url("img/naval-roman-r.svg");
+  --scene-ground: url("img/ground-sea.svg");
+}

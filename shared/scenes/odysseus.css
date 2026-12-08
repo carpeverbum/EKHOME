@@ -1,0 +1,8 @@
+/* Scene: the wine-dark sea and Ithaca */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #9fd3f5 0%, #cbe9fb 35%, #e9f6ff 60%, #fff8e8 85%);
+  --scene-left: url("img/odysseus-l.svg");
+  --scene-right: url("img/odysseus-r.svg");
+  --scene-ground: url("img/ground-sea.svg");
+}

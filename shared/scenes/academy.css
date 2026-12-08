@@ -1,0 +1,8 @@
+/* Scene: the olive groves of Plato’s Academy */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #c5e8d8 0%, #e2f3ea 40%, #fbf8e8 85%);
+  --scene-left: url("img/academy-l.svg");
+  --scene-right: url("img/academy-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+}

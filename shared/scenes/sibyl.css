@@ -1,0 +1,10 @@
+/* Scene: the misty cave of the Sibyl at Cumae */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #9cc5b4 0%, #c5ddcf 35%, #e7efe3 65%, #f8f4e6 90%);
+  --scene-left: url("img/sibyl-l.svg");
+  --scene-right: url("img/sibyl-r.svg");
+  --scene-ground: url("img/ground-rock.svg");
+  --scene-pattern: url("img/pattern-leaves.svg") 0 0 / auto repeat;
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}

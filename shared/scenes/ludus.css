@@ -1,0 +1,8 @@
+/* Scene: a Roman school under a portico */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #cfe8ff 0%, #e8f4ff 40%, #fff8ea 85%);
+  --scene-left: url("img/ludus-l.svg");
+  --scene-right: url("img/ludus-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

@@ -1,0 +1,8 @@
+/* Scene: a great Roman library */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #ffe2b8 0%, #fff0d6 45%, #fff8ec 85%);
+  --scene-left: url("img/library-roman-l.svg");
+  --scene-right: url("img/library-roman-r.svg");
+  --scene-ground: url("img/ground-paving.svg");
+}

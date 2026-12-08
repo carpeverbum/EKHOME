@@ -1,0 +1,9 @@
+/* Scene: the walls of Troy and the Wooden Horse */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #f6b28f 0%, #f9cfae 35%, #fde6cf 70%, #fff4e4 95%);
+  --scene-left: url("img/troy-horse-l.svg");
+  --scene-right: url("img/troy-horse-r.svg");
+  --scene-ground: url("img/ground-dryGrass.svg");
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}

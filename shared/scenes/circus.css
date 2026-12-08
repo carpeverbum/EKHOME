@@ -1,0 +1,9 @@
+/* Scene: the Circus Maximus */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #a9dcff 0%, #d6efff 35%, #fff4d8 75%);
+  --scene-left: url("img/circus-l.svg");
+  --scene-right: url("img/circus-r.svg");
+  --scene-ground: url("img/ground-sand.svg");
+  --scene-pattern: url("img/pattern-dust.svg") 0 0 / auto repeat;
+}

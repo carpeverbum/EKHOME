@@ -1,0 +1,10 @@
+/* Scene: smoky volcanic sky over Vesuvius */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #8f8189 0%, #c4a79a 30%, #f0c9a4 55%, #f8e6cf 80%);
+  --scene-left: url("img/pompeii-l.svg");
+  --scene-right: url("img/pompeii-r.svg");
+  --scene-ground: url("img/ground-ash.svg");
+  --scene-pattern: url("img/pattern-ash.svg") 0 0 / auto repeat;
+  --scene-veil: linear-gradient(90deg, transparent 0, transparent calc(50% - 640px), rgba(255, 250, 240, .7) calc(50% - 520px), rgba(255, 250, 240, .7) calc(50% + 520px), transparent calc(50% + 640px));
+}

@@ -1,0 +1,8 @@
+/* Scene: the harbour at Piraeus */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #a6dbff 0%, #d2efff 40%, #f2faff 70%, #fff8e8 95%);
+  --scene-left: url("img/greek-harbour-l.svg");
+  --scene-right: url("img/greek-harbour-r.svg");
+  --scene-ground: url("img/ground-sea.svg");
+}

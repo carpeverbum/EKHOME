@@ -1,0 +1,8 @@
+/* Scene: desert pyramids at sunset */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #f9c27a 0%, #fbd9a0 30%, #fdebc8 65%, #fff6e2 90%);
+  --scene-left: url("img/pyramid-l.svg");
+  --scene-right: url("img/pyramid-r.svg");
+  --scene-ground: url("img/ground-desert.svg");
+}

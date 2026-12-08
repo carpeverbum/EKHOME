@@ -1,0 +1,8 @@
+/* Scene: a Roman country villa among vineyards */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe7ff 0%, #def3ff 40%, #fff6dc 80%);
+  --scene-left: url("img/villa-l.svg");
+  --scene-right: url("img/villa-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+}

@@ -1,0 +1,9 @@
+/* Scene: a Roman farm with beehives */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #bfe7ff 0%, #e3f5ff 40%, #fff8e0 80%);
+  --scene-left: url("img/hives-roman-l.svg");
+  --scene-right: url("img/hives-roman-r.svg");
+  --scene-ground: url("img/ground-grass.svg");
+  --scene-pattern: url("img/pattern-bees.svg") 0 0 / auto repeat;
+}

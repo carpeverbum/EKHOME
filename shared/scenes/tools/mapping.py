@@ -1,0 +1,15 @@
+MAP = {
+ 'effuge-pompeii': 'pompeii', 'effuge-colosseum': 'colosseum', 'effuge-forum': 'forum', 'effuge-labyrinth': 'labyrinth-roman',
+ 'effuge-odysseus': 'odysseus', 'effuge-saturn': 'saturn', 'effuge-sibyl': 'sibyl',
+ 'chariot-race': 'circus', 'roman-roads': 'britannia', 'battleships': 'naval-roman', 'grave-robbers': 'pyramid',
+ 'lost-kit': 'castra', 'dice': 'taberna', 'auction': 'market-roman', 'honeycomb': 'hives-roman', 'quiz-show': 'theatre-roman',
+ 'quiz-board': 'ludus', 'parse-first': 'ludus', 'oh-no': 'storm-rome', 'mystery-box': 'atrium', 'trapdoor': 'insula',
+ 'whack-a-mole': 'hortus', 'memory-pairs': 'villa', 'tug-of-war': 'campus', 'picture-flashcards': 'street', 'noun-endings': 'street',
+ 'vocab-quiz': 'harbour', 'verb-endings': 'fabrica', 'quinque': 'aqueduct', 'derivatives': 'library-roman', 'unseen': 'rome',
+ 'greek/chariot-race': 'hippodrome', 'greek/battleships': 'naval-greek', 'greek/lost-kit': 'hoplite-camp', 'greek/auction': 'agora',
+ 'greek/honeycomb': 'hymettus', 'greek/alphabet': 'greek-school', 'greek/quiz-board': 'greek-school', 'greek/transliteration': 'pottery',
+ 'greek/vocab-quiz': 'greek-harbour', 'greek/whack-a-mole': 'olive-farm', 'greek/dice': 'troy-camp', 'greek/pente-grammata': 'greek-theatre',
+ 'greek/derivatives': 'academy', 'greek/unseen': 'acropolis', 'greek/labyrinth': 'knossos', 'greek/ekphyge-knossos': 'knossos',
+ 'greek/oh-no': 'storm-olympus', 'greek/pandoras-jar': 'olympus-gold', 'greek/grave-robbers': 'pyramid', 'greek/ekphyge-horse': 'troy-horse',
+ 'greek/ekphyge-thermopylae': 'thermopylae', 'greek/ekphyge-delphi': 'delphi', 'greek/ekphyge-marathon': 'marathon', 'greek/effuge-odysseus': 'odysseus',
+}
