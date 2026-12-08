@@ -42,8 +42,7 @@ function scene(G) {
   /* where the ship is: at the island being worked on, or home */
   let sx = 46, sy = 130;
   if (G.escaped) { sx = 730; sy = 130; }
-  else if (G.room && n) { [sx, sy] = spots[G.room.n]; sx -= 44; sy += 4; }
-  else if (n && done) { sx = SVG.mix(46, 700, done / n); sy = 236; }
+  else if (n && (G.room || G.last)) { [sx, sy] = spots[(G.room || G.last).n]; sx -= 44; sy += 4; }
   const route = n ? `M46 130 ${spots.map(([x, y]) => `L${x} ${y}`).join(' ')} L736 132` : '';
   const stormX = SVG.mix(-80, sx - 40, Math.pow(t, 1.3));
   return `<svg viewBox="0 0 800 260" role="img" aria-label="A map of Odysseus’s voyage. ${done} of ${n} islands passed.">
@@ -59,7 +58,7 @@ function scene(G) {
       <path d="M-10 18l-10 26h12l-8 24" stroke="#ffd56f" stroke-width="4" fill="none" stroke-linejoin="round"/>
       <g stroke="#cfe6ff" stroke-width="2" opacity=".8">${Array.from({ length: 8 }, (_, i) => `<path d="M${-56 + i * 15} 26l-5 ${30 + t * 80}"/>`).join('')}</g>
     </g>
-    ${SVG.emo(sx, sy, 34, G.caught ? '🌊' : '⛵', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${SVG.emo(sx, sy, 34, G.caught ? '🌊' : '⛵', G.over ? '' : 'class="bob"')}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#0d1f33" opacity=".45"/>' + SVG.label(400, 130, 28, 'Poseidon’s storm!', '#cfe6ff') : ''}
   </svg>`;
 }

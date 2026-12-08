@@ -23,7 +23,7 @@
    defeated the Minotaur. The way out is a maze of parsing questions. At every junction
    three passages are marked with a parse; only the right one leads on. The
    palace guards of King Minos are searching the passages for you. */
-const { SVG, shuffle, esc } = Effuge;
+const { SVG, pick, shuffle, esc } = Effuge;
 const PARSE = ['v_pres', 'v_eimi', 'v_fut', 'v_impf', 'v_aor', 'v_irr', 'art', 'n1f', 'n1m', 'n2', 'n3', 'adj'];
 const PASSAGES = ['Left passage', 'Straight on', 'Right passage'];
 
@@ -56,39 +56,65 @@ function scene(G) {
     ${P.slice(0, n).map((p, i) => i >= at ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="${i === at ? '#ffcf4a' : '#5a4632'}" ${i === at && !G.over ? 'class="pulse"' : ''}/>` : '').join('')}
     ${G.state.flash ? SVG.label(me.x, me.y - 34, 16, 'Dead end!', '#c0341d') : ''}
     ${SVG.emo(gx, gy, 30, '💂', G.over ? '' : 'class="bob"')}
-    ${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🦸', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🦸', G.over ? '' : 'class="bob"')}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".45"/>' + SVG.label(400, 130, 28, 'Minos’ guards have found you!', '#ff6b5b') : ''}
   </svg>`;
 }
 
+const PALACE = [
+  ['The throne room (ὁ θρόνος)', '🪑', 'Minos’ gypsum throne, guarded by painted griffins.'],
+  ['The bull-leapers’ hall (οἱ ταῦροι)', '🤸', 'Acrobats somersault over charging bulls in the paintings.'],
+  ['The dolphin room (οἱ δελφῖνες)', '🐬', 'The queen’s rooms, painted with blue dolphins.'],
+  ['The storerooms (αἱ ἀποθῆκαι)', '🏺', 'Giant jars of oil and grain, taller than you.'],
+  ['Daedalus’ workshop (τὸ ἐργαστήριον)', '🪶', 'Wax and feathers: Daedalus is planning something.'],
+  ['The shrine of the double axe (ὁ λάβρυς)', '🪓', 'The labrys hangs above a bloodstained altar.'],
+  ['The grand staircase (ἡ κλῖμαξ)', '🪜', 'Five flights, lit by a shaft of sunlight. Freedom is up there somewhere.'],
+  ['The guards’ room (οἱ φύλακες)', '💂', 'Their spears lean by the door. Tiptoe!'],
+  ['The dark well (τὸ φρέαρ)', '🕳️', 'Drip… drip… drip…'],
+  ['The Minotaur’s lair (τὸ ἄντρον)', '🐂', 'The beast lies still where you left it. Do not look.']
+];
+const parseTopics = G => G.cfg.topics.filter(t => PARSE.includes(t));
 Effuge.run({
-  id: 'gk-labyrinth', title: 'Escape from Knossos', sub: 'ὁ λαβύρινθος · parse your way out', icon: '🐂',
+  id: 'gk-labyrinth', title: 'Escape from Knossos', sub: 'ὁ λαβύρινθος · Theseus’ escape from the Labyrinth', icon: '🐂',
   hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: '💂',
   story: `<h2>Escape from Knossos</h2><p>You are <b>Theseus</b>. Deep in the Labyrinth that Daedalus built for King Minos, you have just defeated the Minotaur. Now you must find your way out, and Minos’ guards have heard the noise.</p>
-    <p>At every junction a word is carved into the wall, and each passage is marked with a different <b>parse</b>. Take the passage with the right parse. A wrong turn leads to a dead end and costs you time.</p>`,
-  howto: `<p>Ariadne is waiting at the entrance with her ball of thread. Each thread 🧶 you use rules out a wrong passage.</p>`,
-  filter: t => PARSE.includes(t.id),
-  secs: G => [45, 50][G.li] || 45,
-  locks: G => [7, 8][G.li] || 7,
-  init(G) { G.state.dead = []; },
-  makeLock(G) {
-    const q = Effuge.lcq(G, { dir: 'parse' });
+    <p>Ariadne has hidden the letters of the password for the palace’s sea-gate in the halls of Knossos. Find them all and escape to the ships.</p>`,
+  intro: [
+    'You are <b>Theseus</b>, prince of Athens. You came to Crete as one of the fourteen young Athenians to be fed to the Minotaur, but you had other plans.',
+    'Deep in the Labyrinth, the fight is over. The Minotaur lies still. But the bellowing echoed all through the palace of Knossos, and now King Minos’ guards are pouring down the stairs with torches.',
+    'Princess Ariadne’s thread leads you back… but she has left a message tied to the end of it: <i>“The sea-gate is locked with a word. I have hidden its letters in the halls of the palace. Hurry, my love: the ship is waiting.”</i>',
+    'You climb out into the <b>αὐλή</b>, the great central courtyard of Knossos, where the bull-leapers perform. Halls and passages lead off on every side.'
+  ],
+  mission: G => `search all ${G.total} halls of the palace, take the right passage at every junction, and find one letter of the password in each. Then open the sea-gate and sail away with Ariadne.`,
+  howto: `<p>Every question is a junction: each passage is marked with a different answer, and only the right one goes on. A wrong turn is a dead end and costs you time. Ariadne’s thread 🧶 rules out a wrong passage.</p>`,
+  places: PALACE,
+  special: [
+    { id: 'parse', name: 'The junction of three passages', icon: '🔱', line: 'Three passages, with a parse carved over each. Only one is right.', task: 'Parsing: verbs, nouns and the article', when: G => parseTopics(G).length > 0,
+      make: G => Effuge.lcq(G, { topic: pick(parseTopics(G)), dir: 'parse' }) }
+  ],
+  dress(G, q) {
+    if (q.type !== 'mcq' || q.options.length < 3) return q;
     const wrongs = shuffle(q.options.filter(o => o !== q.answer)).slice(0, 2);
     const options = shuffle([q.answer, ...wrongs]);
-    return Object.assign({}, q, { options, labels: PASSAGES.slice(0, options.length), long: true });
+    const out = Object.assign({}, q, { options, labels: PASSAGES.slice(0, options.length), long: true });
+    if (q.optionsHTML) out.optionsHTML = options.map(o => q.optionsHTML[q.options.indexOf(o)]);
+    return out;
   },
-  lockTitle: G => `Junction ${G.done + 1} of ${G.total}`,
-  onWrong(G) { G.state.dead.push({ i: G.done, k: G.state.dead.length % 3 }); G.state.flash = 1; setTimeout(() => { G.state.flash = 0; }, 1500); },
+  words: [['ταῦρος', 'bull'], ['θάλασσα', 'sea'], ['ναῦς', 'ship'], ['νῆσος', 'island'], ['θύρα', 'door'], ['φυγή', 'escape'], ['ἐλευθερία', 'freedom'], ['κίνδυνος', 'danger']],
+  secs: G => [45, 50][G.li] || 45,
+  init(G) { G.state.dead = []; },
+  onWrong(G) { G.state.dead.push({ i: Math.min(G.done, G.total - 1), k: G.state.dead.length % 3 }); G.state.flash = 1; setTimeout(() => { G.state.flash = 0; }, 1500); },
   onRight(G) { G.state.flash = 0; },
   scene,
   tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
   caption: G => G.frac > .7 ? 'Torchlight flickers in the passage behind you…' : G.frac > .35 ? 'You hear the guards’ footsteps echoing.' : 'The Minotaur lies still. Now find the way out!',
-  openLine: G => G.done >= G.total ? 'Daylight! Ariadne is waiting!' : 'The passage goes on. Keep going!',
-  wrongLine: () => 'Dead end! You hurry back to the junction.',
+  openLine: () => 'The passage goes on. Keep going!',
+  wrongLine: () => 'Οἴμοι! Dead end! You hurry back to the junction.',
   retryLabel: 'Back to the junction',
-  win: G => 'You burst out into the sunlight, where Ariadne is waiting. Together you run for the ships and sail away from Crete.',
-  lose: G => G.gaveUp ? 'You sit down in the dark to wait. Try again!' : `Minos’ guards catch you at junction ${G.done + 1}. Try again: parse carefully at every turn.`,
-  loseTitle: 'Ἑάλως! The guards caught you'
+  finalName: 'The sea-gate',
+  win: G => 'The sea-gate swings open. You and Ariadne run down to the harbour, leap aboard, and sail away from Crete before Minos even knows you have gone.',
+  lose: G => G.gaveUp ? 'You sit down in the dark to wait. Try again!' : `Minos’ guards catch you after ${G.done} of ${G.total} halls. Try again: choose carefully at every turn.`,
+  loseTitle: 'Ἑάλως! The guards caught you', winTitle: 'Ἐξέφυγες! Away from Crete!'
 });
 </script>
 <script src="../shared/redi.js" data-default="ekphyge"></script>

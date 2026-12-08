@@ -62,7 +62,7 @@ function scene(G) {
     ${P.slice(0, n).map((p, i) => i >= at ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="${i === at ? '#ffcf4a' : '#5a4632'}" ${i === at && !G.over ? 'class="pulse"' : ''}/>` : '').join('')}
     ${G.state.flash === 'dead' ? SVG.label(me.x, me.y - 34, 16, 'Dead end!', '#c0341d') : ''}
     ${SVG.emo(mx, my, 34, '🐂', G.over ? '' : 'class="bob"')}
-    ${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🧔', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🧔', G.over ? '' : 'class="bob"')}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".45"/>' + SVG.label(400, 130, 30, 'The Minotaur found you!', '#ff6b5b') : ''}
   </svg>`;
 }

@@ -119,6 +119,19 @@ button.tile:hover:not(:disabled) { transform: translateY(-2px); }
 
 .eff-tray .tile.word, .eff-door .st .tile.word { font-size: 1.05rem; min-width: 0; }
 
+/* things that move: the newest letter pops into the tray, a finished door swings open */
+.tile.new { animation: effPop .8s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes effPop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.eff-door.just { animation: effSwing 1s ease-out both; }
+@keyframes effSwing { 0% { transform: perspective(500px) rotateY(0); background: #fff3c4; } 40% { transform: perspective(500px) rotateY(-28deg); } 100% { transform: none; } }
+.eff-scene [data-mover] { transform-box: view-box; }
+#app > .panel, #app > .row { animation: effFadeIn .35s ease-out both; }
+.eff-mini .eff-scene { max-height: 190px; }
+.eff-mini .eff-scene svg { max-height: 190px; width: auto; margin: 0 auto; }
+.eff-mini { padding: 8px; }
+.eff-mini .eff-scene { background: transparent; box-shadow: none; }
+.eff-mini .eff-scene { display: flex; justify-content: center; }
+
 /* inside a room */
 .eff-roomhead { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
 .eff-roomhead .ico { font-size: 2.4rem; }
@@ -156,7 +169,7 @@ button.tile:hover:not(:disabled) { transform: translateY(-2px); }
 .eff-cert-when { font-weight: 700; margin: 8px 0 2px; }
 .eff-cert-show { font-family: var(--f-display); color: #b35a00; font-size: 1.15rem; margin: 4px 0 0; }
 @media (max-width: 520px) { .eff-doors { grid-template-columns: 1fr 1fr; } .eff-door { padding: 12px 6px 10px; } button.tile { min-width: 40px; height: 50px; font-size: 1.6rem; } .eff-cert-top { font-size: 1.5rem; } }
-@media (prefers-reduced-motion: reduce) { .eff-tale > p, .eff-tale-task { animation: none; opacity: 1; } .eff-door.final.open { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .eff-tale > p, .eff-tale-task, .tile.new, .eff-door.just, #app > .panel, #app > .row { animation: none; opacity: 1; } .eff-door.final.open { animation: none; } }
 
 /* the room list on the homepage uses the ordinary tiles */
 @media (prefers-reduced-motion: reduce) { .eff-scene *, .eff-pips .pip, .eff-clock b { animation: none !important; transition: none !important; } }

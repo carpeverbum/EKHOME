@@ -39,7 +39,10 @@
      roomCount(G)                 optional: exactly this many rooms
      init(G)                      optional: after the rooms are made (may change room.letter)
      G.prize                      optional HTML for the certificate instead of the password
-     scene(G)                     SVG of the escape; G.done rooms of G.total are open
+     scene(G)                     SVG of the escape; G.done rooms of G.total are open,
+                                  G.room is the room you are in, G.last the last one
+                                  finished. Mark the moving figure data-mover="me"
+                                  and it glides to each new place.
      tick(G, el), caption(G)      optional: animate the scene; a line under it
      win(G), lose(G)              HTML for the end screens
      hintIcon, hintName           what a hint token looks like ('🪙', 'coin')
@@ -143,7 +146,9 @@ function vocabWords(G) {
 }
 function choosePassword(G, n) {
   const fit = list => list.filter(w => tiles(w[0]).length === n);
-  const themed = fit(E_words(G));
+  /* on the Greek site, a themed password must be a word in the site's word lists */
+  const known = GREEK ? new Set(vocabWords({ cfg: { level: LC.LEVELS[LC.LEVELS.length - 1].id } }).map(w => plain(w[0]))) : null;
+  const themed = fit(E_words(G).filter(w => !known || known.has(plain(w[0]))));
   if (themed.length) return pick(themed);
   const v = fit(vocabWords(G));
   if (v.length) return pick(v);
@@ -158,6 +163,8 @@ function tiles(w) { return [...plain(w).toUpperCase().replace(/[^A-ZΑ-Ω]/g, ''
 function run(E) {
   const app = $('app');
   let G = null, timer = null, nowTimer = null;
+  /* where each moving figure in the scene was last drawn, so it can glide to its new place */
+  let movers = {}, glideUntil = 0;
   const opt = loadOpts();
   const hintIcon = E.hintIcon || '🪙', hintName = E.hintName || 'hint token';
   const recKey = cfg => (GREEK ? 'gk-' : '') + E.id + '-' + cfg.level;
@@ -270,6 +277,7 @@ function run(E) {
     G.penalty = () => G.pen;
     G.timeTotal = roundSecs(totalLocks(G) * secsPer(G) * (pace.mult || 1));
     G.timeLeft = G.timeTotal;
+    movers = {}; glideUntil = 0;
     top(cfg);
     stop();
     intro();
@@ -310,7 +318,25 @@ function run(E) {
     } else G.timeLeft = null;
     G.frac = G.timed ? Math.min(1, 1 - G.timeLeft / G.timeTotal) : 0;
     hud();
-    const s = $('scene'); if (s) { s.style.setProperty('--t', G.frac.toFixed(3)); if (E.tick) E.tick(G, s); }
+    const s = $('scene'); if (s) { s.style.setProperty('--t', G.frac.toFixed(3)); if (E.tick && Date.now() > glideUntil) { E.tick(G, s); glide(s, true); } }
+  }
+  /* Figures marked data-mover="…" in a scene glide (over about a second) from
+     where they were last drawn to where they are now, instead of jumping. */
+  function glide(s, quiet) {
+    s.querySelectorAll('[data-mover]').forEach(g => {
+      let b; try { b = g.getBBox(); } catch (e) { return; }
+      if (!b || (!b.width && !b.height)) return;
+      const id = g.dataset.mover, c = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, old = movers[id];
+      movers[id] = c;
+      if (quiet || !old || (Math.abs(old.x - c.x) < 3 && Math.abs(old.y - c.y) < 3)) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ms = Math.round(Math.min(1600, 700 + Math.hypot(old.x - c.x, old.y - c.y) * 1.6));
+      g.style.transition = 'none';
+      g.style.transform = `translate(${(old.x - c.x).toFixed(1)}px, ${(old.y - c.y).toFixed(1)}px)`;
+      g.getBoundingClientRect();
+      requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.35,1)`; g.style.transform = 'translate(0px, 0px)'; }));
+      glideUntil = Math.max(glideUntil, Date.now() + ms + 100);
+    });
   }
   function hud() {
     const h = $('hud'); if (!h) return;
@@ -328,10 +354,11 @@ function run(E) {
     s.innerHTML = E.scene(G);
     if (flash) { s.classList.remove('flash-open', 'flash-wrong'); void s.offsetWidth; s.classList.add('flash-' + flash); }
     if (E.tick) E.tick(G, s);
+    glide(s);
     if (E.caption && $('cap')) $('cap').innerHTML = E.caption(G);
   }
   const roomOpen = r => !r.solved && (G.order !== 'order' || G.rooms.every(x => x.n >= r.n || x.solved));
-  const tray = () => `<div class="eff-tray" aria-label="Letters found so far">${G.rooms.map(r => `<span class="tile${r.solved ? ' got' : ''}${r.letter.length > 1 ? ' word' : ''}" title="${esc(r.name)}">${r.solved ? esc(r.letter) : '?'}</span>`).join('')}</div>`;
+  const tray = () => `<div class="eff-tray" aria-label="Letters found so far">${G.rooms.map(r => `<span class="tile${r.solved ? ' got' : ''}${r.letter.length > 1 ? ' word' : ''}${r === G.just ? ' new' : ''}" title="${esc(r.name)}">${r.solved ? esc(r.letter) : '?'}</span>`).join('')}</div>`;
 
   /* the aula: the hall in the middle, with a door to every room */
   function aula(flash) {
@@ -344,7 +371,7 @@ function run(E) {
         <div class="eff-code-row"><div class="label">${esc(E.trayLabel || 'The password letters you have found')}</div>${tray()}</div>
         <div class="eff-doors">${G.rooms.map(r => {
           const open = roomOpen(r), st = r.solved ? 'solved' : open ? 'open' : 'shut';
-          return `<button class="eff-door ${st}" data-r="${r.n}"${r.solved || !open ? ' disabled' : ''}>
+          return `<button class="eff-door ${st}${r === G.just ? ' just' : ''}" data-r="${r.n}"${r.solved || !open ? ' disabled' : ''}>
             <span class="num">${r.n + 1}</span><span class="ico" aria-hidden="true">${r.icon}</span>
             <b>${esc(r.name)}</b><span class="task">${esc(r.task)}</span>
             <span class="st">${r.solved ? `✓ ${r.letter.length > 1 ? '' : 'letter '}<span class="tile got${r.letter.length > 1 ? ' word' : ''}">${esc(r.letter)}</span>` : open ? (r.done ? `${r.done} of ${r.locks} locks open: go back in` : `${plural(r.locks, 'lock')}`) : '🔒 Open the room before it first'}</span></button>`;
@@ -357,16 +384,19 @@ function run(E) {
     $('final').onclick = finale;
     $('quit').onclick = () => { if (!G.over) lose(true); };
     drawScene(flash); hud();
+    G.just = null;
     const first = app.querySelector('.eff-door.open'); if (first) first.focus({ preventScroll: true });
   }
   function enter(r) {
     G.where = 'room'; G.room = r;
     app.innerHTML = `<div class="eff-hud panel" id="hud"></div>
+      <section class="panel eff-stage eff-mini"><div class="eff-scene" id="scene"></div></section>
       <section class="panel eff-roomhead"><span class="ico" aria-hidden="true">${r.icon}</span><div><h2>${esc(r.name)}</h2>${r.line ? `<p class="eff-roomline">${r.line}</p>` : ''}<div class="muted">${esc(r.task)}</div></div>
         <div class="eff-roompips" id="rp"></div></section>
       <section class="panel eff-puzzle" id="pz"></section>
       <div class="row end"><button class="btn sm" id="back">Back to the ${HUB}</button></div>`;
     $('back').onclick = () => aula();
+    drawScene();
     nextLock();
   }
   function roomPips() {
@@ -493,7 +523,7 @@ function run(E) {
       if (E.onRight) E.onRight(G, p);
       roomPips(); hud();
       if (r.done >= r.locks) {
-        r.solved = true; G.done++;
+        r.solved = true; G.done++; G.just = r; G.last = r;
         UI.say(fb, `${praise}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
         const reward = E.reward ? E.reward(G, r) : `Behind the last lock is a letter of the password: <span class="tile got big">${esc(r.letter)}</span>`;
         $('after').innerHTML = `<div class="eff-reward">${reward}</div><button class="btn primary" id="out">Back to the ${HUB}</button>`;

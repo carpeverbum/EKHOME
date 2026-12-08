@@ -93,8 +93,8 @@ function derivLock(G) { const q = LC.derivativeQuestion(G.cfg); return Object.as
 const words = G => G.state.p[0].split(' ');
 
 function scene(G) {
-  const W = words(G), n = W.length, t = G.frac || 0, shown = Math.min(G.done, n);
-  const slab = (w, i) => { const x = 140 + i * (520 / Math.max(1, n - 1)), got = i < shown;
+  const W = words(G), n = W.length, t = G.frac || 0, shown = G.done, R = G.rooms || [];
+  const slab = (w, i) => { const x = 140 + i * (520 / Math.max(1, n - 1)), got = G.escaped || (R[i] && R[i].solved);
     return `<g transform="translate(${x.toFixed(1)} 112)"><rect x="-38" y="-16" width="76" height="32" rx="3" fill="${got ? '#fff3c4' : '#d8cdb4'}" stroke="#a8925e" stroke-width="2"/>
       <text x="0" y="6" text-anchor="middle" font-family="Gentium Book Plus, Georgia, serif" font-size="${w.length > 9 ? 12 : 15}" font-weight="700" fill="#3a2608">${got ? esc(w) : '?'}</text></g>`; };
   const cols = Array.from({ length: 6 }, (_, i) => `<rect x="${118 + i * 113}" y="140" width="18" height="70" fill="#fffaf0" stroke="#b08a4a" stroke-width="2"/>`).join('');
@@ -119,41 +119,62 @@ function scene(G) {
   </svg>`;
 }
 
+const PRECINCT = [
+  ['The Sacred Way (ἡ ἱερὰ ὁδός)', '🛤️', 'The winding path up to the temple, lined with statues and treasure-houses.'],
+  ['The Athenian Treasury (ὁ θησαυρός)', '🏦', 'The Athenians built it to thank Apollo for Marathon.'],
+  ['The Castalian Spring (ἡ Κασταλία)', '💧', 'Every visitor must wash here before they may ask the god anything.'],
+  ['The Omphalos (ὁ ὀμφαλός)', '🥚', 'The navel of the world: Zeus’ two eagles met exactly here.'],
+  ['The theatre (τὸ θέατρον)', '🎭', 'Rows of stone seats look out over the valley.'],
+  ['The stadium (τὸ στάδιον)', '🏃', 'The Pythian Games are held here every four years.'],
+  ['The altar of the Chians (ὁ βωμός)', '🔥', 'A great altar of black and white marble. Smoke drifts up from it.'],
+  ['The Sphinx of the Naxians (ἡ Σφίγξ)', '🦁', 'She sits high on her column and watches everyone who passes.'],
+  ['The Rock of the Sibyl (ἡ πέτρα)', '🪨', 'Before the temple was built, a prophetess sang from this rock.'],
+  ['The gymnasium (τὸ γυμνάσιον)', '🤸', 'Young athletes train here for the Games.']
+];
 Effuge.run({
-  id: 'gk-delphi', title: 'The Oracle at Delphi', sub: 'τὸ μαντεῖον · reveal Apollo’s prophecy', icon: '🏛️',
+  id: 'gk-delphi', title: 'The Oracle at Delphi', sub: 'τὸ μαντεῖον · gather Apollo’s prophecy word by word', icon: '🏛️',
   hintIcon: '🌿', hintName: 'laurel leaf', lockIcon: '📜', clockIcon: '🔥',
-  story: `<h2>The Oracle at Delphi</h2><p>You have climbed the mountain to <b>Delphi</b> to ask Apollo about your future. The priestess, the <b>Pythia</b>, sits on her tripod and answers, as always, in riddles.</p>
-    <p>Solve her riddles, and the priest’s questions about English words that come from Greek. Each right answer lights up one word of the prophecy on the temple. Then translate it before the sacred flame burns out.</p>`,
-  howto: `<p>The riddles describe a Greek noun; choose the word that fits. The derivation questions ask which English word comes from a Greek word, or which Greek word an English word comes from. A laurel leaf 🌿 clears away wrong answers.</p>`,
-  filter: t => t.group === 'Vocabulary' || t.group === 'Word lists',
-  locks: G => (PROPHECIES[G.cfg.level] || PROPHECIES.l1)[0][0].split(' ').length + 1,
-  secs: G => 50,
+  story: `<h2>The Oracle at Delphi</h2><p>You have climbed Mount Parnassus to <b>Delphi</b> to ask Apollo a question. The priestess, the <b>Pythia</b>, has given her answer… but in pieces, scattered round the sacred precinct.</p>
+    <p>Visit each place, find one word of the prophecy there, and then translate Apollo’s answer before the sacred flame burns out.</p>`,
+  intro: [
+    'Greece, 480 BC. The great king of Persia, Xerxes, is marching on Greece with the biggest army the world has ever seen. The Athenians are terrified.',
+    'They have sent <b>you</b> to Delphi, high on the slopes of Mount Parnassus, to ask Apollo what they should do. You have washed in the Castalian spring and sacrificed a goat. Now the Pythia sits on her tripod, breathing in the sweet smoke.',
+    'She sways… she mutters… and then, with a shriek, she flings her answer to the winds. <i>“The god has spoken,”</i> says the priest calmly. <i>“His words have gone to the holy places of Delphi. Find them, before the sacred flame goes out.”</i>',
+    'You stand in the <b>αὐλή</b>, the courtyard in front of Apollo’s temple. Over the door is carved <b>ΓΝΩΘΙ ΣΕΑΥΤΟΝ</b>: know yourself.'
+  ],
+  mission: G => `visit all ${G.total} holy places and find one word of the prophecy in each. Then translate Apollo’s answer before the sacred flame goes out.`,
+  howto: `<p>Each place tests a different grammar point from the ones switched on below. Two special places have the Pythia’s riddles (which Greek word am I?) and the priest’s questions about English words that come from Greek. A laurel leaf 🌿 clears away wrong answers.</p>`,
+  collect: 'words', trayLabel: 'The words of the prophecy you have found', finalReady: 'Every word found: what does Apollo say?',
+  places: PRECINCT,
+  special: [
+    { id: 'riddles', name: 'The Pythia’s tripod (ὁ τρίπους)', icon: '🏺', line: 'The Pythia whispers riddles through the smoke.', task: 'Riddles: which Greek word am I?', make: G => riddleLock(G) || derivLock(G) },
+    { id: 'derivs', name: 'The priests’ house', icon: '🔤', line: 'The priests are puzzling over English words that come from Greek.', task: 'Derivations: English words from Greek', make: G => derivLock(G) }
+  ],
+  prepare(G) { const list = PROPHECIES[G.cfg.level] || PROPHECIES.l1; G.state.p = G.preview ? list[0] : pick(list); G.state.usedR = []; },
+  roomCount: G => words(G).length,
   init(G) {
-    const list = PROPHECIES[G.cfg.level] || PROPHECIES.l1;
-    G.state.p = G.preview ? list[0] : pick(list);
-    G.state.usedR = [];
-    G.total = words(G).length + 1;
+    G.rooms.forEach((r, i) => { r.letter = words(G)[i]; });
+    G.prize = `Apollo’s answer: <span class="lat" style="font-size:1.3rem">${esc(G.state.p[0])}</span> <span class="muted">(${esc(G.state.p[1])})</span>`;
   },
-  makeLock(G) {
+  reward: (G, r) => `A word of the prophecy glows on the temple: <span class="tile got big word">${esc(r.letter)}</span>`,
+  finale(G) {
     const P = G.state.p;
-    if (G.done >= words(G).length) {
-      return mcq({ ask: 'Now translate the whole prophecy:', prompt: P[0] + '.', lat: true, answer: P[1], wrongs: P[2], long: true,
-        note: P[3] ? esc(P[3]) : '', explain: `The prophecy says: ${P[1]}`, hint: 'Find the verb first, then its subject (nominative) and object (accusative).' });
-    }
-    return (G.done % 2 ? derivLock(G) : riddleLock(G)) || derivLock(G);
+    return mcq({ ask: 'You have every word. Now translate the whole prophecy:', prompt: P[0] + '.', lat: true, answer: P[1], wrongs: P[2], long: true,
+      note: P[3] ? esc(P[3]) : '', explain: `The prophecy says: ${P[1]}`, hint: 'Find the verb first, then its subject (nominative) and object (accusative).' });
   },
-  lockTitle: G => G.done >= words(G).length ? 'The prophecy' : `Word ${G.done + 1} of ${words(G).length}`,
+  finalName: 'Apollo’s answer',
+  secs: G => 50,
   scene,
   tick(G, el) {
     const f = el.querySelector('#flame'); if (f) f.setAttribute('transform', `scale(${Math.max(.15, 1 - G.frac).toFixed(2)})`);
     const d = el.querySelector('#dark'); if (d) d.setAttribute('opacity', (G.frac * .45).toFixed(3));
   },
-  caption: G => G.done >= words(G).length ? 'Every word is lit. What does Apollo say?' : G.frac > .7 ? 'The sacred flame is burning low…' : 'Sweet smoke curls up from the tripod.',
-  openLine: G => G.done > words(G).length ? 'The Pythia nods.' : 'Another word of the prophecy glows on the temple!',
-  wrongLine: () => 'The Pythia shakes her head.',
+  caption: G => G.done >= G.total ? 'Every word is lit. What does Apollo say?' : G.frac > .7 ? 'The sacred flame is burning low…' : 'Sweet smoke curls up from the tripod.',
+  openLine: () => 'Εὖ γε! On to the next lock.',
+  wrongLine: () => 'Οἴμοι! The Pythia shakes her head.',
   retryLabel: 'Ask again',
-  win: G => `Apollo has spoken: “${esc(G.state.p[1])}” You walk back down the mountain with your answer.`,
-  lose: G => G.gaveUp ? 'You leave Delphi without an answer. Try again!' : 'The sacred flame goes out, and the Pythia falls silent. Try again!',
+  win: G => `Apollo has spoken: “${esc(G.state.p[1])}” You hurry back down the mountain to Athens with the god’s answer.`,
+  lose: G => G.gaveUp ? 'You leave Delphi without an answer. Try again!' : `The sacred flame goes out with ${G.done} of ${G.total} words found, and the Pythia falls silent. Try again!`,
   loseTitle: 'Darkness!', winTitle: 'Ἐξέφυγες! Apollo has spoken'
 });
 </script>

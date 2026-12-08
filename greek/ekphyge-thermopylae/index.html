@@ -123,33 +123,59 @@ function scene(G) {
     ${wall}
     ${SVG.label(400, 26, 14, 'ΘΕΡΜΟΠΥΛΑΙ', '#5a3a10')}
     <g transform="translate(${pX.toFixed(1)} 216)">${SVG.emo(0, 0, 26, '🏹')}${SVG.emo(-26, 4, 22, '🏹')}${SVG.label(-12, 26, 9, 'ΑΘΑΝΑΤΟΙ', '#7a1d10')}</g>
-    ${SVG.emo(meX, 214, 30, G.caught ? '😱' : G.escaped ? '🙌' : '🏃', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${SVG.emo(meX, 214, 30, G.caught ? '😱' : G.escaped ? '🙌' : '🏃', G.over ? '' : 'class="bob"')}</g>
     ${SVG.emo(760, 200, 30, '🛡️')}${SVG.label(760, 230, 10, 'ΕΛΛΗΝΕΣ', '#1f5a12')}
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".4"/>' + SVG.label(400, 120, 26, 'The Immortals have caught you!', '#ffd56f') : ''}
   </svg>`;
 }
 
+const PASS = [
+  ['The Spartan camp (τὸ στρατόπεδον)', '⛺', 'The Spartans are combing their long hair before the battle, as they always do.'],
+  ['The hot springs (τὰ θερμά)', '♨️', 'The “Hot Gates” are named after these steaming springs.'],
+  ['The narrow road (ἡ ὁδός)', '🛤️', 'Cliffs on one side, the sea on the other. Only one wagon wide.'],
+  ['The Phocians’ post (οἱ Φωκεῖς)', '🛡️', 'The Phocians were meant to guard the mountain path. Where are they?'],
+  ['The goat path (ἡ ἀτραπός)', '🐐', 'The secret path over the mountain. The traitor Ephialtes showed it to the Persians.'],
+  ['The Thespians’ shields (οἱ Θεσπιεῖς)', '🛡️', 'Seven hundred Thespians have chosen to stay and fight with the Spartans.'],
+  ['The shore (ὁ αἰγιαλός)', '🌊', 'The Greek fleet is fighting the Persians out at sea.'],
+  ['The watch-tower (ἡ σκοπιά)', '🗼', 'From here you can see the Persian camp. It goes on for ever.'],
+  ['The little hill (ὁ κολωνός)', '⛰️', 'Where the last of the Three Hundred will make their stand.'],
+  ['The village of Alpenoi (Ἀλπηνοί)', '🏘️', 'The last village before the open road south.']
+];
+const verbsOn = G => G.cfg.topics.some(t => ['v_pres', 'v_fut', 'v_impf', 'v_aor'].includes(t));
 Effuge.run({
-  id: 'gk-thermopylae', title: 'The Pass at Thermopylae', sub: 'αἱ Θερμοπύλαι · crack the codes on the Phocian Wall', icon: '🛡️',
+  id: 'gk-thermopylae', title: 'The Pass at Thermopylae', sub: 'αἱ Θερμοπύλαι · carry Leonidas’ warning before the Immortals come', icon: '🛡️',
   hintIcon: '🔥', hintName: 'beacon', lockIcon: '🔓', clockIcon: '🏹',
   story: `<h2>The Pass at Thermopylae</h2><p>It is 480 BC. A traitor has shown the Persians the mountain path round the pass, and the king’s <b>Immortals</b> are coming. King <b>Leonidas</b> sends you to warn the rest of the Greek army.</p>
-    <p>But every gate in the old wall across the pass is locked with a <b>code</b>: Greek numerals, letters of the alphabet, Greek numbers, and the person or tense of verbs. Crack them before the Immortals catch you.</p>`,
-  howto: `<p>Type each code on the keypad, or with the number keys. Greek numerals use letters: α = 1, ι = 10, ρ = 100. A beacon 🔥 lights up the first step of a code.</p>`,
-  filter: t => ['v_pres', 'v_fut', 'v_impf', 'v_aor', 'num'].includes(t.id),
-  locks: G => [6, 7][G.li] || 6,
-  secs: G => 60,
-  init(G) { G.state.used = new Set(); G.state.kinds = shuffle(kinds(G)); },
-  makeLock(G) { const K = G.state.kinds; for (let i = 0; i < K.length; i++) { const p = K[(G.done + i + G.mistakes) % K.length](G); if (p) return p; } return numeralCode(G); },
-  lockTitle: G => `Gate ${G.done + 1} of ${G.total}`,
+    <p>The way south is barred by the old Phocian Wall, and its gate has a word-lock. Find the letters of the password round the pass, and get through before the Immortals catch you.</p>`,
+  intro: [
+    'Thermopylae, 480 BC. For two days, King <b>Leonidas</b> and his three hundred Spartans have held the narrow pass against the whole Persian army.',
+    'But tonight a traitor called Ephialtes has shown the Persians a secret goat path over the mountain. By dawn, the king’s ten thousand <b>Immortals</b> will be behind the Greeks.',
+    'Leonidas calls you to him. <i>“Run south and warn the army. Tell them to save themselves: we Spartans will stay. The gate in the Phocian Wall is locked with a word, and our scouts have hidden its letters round the pass. Go!”</i>',
+    'You stand in the <b>αὐλή</b>, the courtyard of the old Phocian fort, as the first arrows start to fall.'
+  ],
+  mission: G => `search all ${G.total} places round the pass and find one letter of the password in each. Then open the gate in the Phocian Wall and carry Leonidas’ warning south.`,
+  howto: `<p>The code rooms need a number: type it on the keypad, or with the number keys. Greek numerals use letters: α = 1, ι = 10, ρ = 100. The other places test the grammar points switched on below. A beacon 🔥 lights up the first step of a code, or burns away wrong answers.</p>`,
+  places: PASS,
+  special: [
+    { id: 'numerals', name: 'The milestone (ὁ λίθος)', icon: '🪨', line: 'A number is carved on it, in Greek numerals.', task: 'Greek numerals', make: G => pick([numeralCode, numeralCode, numeralChoice])(G) },
+    { id: 'alphabet', name: 'The Spartan scytale (ἡ σκυτάλη)', icon: '📜', line: 'A secret message wound round a stick. Each letter is a number.', task: 'The Greek alphabet', make: alphabetCode },
+    { id: 'person', name: 'The shield wall (αἱ ἀσπίδες)', icon: '🛡️', line: 'Verbs are painted on the shields. Each one gives a number: its person.', task: 'Verb endings: person', when: verbsOn, make: personCode },
+    { id: 'tense', name: 'The Persian arrows (οἱ οἰστοί)', icon: '🏹', line: 'Notes tied to Persian arrows. The tense of each verb is the code.', task: 'Verb endings: tense', when: G => verbsOn(G) && LC.enabledTenses(G.cfg).length > 1, make: G => tenseCode(G) || personCode(G) },
+    { id: 'numbers', name: 'The counting stones', icon: '🧮', line: 'Sums written out in Greek words.', task: 'Greek numbers', when: G => G.cfg.topics.includes('num'), make: G => numberWords(G) || numeralCode(G) }
+  ],
+  words: [['ἀσπίς', 'shield'], ['μάχη', 'battle'], ['νίκη', 'victory'], ['στρατιά', 'army'], ['πολέμιοι', 'the enemy'], ['ἐλευθερία', 'freedom'], ['Ἕλληνες', 'the Greeks'], ['βάρβαροι', 'foreigners']],
+  secs: G => 55,
+  init(G) { G.state.used = new Set(); },
   scene,
   tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
   caption: G => G.frac > .7 ? 'Arrows whistle past you!' : G.frac > .35 ? 'You can hear the Immortals on the mountain path.' : 'Behind you, the Spartans hold the narrow pass.',
-  openLine: G => G.done >= G.total ? 'The last gate opens: run to the Greek camp!' : 'The gate swings open.',
-  wrongLine: () => 'Οἴμοι! Wrong code.',
-  retryLabel: 'Try a new code',
-  win: G => 'You reach the Greek camp and give Leonidas’ warning. The army escapes south to fight another day, and the Greeks will win at Salamis.',
-  lose: G => G.gaveUp ? 'You hide among the rocks. Try again!' : 'The Immortals surround you at the wall. Try again: the Greeks need your warning!',
-  loseTitle: 'Ἑάλως! The Immortals caught you'
+  openLine: () => 'Εὖ γε! The lock turns.',
+  wrongLine: () => 'Οἴμοι! Wrong.',
+  retryLabel: 'Try again',
+  finalName: 'The gate in the Phocian Wall',
+  win: G => 'You reach the Greek camp and give Leonidas’ warning. The army escapes south to fight another day, and next year the Greeks will win at Salamis and Plataea. The Three Hundred will never be forgotten.',
+  lose: G => G.gaveUp ? 'You hide among the rocks. Try again!' : `The Immortals surround you after ${G.done} of ${G.total} places. Try again: the Greeks need your warning!`,
+  loseTitle: 'Ἑάλως! The Immortals caught you', winTitle: 'Ἐξέφυγες! The warning gets through'
 });
 </script>
 <script src="../shared/redi.js" data-default="ekphyge"></script>

@@ -139,9 +139,9 @@ const GAMES = [
     about: 'Guess the hidden Greek word in six tries, on a Greek keyboard. A new word every day for each level.' },
   { href: 'derivatives/', emoji: '🌳', title: 'Derivatives', greek: 'ῥίζαι', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
     about: 'Which English words come from which Greek words? Practise for Question 3 and learn your vocabulary through its English family.' },
-  { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Translation'],
+  { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
-  { href: 'labyrinth/', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Translation'],
+  { href: 'labyrinth/', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Any grammar', 'Translation'],
     about: 'Lead Theseus through the Labyrinth by choosing doors and translating the Greek on them. One wrong turn and the Minotaur finds you.' },
   { href: 'oh-no/', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
     about: 'Pick a numbered square and answer its question. Behind it may be points, a Double, a Swap, or an Οἴμοι! that wipes out your score.' },
@@ -155,7 +155,7 @@ const GAMES = [
     about: 'A category board for either level: the categories are the grammar points you choose.' },
   { href: 'honeycomb/', emoji: '🐝', title: 'Honeycomb', greek: 'κηρίον', years: [7, 8], type: ['teacher'], players: '2 teams', tags: ['Vocabulary'],
     about: 'Win hexagons by giving Greek answers that start with their letters. Make a path across the board to win.' },
-  { href: 'auction/', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Translation'],
+  { href: 'auction/', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any grammar', 'Translation'],
     about: 'Teams bid their drachmas on Greek translations they believe are right. Only the true ones score.' },
 ];
 
@@ -166,18 +166,18 @@ const GAMES = [
    To add a room: add one entry here, linking to its folder.
    ===================================================================== */
 const ROOMS = [
-  { href: 'ekphyge-horse/', emoji: '🐴', title: 'The Wooden Horse', greek: 'ὁ δούρειος ἵππος', tags: ['Transliteration', 'Translation'],
-    about: 'Climb out of the Wooden Horse and open the gates of Troy before dawn. Read the heroes’ names in Greek letters and translate Odysseus’ notes.' },
-  { href: 'ekphyge-thermopylae/', emoji: '🛡️', title: 'The Pass at Thermopylae', greek: 'αἱ Θερμοπύλαι', tags: ['Numerals', 'Alphabet', 'Verb endings'],
-    about: 'Carry Leonidas’ warning past the Immortals. Every gate has a code hidden in Greek numerals, the alphabet, numbers and verb endings.' },
-  { href: 'ekphyge-delphi/', emoji: '🏛️', title: 'The Oracle at Delphi', greek: 'τὸ μαντεῖον', tags: ['Vocabulary', 'Derivations'],
-    about: 'Solve the Pythia’s riddles and derivations to light up Apollo’s prophecy word by word. Then translate it.' },
-  { href: 'ekphyge-knossos/', emoji: '🐂', title: 'Escape from Knossos', greek: 'ὁ λαβύρινθος', tags: ['Parsing'],
-    about: 'You are Theseus, and the Minotaur is defeated. Parse your way out of the Labyrinth before Minos’ guards find you.' },
-  { href: 'ekphyge-marathon/', emoji: '🏃', title: 'The Run from Marathon', greek: 'ὁ δρόμος ἐκ Μαραθῶνος', tags: ['Translation'],
-    about: 'Race the Persian fleet to Athens with the news of victory. Translate a sentence piece by piece at every milestone.' },
+  { href: 'ekphyge-horse/', emoji: '🐴', title: 'The Wooden Horse', greek: 'ὁ δούρειος ἵππος', tags: ['Any grammar', 'Transliteration'],
+    about: 'Climb out of the Wooden Horse and creep through sleeping Troy, finding the letters of the password for the Scaean Gate before dawn.' },
+  { href: 'ekphyge-thermopylae/', emoji: '🛡️', title: 'The Pass at Thermopylae', greek: 'αἱ Θερμοπύλαι', tags: ['Any grammar', 'Numerals', 'Alphabet'],
+    about: 'Carry Leonidas’ warning south before the Immortals come. Crack codes in Greek numerals, the alphabet and verb endings round the pass.' },
+  { href: 'ekphyge-delphi/', emoji: '🏛️', title: 'The Oracle at Delphi', greek: 'τὸ μαντεῖον', tags: ['Any grammar', 'Riddles', 'Derivations'],
+    about: 'Apollo’s answer is scattered round the holy places of Delphi. Find a word of it in each, then translate the prophecy.' },
+  { href: 'ekphyge-knossos/', emoji: '🐂', title: 'Escape from Knossos', greek: 'ὁ λαβύρινθος', tags: ['Any grammar', 'Parsing'],
+    about: 'You are Theseus, and the Minotaur is defeated. Search the palace of Knossos for Ariadne’s password before Minos’ guards find you.' },
+  { href: 'ekphyge-marathon/', emoji: '🏃', title: 'The Run from Marathon', greek: 'ὁ δρόμος ἐκ Μαραθῶνος', tags: ['Any grammar', 'Translation'],
+    about: 'Race the Persian fleet to Athens with the news of victory, finding the letters of the city’s password along the road.' },
   { href: 'effuge-odysseus/', emoji: '⛵', title: 'Odysseus’s Return', greek: 'ὁ τοῦ Ὀδυσσέως νόστος', tags: ['Any grammar'],
-    about: 'Sail home to Ithaca before Poseidon’s storm catches you. Every island is a grammar point that you choose.' },
+    about: 'Sail home to Ithaca before Poseidon’s storm catches you. Find a letter on every island to make the word that calms the sea.' },
 ];
 function roomTile(r, from) {
   const tags = ['<span class="tag solo">Solo</span>', '<span class="tag">Years 7–8</span>'].concat(r.tags.map(t => `<span class="tag">${esc(t)}</span>`));
@@ -240,7 +240,7 @@ function viewYear(n) {
 }
 function viewEkphyge() {
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${ICONS.ekphyge}</span><h2>ἔκφυγε!<small>escape rooms</small></h2></div>
-    <p class="effuge-intro">Can you escape? Each room has its own story, a timer and hint tokens. Choose Level 1 or Level 2 inside each room, and switch on the grammar you want to practise.</p>
+    <p class="effuge-intro">Can you escape? Each escape starts with a story. From the αὐλή, the central courtyard, you visit 5 to 8 rooms, and each one tests a different grammar point and gives you a letter of the password for the final lock. There is a timer and there are hint tokens, and escaping gives you a certificate to show your teacher. Choose Level 1 or Level 2 inside each escape, and switch on the grammar you want to practise.</p>
     <div class="grid">${ROOMS.map(r => roomTile(r, 'ekphyge')).join('')}</div>`;
 }
 function viewTeacher() {

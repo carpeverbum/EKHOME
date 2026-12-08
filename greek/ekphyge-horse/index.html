@@ -94,25 +94,48 @@ function scene(G) {
   </svg>`;
 }
 
+const TROY = [
+  ['The Scaean Gate (αἱ Σκαιαὶ πύλαι)', '🚪', 'The great western gate. Two Trojan guards are snoring beside it.'],
+  ['The walls (τὰ τείχη)', '🧱', 'Poseidon and Apollo built these walls, so the Trojans say.'],
+  ['Priam’s palace (τὰ βασίλεια)', '👑', 'Old King Priam is asleep, dreaming that the war is over.'],
+  ['The temple of Athena (ὁ νεώς)', '🦉', 'Athena is on the Greeks’ side. Her statue seems to smile at you.'],
+  ['The tower (ὁ πύργος)', '🗼', 'Helen once stood here and named the Greek heroes for Priam.'],
+  ['The market-place (ἡ ἀγορά)', '🫒', 'Empty stalls, still sticky with spilt wine from the feast.'],
+  ['The stables (οἱ ἱππῶνες)', '🐎', 'Troy is famous for its horses. Real ones, this time.'],
+  ['The spring (ἡ κρήνη)', '⛲', 'Trojan women fetch water here every morning. Not long till morning now…'],
+  ['Hector’s house (ἡ οἰκία)', '🏠', 'Hector, the greatest Trojan, is dead. His shield still hangs by the door.'],
+  ['The beacon hill (ὁ λόφος)', '🔥', 'Light the beacon, and the Greek fleet will sail back from Tenedos.']
+];
+const sentOn = G => G.cfg.topics.some(t => t.startsWith('s_'));
 Effuge.run({
-  id: 'gk-horse', title: 'The Wooden Horse', sub: 'ὁ δούρειος ἵππος · climb out and open the gates of Troy', icon: '🐴',
+  id: 'gk-horse', title: 'The Wooden Horse', sub: 'ὁ δούρειος ἵππος · open the gates of Troy before dawn', icon: '🐴',
   hintIcon: '🕯️', hintName: 'lamp', lockIcon: '🪖', clockIcon: '🌅',
   story: `<h2>The Wooden Horse</h2><p>The Trojans have dragged the great Wooden Horse into their city, and now they are asleep after their feast. You are hidden inside with the Greek heroes.</p>
-    <p>Before dawn, every hero must climb down the rope and the <b>gates of Troy</b> must be opened for the Greek army. To climb out, read each hero’s name in Greek letters, and translate the notes Odysseus passes you in the dark.</p>`,
-  howto: `<p>The passwords are names from myth and history, and they come both ways: Greek to English letters, and English to Greek. Watch out for letters that look like English ones: ρ is r, not p. A lamp 🕯️ rules out wrong answers.</p>`,
-  filter: t => t.group === 'Sentences' || t.group === 'Vocabulary' || t.group === 'Word lists',
-  locks: G => [7, 8][G.li] || 7,
+    <p>Climb out, creep through sleeping Troy, and find the letters of the password that opens the <b>Scaean Gate</b> before dawn.</p>`,
+  intro: [
+    'For ten long years the Greeks have besieged Troy, and for ten long years the walls have held. Then clever Odysseus had an idea.',
+    'Now you are crammed inside a giant <b>wooden horse</b> with Odysseus, Menelaus and thirty of the best Greek warriors. The Trojans, thinking the Greeks have sailed home, have dragged the horse into their city as a gift to Athena. All evening they have feasted and sung. Now, at last, they are asleep.',
+    'Odysseus whispers in the dark: <i>“The Scaean Gate is barred with a word-lock. Sinon, our spy, has found out the password, and he has hidden its letters round the city for us. Find them all, and open the gate before the sun comes up.”</i>',
+    'The trapdoor creaks open. You slide down the rope into the <b>αὐλή</b>, the moonlit courtyard of Athena’s temple, where the horse stands.'
+  ],
+  mission: G => `search all ${G.total} places in sleeping Troy and find one letter of the password in each. Then open the Scaean Gate for the Greek army before dawn.`,
+  howto: `<p>Each place tests a different grammar point from the ones switched on below. In the horse’s belly, the heroes need their passwords read in Greek letters: watch out for letters that look like English ones, because ρ is r, not p. A lamp 🕯️ rules out wrong answers.</p>`,
+  places: TROY,
+  special: [
+    { id: 'names', name: 'The horse’s belly (ἡ γαστήρ)', icon: '🐴', line: 'The heroes still inside must each whisper a password before they climb down.', task: 'Names in Greek letters', make: nameLock },
+    { id: 'notes', name: 'Odysseus’ notes', icon: '📝', line: 'Odysseus passes you notes in the dark. What do they say?', task: 'Translating sentences', when: sentOn, make: lineLock }
+  ],
+  words: [['ἵππος', 'horse'], ['πύλαι', 'gates'], ['νίκη', 'victory'], ['δῶρον', 'gift'], ['πόλεμος', 'war'], ['στρατιά', 'army'], ['πολέμιοι', 'the enemy'], ['ναῦται', 'sailors']],
   secs: G => 45,
   init(G) { G.state.usedN = []; },
-  makeLock(G) { return G.done % 2 ? lineLock(G) : nameLock(G); },
-  lockTitle: G => G.done >= G.total - 1 ? 'The gates of Troy' : `Hero ${G.done + 1} of ${G.total - 1}`,
   scene,
   tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
   caption: G => G.frac > .7 ? 'The sky is getting lighter. The Trojans will wake soon!' : G.frac > .35 ? 'A Trojan guard snores by the gate.' : 'Shh! The whole city is asleep.',
-  openLine: G => G.done >= G.total ? 'The gates swing open, and the Greek army pours in!' : 'Another hero climbs silently down the rope.',
-  wrongLine: () => 'Οἴμοι! Someone’s shield clanks against the horse.',
-  win: G => 'The gates open, the Greek army pours into Troy, and the ten-year war is over. Odysseus’ trick has worked.',
-  lose: G => G.gaveUp ? 'You stay hidden inside the horse. Try again!' : 'Dawn breaks, and the Trojans find the heroes climbing out of the horse. Try again!',
+  openLine: () => 'Εὖ γε! Not a sound. Keep going.',
+  wrongLine: () => 'Οἴμοι! Someone’s shield clanks.',
+  finalName: 'The Scaean Gate',
+  win: G => 'The Scaean Gate swings open, the beacon blazes, and the Greek army pours into Troy. The ten-year war is over, and Odysseus’ trick has worked.',
+  lose: G => G.gaveUp ? 'You climb back inside the horse to hide. Try again!' : `Dawn breaks after ${G.done} of ${G.total} places, and the Trojans find the heroes climbing out of the horse. Try again!`,
   loseTitle: 'Ἑάλως! The Trojans woke up', winTitle: 'Ἐξέφυγες! Troy is taken'
 });
 </script>
