@@ -82,7 +82,7 @@ function makeLots(cfg, n) {
     const t = truthy[lots.length];
     const shown = t ? q.answer : LC.pick(q.options.filter(o => o !== q.answer));
     if (!shown) continue;
-    lots.push({ latin: q.prompt, claim: shown, truth: t, right: q.answer, explain: q.explain, ask: q.ask, owner: null, price: 0 });
+    lots.push({ topic: q.topic, latin: q.prompt, claim: shown, truth: t, right: q.answer, explain: q.explain, ask: q.ask, owner: null, price: 0 });
   }
   return lots;
 }
@@ -120,6 +120,7 @@ function auction() {
   draw();
 }
 function reveal() {
+  if (window.Progress) G.lots.forEach(l => { if (l.owner !== null) Progress.record({ ok: l.truth, given: l.claim, ask: l.ask, prompt: l.latin, answer: l.right, explain: l.explain, lat: true, topic: l.topic }); });
   G.teams.forEach((t, i) => { t.score = t.money + G.lots.filter(l => l.owner === i && l.truth).length * 100; });
   app.innerHTML = `${UI.teamsBar(G.teams, -1, t => `${t.score}<div class="money">${G.lots.filter(l => l.owner === G.teams.indexOf(t) && l.truth).length} true lots · ${t.money} denarii</div>`)}
     <section class="panel"><h2>The truth</h2><div class="lots">${G.lots.map((l, i) => `<div class="lot ${l.truth ? 'true' : 'false'}"><div class="no">${i + 1}</div><div class="claim">${claimHTML(l)}</div>

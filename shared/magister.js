@@ -90,10 +90,26 @@ function render() {
     <div class="label">Title</div><input id="title" class="linkbox" value="${esc(st.title || defaultTitle())}" aria-label="Worksheet title">
     <div class="row" style="margin-top:14px"><button class="btn primary big" data-act="print">🖨 Print the worksheet</button><button class="btn" data-act="preview">New questions</button></div>
     <div id="preview" class="preview" aria-label="Worksheet preview"></div>
-  </section>`;
+  </section>
+  ${badgesPanel()}`;
   makeSheet();
 }
 function defaultTitle() { const g = game(); return `${g && g.href ? g.title + ': ' : ''}${LC.LEVEL[st.level].name} worksheet`; }
+
+
+/* every badge a pupil can win, and how (the badges themselves live in progress.js) */
+function badgesPanel() {
+  const B = root.Progress && root.Progress.BADGES; if (!B) return '';
+  const lvName = id => LC.LEVEL[id] ? LC.LEVEL[id].name : id;
+  const ranks = B.RANKS.map((r, k) => `<tr><td class="bsvg">${B.rankSVG(k, r[3], true)}</td><td><b>${esc(r[1])}</b><div class="muted small">${esc(r[2])}</div></td><td class="num">${r[0]}</td><td class="muted small">${r[3] === 'civic' ? (GREEK ? 'Offices of Athens' : 'Cursus honorum') : (GREEK ? 'Army' : 'Roman army')}</td></tr>`).join('');
+  const stds = B.standardTopics().map(t => { const b = B.standardFor(t.id); return `<tr><td class="bsvg">${B.stdSVG(b, true)}</td><td><b>${esc(b.name)}</b></td><td>${esc(t.label)}</td><td class="muted small">${esc(lvName(t.from))}</td></tr>`; }).join('');
+  return `<section class="panel" id="badges"><h2>4. Badges <span>what pupils can win in ${esc(GREEK ? 'Ἡ προκοπή μου' : 'Progressus meus')}</span></h2>
+    <p>Pupils earn points as they play: <b>${B.XP_RIGHT}</b> for each right answer, <b>${B.XP_SECURE}</b> more when a word or form becomes secure (right twice in a row), and <b>${B.XP_STANDARD}</b> more for each ${GREEK ? 'city' : 'standard'} won. Points raise their rank. Everything is kept on the pupil’s own computer or tablet, so pupils should use the same device (and browser) to keep climbing.</p>
+    <details open><summary><b>Ranks</b> (${B.RANKS.length})</summary><table class="btable"><thead><tr><th></th><th>Rank</th><th class="num">Points</th><th>Ladder</th></tr></thead><tbody>${ranks}</tbody></table></details>
+    <details><summary><b>${GREEK ? 'Cities' : 'Legion standards'}</b> (${B.standardTopics().length}): one for each grammar point mastered, which means at least 20 answers on it, with 80% right in the most recent 20 or so</summary>
+    <table class="btable"><thead><tr><th></th><th>${GREEK ? 'City' : 'Standard'}</th><th>Grammar point</th><th>First taught</th></tr></thead><tbody>${stds}</tbody></table></details>
+  </section>`;
+}
 
 /* ---------------- worksheet ---------------- */
 let sheetQs = [];

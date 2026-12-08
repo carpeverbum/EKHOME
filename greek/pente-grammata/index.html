@@ -137,6 +137,7 @@ function submit() {
   if (!G.dict.has(g)) return flash(`${g.replace(/σ$/, 'ς')} is not in the word list.`);
   G.guesses.push(g); G.cur = '';
   if (g === G.target.word || G.guesses.length >= 6) G.over = true;
+  if (G.over && window.Progress) Progress.record({ ok: g === G.target.word, ask: 'Pente Grammata: the hidden word and its meaning', prompt: G.target.shown || G.target.word, answer: G.target.clue || G.target.word, lat: true, topic: 'wordle', topicLabel: 'Pente Grammata: hidden words' });
   if (opt.daily) localStorage.setItem('gk-pente-day', JSON.stringify({ key: G.key, guesses: G.guesses, over: G.over }));
   draw(G.guesses.length - 1);
 }

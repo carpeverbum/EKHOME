@@ -268,7 +268,7 @@ function viewTeacher() {
   const tGames = GAMES.filter(g => g.type.includes('teacher'));
   const others = GAMES.filter(g => !g.type.includes('teacher'));
   return head + `<h3 class="section-title">Teacher’s desk</h3>
-    <div class="grid"><a class="tile desk" href="magister/?from=teacher"><div class="art" aria-hidden="true">📋</div><div class="body"><h3>Teacher’s Desk</h3><div class="latin">Tabula Magistri</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a></div>
+    <div class="grid"><a class="tile desk" href="magister/?from=teacher"><div class="art" aria-hidden="true">📋</div><div class="body"><h3>Teacher’s Desk</h3><div class="latin">Tabula Magistri</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a></div>
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
