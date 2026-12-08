@@ -106,6 +106,29 @@ input.name { font: inherit; background: var(--ink-3); color: var(--text); border
 
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
+<style id="art">
+/* ---- art: a grassy field, a mud pit and two teams heaving on a real rope ---- */
+.rope { height: 150px; margin: 4px -6px 14px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(circle at 8% 90%, #ffe066 0 3px, transparent 4px), radial-gradient(circle at 93% 84%, #ff9ecb 0 3px, transparent 4px), linear-gradient(180deg, #cdeeff 0 38%, #9fd77a 38% 40%, #7cc35a 40%); box-shadow: inset 0 0 0 3px #e7d3a8; }
+.rope .mid { top: auto; bottom: 10px; width: 150px; height: 44px; border-radius: 50%; background: radial-gradient(ellipse at 50% 45%, #6b4a2b 0 40%, #8a6238 62%, rgba(138,98,56,0) 72%); }
+.rope .mid::after { content: ''; position: absolute; left: 50%; top: -96px; bottom: 22px; width: 3px; background: repeating-linear-gradient(180deg, #fff 0 8px, transparent 8px 14px); transform: translateX(-50%); }
+.rope .zone { top: auto; bottom: 0; height: 100%; width: 10%; border: 0 !important; border-radius: 0; }
+.rope .zone.a { background: linear-gradient(90deg, color-mix(in srgb, var(--ca) 35%, transparent), transparent); box-shadow: inset -4px 0 0 var(--ca); }
+.rope .zone.b { background: linear-gradient(270deg, color-mix(in srgb, var(--cb) 35%, transparent), transparent); box-shadow: inset 4px 0 0 var(--cb); }
+.rope .line { display: none; }
+.rope .flag { top: 0; bottom: 0; width: 0; font-size: 1rem; transform: none; transition: left .6s cubic-bezier(.3,1.5,.6,1); }
+.flag .cord { position: absolute; top: 78px; left: min(-44vw, -440px); width: max(88vw, 880px); height: 9px; border-radius: 5px; background: repeating-linear-gradient(-55deg, #b98a4a 0 5px, #8d6530 5px 8px); box-shadow: 0 2px 2px rgba(0,0,0,.25); }
+.flag .knot { position: absolute; top: 44px; left: -14px; font-size: 2.1rem; line-height: 1; transform-origin: 30% 100%; }
+.flag .crew { position: absolute; top: 34px; width: 170px; height: 100px; }
+.flag .crew svg { width: 100%; height: 100%; overflow: visible; }
+.flag .crew.a { right: 120px; color: var(--ca); }
+.flag .crew.b { left: 120px; color: var(--cb); transform: scaleX(-1); }
+.flag .crew g { animation: heave 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: 70% 100%; }
+.flag .crew g:nth-child(2) { animation-delay: .15s; } .flag .crew g:nth-child(3) { animation-delay: .3s; }
+@keyframes heave { 50% { transform: rotate(-5deg) translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .flag .crew g { animation: none; } }
+@media (max-width: 600px) { .flag .crew { width: 120px; height: 72px; top: 50px; } .flag .crew.a { right: 70px; } .flag .crew.b { left: 70px; } }
+</style>
 </head>
 
 <body>
@@ -448,13 +471,15 @@ function gen() {
   if (t === 'nouns') { const n = pick(WORDS.filter(w => w.pos === 'noun')); return rnd(2) ? qNounId(n) : qNounMake(n, [0, 2]); }
   return qSentence();
 }
+/* three pullers per team, leaning back on the rope */
+const CREW = `<svg viewBox="0 0 170 100" aria-hidden="true"><g><circle cx="22" cy="20" r="9" fill="#f1c27d" stroke="#6b4a24" stroke-width="1.5"/><path d="M25 31 L37 62" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M37 62 L54 96 M37 62 L30 96" stroke="#5a3a1a" stroke-width="5" stroke-linecap="round"/><path d="M28 34 L60 47" stroke="#f1c27d" stroke-width="5" stroke-linecap="round"/></g><g><circle cx="72" cy="20" r="9" fill="#f1c27d" stroke="#6b4a24" stroke-width="1.5"/><path d="M75 31 L87 62" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M87 62 L104 96 M87 62 L80 96" stroke="#5a3a1a" stroke-width="5" stroke-linecap="round"/><path d="M78 34 L110 47" stroke="#f1c27d" stroke-width="5" stroke-linecap="round"/></g><g><circle cx="122" cy="20" r="9" fill="#f1c27d" stroke="#6b4a24" stroke-width="1.5"/><path d="M125 31 L137 62" stroke="currentColor" stroke-width="15" stroke-linecap="round"/><path d="M137 62 L154 96 M137 62 L130 96" stroke="#5a3a1a" stroke-width="5" stroke-linecap="round"/><path d="M128 34 L160 47" stroke="#f1c27d" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 function play() {
   setColours();
   const L = +S.len; let pos = 0, q, locked, over = false, timer;
   function draw() {
     q = gen(); locked = [false, false];
     const side = p => `<div class="side ${p ? 'b' : 'a'}" id="side${p}"><h3>${F(p).icon} ${esc(F(p).name)}<small>${esc(F(p).en)}</small></h3><div class="opts">${q.options.map((o, k) => `<button class="opt" data-k="${k}"><span class="k">${KEYS[p][k].toUpperCase()}</span> ${o}</button>`).join('')}</div></div>`;
-    app.innerHTML = `<div class="panel tq"><div class="rope"><div class="zone a"></div><div class="zone b"></div><div class="line"></div><div class="mid"></div><div class="flag" id="flag" style="left:${50 + pos * 45 / L}%">🚩</div></div>
+    app.innerHTML = `<div class="panel tq"><div class="rope"><div class="zone a"></div><div class="zone b"></div><div class="line"></div><div class="mid"></div><div class="flag" id="flag" style="left:${50 + pos * 45 / L}%"><span class="cord"></span><span class="crew a">${CREW}</span><span class="crew b">${CREW}</span><span class="knot" aria-hidden="true">🚩</span></div></div>
       <div class="qask">${esc(q.ask)}</div><div class="qprompt">${q.prompt}</div><div class="feedback" id="fb" aria-live="polite">&nbsp;</div></div>
       <div class="sides">${side(0)}${side(1)}</div><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="menu">Stop</button></div>`;
     app.querySelector('#menu').onclick = () => { clearTimeout(timer); setup(); };
