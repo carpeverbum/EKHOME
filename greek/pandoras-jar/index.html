@@ -84,6 +84,14 @@ const CONTENTS = [
   { w: 1, make: () => ({ label: 'Empty', good: false, apply: () => 'an empty jar. Nothing happens.' }) },
   { w: 1, make: () => ({ label: 'Swap', good: null, apply: (t, all) => { const r = all.filter(x => x !== t).sort((a, b) => b.score - a.score)[0]; [t.score, r.score] = [r.score, t.score]; return `swap scores with ${UI.teamLabel(r)}!`; } }) }
 ];
+/* disasters: one thunderbolt of Zeus per game wipes out EVERY team's score;
+   two more wipe out the score of the team that ends up with the jar */
+const ZERO = (t, what) => { const was = t.score; t.score = 0; return `${what} ${was > 0 ? `You lose all ${was} points.` : 'You had no points to lose.'}`; };
+const SPECIALS = () => [
+  { label: 'Zeus ⚡', good: false, all: true, apply: (t, all) => { all.forEach(x => x.score = 0); return 'Zeus hurls a thunderbolt! Every team’s score goes back to zero.'; } },
+  { label: 'Plague', good: false, apply: t => ZERO(t, 'Apollo sends a plague!') },
+  { label: 'Persians', good: false, apply: t => ZERO(t, 'The Persians invade and carry off everything!') }
+];
 function makeBox() { const tot = CONTENTS.reduce((a, c) => a + c.w, 0); let r = LC.rnd(tot); for (const c of CONTENTS) { if ((r -= c.w) < 0) return c.make(); } }
 
 function setup() {
@@ -94,7 +102,7 @@ function setup() {
       <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams answer out loud, then reveal</button></div>
     </section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>
-    <section class="panel"><h2>How to play</h2><p>Teams take turns to pick a jar and answer its question. If you are right, decide: <b>keep</b> the jar, or <b>give</b> it to another team? Then the jar is opened. It might hold points, a penalty, a double, a steal or a swap. If you are wrong, the jar is opened and nobody gets it. Highest score at the end wins.</p></section>`;
+    <section class="panel"><h2>How to play</h2><p>Teams take turns to pick a jar and answer its question. If you are right, decide: <b>keep</b> the jar, or <b>give</b> it to another team? Then the jar is opened. It might hold points, a penalty, a double, a steal or a swap, or a disaster: a <b>Plague</b> or the <b>Persians</b> wipe out the score of the team that gets the jar. If you are wrong, the jar is opened and nobody gets it. Somewhere on the board is <b>Zeus’s thunderbolt</b>: whoever opens it, every team’s score goes back to zero. There is only one thunderbolt in each game, and no question comes up twice. Highest score at the end wins.</p></section>`;
   UI.settingsPanel($('lv'));
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
   const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-mbox-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
@@ -102,7 +110,8 @@ function setup() {
   $('go').onclick = () => start(getTeams());
 }
 function start(teams) {
-  G = { cfg: UI.getCfg(), teams, cur: 0, jars: Array.from({ length: opt.jars }, (_, i) => Object.assign(makeBox(), { id: LETTERS[i], open: false })), sel: null, q: null };
+  const contents = LC.shuffle(SPECIALS().concat(Array.from({ length: opt.jars - 3 }, makeBox)));
+  G = { cfg: UI.getCfg(), teams, cur: 0, seen: new Set(), jars: contents.map((c, i) => Object.assign(c, { id: LETTERS[i], open: false })), sel: null, q: null };
   board();
 }
 function board() {
@@ -116,7 +125,7 @@ function board() {
   $('end').onclick = finish;
 }
 function question(i) {
-  G.sel = G.jars[i]; G.q = LC.question(G.cfg);
+  G.sel = G.jars[i]; G.q = LC.question(G.cfg, { seen: G.seen });
   const t = G.teams[G.cur];
   app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>Jar ${G.sel.id} <span>${UI.teamLabel(t)} to answer</span></h2>${UI.questionHTML(G.q, { hideOptions: !opt.showOpts })}
     <div class="choice" id="after">${opt.showOpts ? '' : '<button class="btn primary" id="rev">Reveal the answer</button>'}</div></section>`;
@@ -139,7 +148,7 @@ function judged(ok, revealed) {
 }
 function openBox(owner) {
   const b = G.sel; b.open = true;
-  const msg = owner ? `${UI.teamLabel(owner)}: ${b.apply(owner, G.teams)}` : 'Nobody gets it this time.';
+  const msg = b.all ? b.apply(owner, G.teams) : owner ? `${UI.teamLabel(owner)}: ${b.apply(owner, G.teams)}` : 'Nobody gets it this time.';
   const ov = document.createElement('div'); ov.className = 'overlay';
   const puff = b.good === false ? '💨' : b.good ? '🦋' : '✨';
   ov.innerHTML = `<div class="card reveal" style="max-width:560px">${JAR_DEFS}<div class="muted">Jar ${b.id} contains…</div>

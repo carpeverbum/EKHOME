@@ -41,6 +41,22 @@ function loadSettings() {
   return s;
 }
 function saveSettings(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+
+/* Opening an activity from a year-group page (?from=year5 etc.) starts it at
+   that year's level: Year 5 and 6 at their own levels, Year 7 at CE Level 1,
+   Year 8 at CE Level 2. Pupils can still change it. A refresh or the Back
+   button keeps whatever level was chosen on the page. */
+const YEAR_LEVEL = { year5: 'y5', year6: 'y6', year7: 'ce1', year8: 'ce2' };
+(function () {
+  try {
+    const lv = YEAR_LEVEL[new URLSearchParams(location.search).get('from')];
+    if (!lv) return;
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) return;
+    const s = loadSettings();
+    if (s.level !== lv) { s.level = lv; saveSettings(s); }
+  } catch (e) {}
+})();
 function getCfg() {
   const s = loadSettings();
   const topics = (s.topics[s.level] || LC.defaultTopics(s.level)).filter(t => LC.TOPIC[t]);
