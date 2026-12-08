@@ -838,6 +838,21 @@ function checkTok(id, mode){
   });
   return r;
 }
+/* the first check of each task goes into Progressus meus: one entry per word */
+function recordParse(T, r){
+  try {
+    const sent = T.ids.map(id=>TOK[id].text).join(' ');
+    T.ids.forEach(id=>{
+      const x = r.by[id]; if(!x || x.unmarked) return;
+      const ok = !x.roleWrong && !x.wrong.length && !x.missing.length;
+      const given = chipLabel(id, T.mode);
+      const saved = state.tok[id] ? JSON.parse(JSON.stringify(state.tok[id])) : null;
+      reveal(id, T.mode); const right = chipLabel(id, T.mode);
+      if(saved) state.tok[id] = saved; else delete state.tok[id];
+      Progress.record({ ok, given: ok ? '' : given, ask: 'Parse this word in: ' + sent.slice(0, 90), prompt: TOK[id].bare || TOK[id].text, answer: right, lat: true, termText: right, topic: 'parse', topicLabel: 'Parse First: parsing words in passages' });
+    });
+  } catch(e){}
+}
 function fieldCounts(r){ const c = {}; Object.values(r.by).forEach(x=>{ if(x.roleWrong) c.type=(c.type||0)+1; x.wrong.forEach(f=>c[f]=(c[f]||0)+1); x.missing.forEach(f=>c['m_'+f]=(c['m_'+f]||0)+1); }); return c; }
 function checkTask(tid){
   const t = state.tasks[tid];
@@ -1593,6 +1608,7 @@ document.addEventListener('click', ev=>{
     case 'check': {
       const r = checkTask(d.tid); T.res = r;
       if(r.unmarked>0){ break; }
+      if(!T.first && window.Progress) recordParse(T, r);
       if(!T.first) T.first = {words:r.words, missing:r.missing, errors:r.errors, by:fieldCounts(r)};
       T.final = {missing:r.missing, errors:r.errors};
       T.status = 'checked'; state.sel=null; break;

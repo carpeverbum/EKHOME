@@ -475,6 +475,7 @@ function play() {
     moves++; const [a, b] = open; open = [];
     if (tiles[a].k === tiles[b].k) {
       found++; score[turn]++;
+      if (window.Progress) Progress.record({ ok: true, ask: 'What does this word mean?', prompt: tiles[a].w.lat, answer: tiles[a].w.en, lat: true, topic: 'pairs', topicLabel: 'Memory Pairs: Year 5 words' });
       [a, b].forEach(j => els[j].classList.add('done', two ? 'p' + (turn + 1) : 'p1'));
       msg.textContent = `${pick(['Optime!', 'Bene!', 'Euge!'])} ${tiles[a].w.lat} = ${tiles[a].w.en}${two ? `. Another go for ${S.names[turn]}.` : ''}`;
       drawScores();

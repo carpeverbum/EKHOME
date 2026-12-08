@@ -76,6 +76,7 @@ function load() {
   try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!s || typeof s !== 'object') s = {};
   s.items = s.items || {}; s.topics = s.topics || {}; s.terms = s.terms || {}; s.days = s.days || {};
+  if (s.xp == null) { /* progress saved before badges existed still counts */ s.xp = sumDays(s.days, '0')[0] * XP_RIGHT; s.secured = 0; Object.values(s.items).forEach(it => { if (isSecure(it)) { it.sec = 1; s.secured++; s.xp += XP_SECURE; } }); }
   return s;
 }
 function save(s) {
@@ -98,8 +99,9 @@ const TERMS = [
   ['subjunctive', 'Subjunctive'], ['imperative', 'Imperative'], ['infinitive', 'Infinitive'], ['participle', 'Participle'], ['passive', 'Passive'], ['middle', 'Middle'],
   ['1st person', '1st person'], ['2nd person', '2nd person'], ['3rd person', '3rd person']
 ];
+const ABBR = { nom: 'nominative', voc: 'vocative', acc: 'accusative', gen: 'genitive', dat: 'dative', abl: 'ablative', pres: 'present', impf: 'imperfect', perf: 'perfect', fut: 'future', plup: 'pluperfect', subj: 'subjunctive', imp: 'imperative', inf: 'infinitive', pass: 'passive' };
 function termsIn(text) {
-  const t = ' ' + String(text).toLowerCase() + ' ', out = [];
+  const t = ' ' + String(text).toLowerCase().replace(/\b(nom|voc|acc|gen|dat|abl|pres|impf|perf|fut|plup|subj|imp|inf|pass)\b\.?/g, m => ABBR[m.replace('.', '')]) + ' ', out = [];
   TERMS.forEach(([w, label]) => {
     if (w === 'perfect' && !/(^|[^a-z])perfect/.test(t.replace(/pluperfect|imperfect/g, ''))) return;
     if (w !== 'perfect' && t.indexOf(w) < 0) return;
@@ -110,6 +112,98 @@ function termsIn(text) {
 
 const isSecure = it => !!it && it.h.length >= 2 && it.h.slice(-2) === '11' && (it.w === 0 || it.h.slice(-3) === '111' || it.h.length < 3);
 const needsReview = it => !!it && it.w > 0 && !(it.h.slice(-2) === '11');
+
+
+/* =====================================================================
+   BADGES, kept in Progressus meus. A ladder of ranks a pupil climbs from
+   Year 5 to Year 8 and beyond, earned with points:
+     1 point for every right answer, 4 more when a word or form becomes
+     secure (right twice in a row), 25 more for every standard won.
+   Latin: Roman army ranks from tiro to legatus legionis, then the cursus
+   honorum (quaestor to censor) for pupils working at Scholarship level.
+   Greek: from psilos (light-armed soldier) to strategos, then the offices
+   of Athens.
+   Standards: one for each grammar point mastered (at least 20 answers on
+   it, and 80% right in the most recent 20 or so). Latin: a legion's
+   standard; Greek: a city's coin.
+   To change the theme, change the lists below.
+   ===================================================================== */
+const XP_RIGHT = 1, XP_SECURE = 4, XP_STANDARD = 25;
+const RANKS = GREEK ? [
+  [0, 'Ψιλός', 'light-armed soldier', 'army'], [60, 'Ὁπλίτης', 'hoplite', 'army'], [150, 'Ἐπιστάτης', 'file-closer', 'army'], [300, 'Πρωτοστάτης', 'front-rank fighter', 'army'],
+  [500, 'Ἐνωμοτάρχης', 'leader of a platoon', 'army'], [750, 'Πεντηκοντήρ', 'leader of fifty', 'army'], [1050, 'Λοχαγός', 'captain', 'army'], [1400, 'Ταξίαρχος', 'commander of a regiment', 'army'],
+  [1850, 'Ἵππαρχος', 'cavalry commander', 'army'], [2400, 'Στρατηγός', 'general', 'army'],
+  [3000, 'Βουλευτής', 'member of the Council', 'civic'], [3800, 'Πρύτανις', 'president of the Council', 'civic'], [4700, 'Ἄρχων', 'archon, chief magistrate', 'civic'], [5700, 'Ἄρχων ἐπώνυμος', 'archon who gives his name to the year', 'civic']
+] : [
+  [0, 'Tiro', 'recruit', 'army'], [60, 'Miles', 'soldier', 'army'], [150, 'Immunis', 'specialist soldier', 'army'], [300, 'Tesserarius', 'keeper of the watchword', 'army'],
+  [500, 'Signifer', 'standard-bearer', 'army'], [750, 'Optio', 'second-in-command', 'army'], [1050, 'Centurio', 'centurion', 'army'], [1400, 'Primus Pilus', 'senior centurion', 'army'],
+  [1850, 'Praefectus Castrorum', 'camp prefect', 'army'], [2400, 'Tribunus Militum', 'military tribune', 'army'], [3000, 'Legatus Legionis', 'commander of a legion', 'army'],
+  [3800, 'Quaestor', 'magistrate for the treasury', 'civic'], [4700, 'Aedilis', 'magistrate for games and buildings', 'civic'], [5700, 'Praetor', 'judge and governor', 'civic'],
+  [7000, 'Consul', 'head of the Republic', 'civic'], [8500, 'Censor', 'keeper of the roll of citizens', 'civic']
+];
+/* Britain's legions come first, for the Year 5 grammar points */
+const STANDARDS = GREEK ? ['Ἀθῆναι', 'Σπάρτη', 'Κόρινθος', 'Θῆβαι', 'Ἄργος', 'Δελφοί', 'Ὀλυμπία', 'Μυκῆναι', 'Κνωσός', 'Μίλητος', 'Ἔφεσος', 'Σάμος', 'Χίος', 'Λέσβος', 'Ῥόδος', 'Συρακοῦσαι', 'Μέγαρα', 'Αἴγινα', 'Ἐρέτρια', 'Χαλκίς', 'Πλαταιαί', 'Μαραθών', 'Σαλαμίς', 'Ἐλευσίς', 'Δῆλος', 'Νάξος', 'Ἰθάκη', 'Τροία', 'Βυζάντιον', 'Πέλλα', 'Ἐπίδαυρος', 'Πύλος', 'Κυρήνη', 'Μασσαλία', 'Τάρας', 'Ἀκράγας', 'Ἀλεξάνδρεια']
+  : ['II Augusta', 'IX Hispana', 'XX Valeria Victrix', 'XIV Gemina', 'VI Victrix', 'I Germanica', 'I Italica', 'I Minervia', 'I Adiutrix', 'I Parthica', 'II Adiutrix', 'II Italica', 'II Parthica', 'II Traiana Fortis', 'III Augusta', 'III Cyrenaica',
+    'III Gallica', 'III Italica', 'III Parthica', 'IV Flavia Felix', 'IV Macedonica', 'IV Scythica', 'V Alaudae', 'V Macedonica', 'VI Ferrata', 'VII Claudia', 'VII Gemina', 'VIII Augusta', 'X Equestris', 'X Fretensis', 'X Gemina', 'XI Claudia',
+    'XII Fulminata', 'XIII Gemina', 'XV Apollinaris', 'XV Primigenia', 'XVI Flavia Firma', 'XVI Gallica', 'XXI Rapax', 'XXII Deiotariana', 'XXII Primigenia', 'XXX Ulpia Victrix', 'IV Italica', 'VI Hispana', 'I Macriana', 'XVII', 'XVIII', 'XIX'];
+function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const r = RANKS[i], nx = RANKS[i + 1]; return { i, name: r[1], en: r[2], kind: r[3], at: r[0], next: nx ? { name: nx[1], en: nx[2], at: nx[0] } : null }; }
+/* grammar points that can win a standard: every grammar point of the site's question maker */
+const standardTopics = () => (root.LC && root.LC.TOPICS) ? root.LC.TOPICS : [];
+function standardFor(topicId) {
+  const i = Math.max(0, standardTopics().findIndex(t => t.id === topicId));
+  const name = STANDARDS[i % STANDARDS.length];
+  return { name: GREEK ? name : 'Legio ' + name, short: name, kind: 'std' };
+}
+function mastered(days) {
+  const keys = Object.keys(days || {}).sort().reverse(); let r = 0, n = 0, all = 0;
+  Object.values(days || {}).forEach(v => { all += v[1]; });
+  for (const k of keys) { if (n >= 20) break; r += days[k][0]; n += days[k][1]; }
+  return all >= 20 && n >= 20 && r / n >= .8;
+}
+/* small pictures */
+function rankSVG(i, kind, earned) {
+  const c = earned ? (kind === 'civic' ? '#7a3fb0' : '#b3261e') : '#c9bfa8', g = earned ? '#f2a93b' : '#ddd3bd';
+  if (kind === 'civic') return GREEK
+    ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${g}" stroke="${c}" stroke-width="2"/><path d="M11 29h18M13 26V15M18 26V15M22 26V15M27 26V15M10 15l10-6 10 6z" stroke="${c}" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`
+    : `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${g}" stroke="${c}" stroke-width="2"/><path d="M15 31V12M25 31V12M14 12h12M17 12v19M23 12v19" stroke="${c}" stroke-width="2"/><path d="M25 10l5-4v8z" fill="${c}"/></svg>`;
+  const stripes = Math.min(4, Math.floor(i / 3) + 1);
+  return GREEK
+    ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${g}" stroke="${c}" stroke-width="2.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="${c}" stroke-width="1.5"/><text x="20" y="25" font-size="13" text-anchor="middle" fill="${c}" font-family="serif">${'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞ'[i] || 'Ω'}</text></svg>`
+    : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10q12-6 24 0v12q0 10-12 15q-12-5-12-15z" fill="${g}" stroke="${c}" stroke-width="2.2"/>${Array.from({ length: stripes }, (_, k) => `<path d="M13 ${15 + k * 5}l7 3 7-3" fill="none" stroke="${c}" stroke-width="2"/>`).join('')}</svg>`;
+}
+function stdSVG(b, earned) {
+  const c = earned ? '#8a1c1c' : '#c9bfa8', g = earned ? '#f2a93b' : '#e4dccb';
+  if (GREEK) return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="${g}" stroke="${earned ? '#9a7a20' : '#c9bfa8'}" stroke-width="2.5"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="${earned ? '#9a7a20' : '#c9bfa8'}" stroke-width="1" stroke-dasharray="2 2"/><text x="20" y="25" font-size="13" text-anchor="middle" fill="${earned ? '#5a4410' : '#b0a68f'}" font-family="serif">${esc(b.short.charAt(0))}</text></svg>`;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v34" stroke="#6b4a26" stroke-width="2"/><path d="M12 8h16" stroke="#6b4a26" stroke-width="2"/><rect x="11" y="9" width="18" height="15" fill="${earned ? '#b3261e' : '#e4dccb'}" stroke="${g}" stroke-width="1.5"/><path d="M11 24l3 4 3-4 3 4 3-4 3 4 3-4" fill="none" stroke="${g}" stroke-width="1.5"/><path d="M15 4l5-3 5 3" fill="none" stroke="${g}" stroke-width="2"/></svg>`;
+}
+/* a small notice at the top of the screen when a badge is won (no sound) */
+function toast(b, what) {
+  try {
+    document.querySelectorAll('.pg-toast').forEach(x => x.remove());
+    const el = document.createElement('div'); el.className = 'pg-toast'; el.setAttribute('role', 'status');
+    el.innerHTML = what === 'rank'
+      ? `${rankSVG(b.i, b.kind, true)}<div><b>${esc(GREEK ? 'Εὖ γε! Νῦν εἶ ' + b.name : 'Promotus es! Nunc es ' + b.name)}</b><span>New rank: ${esc(b.name)}, ${esc(b.en)}</span></div>`
+      : `${stdSVG(b, true)}<div><b>${esc(GREEK ? 'Νέα πόλις: ' + b.name : 'Signum novum: ' + b.name)}</b><span>${GREEK ? 'A new city for mastering a grammar point' : 'A new legion standard for mastering a grammar point'}</span></div>`;
+    el.addEventListener('click', () => { el.remove(); openProgress('badges'); });
+    document.body.appendChild(el); setTimeout(() => el.classList.add('out'), 5200); setTimeout(() => el.remove(), 6000);
+  } catch (e) {}
+}
+function badgesHTML(s) {
+  const xp = s.xp || 0, r = rankOf(xp), std = s.std || {};
+  const pct = r.next ? Math.round((xp - r.at) / (r.next.at - r.at) * 100) : 100;
+  const ladder = RANKS.map((x, k) => `<li class="${k === r.i ? 'now' : k < r.i ? 'won' : ''}" title="${x[0]} points">${rankSVG(k, x[3], k <= r.i)}<span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></li>`).join('');
+  const all = standardTopics();
+  const won = Object.entries(std);
+  const grid = (all.length ? all.map(t => { const b = standardFor(t.id), e = std[t.id]; return `<li class="${e ? 'won' : ''}" title="${esc(t.label)}${e ? ': won ' + e.d : ': not yet won'}">${stdSVG(b, !!e)}<span><b>${esc(b.name)}</b><small>${esc(t.label)}</small></span></li>`; })
+    : won.map(([, e]) => { const b = { name: e.name, short: e.name.replace(/^Legio /, '') }; return `<li class="won">${stdSVG(b, true)}<span><b>${esc(e.name)}</b><small>${esc(e.label)}</small></span></li>`; })).join('');
+  return `<div class="pg-rank">${rankSVG(r.i, r.kind, true)}<div style="flex:1"><div class="pg-note">${GREEK ? 'Your rank' : 'Your rank'}</div><b class="pg-rname">${esc(r.name)}</b> <span class="pg-note">${esc(r.en)}</span>
+      <div class="pg-bar" style="margin-top:6px" title="${xp} points"><div style="width:${pct}%;background:#f2a93b"></div></div>
+      <div class="pg-note">${xp} points${r.next ? ` · ${r.next.at - xp} more to become <b>${esc(r.next.name)}</b> (${esc(r.next.en)})` : ' · the highest rank!'}</div></div></div>
+    <p class="pg-note">Points: 1 for each right answer, 4 more when a word or form becomes secure, 25 more for each ${GREEK ? 'city' : 'standard'} won.</p>
+    <h3>${GREEK ? 'Τάξεις' : 'Gradus'} <small>${GREEK ? 'the ranks, from light-armed soldier to general, then the offices of Athens' : 'the ranks, from recruit to legate, then the cursus honorum'}</small></h3><ol class="pg-ladder">${ladder}</ol>
+    <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each grammar point you master: at least 20 answers, with 80% right in your most recent 20</small></h3>
+    ${grid ? `<ul class="pg-stds">${grid}</ul>` : '<p class="pg-empty">None yet.</p>'}`;
+}
 
 /* ---------------- this game's run (for "review errors") ---------------- */
 let run = [], ended = false;
@@ -135,11 +229,23 @@ function record(o) {
   if (ok) it.r++; else { it.w++; it.lw = Date.now(); }
   it.h = (it.h + (ok ? '1' : '0')).slice(-8); it.ts = Date.now();
   s.items[key] = it;
+  const rankBefore = rankOf(s.xp || 0);
+  s.xp = (s.xp || 0) + (ok ? XP_RIGHT : 0);
+  if (isSecure(it) && !it.sec) { it.sec = 1; s.secured = (s.secured || 0) + 1; s.xp += XP_SECURE; }
   const bump = (o2, k) => { o2[k] = o2[k] || [0, 0]; o2[k][1]++; if (ok) o2[k][0]++; };
   bump(s.days, d);
   const tp = s.topics[topic] = s.topics[topic] || { l: topicLabel, d: {} }; tp.l = topicLabel; bump(tp.d, d);
   termsIn(o.termText != null ? strip(o.termText) : strip(answer)).forEach(term => { const tm = s.terms[term] = s.terms[term] || { d: {} }; bump(tm.d, d); });
+  /* a standard (Latin) or a city (Greek) for each grammar point mastered */
+  s.std = s.std || {};
+  let newStd = null;
+  if (ok && !s.std[topic] && standardTopics().some(t => t.id === topic) && mastered(tp.d)) {
+    const b = standardFor(topic); s.std[topic] = { d, name: b.name, label: topicLabel }; s.xp += XP_STANDARD; newStd = b;
+  }
+  const rankAfter = rankOf(s.xp);
   save(s);
+  if (rankAfter.i > rankBefore.i) toast(rankAfter, 'rank');
+  else if (newStd) toast(newStd, 'std');
 }
 /* a question object from the shared question makers: { topic, topicLabel, ask, prompt, lat, answer, options, explain } */
 function recordQ(q, ok, given) {
@@ -238,6 +344,20 @@ const CSS = `
 .pg-fb.ok { color: #2f9e44; } .pg-fb.no { color: #d9483b; }
 .pg-timeup { text-align: center; padding: 26px 18px; }
 .pg-timeup b { display: block; font: 700 2.2rem var(--f-display, Georgia, serif); color: #b35a00; }
+.pg-stat-rank { cursor: pointer; position: relative; padding-left: 54px; grid-column: span 2; } .pg-stat-rank svg { position: absolute; left: 8px; top: 12px; width: 38px; height: 38px; }
+.pg-rank { display: flex; gap: 14px; align-items: center; background: #fff6e0; border: 1px solid #ead9b4; border-radius: 14px; padding: 12px 16px; margin: 12px 0 6px; }
+.pg-rank > svg { width: 64px; height: 64px; flex: none; }
+.pg-rname { font: 700 1.5rem var(--f-display, Georgia, serif); color: #b35a00; }
+.pg-ladder, .pg-stds { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.pg-ladder li, .pg-stds li { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid #f0e4c8; border-radius: 10px; color: #8c8270; background: #fbf8f0; }
+.pg-ladder li svg, .pg-stds li svg { width: 34px; height: 34px; flex: none; }
+.pg-ladder li b, .pg-stds li b { display: block; font-size: .92rem; } .pg-ladder small, .pg-stds small { display: block; font-size: .75rem; line-height: 1.25; }
+.pg-ladder li.won, .pg-stds li.won { color: #2b2418; background: #fff; border-color: #ead9b4; }
+.pg-ladder li.now { color: #2b2418; background: #fff1d2; border: 2px solid #f2a93b; }
+.pg-toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 1001; display: flex; gap: 12px; align-items: center; background: #fffdf7; color: #2b2418; border: 2px solid #f2a93b; border-radius: 14px; padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); cursor: pointer; transition: opacity .6s, transform .6s; font-family: var(--f-body, system-ui, sans-serif); max-width: calc(100vw - 24px); }
+.pg-toast svg { width: 44px; height: 44px; flex: none; } .pg-toast b { display: block; color: #b35a00; } .pg-toast span { font-size: .85rem; color: #6b604c; }
+.pg-toast.out { opacity: 0; transform: translate(-50%, -20px); }
+@media (prefers-reduced-motion: reduce) { .pg-toast { transition: none; } }
 @media (max-width: 620px) { .pg-list li { grid-template-columns: 1fr; } .pg-skill { grid-template-columns: 1fr 70px 48px; } .pg-skill .pg-trend { display: none; } }
 
 /* clearer letters: a plain sans-serif, larger, with more space; no italics or capitals-only headings */
@@ -457,9 +577,10 @@ function openProgress(tab) {
   const wk = dayKey(new Date(Date.now() - 6 * 864e5));
   const [, nWeek] = sumDays(s.days, wk);
   let streak = 0; for (let i = 0; i < 400; i++) { const k = dayKey(new Date(Date.now() - i * 864e5)); if (s.days[k]) streak++; else if (i > 0) break; }
-  const tabs = [['revise', T.revise, 'Words and forms to revise'], ['skills', T.skills, 'Grammar points and terms'], ['time', T.overTime, 'Day by day']];
+  const tabs = [['badges', GREEK ? 'Τιμαί' : 'Insignia', 'Badges'], ['revise', T.revise, 'Words and forms to revise'], ['skills', T.skills, 'Grammar points and terms'], ['time', T.overTime, 'Day by day']];
   let body = '';
-  if (!nAll) body = `<p class="pg-empty">Nothing yet. Play any game and your answers will be kept here, on this computer only.</p>`;
+  if (tab === 'badges') body = badgesHTML(s);
+  else if (!nAll) body = `<p class="pg-empty">Nothing yet. Play any game and your answers will be kept here, on this computer only.</p>`;
   else if (tab === 'revise') {
     body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right twice in a row.</small></h3>
       <ul class="pg-list">${rev.slice(0, 60).map(it => itemHTML(it.p, it.a, it.k, '', it.x, it.html, it.tl, dots(it))).join('')}</ul>
@@ -480,7 +601,7 @@ function openProgress(tab) {
   }
   showDialog(`<header><h2>${esc(T.prog)}<small>My progress, kept on this computer only</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
     <div class="pg-body">
-    <div class="pg-stats"><div class="pg-stat"><b>${nAll ? Math.round(rAll / nAll * 100) + '%' : '–'}</b><span>right overall (${nAll} answers)</span></div>
+    <div class="pg-stats"><div class="pg-stat pg-stat-rank" data-act="tab" data-tab="badges" title="Badges">${rankSVG(rankOf(s.xp || 0).i, rankOf(s.xp || 0).kind, true)}<b>${esc(rankOf(s.xp || 0).name)}</b><span>${s.xp || 0} points</span></div><div class="pg-stat"><b>${nAll ? Math.round(rAll / nAll * 100) + '%' : '–'}</b><span>right overall (${nAll} answers)</span></div>
       <div class="pg-stat"><b>${nWeek}</b><span>answers in the last 7 days</span></div>
       <div class="pg-stat"><b>${rev.length}</b><span>to revise</span></div>
       <div class="pg-stat"><b>${secure}</b><span>words and forms secure</span></div>
@@ -508,7 +629,7 @@ function printList() {
 const END_RE = /^\s*(play again|race again|start again|try again|play another|new game|another game|sail again|let.s try level)/i;
 /* most games call their last button id="again": New board, New tower, More sentences, Another word... */
 const AGAIN_RE = /^\s*(new|more|another|rob another|practise with)\b/i;
-const isEndButton = b => (b.id !== 'clear' && END_RE.test(b.textContent || '')) || (b.id === 'again' && AGAIN_RE.test(b.textContent || ''));
+const isEndButton = b => (b.id !== 'clear' && b.id !== 'menu' && END_RE.test(b.textContent || '')) || (b.id === 'again' && AGAIN_RE.test(b.textContent || ''));
 function reviewButtonHTML() {
   const n = run.filter(r => !r.ok).length;
   return n ? `<button type="button" class="btn pg-review" title="${esc(T.reviewTitle)}">✎ ${esc(T.review)} (${n})</button>`
@@ -547,5 +668,5 @@ function start() {
 }
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
-root.Progress = { record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn };
+root.Progress = { BADGES: { RANKS, STANDARDS, standardFor, standardTopics, rankSVG, stdSVG, XP_RIGHT, XP_SECURE, XP_STANDARD }, record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn };
 })(window);
