@@ -160,10 +160,12 @@ const canPass = () => !G.passed && !G.shown && G.teams.length > 1;
 const passTo = () => G.teams[(G.cur + 1) % G.teams.length];
 function passOn() {
   document.onkeydown = null;
-  UI.say($('fb'), `Not quite! ${UI.teamLabel(passTo())} can have a go at the same question.`, false);
+  app.querySelectorAll('.opt').forEach(b => b.disabled = true); /* no more answers until the teacher chooses */
+  UI.say($('fb'), `Not quite! Pass the question to ${UI.teamLabel(passTo())}, or continue?`, false);
   const row = document.createElement('div'); row.className = 'teacher-row';
-  row.innerHTML = `<button class="btn primary big" id="pass">Pass to ${UI.teamLabel(passTo())}</button>`;
+  row.innerHTML = `<button class="btn big" id="cont">Continue</button><button class="btn primary big" id="pass">Pass to ${UI.teamLabel(passTo())}</button>`;
   const tr = app.querySelector('.teacher-row'); if (tr) tr.replaceWith(row); else $('fb').after(row);
+  $('cont').onclick = () => { if (G.wrongOpt >= 0) UI.markOptions(app, G.squares[G.sel].q, G.wrongOpt); judged(false, G.shown); };
   $('pass').onclick = () => { G.passed = true; G.ans = (G.cur + 1) % G.teams.length; ask(); };
   $('pass').focus();
 }
