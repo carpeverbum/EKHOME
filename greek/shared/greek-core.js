@@ -329,7 +329,9 @@ function verbCells(v, tenses) {
   });
   return out;
 }
-const verbDesc = v => v.irr ? v.lemma : `${v.lemma} (${head(v.en)})`;
+/* Verbs are listed in the "I" form (λύω), so their meanings read "I loose", not "loose". */
+const iForm = en => en.split(/,\s*/).map(m => /^I /.test(m) ? m : 'I ' + m.replace(/^be\b/, 'am')).join(', ');
+const verbDesc = v => v.irr ? v.lemma : `${v.lemma} (${head(iForm(v.en))})`;
 
 /* ======================= NOUNS ======================= */
 const CASES = ['nom', 'voc', 'acc', 'gen', 'dat'];
@@ -418,7 +420,7 @@ const adjDict = a => { const F = adjForms(a); const tail = (w, k) => '-' + w.nor
 function vocabList(topic, cfg) {
   const ts = tiers(cfg);
   if (topic === 'voc_noun') return pool(NOUNS, cfg).map(n => ({ gk: n.nom, dict: nounDict(n), en: n.en, pos: 'noun' }));
-  if (topic === 'voc_verb') return pool(VERBS, cfg).map(v => ({ gk: v.lemma, dict: v.lemma, en: v.aorOnly ? v.en : 'I ' + v.en.replace(/, /g, ', '), pos: 'verb' }));
+  if (topic === 'voc_verb') return pool(VERBS, cfg).map(v => ({ gk: v.lemma, dict: v.lemma, en: iForm(v.en), pos: 'verb' }));
   if (topic === 'voc_adj') return pool(ADJ, cfg).map(a => ({ gk: a.lemma, dict: adjDict(a), en: a.en, pos: 'adjective' }));
   if (topic === 'voc_other') return D.OTHER.filter(r => ts.includes(r[3]) && r[2] !== 'art').map(r => ({ gk: r[0], dict: r[0] + (r[4] ? ' (' + r[4] + ')' : ''), en: r[1], pos: { conj: 'conjunction', prep: 'preposition', adv: 'adverb', pron: 'pronoun', num: 'number', other: 'word' }[r[2]] }));
   return [];
@@ -649,7 +651,7 @@ function svoRender(cfg, P) {
   const ch = {
     s: { en: s.en, role: 'subject', hint: `nominative ${NUM_NAME[P.sn]}, so it is the subject`, alts: nounAlts(S, P.sn, P.adj === 'S' && head(P.adjA.en)) },
     o: { en: o.en, role: 'object', hint: `accusative ${NUM_NAME[P.on]}, so it is the object`, alts: nounAlts(O, P.on, P.adj === 'O' && head(P.adjA.en)) },
-    v: { en: vEn, role: 'verb', hint: `${tenseForms(V, P.tense)[p]}: ${PERS[p]}, ${TENSE_NAME[P.tense]} of ${V.lemma} (${head(V.en)})`, alts: verbAlts(V, P.tense, p, cfg) }
+    v: { en: vEn, role: 'verb', hint: `${tenseForms(V, P.tense)[p]}: ${PERS[p]}, ${TENSE_NAME[P.tense]} of ${V.lemma} (${head(iForm(V.en))})`, alts: verbAlts(V, P.tense, p, cfg) }
   };
   return { latin: greek, greek, english: cap(`${s.en} ${vEn} ${o.en}.`),
     chunks: chunkText.map(([key, t]) => Object.assign({ lat: t, gk: t }, ch[key], { hint: `${t}: ${ch[key].hint}` })) };
@@ -954,7 +956,7 @@ function wordleWords(cfg, len) {
 function derivativePool(cfg) {
   const known = new Map();
   ['voc_noun', 'voc_verb', 'voc_adj', 'voc_other'].forEach(t => vocabList(t, cfg).forEach(w => known.set(w.gk, w)));
-  return D.DERIVATIVES.filter(d => known.has(d.gk)).map(d => Object.assign({ meaning: head(known.get(d.gk).en.replace(/^I /, '')), dict: known.get(d.gk).dict, lat: d.gk }, d));
+  return D.DERIVATIVES.filter(d => known.has(d.gk)).map(d => Object.assign({ meaning: head(known.get(d.gk).en), dict: known.get(d.gk).dict, lat: d.gk }, d));
 }
 function derivativeQuestion(cfg) {
   const P = derivativePool(cfg), d = pick(P), word = pick(d.words);

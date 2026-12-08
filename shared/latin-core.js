@@ -276,7 +276,11 @@ function pronCells(key) {
 }
 
 /* ======================= VERBS ======================= */
+/* Verbs are listed in the "I" form (voco), so their glosses read "I call", not "call".
+   v.en stays the bare meaning, which is used to build English sentences. */
+const iForm = en => en.split(/,\s*/).map(m => /^I /.test(m) ? m : 'I ' + m.replace(/^be\b/, 'am').replace(/^not /, 'do not ')).join(', ');
 D.VERBS.forEach(v => {
+  v.gl = iForm(v.en);
   v.pos = 'verb';
   v.stem = (v.conj === 3 || v.conj === 5) ? v.inf.slice(0, -3) : v.inf.slice(0, -2);
   v.ppp = v.sup ? v.sup.slice(0, -2) + 'us' : null;
@@ -286,6 +290,7 @@ D.VERBS.forEach(v => {
 });
 D.DEPONENTS.forEach(v => {
   v.pos = 'verb';
+  v.gl = iForm(v.en);
   v.stem = v.conj === 1 ? v.inf.slice(0, -2) : v.inf.slice(0, -1);
   v.fap = v.lemma === 'morior' ? 'moriturus' : v.ppp.slice(0, -2) + 'urus';
   v.e = enVerb(v.en);
@@ -338,7 +343,7 @@ const IRR = {
     pas: { pres: ['feror', 'ferris', 'fertur', 'ferimur', 'ferimini', 'feruntur'], impf: PAS.map(e => 'fereba' + e), fut: ['ferar', 'fereris', 'feretur', 'feremur', 'feremini', 'ferentur'],
       perf: auxForms('latus', SUM.pres), plup: auxForms('latus', SUM.impf) }, english: null }
 };
-Object.entries(IRR).forEach(([k, v]) => { v.lemma = k; v.irr = true; v.pos = 'verb'; v.e = enVerb(v.en === 'not want' ? 'want' : v.en); });
+Object.entries(IRR).forEach(([k, v]) => { v.lemma = k; v.irr = true; v.pos = 'verb'; v.gl = iForm(v.en); v.e = enVerb(v.en === 'not want' ? 'want' : v.en); });
 IRR.sum.tier = 0; IRR.possum.tier = 3; IRR.eo.tier = 3; IRR.volo.tier = 4; IRR.nolo.tier = 4; IRR.fero.tier = 4;
 
 /* Every finite form of a verb as cells {f, tense, voice, mood, p, en, desc} */
@@ -448,7 +453,7 @@ function verbQuestion(cfg, topic, dir) {
   if (!targets.length) targets = cells;
   const c = pick(targets);
   const same = cells.filter(x => x.f === c.f);
-  const tag = v.irr ? v.lemma : `${v.lemma} (${v.en})`;
+  const tag = v.irr ? v.lemma : `${v.lemma} (${v.gl})`;
   dir = dir || pick(['toEn', 'toEn', 'toLat', 'parse']);
   if (dir === 'parse') {
     const wrong = cells.filter(x => !same.some(s => s.desc === x.desc)).map(x => x.desc);
@@ -526,7 +531,7 @@ function subjunctiveQuestion(cfg, topic) {
   const other = subjCells(v, which === 'impf' ? 'plup' : 'impf').map(x => x.desc);
   const ind = verbCells(v, { tenses: ['impf', 'plup'], pass: v.t }).map(x => x.desc);
   const sameF = cells.filter(x => x.f === c.f).map(x => x.desc);
-  return mcq(topic, `What is this form? (${v.lemma}, ${v.en})`, c.f, true, c.desc, [...cells.map(x => x.desc), ...other, ...ind].filter(d => !sameF.includes(d)), `${c.f} is ${c.desc}.`);
+  return mcq(topic, `What is this form? (${v.lemma}, ${v.gl})`, c.f, true, c.desc, [...cells.map(x => x.desc), ...other, ...ind].filter(d => !sameF.includes(d)), `${c.f} is ${c.desc}.`);
 }
 
 /* nouns */
@@ -661,8 +666,8 @@ function vocabList(topic, tier) {
   const R = (rows) => rows.map(r => ({ lat: r[0], en: r[1], tier: +r[r.length - 1] }));
   switch (topic) {
     case 'voc_noun': return pool(D.NOUNS, tier).map(n => ({ lat: n.nom, en: n.en === 'enemy' ? 'enemy' : n.en, tier: n.tier, dict: `${n.nom}, ${n.gen}, ${n.g}.` }));
-    case 'voc_verb': return pool(D.VERBS, tier).map(v => ({ lat: v.lemma, en: v.en, tier: v.tier, dict: `${v.lemma}, ${v.inf}` }))
-      .concat(tier >= 5 ? D.DEPONENTS.map(v => ({ lat: v.lemma, en: v.en, tier: 5, dict: `${v.lemma}, ${v.inf}` })) : []);
+    case 'voc_verb': return pool(D.VERBS, tier).map(v => ({ lat: v.lemma, en: v.gl, tier: v.tier, dict: `${v.lemma}, ${v.inf}` }))
+      .concat(tier >= 5 ? D.DEPONENTS.map(v => ({ lat: v.lemma, en: v.gl, tier: 5, dict: `${v.lemma}, ${v.inf}` })) : []);
     case 'voc_adj': return pool(ADJ, tier).map(a => ({ lat: a.lemma, en: a.en, tier: a.tier, dict: a.dict.split(' ').join(', ') }));
     case 'voc_adv': return pool(R(D.ADVERBS), tier);
     case 'voc_conj': return pool(R(D.CONJUNCTIONS), tier);
@@ -683,7 +688,7 @@ function ppQuestion(cfg) {
   const right = v.perf + 'i', r = v.lemma.replace(/(i?o)$/, '').replace(/e$/, '');
   const fakes = shuffle([r + 'avi', r + 'evi', r + 'ui', r + 'i', r + 'si', r + 'ivi', r + 'xi', r + 'ii']).filter(f => f !== right);
   return mcq('voc_pp', `What is the perfect tense (“I ${v.e.past}”) of ${v.lemma}, ${v.inf}?`, `${v.lemma}, ${v.inf}, ___`, true, right, fakes,
-    `${v.lemma}, ${v.inf}, ${right}${v.sup ? ', ' + v.sup : ''}: ${v.en}.`);
+    `${v.lemma}, ${v.inf}, ${right}${v.sup ? ', ' + v.sup : ''}: ${v.gl}.`);
 }
 
 /* ======================= SENTENCES ======================= */
@@ -742,7 +747,7 @@ function svoRender(cfg, P) {
     return { latin: `${sLat} ${oLat} ${verb.f}`, english: cap(`${sEn} ${vEn} ${oEn}.`),
       chunks: [{ lat: sLat, en: sEn, role: 'subject', hint: `${sLat}: nominative ${NUM_NAME[P.sn]}, so it is the subject`, alts: nounAlts(S, P.sn, adjS && adjS.en) },
                { lat: oLat, en: oEn, role: 'object', hint: `${oLat}: accusative ${NUM_NAME[P.on]}, so it is the object`, alts: nounAlts(O, P.on, adjO && adjO.en) },
-               { lat: verb.f, en: vEn, role: 'verb', hint: `${verb.f}: ${verb.desc} of ${V.lemma} (${V.en})`, alts: verbAlts(V, P.tense, 'act', p, cfg) }] };
+               { lat: verb.f, en: vEn, role: 'verb', hint: `${verb.f}: ${verb.desc} of ${V.lemma} (${V.gl})`, alts: verbAlts(V, P.tense, 'act', p, cfg) }] };
   }
   /* passive: S is acted on by the person O (a/ab + ablative) */
   const agent = O;
@@ -752,7 +757,7 @@ function svoRender(cfg, P) {
   return { latin: `${sLat} ${prep} ${aForm} ${verb.f}`, english: cap(`${sEn} ${vEn} ${aEn}.`),
     chunks: [{ lat: sLat, en: sEn, role: 'subject', hint: `${sLat}: nominative ${NUM_NAME[P.sn]}, so it is the subject`, alts: nounAlts(S, P.sn) },
              { lat: `${prep} ${aForm}`, en: aEn, role: 'agent', hint: `${prep} + ablative: “by” a person (the agent of a passive verb)`, alts: [the(enNoun(agent, P.on)), 'from ' + the(enNoun(agent, P.on)), 'with ' + the(enNoun(agent, P.on))] },
-             { lat: verb.f, en: vEn, role: 'verb', hint: `${verb.f}: ${verb.desc} of ${V.lemma} (${V.en})`, alts: verbAlts(V, P.tense, 'pass', p, cfg) }] };
+             { lat: verb.f, en: vEn, role: 'verb', hint: `${verb.f}: ${verb.desc} of ${V.lemma} (${V.gl})`, alts: verbAlts(V, P.tense, 'pass', p, cfg) }] };
 }
 function svoSentence(cfg) {
   const P = svoParams(cfg);
@@ -792,7 +797,7 @@ function constructionSentence(cfg, topic) {
     return { latin, english, wrong, chunks: [
       { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: mv, en: motion[1], role: 'verb', hint: `perfect tense of ${motion[0]}` },
       { lat: 'ut', en: 'in order to', role: 'conjunction', hint: 'ut + subjunctive: a purpose clause' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
-      { lat: sub, en: V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.en})` }] };
+      { lat: sub, en: V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.gl})` }] };
   }
   if (topic === 's_indcom') {
     const A = pick(people), an = 'sg', B = pick(people.filter(x => x !== A)), bn = nounNum(B), O = pick(objs), on2 = nounNum(O), V = pick(trans);
@@ -806,7 +811,7 @@ function constructionSentence(cfg, topic) {
     return { latin, english, wrong, chunks: [
       { lat: N(A, 'nom', an), en: E(A, an), role: 'subject', hint: 'nominative: the subject' }, { lat: N(B, cmd[2], bn), en: E(B, bn), role: cmd[2] === 'dat' ? 'indirect object' : 'object', hint: `${CASE_NAME[cmd[2]]}: the person being told` },
       { lat: cmd[0], en: cmd[1], role: 'verb', hint: 'perfect tense' }, { lat: neg ? 'ne' : 'ut', en: neg ? 'not to' : 'to', role: 'conjunction', hint: `${neg ? 'ne' : 'ut'} + subjunctive after a verb of commanding: an indirect command` },
-      { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.en})` }] };
+      { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.gl})` }] };
   }
   const intrans = [['discesserunt', 'discessit', 'departed'], ['fugerunt', 'fugit', 'fled'], ['festinaverunt', 'festinavit', 'hurried'], ['clamaverunt', 'clamavit', 'shouted'], ['riserunt', 'risit', 'laughed']];
   if (topic === 's_ablabs') {
@@ -833,7 +838,7 @@ function constructionSentence(cfg, topic) {
     return { latin, english, wrong, chunks: [
       { lat: N(A, 'nom', 'sg'), en: E(A, 'sg'), role: 'subject', hint: 'nominative: the subject' }, { lat: intro[0], en: intro[1] + ' that', role: 'verb', hint: 'a verb of saying or knowing: look for an accusative and infinitive' },
       { lat: N(B, 'acc', bn), en: E(B, bn), role: 'subject of the infinitive', hint: 'accusative: subject of the infinitive in indirect statement' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
-      { lat: inf, en: perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing, role: 'infinitive', hint: `${perfInf ? 'perfect' : 'present'} infinitive of ${V.lemma} (${V.en})` }] };
+      { lat: inf, en: perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing, role: 'infinitive', hint: `${perfInf ? 'perfect' : 'present'} infinitive of ${V.lemma} (${V.gl})` }] };
   }
   /* s_cum */
   const S = pick(people), sn = nounNum(S), O = pick(objs), on2 = nounNum(O), V = pick(trans), M = pick(people.filter(x => x !== S)), iv = pick(intrans);
@@ -846,7 +851,7 @@ function constructionSentence(cfg, topic) {
     cap(`when ${E(O, on2)} ${sv} ${E(S, sn)}, ${E(M, 'sg')} ${iv[2]}.`), cap(`with ${E(S, sn)} and ${E(O, on2)}, ${E(M, 'sg')} ${iv[2]}.`)];
   return { latin, english, wrong, chunks: [
     { lat: 'cum', en: 'when', role: 'conjunction', hint: 'cum + subjunctive: “when” or “since”' }, { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' },
-    { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: sv, role: 'verb', hint: `${plup ? 'pluperfect' : 'imperfect'} subjunctive of ${V.lemma} (${V.en})` },
+    { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: sv, role: 'verb', hint: `${plup ? 'pluperfect' : 'imperfect'} subjunctive of ${V.lemma} (${V.gl})` },
     { lat: N(M, 'nom', 'sg'), en: E(M, 'sg'), role: 'subject', hint: 'nominative: subject of the main verb' }, { lat: iv[1], en: iv[2], role: 'verb', hint: 'perfect tense' }] };
 }
 function sentenceQuestion(cfg, topic) {
@@ -960,10 +965,10 @@ function verbTable(cfg, minCols) {
   else { const vs = shuffle(verbs).slice(0, Math.ceil(minCols / combos.length) + 1); vs.forEach(v => combos.forEach(cb => cols.push([v, cb]))); cols.splice(Math.max(minCols, 4)); }
   const cells = [0, 1, 2, 3, 4, 5].map(p => cols.map(([v, [t, voice]]) => {
     const c = verbCells(v, { tenses: [t], pass: voice === 'pass' }).find(x => x.p === p && x.voice === voice);
-    return { f: c.f, desc: `${c.desc} of ${v.lemma}`, en: c.en, faces: [v.lemma + ' (' + v.en + ')', PERS[p], TENSE_NAME[t] + (pass ? (voice === 'pass' ? ' passive' : ' active') : '')] };
+    return { f: c.f, desc: `${c.desc} of ${v.lemma}`, en: c.en, faces: [v.lemma + ' (' + v.gl + ')', PERS[p], TENSE_NAME[t] + (pass ? (voice === 'pass' ? ' passive' : ' active') : '')] };
   }));
   const sameVerb = cols.every(c => c[0] === cols[0][0]);
-  return { kind: 'verb', title: sameVerb ? `${cols[0][0].lemma} (${cols[0][0].en})` : 'Verbs', rows: PERS.map(p => p.replace(' person ', ' ').replace('singular', 'sg.').replace('plural', 'pl.')),
+  return { kind: 'verb', title: sameVerb ? `${cols[0][0].lemma} (${cols[0][0].gl})` : 'Verbs', rows: PERS.map(p => p.replace(' person ', ' ').replace('singular', 'sg.').replace('plural', 'pl.')),
     cols: cols.map(([v, [t, voice]]) => (sameVerb ? '' : v.lemma + ': ') + TENSE_NAME[t] + (pass ? (voice === 'pass' ? ' passive' : ' active') : '')), cells };
 }
 function nounTable(cfg, minCols) {
