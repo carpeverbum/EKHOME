@@ -111,6 +111,7 @@ function roll() {
 function result(ok, given) {
   document.onkeydown = null;
   const me = G.players[G.turn], cell = G.cell;
+  if (window.Progress) Progress.record({ ok, given, ask: 'Make the form', prompt: cell.desc, answer: cell.f, lat: false, termText: cell.desc, topic: 'tables:' + G.table.kind, topicLabel: G.table.kind === 'verb' ? 'Verb tables' : 'Noun tables' });
   G.answered = (G.answered || 0) + 1;
   if (ok) { me.score++; G.streak++; G.best = Math.max(G.best, G.streak); } else { G.streak = 0; G.missed.push(cell); }
   UI.say($('fb'), ok ? `Right! <b class="lat">${UI.esc(cell.f)}</b>${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}` : `Not quite. It is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}).`, ok);
@@ -133,6 +134,7 @@ function finish() {
 }
 setup();
 </script>
+<script src="../../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>

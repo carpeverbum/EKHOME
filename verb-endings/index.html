@@ -350,6 +350,7 @@ function runQuiz(el, { gen, count = 10, title = '', onEnd, onAgain }) {
     let done = false;
     const answer = k => {
       if (done) return; done = true;
+      if (window.Progress) Progress.record({ ok: k === q.answer, html: true, ask: q.ask, prompt: q.prompt, answer: q.options[q.answer], given: q.options[k], explain: q.note, topic: 'quiz:' + (title || document.title), topicLabel: title || document.title });
       btns.forEach(b => b.disabled = true);
       btns[q.answer].classList.add('right');
       if (k === q.answer) { score++; streak++; best = Math.max(best, streak); fb.className = 'feedback good'; fb.textContent = pick(['Optime! ', 'Bene! ', 'Euge! ', 'Recte! ']) + '✔ ' + q.note; }
@@ -494,6 +495,7 @@ function build() {
 }
 setup();
 </script>
+<script src="../shared/progress.js"></script>
 <script src="../shared/redi.js" data-default="year5"></script>
 </body>
 </html>

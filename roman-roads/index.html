@@ -653,7 +653,7 @@ function build() {
   const cards = idx.map(i => p.hand[i]);
   const bad = cards.filter(c => !c.wild && !c.tags.includes(cat)), good = cards.filter(c => c.wild || c.tags.includes(cat));
   const catName = lv(p).cats[cat];
-  cards.forEach(c => { if (!c.wild) { if (c.tags.includes(cat)) p.right++; else { p.wrong++; p.missed.push(c.why); } } });
+  cards.forEach(c => { if (!c.wild) { if (c.tags.includes(cat)) p.right++; else { p.wrong++; p.missed.push(c.why); } if (window.Progress) Progress.record({ ok: c.tags.includes(cat), ask: `Is this ${article(catName)}?`, prompt: c.latin, answer: c.why, lat: true, termText: c.why, topic: 'roads:' + catName, topicLabel: 'Roman Roads: ' + catName }); } });
   if (!bad.length) {
     p.hand = p.hand.filter((c, i) => !UI.picked.has(i));
     cards.forEach(c => S.discard.push(c.wild ? 'W' : c.cat));
@@ -1004,6 +1004,7 @@ window.claude?.hot?.snapshot?.(() => ({ S }));
 document.addEventListener('DOMContentLoaded', () => { window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {}); });
 
 </script>
+<script src="../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>

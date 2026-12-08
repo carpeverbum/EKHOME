@@ -1,0 +1,551 @@
+/* =====================================================================
+   PROGRESS, REVIEW ERRORS, CLEAR LETTERS and the TEACHER'S TIMER.
+   One script for the Latin and the Greek pages (it knows which it is on
+   from the address). Load it near the end of every page, before redi.js:
+     <script src="../shared/progress.js"></script>          (Latin pages)
+     <script src="../../shared/progress.js"></script>       (Greek pages)
+
+   What it adds:
+   1. "Litterae clarae" / "Γράμματα σαφῆ": a small stilus button in the top
+      banner that switches to larger, clearer letters (a plain sans-serif,
+      more space between letters and lines, no italics or capitals-only
+      headings). The choice is remembered on this computer.
+   2. "Progressus meus" / "Ἡ προκοπή μου": a button in the top banner that
+      opens the pupil's progress: the words and forms to revise, how each
+      grammar point and grammar term (cases, tenses...) is going, and
+      answers day by day. Everything stays in this browser (localStorage):
+      nothing is sent anywhere.
+   3. "Errata recognosce" / "Τὰ ἁμαρτήματα": at the end of a game, an
+      optional button beside "Play again" that lists the mistakes from that
+      game and lets the pupil try them again.
+   4. ?tempus=10 on a game's address (from the teacher's desk) shows a
+      10-minute countdown in the banner.
+
+   How answers are recorded:
+   - Games that mark answers with UI.markOptions or UI.tryOption are recorded
+     automatically.
+   - Other games call Progress.record({...}) or Progress.recordQ(q, ok, given).
+   - The end of a game is spotted when a "Play again" (or similar) button
+     appears; a game can also call Progress.gameOver(element).
+   ===================================================================== */
+(function (root) {
+'use strict';
+if (root.Progress) return;
+const GREEK = /\/greek\//.test(location.pathname);
+const KEY = GREEK ? 'greekGames-progress-v1' : 'latinGames-progress-v1';
+const FONT_KEY = 'classicsGames-clearLetters';
+const MAX_ITEMS = 800;
+
+const T = GREEK ? {
+  font: 'Γράμματα σαφῆ', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
+  prog: 'Ἡ προκοπή μου', progTitle: 'My progress: words, forms and grammar to revise',
+  review: 'Τὰ ἁμαρτήματα', reviewTitle: 'Review errors: look again at the questions you got wrong in this game',
+  noErr: 'Οὐδὲν ἁμάρτημα!', noErrEn: 'No errors in this game',
+  timer: 'Ὁ χρόνος', timeUp: 'Ὁ χρόνος παρῆλθεν!', timeUpEn: 'Time is up.',
+  revise: 'Ἀναθεώρησον', practise: 'Γύμναζε', skills: 'Ἡ γραμματική', overTime: 'Κατὰ ἡμέραν',
+  close: 'Χαῖρε', well: 'Εὖ γε!', again: 'Πάλιν'
+} : {
+  font: 'Litterae clarae', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
+  prog: 'Progressus meus', progTitle: 'My progress: words, forms and grammar to revise',
+  review: 'Errata recognosce', reviewTitle: 'Review errors: look again at the questions you got wrong in this game',
+  noErr: 'Nullum erratum!', noErrEn: 'No errors in this game',
+  timer: 'Tempus', timeUp: 'Tempus fugit!', timeUpEn: 'Time is up.',
+  revise: 'Recognosce', practise: 'Exerce', skills: 'Ars grammatica', overTime: 'Per dies',
+  close: 'Vale', well: 'Optime!', again: 'Iterum'
+};
+
+/* ---------------- helpers ---------------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const strip = s => String(s == null ? '' : s).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+/* Greek Level 1 is shown without accents: follow the page's own setting */
+const gk = s => (GREEK && root.UI && root.UI.gk) ? root.UI.gk(s) : String(s);
+const showText = s => esc(gk(s));
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => dayKey(new Date());
+function mondayKey(k) { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d); }
+function pageGame() {
+  const h = document.querySelector('.topbar .brand, header.top h1');
+  if (h) { const c = h.cloneNode(true); c.querySelectorAll('small, .gicon').forEach(x => x.remove()); const t = strip(c.textContent); if (t) return t.slice(0, 60); }
+  return document.title;
+}
+
+/* ---------------- storage ---------------- */
+function load() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!s || typeof s !== 'object') s = {};
+  s.items = s.items || {}; s.topics = s.topics || {}; s.terms = s.terms || {}; s.days = s.days || {};
+  return s;
+}
+function save(s) {
+  const keys = Object.keys(s.items);
+  if (keys.length > MAX_ITEMS) {
+    /* forget the oldest secure words first, then the oldest of all */
+    keys.sort((a, b) => (isSecure(s.items[b]) - isSecure(s.items[a])) || (s.items[a].ts - s.items[b].ts));
+    keys.slice(0, keys.length - MAX_ITEMS).forEach(k => delete s.items[k]);
+  }
+  const cut = dayKey(new Date(Date.now() - 200 * 864e5));
+  const prune = o => Object.keys(o).forEach(k => { if (k < cut) delete o[k]; });
+  prune(s.days); Object.values(s.topics).forEach(t => prune(t.d)); Object.values(s.terms).forEach(t => prune(t.d));
+  try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+}
+
+/* grammar terms looked for in the right answer of parsing questions */
+const TERMS = [
+  ['nominative', 'Nominative'], ['vocative', 'Vocative'], ['accusative', 'Accusative'], ['genitive', 'Genitive'], ['dative', 'Dative'], ['ablative', 'Ablative'],
+  ['present', 'Present tense'], ['imperfect', 'Imperfect tense'], ['pluperfect', 'Pluperfect tense'], ['perfect', 'Perfect tense'], ['future', 'Future tense'], ['aorist', 'Aorist tense'],
+  ['subjunctive', 'Subjunctive'], ['imperative', 'Imperative'], ['infinitive', 'Infinitive'], ['participle', 'Participle'], ['passive', 'Passive'], ['middle', 'Middle'],
+  ['1st person', '1st person'], ['2nd person', '2nd person'], ['3rd person', '3rd person']
+];
+function termsIn(text) {
+  const t = ' ' + String(text).toLowerCase() + ' ', out = [];
+  TERMS.forEach(([w, label]) => {
+    if (w === 'perfect' && !/(^|[^a-z])perfect/.test(t.replace(/pluperfect|imperfect/g, ''))) return;
+    if (w !== 'perfect' && t.indexOf(w) < 0) return;
+    out.push(label);
+  });
+  return out;
+}
+
+const isSecure = it => !!it && it.h.length >= 2 && it.h.slice(-2) === '11' && (it.w === 0 || it.h.slice(-3) === '111' || it.h.length < 3);
+const needsReview = it => !!it && it.w > 0 && !(it.h.slice(-2) === '11');
+
+/* ---------------- this game's run (for "review errors") ---------------- */
+let run = [], ended = false;
+
+function record(o) {
+  if (!o || o.prompt == null || o.answer == null) return;
+  if (ended) { run = []; ended = false; hideReviewButtons(); }
+  const ok = !!o.ok;
+  const html = !!o.html;
+  const prompt = html ? String(o.prompt) : strip(o.prompt);
+  const answer = html ? String(o.answer) : strip(o.answer);
+  const topic = o.topic || ('game:' + pageGame());
+  const topicLabel = o.topicLabel || (o.topic && root.LC && root.LC.TOPIC && root.LC.TOPIC[o.topic] ? root.LC.TOPIC[o.topic].label : pageGame());
+  const entry = { ok, prompt, answer, given: o.given == null ? '' : String(o.given), ask: o.ask ? String(o.ask) : '', explain: o.explain ? String(o.explain) : '', html, lat: o.lat,
+    options: Array.isArray(o.options) && !html ? o.options.map(String).slice(0, 6) : null, topic, topicLabel };
+  run.push(entry);
+
+  const s = load(), d = today();
+  const key = topic + '|' + strip(prompt).slice(0, 120) + '|' + strip(answer).slice(0, 120);
+  const it = s.items[key] || { p: prompt, a: answer, k: entry.ask, t: topic, tl: topicLabel, r: 0, w: 0, h: '', ts: 0, g: pageGame() };
+  it.p = prompt; it.a = answer; it.k = entry.ask; it.tl = topicLabel; it.html = html || undefined; it.lat = o.lat;
+  if (entry.options) it.o = entry.options; if (entry.explain) it.x = entry.explain.slice(0, 240);
+  if (ok) it.r++; else { it.w++; it.lw = Date.now(); }
+  it.h = (it.h + (ok ? '1' : '0')).slice(-8); it.ts = Date.now();
+  s.items[key] = it;
+  const bump = (o2, k) => { o2[k] = o2[k] || [0, 0]; o2[k][1]++; if (ok) o2[k][0]++; };
+  bump(s.days, d);
+  const tp = s.topics[topic] = s.topics[topic] || { l: topicLabel, d: {} }; tp.l = topicLabel; bump(tp.d, d);
+  termsIn(o.termText != null ? strip(o.termText) : strip(answer)).forEach(term => { const tm = s.terms[term] = s.terms[term] || { d: {} }; bump(tm.d, d); });
+  save(s);
+}
+/* a question object from the shared question makers: { topic, topicLabel, ask, prompt, lat, answer, options, explain } */
+function recordQ(q, ok, given) {
+  if (!q) return;
+  record({ ok, prompt: q.prompt, answer: q.answer, given, ask: q.ask, topic: q.topic, topicLabel: q.topicLabel, explain: q.explain, options: q.options, lat: q.lat });
+}
+
+/* ---------------- hook the shared answer markers ---------------- */
+function hookUI() {
+  const UI = root.UI;
+  if (!UI || UI.__progress) return;
+  UI.__progress = true;
+  if (typeof UI.markOptions === 'function') {
+    const m = UI.markOptions;
+    UI.markOptions = function (container, q, i) { const ok = m.apply(this, arguments); try { recordQ(q, ok, q && q.options ? q.options[i] : ''); } catch (e) {} return ok; };
+  }
+  if (typeof UI.tryOption === 'function') {
+    const t = UI.tryOption;
+    UI.tryOption = function (container, q, i) { const ok = t.apply(this, arguments); try { recordQ(q, ok, q && q.options ? q.options[i] : ''); } catch (e) {} return ok; };
+  }
+}
+hookUI();
+
+/* ---------------- styles ---------------- */
+const CSS = `
+.pg-tools { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.pg-btn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 8px; border: 1px solid var(--brass, #d8a84a); border-radius: 999px; background: #fff; color: var(--brass-2, #b35a00);
+  font: 700 .8rem/1.2 var(--f-body, system-ui, sans-serif); letter-spacing: .02em; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.pg-btn:hover, .pg-btn:focus-visible { background: var(--brass, #d8a84a); color: #1b1408; outline: none; }
+.pg-btn[aria-pressed="true"] { background: var(--brass, #d8a84a); color: #1b1408; }
+.pg-btn svg { width: 18px; height: 18px; flex: none; }
+.pg-timer { font-variant-numeric: tabular-nums; cursor: default; }
+.pg-timer.low { border-color: #d9483b; color: #d9483b; }
+@media (max-width: 700px) { .pg-btn .pg-lbl { display: none; } .pg-btn { padding: 5px 7px; } .pg-timer .pg-lbl { display: inline; } }
+.pg-review { margin: 0 4px; }
+.pg-noerr { display: inline-flex; align-items: center; padding: 6px 12px; color: var(--good, #2f9e44); font-weight: 700; }
+
+.pg-ov { position: fixed; inset: 0; z-index: 1000; background: rgba(30, 24, 12, .55); display: flex; align-items: flex-start; justify-content: center; padding: 3vh 12px; overflow: auto; }
+.pg-dlg { background: #fffdf7; color: #2b2418; width: min(860px, 100%); border-radius: 16px; border: 2px solid #e5cf9f; box-shadow: 0 20px 50px rgba(0,0,0,.35); font: 17px/1.5 var(--f-body, system-ui, sans-serif); text-align: left; }
+.pg-dlg header { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 2px solid #ead9b4; background: linear-gradient(180deg, #fff6e0, #fffdf7); border-radius: 14px 14px 0 0; position: static; }
+.pg-dlg h2 { margin: 0; font: 700 1.35rem/1.2 var(--f-display, Georgia, serif); color: #b35a00; letter-spacing: .03em; flex: 1; }
+.pg-dlg h2 small { display: block; font: 400 .85rem var(--f-body, system-ui, sans-serif); color: #6b604c; letter-spacing: 0; }
+.pg-dlg h3 { font: 700 1.05rem var(--f-display, Georgia, serif); color: #b35a00; margin: 18px 0 8px; letter-spacing: .03em; }
+.pg-dlg h3 small { font: 400 .85rem var(--f-body, system-ui, sans-serif); color: #6b604c; letter-spacing: 0; margin-left: 6px; }
+.pg-body { padding: 6px 18px 18px; }
+.pg-x { border: 1px solid #ead9b4; background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: .9rem; color: #2b2418; }
+.pg-x:hover, .pg-x:focus-visible { border-color: #f2a93b; outline: none; }
+.pg-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+.pg-tab { border: 1px solid #ead9b4; background: #fff; border-radius: 999px; padding: 5px 14px; cursor: pointer; font: inherit; font-size: .95rem; color: #2b2418; }
+.pg-tab[aria-selected="true"] { background: #f2a93b; border-color: #e0952a; font-weight: 700; color: #2a1800; }
+.pg-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.pg-stat { background: #fff6e0; border: 1px solid #ead9b4; border-radius: 12px; padding: 8px 12px; }
+.pg-stat b { display: block; font-size: 1.5rem; color: #b35a00; }
+.pg-stat span { font-size: .85rem; color: #6b604c; }
+.pg-list { list-style: none; margin: 0; padding: 0; }
+.pg-list li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 4px 14px; align-items: center; padding: 8px 4px; border-bottom: 1px solid #f0e4c8; }
+.pg-list .pg-p { font-family: var(--f-latin, var(--f-greek, Georgia, serif)); font-size: 1.15rem; color: #2b2418; }
+.pg-list .pg-p svg { width: 2em; height: 2em; vertical-align: middle; }
+.pg-list .pg-ask { display: block; font-family: var(--f-body, system-ui, sans-serif); font-size: .8rem; color: #6b604c; }
+.pg-list .pg-a { font-size: .98rem; }
+.pg-list .pg-a .pg-given { display: block; color: #d9483b; font-size: .88rem; text-decoration: line-through; }
+.pg-list .pg-a .pg-ex { display: block; color: #6b604c; font-size: .85rem; }
+.pg-list .pg-tl { display: block; font-size: .78rem; color: #6b604c; }
+.pg-dots { display: inline-flex; gap: 3px; }
+.pg-dots i { width: 10px; height: 10px; border-radius: 50%; background: #d9483b; display: inline-block; }
+.pg-dots i.ok { background: #2f9e44; }
+.pg-skill { display: grid; grid-template-columns: minmax(0, 2fr) minmax(90px, 1.3fr) 56px 90px; gap: 10px; align-items: center; padding: 6px 2px; border-bottom: 1px solid #f0e4c8; font-size: .95rem; }
+.pg-bar { height: 12px; background: #f3e6c8; border-radius: 99px; overflow: hidden; }
+.pg-bar > div { height: 100%; border-radius: 99px; }
+.pg-pct { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pg-trend { font-size: .8rem; color: #6b604c; display: flex; align-items: center; gap: 6px; }
+.pg-trend svg { width: 56px; height: 18px; }
+.pg-up { color: #2f9e44; font-weight: 700; } .pg-down { color: #d9483b; font-weight: 700; }
+.pg-days { display: flex; align-items: flex-end; gap: 4px; height: 130px; padding: 6px 0 0; border-bottom: 2px solid #ead9b4; }
+.pg-day { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; position: relative; }
+.pg-day .r { background: #2f9e44; border-radius: 3px 3px 0 0; } .pg-day .w { background: #f0a39b; }
+.pg-day .r:only-child, .pg-day .w:first-child { border-radius: 3px 3px 0 0; }
+.pg-dlab { display: flex; gap: 4px; font-size: .7rem; color: #6b604c; } .pg-dlab span { flex: 1; text-align: center; }
+.pg-empty { color: #6b604c; font-style: italic; padding: 10px 0; }
+.pg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.pg-go { border: 1px solid #e0952a; background: #f2a93b; color: #2a1800; font: inherit; font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer; box-shadow: 0 3px 0 #d0851e; }
+.pg-go:hover, .pg-go:focus-visible { background: #ffbf55; outline: none; }
+.pg-plain { border: 1px solid #ead9b4; background: #fff; font: inherit; padding: 7px 14px; border-radius: 10px; cursor: pointer; color: #2b2418; }
+.pg-plain:hover, .pg-plain:focus-visible { border-color: #f2a93b; outline: none; }
+.pg-plain.pg-danger { color: #b3261e; }
+.pg-note { font-size: .85rem; color: #6b604c; }
+.pg-card { text-align: center; padding: 10px 0; }
+.pg-card .pg-ask { color: #6b604c; }
+.pg-card .pg-big { font-family: var(--f-latin, var(--f-greek, Georgia, serif)); font-size: 2rem; margin: 8px 0 14px; color: #2b2418; }
+.pg-card .pg-big svg { width: 3em; height: 3em; }
+.pg-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.pg-opt { border: 2px solid #e2cc9c; background: #fff; border-radius: 12px; padding: 12px; font: inherit; font-size: 1.05rem; cursor: pointer; color: #2b2418; box-shadow: 0 3px 0 #d9bf87; }
+.pg-opt:hover:not(:disabled), .pg-opt:focus-visible { border-color: #f2a93b; outline: none; }
+.pg-opt.ok { background: #2f9e44; color: #fff; border-color: #2f9e44; } .pg-opt.no { background: #d9483b; color: #fff; border-color: #d9483b; }
+.pg-fb { min-height: 1.6em; margin-top: 12px; font-weight: 700; }
+.pg-fb.ok { color: #2f9e44; } .pg-fb.no { color: #d9483b; }
+.pg-timeup { text-align: center; padding: 26px 18px; }
+.pg-timeup b { display: block; font: 700 2.2rem var(--f-display, Georgia, serif); color: #b35a00; }
+@media (max-width: 620px) { .pg-list li { grid-template-columns: 1fr; } .pg-skill { grid-template-columns: 1fr 70px 48px; } .pg-skill .pg-trend { display: none; } }
+
+/* clearer letters: a plain sans-serif, larger, with more space; no italics or capitals-only headings */
+html.pg-clear { font-size: 112.5%; }
+html.pg-clear body { font-size: 20px; line-height: 1.6; }
+html.pg-clear body, html.pg-clear body *:not(svg):not(svg *) {
+  font-family: ${GREEK ? "Arial, 'Segoe UI', 'Noto Sans', 'DejaVu Sans', Verdana, sans-serif" : "Verdana, Tahoma, 'Segoe UI', Arial, 'Noto Sans', sans-serif"} !important;
+  font-style: normal !important; text-transform: none !important; font-variant: normal !important; letter-spacing: .03em !important; word-spacing: .12em;
+}
+html.pg-clear p, html.pg-clear li, html.pg-clear .qask, html.pg-clear .feedback { line-height: 1.65; }
+@media print { .pg-tools, .pg-review, .pg-noerr, .pg-ov { display: none !important; } }
+`;
+function addStyle() {
+  if (document.getElementById('pg-style')) return;
+  const st = document.createElement('style'); st.id = 'pg-style'; st.textContent = CSS;
+  (document.head || document.documentElement).appendChild(st);
+}
+addStyle();
+
+/* ---------------- clearer letters ---------------- */
+const clearOn = () => { try { return localStorage.getItem(FONT_KEY) === '1'; } catch (e) { return false; } };
+function applyFont() { document.documentElement.classList.toggle('pg-clear', clearOn()); document.querySelectorAll('.pg-font').forEach(b => b.setAttribute('aria-pressed', String(clearOn()))); }
+applyFont();
+function toggleFont() { try { localStorage.setItem(FONT_KEY, clearOn() ? '0' : '1'); } catch (e) {} applyFont(); }
+
+/* ---------------- banner buttons ---------------- */
+const ICON_STILUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15.5 8.5"/><path d="M14 6.5l3.5 3.5 2.3-2.3a1.6 1.6 0 0 0 0-2.3l-1.2-1.2a1.6 1.6 0 0 0-2.3 0z" fill="currentColor" fill-opacity=".25"/><path d="M4 20l1-3.6L7.6 19z" fill="currentColor"/><path d="M3 21.5h8" opacity=".6"/></svg>';
+const ICON_SCROLL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20v-5M10.5 20v-9M15 20v-6M19.5 20V6" stroke-width="2.6"/><path d="M4 11l5-4 4 3 6-6" opacity=".7"/><path d="M16 4h3v3" opacity=".7"/></svg>';
+const ICON_GLASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/><path d="M10 19h4l-2-2z" fill="currentColor"/></svg>';
+
+function toolsHTML() {
+  return `<button type="button" class="pg-btn pg-font" aria-pressed="${clearOn()}" title="${esc(T.fontTitle)}">${ICON_STILUS}<span class="pg-lbl">${esc(T.font)}</span></button>` +
+    `<button type="button" class="pg-btn pg-prog" title="${esc(T.progTitle)}">${ICON_SCROLL}<span class="pg-lbl">${esc(T.prog)}</span></button>` +
+    (timer.end ? `<span class="pg-btn pg-timer" role="timer" aria-live="off" title="Time left">${ICON_GLASS}<span class="pg-lbl">${timerText()}</span></span>` : '');
+}
+function placeTools() {
+  const slot = document.querySelector('.pg-slot');
+  if (slot) { if (!slot.querySelector('.pg-tools')) { const s = document.createElement('span'); s.className = 'pg-tools'; s.innerHTML = toolsHTML(); slot.appendChild(s); } return; }
+  const bars = document.querySelectorAll('header.topbar, header.top, #top.topbar');
+  bars.forEach(bar => {
+    if (bar.querySelector('.pg-tools')) return;
+    const s = document.createElement('span'); s.className = 'pg-tools'; s.innerHTML = toolsHTML();
+    const date = bar.querySelector(':scope > .ldate');
+    if (date) bar.insertBefore(s, date); else bar.appendChild(s);
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.pg-font, .pg-prog, .pg-review');
+  if (!b) return;
+  if (b.classList.contains('pg-font')) toggleFont();
+  else if (b.classList.contains('pg-prog')) openProgress();
+  else openReview();
+});
+
+/* ---------------- teacher's timer (?tempus=minutes) ---------------- */
+const timer = { end: 0, done: false };
+(function () {
+  try {
+    const m = parseFloat(new URLSearchParams(location.search).get('tempus'));
+    if (m > 0 && m <= 180) {
+      const k = 'pg-timer|' + location.pathname + location.search;
+      let end = +sessionStorage.getItem(k);
+      if (!end || end < Date.now() - 60 * 60e3) { end = Date.now() + m * 60e3; sessionStorage.setItem(k, String(end)); }
+      timer.end = end;
+    }
+  } catch (e) {}
+})();
+function timerText() { const left = Math.max(0, Math.round((timer.end - Date.now()) / 1000)); return `${Math.floor(left / 60)}:${pad(left % 60)}`; }
+if (timer.end) setInterval(() => {
+  document.querySelectorAll('.pg-timer').forEach(el => { el.querySelector('.pg-lbl').textContent = timerText(); el.classList.toggle('low', timer.end - Date.now() < 60e3); });
+  if (!timer.done && Date.now() >= timer.end) { timer.done = true; timeUp(); }
+}, 500);
+function timeUp() {
+  const errs = run.filter(r => !r.ok).length;
+  showDialog(`<header><h2>${esc(T.timeUp)}<small>${esc(T.timeUpEn)}</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+    <div class="pg-body pg-timeup"><b>⌛</b><p>Stop and put your hands up.</p>
+    <div class="pg-row" style="justify-content:center">${errs ? `<button type="button" class="pg-go" data-act="review">${esc(T.review)} (${errs})</button>` : ''}<button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div></div>`);
+}
+
+/* ---------------- dialogs ---------------- */
+let ov = null, lastFocus = null;
+function showDialog(html, label) {
+  closeDialog();
+  lastFocus = document.activeElement;
+  ov = document.createElement('div'); ov.className = 'pg-ov';
+  ov.innerHTML = `<div class="pg-dlg" role="dialog" aria-modal="true" aria-label="${esc(label || '')}" tabindex="-1">${html}</div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.closest('[data-close]')) return closeDialog();
+    const a = e.target.closest('[data-act]'); if (a) act(a.dataset.act, a);
+  });
+  const f = ov.querySelector('.pg-x') || ov.querySelector('.pg-dlg'); f.focus();
+  return ov.querySelector('.pg-dlg');
+}
+function closeDialog() { if (ov) { ov.remove(); ov = null; if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} } }
+/* keep game keyboard shortcuts from firing while a dialog is open */
+['keydown', 'keyup', 'keypress'].forEach(t => window.addEventListener(t, e => {
+  if (!ov) return;
+  if (e.type === 'keydown' && e.key === 'Escape') closeDialog();
+  e.stopImmediatePropagation(); /* buttons still work with Enter and Space; Tab still moves */
+}, true));
+let practiseState = null;
+function act(what, el) {
+  if (what === 'review') openReview();
+  else if (what === 'tab') openProgress(el.dataset.tab);
+  else if (what === 'practise-run') startPractise(run.filter(r => !r.ok).map(r => ({ p: r.prompt, a: r.answer, k: r.ask, o: r.options, html: r.html, lat: r.lat, x: r.explain, t: r.topic, tl: r.topicLabel })), 'run');
+  else if (what === 'practise-store') { const s = load(); startPractise(reviewList(s).slice(0, 12), 'store'); }
+  else if (what === 'clear1') { el.outerHTML = `<span class="pg-note">This deletes all of your progress on this computer.</span> <button type="button" class="pg-plain pg-danger" data-act="clear2">Yes, clear it</button> <button type="button" class="pg-plain" data-act="tab" data-tab="revise">No, keep it</button>`; }
+  else if (what === 'clear2') { try { localStorage.removeItem(KEY); } catch (e) {} openProgress('revise'); }
+  else if (what === 'print') printList();
+  else if (what === 'pick') practisePick(+el.dataset.i);
+  else if (what === 'show') practiseShow();
+  else if (what === 'self') practiseSelf(el.dataset.ok === '1');
+  else if (what === 'pnext') practiseNext();
+}
+
+/* ---------------- review errors (this game) ---------------- */
+function itemHTML(p, a, ask, given, ex, html, tl, dots) {
+  const P = html ? p : showText(p), A = html ? a : showText(a), G = html ? given : showText(given);
+  return `<li><div><span class="pg-p">${P}</span>${ask ? `<span class="pg-ask">${showText(ask)}</span>` : ''}</div>
+    <div class="pg-a">${given ? `<span class="pg-given" title="Your answer">${G}</span>` : ''}<b>${A}</b>${ex ? `<span class="pg-ex">${showText(ex)}</span>` : ''}${tl ? `<span class="pg-tl">${esc(tl)}</span>` : ''}</div>
+    <div>${dots || ''}</div></li>`;
+}
+function openReview() {
+  const errs = run.filter(r => !r.ok);
+  const seen = new Set(), list = errs.filter(r => { const k = strip(r.prompt) + '|' + strip(r.answer); if (seen.has(k)) return false; seen.add(k); return true; });
+  const right = run.filter(r => r.ok).length;
+  showDialog(`<header><h2>${esc(T.review)}<small>Review errors: the questions to look at again from this game</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+    <div class="pg-body">
+    <p class="pg-note">${right} right and ${errs.length} wrong in this game. The crossed-out answer is the one you gave; the bold one is right.</p>
+    ${list.length ? `<ul class="pg-list">${list.map(r => itemHTML(r.prompt, r.answer, r.ask, r.given, r.explain, r.html, r.topicLabel)).join('')}</ul>
+    <div class="pg-row"><button type="button" class="pg-go" data-act="practise-run">${esc(T.again)}: try these again</button><button type="button" class="pg-plain" data-act="tab" data-tab="revise">${esc(T.prog)}</button><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div>`
+      : `<p class="pg-empty">${esc(T.noErr)} ${esc(T.noErrEn)}.</p><div class="pg-row"><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div>`}
+    </div>`, T.review);
+}
+
+/* ---------------- practise (in the dialog) ---------------- */
+function startPractise(items, from) {
+  if (!items.length) return;
+  practiseState = { items: items.slice().sort(() => Math.random() - .5), i: 0, right: 0, from };
+  drawPractise();
+}
+function drawPractise() {
+  const st = practiseState, it = st.items[st.i];
+  const P = it.html ? it.p : showText(it.p);
+  const opts = it.o && it.o.length >= 2 ? it.o.slice().sort(() => Math.random() - .5) : null;
+  st.opts = opts;
+  showDialog(`<header><h2>${esc(T.practise)}<small>Practise: question ${st.i + 1} of ${st.items.length}</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+    <div class="pg-body pg-card"><div class="pg-ask">${showText(it.k || '')}</div><div class="pg-big">${P}</div>
+    ${opts ? `<div class="pg-opts">${opts.map((o, i) => `<button type="button" class="pg-opt" data-act="pick" data-i="${i}">${showText(o)}</button>`).join('')}</div>`
+      : `<div id="pg-reveal"><button type="button" class="pg-go" data-act="show">Show the answer</button></div>`}
+    <div class="pg-fb" id="pg-fb" role="status"></div><div class="pg-row" style="justify-content:center" id="pg-after"></div></div>`, T.practise);
+}
+function practiseDone(ok) {
+  const st = practiseState, it = st.items[st.i];
+  if (ok) st.right++;
+  record({ ok, prompt: it.p, answer: it.a, ask: it.k, topic: it.t, topicLabel: it.tl, options: it.o, html: it.html, lat: it.lat, explain: it.x, given: '' });
+  /* practice answers should not appear as errors of the game that has just ended */
+  run.pop();
+  const fb = ov.querySelector('#pg-fb');
+  fb.className = 'pg-fb ' + (ok ? 'ok' : 'no');
+  fb.innerHTML = ok ? esc(T.well) + ' ✓' : `✗ ${it.html ? it.a : showText(it.a)}${it.x ? `<div class="pg-note">${showText(it.x)}</div>` : ''}`;
+  const last = st.i >= st.items.length - 1;
+  ov.querySelector('#pg-after').innerHTML = `<button type="button" class="pg-go" data-act="pnext">${last ? 'Finish' : 'Next ➜'}</button>`;
+  ov.querySelector('#pg-after .pg-go').focus();
+}
+function practisePick(i) {
+  const st = practiseState, it = st.items[st.i], pick = st.opts[i], ok = strip(pick) === strip(it.a);
+  ov.querySelectorAll('.pg-opt').forEach((b, k) => { b.disabled = true; if (strip(st.opts[k]) === strip(it.a)) b.classList.add('ok'); else if (k === i) b.classList.add('no'); });
+  practiseDone(ok);
+}
+function practiseShow() {
+  const it = practiseState.items[practiseState.i];
+  ov.querySelector('#pg-reveal').innerHTML = `<div class="pg-big" style="font-size:1.4rem">${it.html ? it.a : showText(it.a)}</div><p class="pg-note">Were you right?</p>
+    <div class="pg-row" style="justify-content:center"><button type="button" class="pg-go" data-act="self" data-ok="1">✓ I knew it</button><button type="button" class="pg-plain" data-act="self" data-ok="0">✗ Not yet</button></div>`;
+}
+function practiseSelf(ok) { ov.querySelector('#pg-reveal').querySelectorAll('button').forEach(b => b.disabled = true); practiseDone(ok); ov.querySelector('#pg-fb').innerHTML = ok ? esc(T.well) + ' ✓' : 'Keep practising this one.'; }
+function practiseNext() {
+  const st = practiseState;
+  if (st.i < st.items.length - 1) { st.i++; return drawPractise(); }
+  showDialog(`<header><h2>${esc(T.well)}<small>Practice finished</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+    <div class="pg-body pg-card"><div class="pg-big">${st.right} / ${st.items.length}</div>
+    <div class="pg-row" style="justify-content:center"><button type="button" class="pg-plain" data-act="tab" data-tab="revise">${esc(T.prog)}</button><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div></div>`);
+}
+
+/* ---------------- progress dialog ---------------- */
+function reviewList(s) {
+  return Object.values(s.items).filter(needsReview)
+    .sort((a, b) => ((b.h.slice(-3).split('0').length - a.h.slice(-3).split('0').length)) || (b.w - a.w) || ((b.lw || 0) - (a.lw || 0)));
+}
+const dots = it => `<span class="pg-dots" title="Your last answers, oldest first">${it.h.split('').map(c => `<i class="${c === '1' ? 'ok' : ''}"></i>`).join('')}</span>`;
+function sumDays(d, from, to) { let r = 0, n = 0; Object.keys(d || {}).forEach(k => { if (k >= from && (!to || k < to)) { r += d[k][0]; n += d[k][1]; } }); return [r, n]; }
+function colour(p) { return p >= .8 ? '#2f9e44' : p >= .6 ? '#f2a93b' : '#d9483b'; }
+function spark(d) {
+  /* accuracy week by week for the last 8 weeks */
+  const weeks = [], now = new Date();
+  for (let i = 7; i >= 0; i--) { const s0 = new Date(now); s0.setDate(s0.getDate() - i * 7); weeks.push(mondayKey(dayKey(s0))); }
+  const pts = weeks.map((w, i) => { const nx = i < 7 ? weeks[i + 1] : '9999'; const [r, n] = sumDays(d, w, nx); return n ? r / n : null; });
+  const xy = pts.map((p, i) => p == null ? null : [i * 8, 16 - p * 14]).filter(Boolean);
+  if (xy.length < 2) return '';
+  return `<svg viewBox="-2 0 60 18" aria-hidden="true"><polyline points="${xy.map(p => p.join(',')).join(' ')}" fill="none" stroke="#b35a00" stroke-width="1.6" stroke-linejoin="round"/>${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.6" fill="#b35a00"/>`).join('')}</svg>`;
+}
+function skillRow(label, d) {
+  const [r, n] = sumDays(d, '0'); if (!n) return '';
+  const p = r / n;
+  const wk = dayKey(new Date(Date.now() - 7 * 864e5));
+  const [r1, n1] = sumDays(d, wk), [r0, n0] = sumDays(d, '0', wk);
+  let tr = '';
+  if (n1 >= 3 && n0 >= 3) { const diff = r1 / n1 - r0 / n0; tr = diff > .05 ? '<span class="pg-up" title="Better this week">▲</span>' : diff < -.05 ? '<span class="pg-down" title="Worse this week">▼</span>' : '<span title="About the same this week">■</span>'; }
+  return `<div class="pg-skill"><div>${esc(label)} <span class="pg-note">(${n})</span></div><div class="pg-bar" title="${r} right out of ${n}"><div style="width:${Math.round(p * 100)}%;background:${colour(p)}"></div></div><div class="pg-pct">${Math.round(p * 100)}%</div><div class="pg-trend">${spark(d)}${tr}</div></div>`;
+}
+function openProgress(tab) {
+  tab = tab || 'revise';
+  const s = load(), items = Object.values(s.items);
+  const rev = reviewList(s), secure = items.filter(isSecure).length;
+  const [rAll, nAll] = sumDays(s.days, '0');
+  const wk = dayKey(new Date(Date.now() - 6 * 864e5));
+  const [, nWeek] = sumDays(s.days, wk);
+  let streak = 0; for (let i = 0; i < 400; i++) { const k = dayKey(new Date(Date.now() - i * 864e5)); if (s.days[k]) streak++; else if (i > 0) break; }
+  const tabs = [['revise', T.revise, 'Words and forms to revise'], ['skills', T.skills, 'Grammar points and terms'], ['time', T.overTime, 'Day by day']];
+  let body = '';
+  if (!nAll) body = `<p class="pg-empty">Nothing yet. Play any game and your answers will be kept here, on this computer only.</p>`;
+  else if (tab === 'revise') {
+    body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right twice in a row.</small></h3>
+      <ul class="pg-list">${rev.slice(0, 60).map(it => itemHTML(it.p, it.a, it.k, '', it.x, it.html, it.tl, dots(it))).join('')}</ul>
+      <div class="pg-row"><button type="button" class="pg-go" data-act="practise-store">${esc(T.practise)}: practise ${Math.min(12, rev.length)} now</button><button type="button" class="pg-plain" data-act="print">Print this list</button></div>`
+      : `<p class="pg-empty">${esc(T.well)} Nothing to revise at the moment.</p>`;
+  } else if (tab === 'skills') {
+    const tps = Object.entries(s.topics).map(([k, v]) => ({ k, v, n: sumDays(v.d, '0')[1] })).filter(x => x.n).sort((a, b) => sumDays(a.v.d, '0')[0] / a.n - sumDays(b.v.d, '0')[0] / b.n);
+    const tms = TERMS.map(([, l]) => l).filter(l => s.terms[l]).map(l => ({ l, d: s.terms[l].d }));
+    body = `<h3>Grammar points and word lists <small>weakest first; the line shows week by week</small></h3>${tps.map(x => skillRow(x.v.l, x.v.d)).join('') || '<p class="pg-empty">None yet.</p>'}
+      ${tms.length ? `<h3>Grammar terms <small>cases, tenses and other terms in questions that ask what a form is</small></h3>${tms.map(x => skillRow(x.l, x.d)).join('')}` : ''}`;
+  } else {
+    const days = []; for (let i = 13; i >= 0; i--) days.push(dayKey(new Date(Date.now() - i * 864e5)));
+    const max = Math.max(1, ...days.map(k => (s.days[k] || [0, 0])[1]));
+    body = `<h3>The last 14 days <small>green: right · pink: wrong</small></h3>
+      <div class="pg-days">${days.map(k => { const [r, n] = s.days[k] || [0, 0]; return `<div class="pg-day" title="${k}: ${r} right out of ${n}">${n ? `<div class="w" style="height:${(n - r) / max * 100}%"></div><div class="r" style="height:${r / max * 100}%"></div>` : ''}</div>`; }).join('')}</div>
+      <div class="pg-dlab">${days.map(k => `<span>${+k.slice(8)}</span>`).join('')}</div>
+      <h3>Week by week</h3>${(() => { const out = []; for (let i = 7; i >= 0; i--) { const a = mondayKey(dayKey(new Date(Date.now() - i * 7 * 864e5))), b = mondayKey(dayKey(new Date(Date.now() - (i - 1) * 7 * 864e5))); const [r, n] = sumDays(s.days, a, i ? b : '9999'); if (n) out.push(`<div class="pg-skill"><div>Week of ${new Date(a + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} <span class="pg-note">(${n})</span></div><div class="pg-bar"><div style="width:${Math.round(r / n * 100)}%;background:${colour(r / n)}"></div></div><div class="pg-pct">${Math.round(r / n * 100)}%</div><div></div></div>`); } return out.join('') || '<p class="pg-empty">None yet.</p>'; })()}`;
+  }
+  showDialog(`<header><h2>${esc(T.prog)}<small>My progress, kept on this computer only</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+    <div class="pg-body">
+    <div class="pg-stats"><div class="pg-stat"><b>${nAll ? Math.round(rAll / nAll * 100) + '%' : '–'}</b><span>right overall (${nAll} answers)</span></div>
+      <div class="pg-stat"><b>${nWeek}</b><span>answers in the last 7 days</span></div>
+      <div class="pg-stat"><b>${rev.length}</b><span>to revise</span></div>
+      <div class="pg-stat"><b>${secure}</b><span>words and forms secure</span></div>
+      <div class="pg-stat"><b>${streak}</b><span>day${streak === 1 ? '' : 's'} in a row</span></div></div>
+    <div class="pg-tabs" role="tablist">${tabs.map(([id, l, en]) => `<button type="button" class="pg-tab" role="tab" aria-selected="${id === tab}" data-act="tab" data-tab="${id}" title="${esc(en)}">${esc(l)} <span class="pg-note">${esc(en)}</span></button>`).join('')}</div>
+    ${body}
+    <div class="pg-row" style="margin-top:22px;border-top:1px solid #f0e4c8;padding-top:12px"><span class="pg-note" style="flex:1">Saved in this browser only. Nothing is sent anywhere.</span>${nAll ? '<button type="button" class="pg-plain pg-danger" data-act="clear1">Clear my progress</button>' : ''}</div>
+    </div>`, T.prog);
+}
+function printList() {
+  const s = load(), rev = reviewList(s);
+  const w = window.open('', '_blank');
+  if (!w) return;
+  w.document.write(`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>${esc(T.prog)}</title><style>
+    body { font: 13pt/1.5 ${GREEK ? 'Arial, sans-serif' : 'Georgia, serif'}; margin: 18mm; color: #000; } h1 { font-size: 18pt; margin: 0 0 4mm; }
+    table { width: 100%; border-collapse: collapse; } td, th { border-bottom: 1px solid #999; padding: 5px 6px; text-align: left; vertical-align: top; } th { font-size: 10pt; text-transform: uppercase; }
+    .s { font-size: 10pt; color: #444; } svg { width: 1.6em; height: 1.6em; vertical-align: middle; }</style></head><body>
+    <h1>${esc(T.prog)}: words and forms to revise</h1><p class="s">Name: ______________________ &nbsp; Date: ${new Date().toLocaleDateString('en-GB')}</p>
+    <table><tr><th>Word or form</th><th>Answer</th><th>Grammar point</th></tr>${rev.map(it => `<tr><td>${it.html ? it.p : showText(it.p)}<div class="s">${showText(it.k || '')}</div></td><td>${it.html ? it.a : showText(it.a)}</td><td class="s">${esc(it.tl || '')}</td></tr>`).join('')}</table>
+    <script>print()<\/script></body></html>`);
+  w.document.close();
+}
+
+/* ---------------- end of a game: the "review errors" button ---------------- */
+const END_RE = /^\s*(play again|race again|start again|try again|play another|new game|another game|sail again|let.s try level)/i;
+/* most games call their last button id="again": New board, New tower, More sentences, Another word... */
+const AGAIN_RE = /^\s*(new|more|another|rob another|practise with)\b/i;
+const isEndButton = b => (b.id !== 'clear' && END_RE.test(b.textContent || '')) || (b.id === 'again' && AGAIN_RE.test(b.textContent || ''));
+function reviewButtonHTML() {
+  const n = run.filter(r => !r.ok).length;
+  return n ? `<button type="button" class="btn pg-review" title="${esc(T.reviewTitle)}">✎ ${esc(T.review)} (${n})</button>`
+    : `<span class="pg-noerr pg-review-none" title="${esc(T.noErrEn)}">✓ ${esc(T.noErr)}</span>`;
+}
+function addReviewNear(btn) {
+  if (!run.length) return;
+  const box = btn.parentElement;
+  if (!box || box.querySelector('.pg-review, .pg-review-none')) return;
+  const tmp = document.createElement('span'); tmp.innerHTML = reviewButtonHTML();
+  btn.insertAdjacentElement('afterend', tmp.firstElementChild);
+  ended = true;
+}
+function hideReviewButtons() { /* a new game has started: the old buttons go when their screen is redrawn */ }
+function scanForEnd(root0) {
+  if (!run.length) return;
+  const scope = root0 && root0.querySelectorAll ? root0 : document;
+  const btns = scope.matches && scope.matches('button, a.btn') ? [scope] : scope.querySelectorAll('button, a.btn');
+  btns.forEach(b => { if (!b.closest('.pg-ov') && isEndButton(b)) addReviewNear(b); });
+}
+function gameOver(el) {
+  if (!run.length) return;
+  const host = el || document.querySelector('.result, .panel.result') || document.getElementById('app');
+  if (!host || host.querySelector('.pg-review, .pg-review-none')) { ended = true; return; }
+  const d = document.createElement('div'); d.className = 'row'; d.style.cssText = 'justify-content:center;margin-top:12px';
+  d.innerHTML = reviewButtonHTML(); host.appendChild(d); ended = true;
+}
+
+/* ---------------- start ---------------- */
+function start() {
+  addStyle(); placeTools(); scanForEnd(document);
+  new MutationObserver(muts => {
+    placeTools();
+    muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !(ov && ov.contains(n))) scanForEnd(n); }));
+  }).observe(document.body, { childList: true, subtree: true });
+}
+if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+
+root.Progress = { record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn };
+})(window);

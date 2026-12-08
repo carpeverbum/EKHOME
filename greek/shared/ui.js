@@ -34,6 +34,20 @@ const YEAR_LEVEL = { year7: 'l1', year8: 'l2' };
     if (s.level !== lv) { s.level = lv; saveSettings(s); }
   } catch (e) {}
 })();
+/* A link from the teacher's desk (magister/) can set the level and grammar
+   points: ?lv=ce1&t=v_impf,n1_all. Pupils can still change them afterwards. */
+(function () {
+  try {
+    const u = new URLSearchParams(location.search), lv = u.get('lv');
+    if (!lv || !LC.LEVEL[lv]) return;
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) return;
+    const s = loadSettings(); s.level = lv;
+    const t = (u.get('t') || '').split(',').filter(x => LC.TOPIC[x]);
+    if (t.length) s.topics[lv] = t;
+    saveSettings(s);
+  } catch (e) {}
+})();
 /* Level 1 words are printed without accents in the syllabus; Level 2 words with them */
 function showAccents() { const s = loadSettings(); return s.accents === 'on' || (s.accents === 'auto' && s.level !== 'l1'); }
 

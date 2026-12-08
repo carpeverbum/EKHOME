@@ -510,6 +510,7 @@ function run(E) {
   function answer(ok, given) {
     const p = G.puzzle; G.answered = true; document.onkeydown = null;
     G.log.push({ ok, p, given });
+    if (root.Progress) { try { const txt = p.prompt != null && p.prompt !== ''; root.Progress.record({ ok, given: given == null ? '' : String(given), prompt: txt ? p.prompt : (p.promptHTML || ''), html: !txt, answer: txt ? p.answer : esc(p.answer), ask: p.ask, options: txt && p.type === 'mcq' && !p.optionsHTML ? p.options : null, explain: p.explain, topic: p.topic || ('escape:' + E.title), topicLabel: p.topicLabel || (p.topic && LC.TOPIC[p.topic] ? LC.TOPIC[p.topic].label : E.title), lat: p.lat }); } catch (e) {} }
     const fb = $('fb');
     const praise = pick(E.praise || (GREEK ? ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!', 'Εὖ!'] : ['Recte!', 'Optime!', 'Bene!', 'Euge!']));
     if (ok) {

@@ -113,6 +113,7 @@ function next() {
       if (!ok && GK.bare(v) === GK.bare(gk)) note = ' Nearly: check the breathing. An h at the start means a rough breathing ( ῾ ).';
     }
     if (ok) G.score++; else G.missed.push(`${gk} = ${en}`);
+    if (window.Progress) Progress.record({ ok, given: v, ask: toEn ? 'Write this in English letters' : 'Write this in Greek letters', prompt: toEn ? gk : en, answer: toEn ? en : gk, topic: 'translit:' + (toEn ? 'en' : 'gk'), topicLabel: toEn ? 'Transliteration: Greek to English letters' : 'Transliteration: English to Greek letters' });
     const fam = !note && familiar && GK.latinish(familiar) !== GK.latinish(en) ? ` You may know it as ${familiar}.` : '';
     UI.say($('fb'), `${ok ? 'Right!' : 'Not quite.'} <span class="lat">${UI.esc(gk)}</span> = <b>${UI.esc0(toEn ? en : enLong)}</b>.${note}${fam}`, ok);
     $('nx').innerHTML = `<button class="btn primary big" id="go2">${G.k < G.list.length ? 'Next' : 'See results'}</button>`; $('go2').focus(); $('go2').onclick = next;
@@ -129,6 +130,7 @@ function finish() {
 }
 setup();
 </script>
+<script src="../../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>
