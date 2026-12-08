@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../shared/style.css">
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../shared/greek.css">
-<link rel="stylesheet" href="../../shared/effuge.css?v=2">
+<link rel="stylesheet" href="../../shared/effuge.css?v=3">
 <link rel="stylesheet" href="../../shared/scenes/knossos.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
 <script src="../shared/greek-data.js"></script>
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../../shared/effuge.js?v=2"></script>
+<script src="../../shared/effuge.js?v=3"></script>
 <script>
 /* ESCAPE FROM KNOSSOS (ὁ λαβύρινθος): you are Theseus, and you have just
    defeated the Minotaur. The way out is a maze of parsing questions. At every junction
@@ -76,6 +76,7 @@ const PALACE = [
 ];
 const parseTopics = G => G.cfg.topics.filter(t => PARSE.includes(t));
 Effuge.run({
+  doorStyle: 'bars',
   id: 'gk-labyrinth', title: 'Escape from Knossos', sub: 'ὁ λαβύρινθος · Theseus’ escape from the Labyrinth', icon: '🐂',
   hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: '💂',
   story: `<h2>Escape from Knossos</h2><p>You are <b>Theseus</b>. Deep in the Labyrinth that Daedalus built for King Minos, you have just defeated the Minotaur. Now you must find your way out, and Minos’ guards have heard the noise.</p>
