@@ -244,8 +244,8 @@ function caseDesc(cells) {
     return cs.length ? `${orList(cs.map(c => CASE_NAME[c]))} ${NUM_NAME[num]}` : '';
   }).filter(Boolean).join(', or ');
 }
-/* all the cells (any case) that share a form */
-const formCells = (n, f) => nounCells(n, CASES).filter(x => x.f === f);
+/* all the cells that share a form, among the cases being practised (default: every case) */
+const formCells = (n, f, cases) => nounCells(n, cases || CASES).filter(x => x.f === f);
 
 /* ======================= ADJECTIVES ======================= */
 const GENDERS = ['m', 'f', 'n'];
@@ -573,14 +573,15 @@ function nounQuestion(cfg, topic, dir) {
   const decl = nounTopicInfo(topic)[0], cases = casesFor(cfg, decl);
   const n = pick(pool(D.NOUNS, tierOf(cfg), x => x.decl === decl));
   const cells = nounCells(n, cases), c = pick(cells);
-  const here = cells.filter(x => x.f === c.f);          /* the cases being practised */
-  const same = formCells(n, c.f), answer = caseDesc(same); /* every case it could be, vocative included */
+  /* every case it could be, among the cases being practised: all six (vocative included) when all cases are on,
+     only nominative and accusative in a subject/object round */
+  const same = cells.filter(x => x.f === c.f), answer = caseDesc(same);
   const allLabels = []; cases.forEach(cs => ['sg', 'pl'].forEach(nm => allLabels.push(parseLabel(cs, nm))));
   dir = dir || pick(cases.length === 2 ? ['role', 'parse', 'toLat'] : ['parse', 'parse', 'toLat']);
-  if (dir === 'role' && cases.length === 2 && here.every(x => x.c === here[0].c)) {
+  if (dir === 'role' && cases.length === 2 && same.every(x => x.c === same[0].c)) {
     const subj = c.c === 'nom';
     const en = enNoun(n, c.num);
-    const why = same.length > here.length ? `${c.f} can be ${answer}. As the ${subj ? 'subject' : 'object'} of a sentence it is ${caseDesc(here)}.` : `${c.f} is ${answer}, so it is the ${subj ? 'subject' : 'object'}.`;
+    const why = `${c.f} is ${answer}, so it is the ${subj ? 'subject' : 'object'}.`;
     return mcq(topic, `In a sentence, is this word the subject or the object?`, c.f, true, subj ? `Subject (the ${en} doing the action)` : `Object (the ${en} receiving the action)`,
       [subj ? `Object (the ${en} receiving the action)` : `Subject (the ${en} doing the action)`], why);
   }
@@ -590,7 +591,7 @@ function nounQuestion(cfg, topic, dir) {
   }
   /* wrong answers: the full descriptions of this noun's other forms, then single labels it cannot be */
   const okLabels = same.map(x => parseLabel(x.c, x.num));
-  const wrongs = uniq(cells.filter(x => x.f !== c.f).map(x => caseDesc(formCells(n, x.f))));
+  const wrongs = uniq(cells.filter(x => x.f !== c.f).map(x => caseDesc(formCells(n, x.f, cases))));
   const extra = shuffle(allLabels.filter(l => !okLabels.includes(l)));
   return mcq(topic, `What case and number is this? (${n.nom}, ${n.en})`, c.f, true, answer, wrongs.length >= 3 ? wrongs : wrongs.concat(extra), `${c.f} ${same.length > 1 ? 'can be' : 'is'} ${answer}.`);
 }
@@ -606,7 +607,7 @@ function adjQuestion(cfg, topic) {
   const F = adjForms(a), arr = F[g][cell.num];
   const right = arr[CASES.indexOf(cell.c)];
   /* the noun form may be several cases (puella: nom., voc. or abl.), so every matching adjective form is right */
-  const same = formCells(n, cell.f);
+  const same = formCells(n, cell.f, cases);
   const okForms = uniq(same.map(x => F[g][x.num] && F[g][x.num][CASES.indexOf(x.c)]).filter(Boolean));
   const wrongs = [];
   GENDERS.forEach(gg => ['sg', 'pl'].forEach(nm => { const r = F[gg][nm]; if (r) r.forEach(f => { if (!okForms.includes(f)) wrongs.push(f); }); }));
@@ -980,8 +981,8 @@ function sortRound(cfg, size) {
     const n = pick(pool(D.NOUNS, tierOf(cfg), x => x.decl === decl));
     const cells = nounCells(n, cs), want = rnd(3) === 0, cands = cells.filter(c => test(c) === want);
     if (!cands.length) continue;
-    const c = pick(cands), here = cells.filter(x => x.f === c.f), same = formCells(n, c.f);
-    add(c.f, here.some(test), `${c.f} (${n.nom}, ${n.en}): ${caseDesc(same)}.`);
+    const c = pick(cands), same = cells.filter(x => x.f === c.f);
+    add(c.f, same.some(test), `${c.f} (${n.nom}, ${n.en}): ${caseDesc(same)}.`);
   }
   return { label, items };
 }
