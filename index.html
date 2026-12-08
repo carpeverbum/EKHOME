@@ -40,6 +40,13 @@ main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
 .door .year { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--brass); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; }
 .door .name { font-family: var(--f-display); font-size: 1.35rem; letter-spacing: .05em; }
 .door .latin { font-family: var(--f-latin); font-style: italic; color: var(--muted); }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin: 22px 0 0; }
+.quick a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; text-decoration: none; color: inherit; background: linear-gradient(180deg, #fffdf7, #fff1d2); border: 2px solid #f2c46b; border-radius: 14px; transition: transform .15s, border-color .15s; }
+.quick a:hover { transform: translateY(-2px); border-color: var(--brass); }
+.quick .qi { font-size: 2rem; line-height: 1; }
+.quick b { display: block; font-family: var(--f-display); letter-spacing: .04em; font-size: 1.1rem; }
+.quick span.l { font-family: var(--f-latin); font-style: italic; color: var(--muted); font-size: .95rem; }
+.quick small { display: block; color: var(--muted); font-size: .85rem; }
 .door .count { font-size: .9rem; color: var(--muted); margin-top: 4px; }
 .door.teacher { border-style: dashed; }
 .door .lockmark { font-size: .9rem; }
@@ -141,9 +148,13 @@ const GAMES = [
   { href: 'quinque/', emoji: '🟩', title: 'Quinque Litterae', latin: 'Five Letters', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
     about: 'Guess the hidden Latin word in six tries. A new word every day for each level.' },
   { href: 'derivatives/', emoji: '🌳', title: 'Derivatives', latin: 'Origines', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
-    about: 'Which English words come from which Latin words? Learn your vocabulary through its English family.' },
+    about: 'Type English words that come from Latin words, and find the Latin behind English words. Any real derivative counts.' },
   { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', latin: 'Interpres', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
+  { href: 'translation/', emoji: '✍️', title: 'Translation Practice', latin: 'Versio', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
+    about: 'Translate a short passage yourself, then mark it like a Common Entrance examiner, phrase by phrase, with the grammar each mark is for.' },
+  { href: 'daily/', emoji: '☀️', title: 'Daily Challenge', latin: 'Certamen Hodiernum', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels'],
+    about: 'Five quick questions, the same for everyone today: a word, a form, a derivation, a sentence and a fact about Roman life.' },
   { href: 'battleships/', emoji: '🚢', title: 'Battleships', latin: 'Proelium Navale', years: [5, 6, 7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All levels', 'Grammar'],
     about: 'The sea is a verb or noun table. To fire at a square, give the right Latin form.' },
   { href: 'trapdoor/', emoji: '🚪', title: 'Trapdoor', latin: 'Fovea', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['All levels'],
@@ -244,7 +255,11 @@ function viewHome() {
   return `<div class="doors">${doors}
     <a class="door effuge" href="#effuge"><span class="icon">${ICONS.effuge}</span><span class="name">Effuge!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
-  </div>`;
+  </div>
+    <div class="quick" aria-label="Quick practice">
+      <a href="daily/"><span class="qi" aria-hidden="true">☀️</span><span><b>Daily Challenge</b><span class="l">Certamen Hodiernum</span><small>Five questions, new every day</small></span></a>
+      <a href="derivatives/"><span class="qi" aria-hidden="true">🌳</span><span><b>Derivations</b><span class="l">Origines</span><small>English words from Latin roots</small></span></a>
+    </div>`;
 }
 
 function viewYear(n) {
