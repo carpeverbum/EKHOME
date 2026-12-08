@@ -83,7 +83,7 @@ function setup() {
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>
     <section class="panel"><h2>How to play</h2>
       <p>Teams take turns to pick a numbered square. Behind each square is a question: translate a word, name a form, say it in Greek, translate a sentence aloud, or put the English words in order.</p>
-      <p>Answer correctly and the square turns over to show your reward: <b>1 to 5 points</b>, <b>Double</b> (double your score), <b>Swap</b> (swap scores with another team) or <b>Oh No!</b> (you lose all your points). There is also one <b>Zeus’s thunderbolt</b> square: it puts every team’s score back to zero. No question comes up twice in the same game. Answer wrongly and the square goes back on the board with a new question.</p></section>`;
+      <p>Answer correctly and the square turns over to show your reward: <b>1 to 5 points</b>, <b>Double</b> (double your score), <b>Swap</b> (swap scores with another team) or <b>Oh No!</b> (you lose all your points). There is also one <b>Zeus’s thunderbolt</b> square: it puts every team’s score back to zero. No question comes up twice in the same game. Answer wrongly and the question passes to the next team: if they get it right, the reward is theirs, and they still have their own turn afterwards. If they get it wrong too, the square goes back on the board with a new question.</p></section>`;
   UI.settingsPanel($('lv'));
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
   const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); saveOpt();
@@ -150,28 +150,52 @@ function board() {
 }
 
 function question(i) {
-  G.sel = i;
-  const s = G.squares[i], q = s.q, t = G.teams[G.cur];
+  G.sel = i; G.ans = G.cur; G.passed = false; G.shown = false; G.wrongOpt = -1;
+  ask();
+}
+/* the team answering (G.ans) is usually the team whose turn it is (G.cur);
+   after a wrong answer the question passes once to the next team, who then
+   still has their own turn */
+const canPass = () => !G.passed && !G.shown && G.teams.length > 1;
+const passTo = () => G.teams[(G.cur + 1) % G.teams.length];
+function passOn() {
+  document.onkeydown = null;
+  UI.say($('fb'), `Not quite! ${UI.teamLabel(passTo())} can have a go at the same question.`, false);
+  const row = document.createElement('div'); row.className = 'teacher-row';
+  row.innerHTML = `<button class="btn primary big" id="pass">Pass to ${UI.teamLabel(passTo())}</button>`;
+  const tr = app.querySelector('.teacher-row'); if (tr) tr.replaceWith(row); else $('fb').after(row);
+  $('pass').onclick = () => { G.passed = true; G.ans = (G.cur + 1) % G.teams.length; ask(); };
+  $('pass').focus();
+}
+function ask() {
+  const i = G.sel, s = G.squares[i], q = s.q, t = G.teams[G.ans];
   let body;
   if (q.kind === 'mcq') body = UI.questionHTML(q);
   else if (q.kind === 'say') body = UI.questionHTML(q, { hideOptions: true });
   else body = `<div class="qbox"><div class="qask">${UI.esc(q.ask)}</div><div class="bigprompt">${UI.esc(q.prompt)}</div>
     ${q.tiles ? `<div class="tiles">${q.tiles.map(w => `<span>${UI.esc(w)}</span>`).join('')}</div>` : ''}<div class="feedback" id="fb" role="status"></div></div>`;
-  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>${UI.teamLabel(t)} <span>square <b class="sqnum">${i + 1}</b></span></h2>
+  app.innerHTML = `${UI.teamsBar(G.teams, G.ans)}<section class="panel"><h2>${UI.teamLabel(t)} <span>square <b class="sqnum">${i + 1}</b>${G.passed ? ' · passed over' : ''}</span></h2>
     <div style="text-align:center"><span class="qtype">${KIND_LABEL[q.kind]}</span></div>${body}
-    ${q.kind === 'mcq' ? '' : `<div class="teacher-row"><button class="btn primary" id="rev">Reveal the answer</button></div>`}</section>
+    ${q.kind === 'mcq' ? '' : `<div class="teacher-row"><button class="btn" id="rev">Reveal the answer</button><button class="btn primary" id="yes">✓ They got it right</button><button class="btn" id="no">✗ They got it wrong</button></div>`}</section>
     <div class="row end"><button class="btn" id="back">Back to the board</button></div>`;
   $('back').onclick = board;
+  if (G.passed) { $('back').disabled = true; UI.say($('fb'), `${UI.teamLabel(G.teams[G.cur])} got it wrong, so it has passed to ${UI.teamLabel(t)}.`); }
+  if (G.passed && G.wrongOpt >= 0) { const w = app.querySelectorAll('.opt')[G.wrongOpt]; if (w) { w.disabled = true; w.classList.add('wrong'); } }
   if (q.kind === 'mcq') {
-    app.querySelectorAll('.opt').forEach(b => b.onclick = () => judged(UI.markOptions(app, q, +b.dataset.i)));
-    document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) app.querySelectorAll('.opt')[k - 1].click(); };
+    app.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => {
+      const k = +b.dataset.i, pass = canPass(), ok = UI.tryOption(app, q, k, pass);
+      if (!ok && pass) { G.wrongOpt = k; return passOn(); }
+      judged(ok);
+    });
+    document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) { const b = app.querySelectorAll('.opt')[k - 1]; if (b && !b.disabled) b.click(); } };
   } else {
     document.onkeydown = null;
     $('rev').onclick = () => {
+      G.shown = true;
       UI.say($('fb'), `Answer: <b>${UI.esc(q.answer)}</b>${q.explain ? '. ' + UI.esc(q.explain) : ''}`);
-      $('rev').parentElement.innerHTML = `<button class="btn primary" id="yes">✓ They got it right</button><button class="btn" id="no">✗ They got it wrong</button>`;
-      $('yes').onclick = () => judged(true, true); $('no').onclick = () => judged(false, true); $('yes').focus();
+      $('rev').remove();
     };
+    $('yes').onclick = () => judged(true, G.shown); $('no').onclick = () => { if (canPass()) passOn(); else judged(false, G.shown); };
   }
 }
 
@@ -190,7 +214,7 @@ function judged(ok, revealed) {
 }
 
 function reveal() {
-  const s = G.squares[G.sel], r = s.reward, t = G.teams[G.cur];
+  const s = G.squares[G.sel], r = s.reward, t = G.teams[G.ans];
   s.open = true;
   const ov = document.createElement('div'); ov.className = 'overlay';
   const others = G.teams.filter(x => x !== t);

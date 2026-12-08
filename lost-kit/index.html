@@ -95,7 +95,9 @@ textarea.own { width: 100%; min-height: 150px; font: inherit; font-size: .95rem;
        Swap (swap scores with a team) or Vesuvius (every team's score to zero,
        at most once a game).
    No question is asked twice in the same game.
-   Wrong answer: the tile stays face down and it is the next team's turn.
+   Wrong answer: the question passes to the next team. If they get it right,
+   the tile is revealed for them and they still have their own turn after.
+   If they are wrong too, the tile stays face down.
    ===================================================================== */
 const $ = id => document.getElementById(id);
 const app = $('app');
@@ -230,7 +232,7 @@ function setup() {
         <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so a disaster that puts you back to zero can be good news!</li>
         <li><b>Marcus in disguise!</b> Pick one of two Marcuses. Behind each is the <b>Great Fire of Rome</b> or the <b>Plague</b> (your score goes to zero), a <b>Triumph</b> (plus 10), <b>Swap</b> (swap scores with another team) or <b>Vesuvius</b> (every team goes to zero). Vesuvius can only erupt once in a game.</li><li>No question comes up twice in the same game.</li>
       </ul>
-      <p>Get it wrong and the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
+      <p>Get it wrong and the question passes to the next team. If they get it right, the tile is theirs, and they still have their own turn afterwards. If they get it wrong too, the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
     </section>
     <section class="panel" id="teams"></section>
     <section class="panel"><h2>Questions</h2>
@@ -342,26 +344,46 @@ function nextQuestion() {
 }
 function ask(i) {
   document.onkeydown = null;
-  G.tile = i; G.q = nextQuestion();
-  const t = G.teams[G.cur], c = G.deck[i], q = G.q;
+  G.tile = i; G.q = nextQuestion(); G.ans = G.cur; G.passed = false; G.shown = false; G.wrongOpt = -1;
+  askNow();
+}
+/* the team answering (G.ans) is usually the team whose turn it is (G.cur);
+   after a wrong answer the question passes once to the next team, who then
+   still has their own turn */
+const canPass = () => !G.passed && !G.shown && G.teams.length > 1;
+const passTo = () => G.teams[(G.cur + 1) % G.teams.length];
+function passOn() {
+  document.onkeydown = null;
+  UI.say($('fb'), `Not quite! ${UI.teamLabel(passTo())} can have a go at the same question.`, false);
+  const row = document.createElement('div'); row.className = 'teacher-row';
+  row.innerHTML = `<button class="btn primary big" id="pass">Pass to ${UI.teamLabel(passTo())}</button>`;
+  const tr = $('tr'); if (tr) tr.replaceWith(row); else $('fb').after(row);
+  $('pass').onclick = () => { G.passed = true; G.ans = (G.cur + 1) % G.teams.length; askNow(); };
+  $('pass').focus();
+}
+function askNow() {
+  const i = G.tile, t = G.teams[G.ans], c = G.deck[i], q = G.q;
   const reveal = q.own || !opt.showOpts;
   const body = q.own
     ? `<div class="qbox"><div class="qask">Question ${c.letter}</div><div class="qprompt own">${esc(q.ask)}</div><div class="feedback" id="fb" role="status"></div></div>`
     : UI.questionHTML(q, { hideOptions: !opt.showOpts });
-  app.innerHTML = `${teamsBar()}<section class="panel"><h2>${UI.teamLabel(t)} <span>tile ${c.letter}</span></h2>${body}
+  app.innerHTML = `${UI.teamsBar(G.teams, G.ans)}<section class="panel"><h2>${UI.teamLabel(t)} <span>tile ${c.letter}${G.passed ? ' · passed over' : ''}</span></h2>${body}
     ${reveal ? `<div class="teacher-row" id="tr">${q.own && !q.answer ? '' : `<button class="btn" id="rev">Show the answer</button>`}<button class="btn ok big" id="yes">✓ Right</button><button class="btn no big" id="no">✗ Wrong</button></div>` : ''}</section>
     <div class="row end"><button class="btn" id="back">Back to the board</button></div>`;
   $('back').onclick = board;
+  if (G.passed) { $('back').remove(); UI.say($('fb'), `${UI.teamLabel(G.teams[G.cur])} got it wrong, so it has passed to ${UI.teamLabel(t)}.`); }
+  if (G.passed && G.wrongOpt >= 0) { const w = app.querySelectorAll('.opt')[G.wrongOpt]; if (w) { w.disabled = true; w.classList.add('wrong'); } }
   if (reveal) {
-    if ($('rev')) $('rev').onclick = () => { UI.say($('fb'), q.own ? `Answer: <b>${esc(q.answer)}</b>` : `Answer: <b class="lat">${esc(q.answer)}</b>. ${esc(q.explain || '')}`); $('rev').remove(); };
-    $('yes').onclick = () => judged(true); $('no').onclick = () => judged(false);
+    if ($('rev')) $('rev').onclick = () => { G.shown = true; UI.say($('fb'), q.own ? `Answer: <b>${esc(q.answer)}</b>` : `Answer: <b class="lat">${esc(q.answer)}</b>. ${esc(q.explain || '')}`); $('rev').remove(); };
+    $('yes').onclick = () => judged(true); $('no').onclick = () => { if (canPass()) passOn(); else judged(false); };
   } else {
-    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      const ok = UI.markOptions(app, q, +b.dataset.i);
+    app.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => {
+      const k = +b.dataset.i, pass = canPass(), ok = UI.tryOption(app, q, k, pass);
+      if (!ok && pass) { G.wrongOpt = k; return passOn(); }
       UI.say($('fb'), ok ? `Right! ${esc(q.explain || '')}` : `Not quite. The answer is <b class="lat">${esc(q.answer)}</b>. ${esc(q.explain || '')}`, ok);
       const row = document.createElement('div'); row.className = 'teacher-row';
       row.innerHTML = `<button class="btn primary big" id="nx">${ok ? `Turn over tile ${c.letter}` : 'Next team'}</button>`;
-      $('fb').after(row); $('nx').onclick = () => judged(ok); $('nx').focus();
+      $('fb').after(row); $('nx').onclick = () => judged(ok); $('nx').focus(); if ($('back')) $('back').remove();
     });
     document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) { const b = app.querySelectorAll('.opt')[k - 1]; if (b && !b.disabled) b.click(); } };
   }
@@ -379,7 +401,7 @@ function overlay(html) {
 }
 function done(ov) { const b = ov.querySelector('#ok'); b.focus(); b.onclick = () => { ov.remove(); nextTeam(); }; }
 function kitFound(c) {
-  const t = G.teams[G.cur];
+  const t = G.teams[G.ans];
   const missing = LC.shuffle(KIT.map(k => k.id).filter(id => !G.worn.includes(id)));
   // c.n points of kit; the caligae are a pair of boots, so they count as 2
   const W = id => KITBY[id].w || 1;
@@ -396,7 +418,7 @@ function kitFound(c) {
   done(ov);
 }
 function picae(c) {
-  const t = G.teams[G.cur];
+  const t = G.teams[G.ans];
   const stolen = LC.shuffle(G.worn.slice()).slice(0, c.n);
   G.worn = G.worn.filter(id => !stolen.includes(id));
   t.score -= 2 * c.n;
@@ -407,7 +429,7 @@ function picae(c) {
   done(ov);
 }
 function disguise(c) {
-  const t = G.teams[G.cur];
+  const t = G.teams[G.ans];
   const pool = ['fire', 'plague', 'triumph', 'triumph', 'triumph', 'swap'].concat(opt.fire && !G.erupted ? ['vesuvius'] : []);
   const a = pool[LC.rnd(pool.length)]; let b; do { b = pool[LC.rnd(pool.length)]; } while (b === a);
   const outs = [a, b];

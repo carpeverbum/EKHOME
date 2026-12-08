@@ -177,6 +177,13 @@ function markOptions(container, q, i) {
   container.querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
   return ok;
 }
+/* passing: after a wrong answer the question passes once to the next team.
+   tryOption marks only the wrong choice, so the answer stays hidden for them. */
+function tryOption(container, q, i, canPass) {
+  if (q.options[i] === q.answer || !canPass) return markOptions(container, q, i);
+  const b = container.querySelectorAll('.opt')[i]; b.disabled = true; b.classList.add('wrong');
+  return false;
+}
 /* typed answers: ignore accents, breathings, iota subscripts, final sigma, (ν) and spaces.
    An answer like "ἦ / ἦν" accepts either form. */
 const norm = s => GK.bare(s);
@@ -271,5 +278,5 @@ function greekInput(input, opts) {
 const KBD_HINT = 'Type with the keys shown on the Greek keyboard (u = θ, j = ξ, c = ψ, v = ω, x = χ). Accents are not needed; σ at the end of a word becomes ς by itself.';
 
 root.UI = { esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
-  questionHTML, markOptions, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
+  questionHTML, markOptions, tryOption, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
 })(window);

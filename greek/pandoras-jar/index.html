@@ -104,7 +104,7 @@ function setup() {
       <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams answer out loud, then reveal</button></div>
     </section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>
-    <section class="panel"><h2>How to play</h2><p>Teams take turns to pick a jar and answer its question. If you are right, decide: <b>keep</b> the jar, or <b>give</b> it to another team? Then the jar is opened. It might hold points, a penalty, a double, a steal or a swap, or a disaster (such as a <b>Plague</b>, the <b>Persians</b> or <b>Medusa</b>) that wipes out the score of the team that gets the jar. There are two of these in each game, and they change from game to game. If you are wrong, the jar is opened and nobody gets it. Somewhere on the board is <b>Zeus’s thunderbolt</b>: whoever opens it, every team’s score goes back to zero. There is only one thunderbolt in each game, and no question comes up twice. Highest score at the end wins.</p></section>`;
+    <section class="panel"><h2>How to play</h2><p>Teams take turns to pick a jar and answer its question. If you are right, decide: <b>keep</b> the jar, or <b>give</b> it to another team? Then the jar is opened. It might hold points, a penalty, a double, a steal or a swap, or a disaster (such as a <b>Plague</b>, the <b>Persians</b> or <b>Medusa</b>) that wipes out the score of the team that gets the jar. There are two of these in each game, and they change from game to game. If you are wrong, the question passes to the next team: if they get it right, they keep or give the jar, and then they still have their own turn. If they are wrong too, the jar is opened and nobody gets it. Somewhere on the board is <b>Zeus’s thunderbolt</b>: whoever opens it, every team’s score goes back to zero. There is only one thunderbolt in each game, and no question comes up twice. Highest score at the end wins.</p></section>`;
   UI.settingsPanel($('lv'));
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
   const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('gk-mbox-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
@@ -128,21 +128,42 @@ function board() {
 }
 function question(i) {
   G.sel = G.jars[i]; G.q = LC.question(G.cfg, { seen: G.seen });
-  const t = G.teams[G.cur];
-  app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>Jar ${G.sel.id} <span>${UI.teamLabel(t)} to answer</span></h2>${UI.questionHTML(G.q, { hideOptions: !opt.showOpts })}
-    <div class="choice" id="after">${opt.showOpts ? '' : '<button class="btn primary" id="rev">Reveal the answer</button>'}</div></section>`;
-  app.querySelectorAll('.opt').forEach(b => b.onclick = () => judged(UI.markOptions(app, G.q, +b.dataset.i)));
-  document.onkeydown = e => { const k = +e.key; if (opt.showOpts && k >= 1 && k <= G.q.options.length) app.querySelectorAll('.opt')[k - 1].click(); };
-  if ($('rev')) $('rev').onclick = () => {
-    UI.say($('fb'), `Answer: <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`);
-    $('after').innerHTML = `<button class="btn primary" id="yes">They got it right</button><button class="btn" id="no">They got it wrong</button>`;
-    $('yes').onclick = () => judged(true, true); $('no').onclick = () => judged(false, true);
-  };
+  G.ans = G.cur; G.passed = false; G.shown = false; G.wrongOpt = -1;
+  ask();
+}
+/* the team answering (G.ans) is usually the team whose turn it is (G.cur);
+   after a wrong answer the question passes once to the next team */
+const canPass = () => !G.passed && !G.shown && G.teams.length > 1;
+const nextTeamName = () => UI.teamLabel(G.teams[(G.cur + 1) % G.teams.length]);
+function ask() {
+  const t = G.teams[G.ans];
+  app.innerHTML = `${UI.teamsBar(G.teams, G.ans)}<section class="panel"><h2>Jar ${G.sel.id} <span>${UI.teamLabel(t)} to answer${G.passed ? ' · passed over' : ''}</span></h2>${UI.questionHTML(G.q, { hideOptions: !opt.showOpts })}
+    <div class="choice" id="after">${opt.showOpts ? '' : '<button class="btn" id="rev">Show the answer</button><button class="btn primary" id="yes">✓ Right</button><button class="btn" id="no">✗ Wrong</button>'}</div></section>`;
+  if (G.passed && G.wrongOpt >= 0) { const w = app.querySelectorAll('.opt')[G.wrongOpt]; if (w) { w.disabled = true; w.classList.add('wrong'); } }
+  if (G.passed) UI.say($('fb'), `${UI.teamLabel(G.teams[G.cur])} got it wrong, so it has passed to ${UI.teamLabel(t)}.`);
+  app.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => {
+    const k = +b.dataset.i, pass = canPass(), ok = UI.tryOption(app, G.q, k, pass);
+    if (!ok && pass) { G.wrongOpt = k; return passOn(); }
+    judged(ok);
+  });
+  document.onkeydown = e => { const k = +e.key; if (opt.showOpts && k >= 1 && k <= G.q.options.length) { const b = app.querySelectorAll('.opt')[k - 1]; if (b && !b.disabled) b.click(); } };
+  if ($('rev')) {
+    $('rev').onclick = () => { G.shown = true; UI.say($('fb'), `Answer: <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`); $('rev').remove(); };
+    $('yes').onclick = () => judged(true, G.shown);
+    $('no').onclick = () => { if (canPass()) return passOn(); judged(false, G.shown); };
+  }
+}
+function passOn() {
+  document.onkeydown = null;
+  UI.say($('fb'), `Not quite! ${nextTeamName()} can have a go at the same question.`, false);
+  $('after').innerHTML = `<button class="btn primary big" id="pass">Pass to ${nextTeamName()}</button>`;
+  $('pass').onclick = () => { G.passed = true; G.ans = (G.cur + 1) % G.teams.length; ask(); };
+  $('pass').focus();
 }
 function judged(ok, revealed) {
   document.onkeydown = null;
   if (!revealed) UI.say($('fb'), ok ? `Right! ${UI.esc(G.q.explain)}` : `Not quite. The answer is <b class="lat">${UI.esc(G.q.answer)}</b>. ${UI.esc(G.q.explain)}`, ok);
-  const t = G.teams[G.cur];
+  const t = G.teams[G.ans];
   if (!ok) { $('after').innerHTML = `<button class="btn primary big" id="op">Open the jar anyway</button>`; $('op').onclick = () => openBox(null); return; }
   $('after').innerHTML = `<button class="btn primary big" id="keep">Keep it</button>${G.teams.filter(x => x !== t).map(x => `<button class="btn big" data-give="${G.teams.indexOf(x)}">Give it to ${UI.teamLabel(x)}</button>`).join('')}`;
   $('keep').onclick = () => openBox(t);
