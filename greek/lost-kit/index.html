@@ -89,7 +89,7 @@ textarea.own { width: 100%; min-height: 150px; font: inherit; font-size: .95rem;
    Teams take turns to choose a lettered tile and answer a question.
    Right answer: the tile is revealed.
      - Kit found: +1 point for each piece of kit (1–5). Nikias puts it on.
-       The krepides (boots) are a pair, so they count as 2.
+       The knemides (greaves) are a pair, so they count as 2.
      - Magpies (κίτται): 1–4 magpies appear. Each one steals a piece of kit and
        costs 2 points. Scores can go below zero, so a reset can help!
      - Nikias in disguise: pick one of two disguised Nikiases. Behind each is
@@ -105,8 +105,9 @@ const $ = id => document.getElementById(id);
 const app = $('app');
 const esc = UI.esc;
 let G = null;
-const opt = { tiles: 25, picae: 'some', disguises: 'some', fire: true, source: 'grammar', showOpts: true };
+const opt = { tiles: 24, picae: 'some', disguises: 'some', fire: true, source: 'grammar', showOpts: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-lostkit-opts') || '{}')); } catch (e) {}
+if (![16, 20, 24].includes(opt.tiles)) opt.tiles = 24; /* the Greek alphabet has 24 letters */
 const saveOpt = () => { try { localStorage.setItem('gk-lostkit-opts', JSON.stringify(opt)); } catch (e) {} };
 const OWN_KEY = 'gk-lostkit-own';
 const OWN_SAMPLE = `Name two princes of Troy. | Hector and Paris
@@ -123,21 +124,21 @@ const KIT = [
   { id: 'gladius', lat: 'ξίφος', en: 'sword' },
   { id: 'pilum', lat: 'δόρυ', en: 'spear' },
   { id: 'lorica', lat: 'θώραξ', en: 'breastplate' },
-  { id: 'caligae', lat: 'κρηπῖδες', en: 'boots', w: 2 }, // a pair: always found together, worth 2
+  { id: 'caligae', lat: 'κνημῖδες', en: 'greaves', w: 2 }, // a pair: always found together, worth 2
   { id: 'pugio', lat: 'ἐγχειρίδιον', en: 'dagger' },
   { id: 'cingulum', lat: 'ζωστήρ', en: 'belt' },
   { id: 'sarcina', lat: 'πήρα', en: 'pack' },
 ];
 const KITBY = Object.fromEntries(KIT.map(k => [k.id, k]));
 const ICON = {
-  galea: `<path d="M12 38Q12 12 32 12T52 38z" fill="#d9a52b" stroke="${OL}" stroke-width="2.5"/><path d="M8 38h48l-3 6H11z" fill="#c38f1d" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 40v14l7 3V42M49 40v14l-7 3V42" fill="#d9a52b" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 14Q32-2 46 14" fill="none" stroke="#c8352a" stroke-width="7" stroke-linecap="round"/>`,
+  galea: `<path d="M14 12q-2-10 18-10t18 10" fill="none" stroke="${OL}" stroke-width="2"/><path d="M12 14q20-14 40 0l-4 4H16z" fill="#c8352a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 14v-2M22 10v-3M28 8v-3M34 8v-3M40 9v-3M46 11v-2" stroke="#8f2219" stroke-width="1.6"/><path d="M14 22q0-6 18-6t18 6v22l-4 16H40V40h-4v14h-8V40h-4v20h-6l-4-16z" fill="#d9a52b" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 34q6-4 10 0M34 34q6-4 10 0" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round"/><path d="M18 24q14-6 28 0" fill="none" stroke="#f5d37a" stroke-width="2" stroke-linecap="round"/>`,
   scutum: `<circle cx="32" cy="32" r="27" fill="#d9a52b" stroke="${OL}" stroke-width="2.5"/><circle cx="32" cy="32" r="21" fill="#c8352a" stroke="${OL}" stroke-width="2"/><path d="M24 44L32 20l8 24" fill="none" stroke="#f5c542" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
-  gladius: `<path d="M32 4l5 8v30h-10V12z" fill="#dfe6ea" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 8v32" stroke="#9aa6ad" stroke-width="1.5"/><rect x="20" y="42" width="24" height="5" rx="2" fill="#8a5a2b" stroke="${OL}" stroke-width="2.2"/><rect x="29" y="47" width="6" height="9" fill="#a8743e" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="58" r="4" fill="#d9a52b" stroke="${OL}" stroke-width="2"/>`,
-  pilum: `<path d="M32 2l4 9h-8z" fill="#9aa6ad" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M32 11v20" stroke="#7d8a91" stroke-width="3"/><rect x="29" y="30" width="6" height="5" fill="#d9a52b" stroke="${OL}" stroke-width="1.8"/><path d="M32 35v27" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>`,
-  lorica: `<path d="M14 18q18-8 36 0l2 34q-20 8-40 0z" fill="#c4ccd2" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 27q19 6 38 0M13 36q19 6 38 0M13 45q19 6 38 0" fill="none" stroke="${OL}" stroke-width="2"/><path d="M10 16q6-8 14-4l-2 10q-8-2-12-6zM54 16q-6-8-14-4l2 10q8-2 12-6z" fill="#aeb8bf" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="22" r="1.8" fill="#d9a52b"/>`,
-  caligae: `<path d="M8 24h14v22h10q4 0 4 6v4H8z" fill="#8a5a2b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 30h14M8 36h14M8 42h16M24 46v10M29 46v10" stroke="#f1d3a8" stroke-width="2"/><path d="M34 18h14v22h10q4 0 4 6v4H34z" fill="#9b6834" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 24h14M34 30h14M34 36h16M50 40v10M55 40v10" stroke="#f1d3a8" stroke-width="2"/>`,
+  gladius: `<path d="M32 3q6 12 4 26q-1 7-2 13h-4q-1-6-2-13q-2-14 4-26z" fill="#e2b04a" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 8v32" stroke="#b98a26" stroke-width="1.4"/><path d="M22 42h20" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M22 42h20" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/><rect x="29.5" y="45" width="5" height="11" fill="#5b3a1e" stroke="${OL}" stroke-width="1.8"/><circle cx="32" cy="58" r="3.6" fill="#d9a52b" stroke="${OL}" stroke-width="1.8"/>`,
+  pilum: `<path d="M32 2q5 7 3 14l-3 4-3-4q-2-7 3-14z" fill="#e2b04a" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M32 20v34" stroke="#8a5a2b" stroke-width="4"/><path d="M30 54h4l-2 9z" fill="#d9a52b" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`,
+  lorica: `<path d="M16 10q16-6 32 0l4 10-2 24q-18 6-36 0l-2-24z" fill="#e0ac42" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 22q5 4 10 0q5 4 10 0M32 24v16M25 32q7 3 14 0M26 38q6 2 12 0" fill="none" stroke="#a8761a" stroke-width="1.8" stroke-linecap="round"/><g fill="#f2e3c2" stroke="${OL}" stroke-width="1.6"><rect x="14" y="45" width="6" height="12" rx="1"/><rect x="21" y="46" width="6" height="13" rx="1"/><rect x="28" y="46" width="8" height="14" rx="1"/><rect x="37" y="46" width="6" height="13" rx="1"/><rect x="44" y="45" width="6" height="12" rx="1"/></g>`,
+  caligae: `<path d="M12 6q8-4 14 0q4 14 0 28q-2 10 2 22h-16q2-12 0-22q-4-14 0-28z" fill="#e0ac42" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M38 6q8-4 14 0q4 14 0 28q-2 10 2 22h-16q2-12 0-22q-4-14 0-28z" fill="#d39a30" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 16q4 6 8 0M41 16q4 6 8 0" fill="none" stroke="#a8761a" stroke-width="1.8" stroke-linecap="round"/>`,
   pugio: `<path d="M32 8q7 10 0 30q-7-20 0-30z" fill="#dfe6ea" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><rect x="23" y="38" width="18" height="4" rx="2" fill="#d9a52b" stroke="${OL}" stroke-width="2"/><path d="M30 42h4v10h-4z" fill="#a8743e" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="55" r="4" fill="#d9a52b" stroke="${OL}" stroke-width="2"/>`,
-  cingulum: `<rect x="6" y="14" width="52" height="10" rx="3" fill="#7a4a24" stroke="${OL}" stroke-width="2.4"/><g fill="#d9a52b" stroke="${OL}" stroke-width="1.2"><circle cx="14" cy="19" r="2.3"/><circle cx="24" cy="19" r="2.3"/><circle cx="40" cy="19" r="2.3"/><circle cx="50" cy="19" r="2.3"/></g><rect x="28" y="13" width="8" height="12" rx="1.5" fill="#d9a52b" stroke="${OL}" stroke-width="2"/><g stroke="#7a4a24" stroke-width="4" stroke-linecap="round"><path d="M24 26v26M30 26v28M36 26v28M42 26v26"/></g><g fill="#d9a52b"><circle cx="24" cy="34" r="2"/><circle cx="30" cy="40" r="2"/><circle cx="36" cy="34" r="2"/><circle cx="42" cy="42" r="2"/><circle cx="24" cy="50" r="2"/><circle cx="36" cy="50" r="2"/></g>`,
+  cingulum: `<rect x="6" y="24" width="52" height="12" rx="3" fill="#7a4a24" stroke="${OL}" stroke-width="2.4"/><path d="M10 30h44" stroke="#a8743e" stroke-width="1.6" stroke-dasharray="3 3"/><rect x="27" y="22" width="10" height="16" rx="2" fill="#d9a52b" stroke="${OL}" stroke-width="2"/><path d="M32 26v8" stroke="${OL}" stroke-width="1.8"/>`,
   sarcina: `<path d="M8 58L54 8" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M38 14q14 0 14 14q0 12-14 12q-12 0-12-12q0-14 12-14z" fill="#c9965a" stroke="${OL}" stroke-width="2.4"/><path d="M32 22q6 4 14 0" fill="none" stroke="${OL}" stroke-width="2"/><rect x="16" y="36" width="12" height="10" rx="2" fill="#9aa6ad" stroke="${OL}" stroke-width="2.2"/><path d="M14 36h16" stroke="${OL}" stroke-width="2.2"/>`,
 };
 const icon = (id, cls) => `<svg viewBox="0 0 64 64" ${cls ? `class="${cls}"` : ''} aria-hidden="true">${ICON[id]}</svg>`;
@@ -147,23 +148,20 @@ function marcus(o) {
   o = o || {}; const k = new Set(o.kit || []), dis = o.dis;
   const s = [];
   const arm = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${OL}" stroke-width="15" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f6c89f" stroke-width="10" stroke-linecap="round"/>`;
-  if (k.has('pilum')) s.push(`<path d="M34 6l4 10h-8z" fill="#9aa6ad" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M34 16v46" stroke="#7d8a91" stroke-width="3"/><rect x="31" y="60" width="6" height="6" fill="#d9a52b" stroke="${OL}" stroke-width="1.6"/><path d="M34 66v128" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>`);
+  if (k.has('pilum')) s.push(`<path d="M34 2q6 8 3 16l-3 4-3-4q-3-8 3-16z" fill="#e2b04a" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M34 22v164" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M31 186h6l-3 10z" fill="#d9a52b" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`);
   if (k.has('sarcina')) s.push(`<path d="M96 100L142 26" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M134 24q16 0 16 15q0 13-16 13q-13 0-13-13q0-15 13-15z" fill="#c9965a" stroke="${OL}" stroke-width="2.4"/><path d="M127 33q7 4 15 0" fill="none" stroke="${OL}" stroke-width="2"/><rect x="112" y="50" width="12" height="10" rx="2" fill="#9aa6ad" stroke="${OL}" stroke-width="2"/>`);
   // legs and feet
   s.push(`<rect x="62" y="150" width="13" height="34" rx="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.5"/><rect x="86" y="150" width="13" height="34" rx="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.5"/>`);
-  if (k.has('caligae')) s.push(`<path d="M60 166h17v18h6q4 0 4 5v3H58z" fill="#8a5a2b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 172h17M60 178h17" stroke="#f1d3a8" stroke-width="2"/><path d="M84 166h17v18h6q4 0 4 5v3H82z" fill="#9b6834" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M84 172h17M84 178h17" stroke="#f1d3a8" stroke-width="2"/>`);
-  else s.push(`<ellipse cx="70" cy="187" rx="10" ry="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/><ellipse cx="94" cy="187" rx="10" ry="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/>`);
+  if (k.has('caligae')) s.push(`<path d="M60 152q8-3 17 0q2 14-1 32h-15q-3-18-1-32z" fill="#e0ac42" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M84 152q8-3 17 0q2 14-1 32h-15q-3-18-1-32z" fill="#d39a30" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M64 162q4 4 9 0M88 162q4 4 9 0" fill="none" stroke="#a8761a" stroke-width="1.6" stroke-linecap="round"/>`);
+  s.push(`<ellipse cx="70" cy="187" rx="10" ry="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/><ellipse cx="94" cy="187" rx="10" ry="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/>`); // hoplites fought barefoot
   // tunic
   s.push(`<path d="M52 98Q80 90 108 98L115 156Q80 164 45 156Z" fill="#c8452c" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/>`);
   // arms: left arm holds the pilum, right arm holds the shield
   s.push(arm(56, 104, 36, 136), arm(104, 104, 124, 132));
   s.push(`<circle cx="35" cy="138" r="7" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/><circle cx="125" cy="134" r="7" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/>`);
-  if (k.has('lorica')) {
-    let b = ''; for (let i = 0; i < 5; i++) { const y = 100 + i * 7.5; b += `<path d="M${53 - i * .3} ${y}Q80 ${y + 5} ${107 + i * .3} ${y}L${107.5 + i * .3} ${y + 8}Q80 ${y + 13} ${52.5 - i * .3} ${y + 8}Z" fill="${i % 2 ? '#b5bec5' : '#c9d1d6'}" stroke="${OL}" stroke-width="1.8"/>`; }
-    s.push(b + `<path d="M46 102q6-12 18-8l-2 10q-10 0-16-2zM114 102q-6-12-18-8l2 10q10 0 16-2z" fill="#aeb8bf" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`);
-  }
-  if (k.has('cingulum')) s.push(`<rect x="50" y="137" width="60" height="7" rx="2" fill="#7a4a24" stroke="${OL}" stroke-width="2"/><g fill="#d9a52b"><circle cx="58" cy="140.5" r="1.8"/><circle cx="68" cy="140.5" r="1.8"/><circle cx="92" cy="140.5" r="1.8"/><circle cx="102" cy="140.5" r="1.8"/></g><g stroke="#7a4a24" stroke-width="3.2" stroke-linecap="round"><path d="M72 145v16M78 145v18M84 145v18M90 145v16"/></g><g fill="#d9a52b"><circle cx="72" cy="152" r="1.6"/><circle cx="78" cy="157" r="1.6"/><circle cx="84" cy="152" r="1.6"/><circle cx="90" cy="157" r="1.6"/></g>`);
-  if (k.has('gladius')) s.push(`<path d="M50 140l-10 30 6 3 10-30z" fill="#8a5a2b" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 137l12 5" stroke="#d9a52b" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="133" r="3.5" fill="#d9a52b" stroke="${OL}" stroke-width="1.8"/>`);
+  if (k.has('lorica')) s.push(`<g fill="#f2e3c2" stroke="${OL}" stroke-width="1.6"><rect x="52" y="136" width="9" height="16" rx="1"/><rect x="62" y="137" width="9" height="18" rx="1"/><rect x="72" y="138" width="8" height="18" rx="1"/><rect x="81" y="138" width="8" height="18" rx="1"/><rect x="90" y="137" width="9" height="18" rx="1"/><rect x="100" y="136" width="9" height="16" rx="1"/></g><path d="M52 98Q80 90 108 98l3 12-3 28q-28 6-56 0l-3-28z" fill="#e0ac42" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M62 112q8 6 18 0q10 6 18 0M80 114v20M68 124q12 4 24 0M70 131q10 3 20 0" fill="none" stroke="#a8761a" stroke-width="1.8" stroke-linecap="round"/><path d="M46 102q6-10 16-6l-2 8q-8 0-14-2zM114 102q-6-10-16-6l2 8q8 0 14-2z" fill="#d39a30" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`);
+  if (k.has('cingulum')) s.push(`<rect x="50" y="134" width="60" height="6" rx="2" fill="#7a4a24" stroke="${OL}" stroke-width="2"/><rect x="76" y="132.5" width="8" height="9" rx="1.5" fill="#d9a52b" stroke="${OL}" stroke-width="1.6"/>`);
+  if (k.has('gladius')) s.push(`<path d="M50 140l-12 28q2 4 6 3l11-28z" fill="#5b3a1e" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M45 136l13 6" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="133" r="3.2" fill="#d9a52b" stroke="${OL}" stroke-width="1.6"/>`);
   if (k.has('pugio')) s.push(`<path d="M106 143l4 16 4-1-2-16z" fill="#7a4a24" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="107" cy="141" r="2.6" fill="#d9a52b" stroke="${OL}" stroke-width="1.4"/>`);
   // head
   s.push(`<circle cx="80" cy="62" r="31" fill="#f6c89f" stroke="${OL}" stroke-width="2.6"/><circle cx="49" cy="64" r="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.2"/><circle cx="111" cy="64" r="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.2"/>`);
@@ -172,11 +170,11 @@ function marcus(o) {
   const brows = mood === 'happy' ? '' : `<path d="M64 54l9 3M96 54l-9 3" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`;
   const tear = mood === 'sad' ? `<path d="M66 70q-3 6 0 8q3-2 0-8z" fill="#7cc4f2"/>` : '';
   s.push(`<circle cx="69" cy="63" r="3.6" fill="${OL}"/><circle cx="91" cy="63" r="3.6" fill="${OL}"/><ellipse cx="62" cy="73" rx="5" ry="3" fill="#f39b8c" opacity=".7"/><ellipse cx="98" cy="73" rx="5" ry="3" fill="#f39b8c" opacity=".7"/>${brows}${mouth}${tear}`);
-  if (k.has('galea')) s.push(`<path d="M47 56Q47 24 80 24T113 56z" fill="#d9a52b" stroke="${OL}" stroke-width="2.6"/><path d="M44 56h72l-3 6H47z" fill="#c38f1d" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 60v18l7 4V62M110 60v18l-7 4V62" fill="#d9a52b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 28Q80 0 104 28" fill="none" stroke="#c8352a" stroke-width="10" stroke-linecap="round"/><path d="M60 26Q80 6 100 26" fill="none" stroke="#e25a45" stroke-width="3" stroke-linecap="round"/>`);
+  if (k.has('galea')) s.push(`<g transform="translate(80 0) scale(.94) translate(-80 -2)"><path d="M52 20q28-24 56 0l-5 5H57z" fill="#c8352a" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M58 16v-3M65 11v-3M72 8v-3M80 7v-3M88 8v-3M95 11v-3M102 16v-3" stroke="#8f2219" stroke-width="1.8"/><path d="M74 25h12v-3H74z" fill="#d9a52b" stroke="${OL}" stroke-width="1.8"/><path d="M46 52q0-28 34-28t34 28l-4 10q-3-4-6-4H56q-3 0-6 4z" fill="#d9a52b" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M58 44q7-5 14 0M88 44q7-5 14 0" fill="none" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/><path d="M77 42h6v12h-6z" fill="#c38f1d" stroke="${OL}" stroke-width="2"/><path d="M54 32q26-10 52 0" fill="none" stroke="#f5d37a" stroke-width="2.2" stroke-linecap="round"/></g>`);
   else if (!dis || dis === 'baker') s.push(`<path d="M50 54q2-26 30-26t30 26q-8-10-16-8q-4-6-14-4q-10-2-14 4q-8-2-16 8z" fill="#7a4a24" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`);
   if (k.has('scutum')) s.push(`<circle cx="130" cy="134" r="30" fill="#d9a52b" stroke="${OL}" stroke-width="2.6"/><circle cx="130" cy="134" r="23" fill="#c8352a" stroke="${OL}" stroke-width="2"/><path d="M121 148l9-26 9 26" fill="none" stroke="#f5c542" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`);
   // disguises
-  if (dis === 'senator') s.push(`<path d="M50 100Q80 92 110 100L116 158Q80 166 44 158Z" fill="#fbf7ee" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M58 98Q74 128 112 152" fill="none" stroke="#7b3fa0" stroke-width="7" stroke-linecap="round"/><path d="M50 100q20 20 30 54" fill="none" stroke="#d9d0bd" stroke-width="2"/><rect x="117" y="122" width="10" height="26" rx="4" fill="#f3e2b8" stroke="${OL}" stroke-width="2"/><path d="M52 44q28-26 56 0" fill="none" stroke="#5aa04a" stroke-width="5" stroke-dasharray="6 4" stroke-linecap="round"/>`);
+  if (dis === 'senator') s.push(`<path d="M50 100Q80 92 110 100L116 158Q80 166 44 158Z" fill="#fbf7ee" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M54 100Q86 120 112 156M60 104q18 22 22 52" fill="none" stroke="#d9d0bd" stroke-width="2.4"/><path d="M46 156q34 8 68 0" fill="none" stroke="#3d6fb0" stroke-width="3"/><rect x="117" y="122" width="10" height="26" rx="4" fill="#f3e2b8" stroke="${OL}" stroke-width="2"/><path d="M56 70q4 30 24 32q20-2 24-32q-6 10-24 10q-18 0-24-10z" fill="#8a8f96" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M70 78Q80 84 90 78" fill="none" stroke="${OL}" stroke-width="2.2" stroke-linecap="round"/>`);
   if (dis === 'gladiator') s.push(`<path d="M52 40q28-22 56 0q4 30-8 46q-20 14-40 0q-12-16-8-46z" fill="#fffefa" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M62 56q7-6 14 0M84 56q7-6 14 0" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="69" cy="62" rx="5" ry="4" fill="${OL}"/><ellipse cx="91" cy="62" rx="5" ry="4" fill="${OL}"/><path d="M66 74q14 16 28 0q-14 6-28 0z" fill="#8a3d2a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 44q-8-10 2-16M110 44q8-10-2-16" fill="none" stroke="#6b8e23" stroke-width="4" stroke-linecap="round"/>`);
   if (dis === 'goose') s.push(`<path d="M44 66q0-42 36-42t36 42v26q-36 16-72 0z" fill="#fffefa" stroke="${OL}" stroke-width="2.6"/><ellipse cx="80" cy="66" rx="24" ry="22" fill="#f6c89f" stroke="${OL}" stroke-width="2"/><circle cx="71" cy="63" r="3.4" fill="${OL}"/><circle cx="89" cy="63" r="3.4" fill="${OL}"/><path d="M70 74Q80 82 90 74" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><path d="M62 30q18-16 36 0l-6 4q-12-8-24 0z" fill="#f29a2e" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="68" cy="22" r="3" fill="${OL}"/><circle cx="92" cy="22" r="3" fill="${OL}"/><path d="M36 104q-18 20-6 44q10-14 18-18zM124 104q18 20 6 44q-10-14-18-18z" fill="#fffefa" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 184l14 8 14-8M78 184l14 8 14-8" fill="#f29a2e" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`);
   if (dis === 'baker') s.push(`<path d="M56 34q-12-18 6-22q6-12 18-6q12-6 18 6q18 4 6 22z" fill="#fffefa" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><rect x="56" y="30" width="48" height="10" rx="3" fill="#fffefa" stroke="${OL}" stroke-width="2.4"/><path d="M60 104h40l6 50q-26 8-52 0z" fill="#fffefa" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="125" cy="128" r="16" fill="#d99a4e" stroke="${OL}" stroke-width="2.4"/><path d="M125 112v32M111 120l28 16M111 136l28-16" stroke="#a8692a" stroke-width="2"/>`);
@@ -230,7 +228,7 @@ function setup() {
       </div>
       <p>Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
       <ul>
-        <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Nikias puts it on. His <b class="lat">${UI.gk('κρηπῖδες')}</b> (boots) always turn up as a pair, so they count as 2.</li>
+        <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Nikias puts it on. His <b class="lat">${UI.gk('κνημῖδες')}</b> (bronze greaves) always turn up as a pair, so they count as 2.</li>
         <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so a disaster that puts you back to zero can be good news!</li>
         <li><b>Nikias in disguise!</b> Pick one of two Nikiases. Behind each is the <b>Persians</b> burning Athens or the <b>Plague</b> (your score goes to zero), an <b>Olympic victory</b> (plus 10), <b>Swap</b> (swap scores with another team) or <b>Zeus’s thunderbolt</b> (every team goes to zero). Zeus only throws one thunderbolt a game.</li><li>No question comes up twice in the same game.</li>
       </ul>
@@ -247,7 +245,7 @@ function setup() {
       </div>
     </section>
     <section class="panel"><h2>Board</h2>
-      <div class="label">How many tiles?</div>${chipRow('nt', [[16, '16 (A–P)'], [20, '20 (A–T)'], [25, '25 (A–Y)']], opt.tiles)}
+      <div class="label">How many tiles?</div>${chipRow('nt', [[16, '16 (Α–Π)'], [20, '20 (Α–Υ)'], [24, '24 (Α–Ω)']], opt.tiles)}
       <div class="label">Magpies</div>${chipRow('np', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.picae)}
       <div class="label">Nikias in disguise</div>${chipRow('nd', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.disguises)}
       <div class="label">Zeus’s thunderbolt (wipes out every team’s score, at most once a game)</div>${chipRow('fi', [['1', 'Include it'], ['0', 'Leave it out']], opt.fire ? '1' : '0')}
@@ -299,7 +297,7 @@ function start(teams, ownQs) {
   for (let i = 0; i < nd; i++) deck.push({ type: 'dis' });
   for (let i = 0; i < np; i++) deck.push({ type: 'pica', n: 1 + LC.rnd(4) });
   while (deck.length < n) deck.push({ type: 'kit', n: 1 + LC.rnd(5) });
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXY';
+  const letters = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';
   G = { cfg: UI.getCfg(), teams, cur: 0, seen: new Set(), erupted: false, worn: [], own: LC.shuffle(ownQs.slice()), ownAt: 0, q: null,
     deck: LC.shuffle(deck).map((c, i) => Object.assign(c, { letter: letters[i], open: false })) };
   board();
@@ -329,7 +327,7 @@ function board() {
     <div class="row end"><button class="btn" id="adj">Adjust scores</button><button class="btn" id="end">End the activity</button></div>`;
   app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => ask(+b.dataset.c));
   $('end').onclick = finish; $('adj').onclick = adjust;
-  document.onkeydown = e => { const L = e.key.toUpperCase(); const i = G.deck.findIndex(c => c.letter === L && !c.open); if (i >= 0 && !document.querySelector('.overlay')) ask(i); };
+  document.onkeydown = e => { const L = ((UI.KEYMAP && UI.KEYMAP[e.key.toLowerCase()]) || e.key).toUpperCase(); /* Latin keys type Greek letters, e.g. g = Γ */ const i = G.deck.findIndex(c => c.letter === L && !c.open); if (i >= 0 && !document.querySelector('.overlay')) ask(i); };
 }
 function tileOpen(c) {
   if (c.type === 'kit') return `<button class="tl open kit" disabled>${icon(c.items ? c.items[0] : 'galea')}<span>${c.letter}: +${c.n}</span></button>`;
@@ -405,7 +403,7 @@ function done(ov) { const b = ov.querySelector('#ok'); b.focus(); b.onclick = ()
 function kitFound(c) {
   const t = G.teams[G.ans];
   const missing = LC.shuffle(KIT.map(k => k.id).filter(id => !G.worn.includes(id)));
-  // c.n points of kit; the boots (κρηπῖδες) are a pair, so they count as 2
+  // c.n points of kit; the greaves (κνημῖδες) are a pair, so they count as 2
   const W = id => KITBY[id].w || 1;
   const items = []; let got = 0;
   missing.forEach(id => { if (got + W(id) <= c.n) { items.push(id); got += W(id); } });
