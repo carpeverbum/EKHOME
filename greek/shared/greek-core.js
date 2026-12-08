@@ -329,6 +329,31 @@ function verbCells(v, tenses) {
   });
   return out;
 }
+/* every person and tense a set of verb cells covers: "1st person singular or 3rd person plural, imperfect" */
+const TENSE_ORDER = ['pres', 'impf', 'fut', 'aor'];
+function personDesc(cells) {
+  /* tenses that share the same persons are named together: "2nd person plural, present or imperfect" */
+  const ts = TENSE_ORDER.filter(t => cells.some(x => x.tense === t)), groups = [];
+  ts.forEach(t => {
+    const ps = uniq(cells.filter(x => x.tense === t).map(x => x.p)).sort((a, b) => a - b), key = ps.join();
+    const g = groups.find(g => g.key === key); if (g) g.ts.push(t); else groups.push({ key, ps, ts: [t] });
+  });
+  return groups.map(g => `${orList(g.ps.map(p => PERS[p]))}, ${orList(g.ts.map(t => TENSE_NAME[t]))}`).join('; or ');
+}
+/* wrong answers that look like a two-way answer, so a right answer with "or" in it does not stand out */
+function personDecoys(same, tenses) {
+  const ps = uniq(same.map(x => x.p)), t0 = same[0].tense, out = [];
+  const pair = (a, b, t) => `${PERS[Math.min(a, b)]} or ${PERS[Math.max(a, b)]}, ${TENSE_NAME[t]}`;
+  if (ps.length > 1) {
+    const [a, b] = ps;
+    for (let q = 0; q < 6; q++) { if (q !== a && q !== b) { out.push(pair(a, q, t0)); out.push(pair(q, b, t0)); } }
+    tenses.filter(t => t !== t0).forEach(t => out.push(pair(a, b, t)));
+  } else {
+    const a = ps[0];
+    [[0, 5], [a, (a + 3) % 6]].forEach(([x, y]) => { if (x !== y) tenses.forEach(t => out.push(pair(x, y, t))); });
+  }
+  return shuffle(uniq(out));
+}
 /* Verbs are listed in the "I" form (λύω), so their meanings read "I loose", not "loose". */
 const iForm = en => en.split(/,\s*/).map(m => /^I /.test(m) ? m : 'I ' + m.replace(/^be\b/, 'am')).join(', ');
 const verbDesc = v => v.irr ? v.lemma : `${v.lemma} (${head(iForm(v.en))})`;
@@ -479,9 +504,20 @@ function verbQuestion(cfg, topic, dir) {
   const c = pick(targets), same = cells.filter(x => x.f === c.f);
   dir = dir === 'toLat' ? 'toGk' : dir || pick(['toEn', 'toEn', 'toGk', 'parse']);
   if (dir === 'parse') {
-    const wrong = cells.filter(x => !same.some(s => s.desc === x.desc)).map(x => x.desc)
-      .concat(['pres', 'impf', 'fut', 'aor'].flatMap(t => PERS.map(p => `${p}, ${TENSE_NAME[t]}`)).filter(d => !same.some(s => s.desc === d)));
-    return mcq(topic, `What is this form of ${v.lemma}?`, c.f, true, c.desc, wrong.slice(0, 40), `${c.f} is ${same.map(s => s.desc).join(' or ')}: “${c.en}”.`);
+    /* a form can be more than one person (ἔλεγον: 1st person singular or 3rd person plural, imperfect),
+       so the right answer lists every one, and the wrong answers are the full descriptions of the
+       verb's other forms, using only the tenses being practised */
+    const answer = personDesc(same);
+    const others = uniq(cells.filter(x => x.f !== c.f).map(x => personDesc(cells.filter(y => y.f === x.f))));
+    const singles = shuffle(tenses.flatMap(t => PERS.map(p => `${p}, ${TENSE_NAME[t]}`)).filter(d => !same.some(s => s.desc === d)));
+    const decoys = personDecoys(same, tenses);
+    /* with a two-way answer, at least two wrong answers are two-way as well; otherwise, now and then one is */
+    const lead = same.length > 1 ? decoys.slice(0, 2) : rnd(2) ? decoys.slice(0, 1) : [];
+    const rest = uniq(shuffle(others).concat(singles)).filter(d => d !== answer && !lead.includes(d));
+    const wrong = lead.filter(d => d !== answer).concat(rest).slice(0, 3);
+    const many = same.length > 1;
+    return mcq(topic, `What is this form of ${v.lemma}?`, c.f, true, answer, wrong,
+      many ? `${c.f} can be ${answer}: “${same.map(s => s.en).join('” or “')}”.` : `${c.f} is ${answer}: “${c.en}”.`, { long: many });
   }
   if (dir === 'toGk') {
     const wrong = cells.filter(x => x.f !== c.f && x.en !== c.en).map(x => x.f);
