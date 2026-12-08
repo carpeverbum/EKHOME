@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Detective in the Forum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/effuge.css">
+<style>
+.eff-scene [data-sus] { cursor: pointer; }
+.eff-scene [data-sus]:hover rect.card { stroke: #f2a93b; stroke-width: 4; }
+.notebook { text-align: left; max-width: 760px; margin: 0 auto; background: #fffdf3; border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; color: var(--text); }
+.notebook ol { margin: 4px 0 0; padding-left: 22px; }
+.notebook .muted { font-size: .9rem; }
+.opts.suspects { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/effuge.js"></script>
+<script>
+/* DETECTIVE IN THE FORUM (Quis senatorem necavit?): a senator has been murdered
+   in the Forum. Translate the clues carved and scratched around the Forum, and
+   use them to work out which of the suspects is the assassin.
+   Every game makes a new case: a new assassin, new suspects and new clues.
+   The Latin of the clues follows the level: present tense and subject/object
+   at Year 5, then prepositions, past tenses, the passive and, at scholarship,
+   indirect statement. */
+const { SVG, pick, shuffle, uniq, esc } = Effuge;
+const NAMES = ['Gaius', 'Marcus', 'Lucius', 'Quintus', 'Titus', 'Publius', 'Sextus', 'Decimus'];
+const DIMS = {
+  item: [
+    { k: 'gladius', nom: 'gladius', acc: 'gladium', abl: 'gladio', en: 'a sword', e: '🗡️' },
+    { k: 'epistula', nom: 'epistula', acc: 'epistulam', abl: 'epistula', en: 'a letter', e: '📜' },
+    { k: 'donum', nom: 'donum', acc: 'donum', abl: 'dono', en: 'a present', e: '🎁' }
+  ],
+  mood: [
+    { k: 'iratus', acc: 'iratum', en: 'angry' },
+    { k: 'laetus', acc: 'laetum', en: 'happy' },
+    { k: 'fessus', acc: 'fessum', en: 'tired' }
+  ],
+  drink: [
+    { k: 'vinum', nom: 'vinum', acc: 'vinum', en: 'wine', e: '🍷' },
+    { k: 'aqua', nom: 'aqua', acc: 'aquam', en: 'water', e: '💧' }
+  ]
+};
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const no = (n, a, b) => n ? a : b;
+
+/* Clue templates, one for each level (Y5, Y6, CE1, CE2, CE3, scholarship).
+   Each gives the Latin, the right English and some grammar slips to choose from. */
+const T = {
+  item: [
+    (v, n) => ({ lat: `sicarius ${v.acc}${no(n, ' non', '')} portat.`, en: `The assassin ${no(n, 'is not carrying', 'is carrying')} ${v.en}.`, gram: [`The assassins ${no(n, 'are not carrying', 'are carrying')} ${v.en}.`, `${cap(v.en)} ${no(n, 'is not carrying', 'is carrying')} the assassin.`] }),
+    (v, n) => ({ lat: `sicarius cum ${v.abl}${no(n, ' non', '')} ambulat.`, en: `The assassin ${no(n, 'is not walking', 'is walking')} with ${v.en}.`, gram: [`The assassins ${no(n, 'are not walking', 'are walking')} with ${v.en}.`, `The assassin ${no(n, 'is not walking', 'is walking')} towards ${v.en}.`] }),
+    (v, n) => ({ lat: `sicarius ${v.acc}${no(n, ' non', '')} portabat.`, en: `The assassin ${no(n, 'was not carrying', 'was carrying')} ${v.en}.`, gram: [`The assassin ${no(n, 'is not carrying', 'is carrying')} ${v.en}.`, `The assassins ${no(n, 'were not carrying', 'were carrying')} ${v.en}.`] }),
+    (v, n) => ({ lat: `milites sicarium ${no(n, 'sine', 'cum')} ${v.abl} viderant.`, en: `The soldiers had seen the assassin ${no(n, 'without', 'with')} ${v.en}.`, gram: [`The soldiers will see the assassin ${no(n, 'without', 'with')} ${v.en}.`, `The assassin had seen the soldiers ${no(n, 'without', 'with')} ${v.en}.`] }),
+    (v, n) => ({ lat: `${v.nom} a sicario${no(n, ' non', '')} portabatur.`, en: `${cap(v.en)} ${no(n, 'was not being carried', 'was being carried')} by the assassin.`, gram: [`${cap(v.en)} will ${no(n, 'not ', '')}be carried by the assassin.`, `The assassin ${no(n, 'was not being carried', 'was being carried')} by ${v.en}.`] }),
+    (v, n) => ({ lat: `testis dixit sicarium ${v.acc}${no(n, ' non', '')} portavisse.`, en: `The witness said that the assassin had ${no(n, 'not ', '')}carried ${v.en}.`, gram: [`The witness said that the assassin will ${no(n, 'not ', '')}carry ${v.en}.`, `The assassin said that the witness had ${no(n, 'not ', '')}carried ${v.en}.`] })
+  ],
+  mood: [
+    (v, n) => ({ lat: `sicarius ${v.k}${no(n, ' non', '')} est.`, en: `The assassin is ${no(n, 'not ', '')}${v.en}.`, gram: [`The assassins are ${no(n, 'not ', '')}${v.en}.`] }),
+    (v, n) => ({ lat: `sicarius ${no(n, 'numquam', 'semper')} ${v.k} est.`, en: `The assassin is ${no(n, 'never', 'always')} ${v.en}.`, gram: [`The assassins are ${no(n, 'never', 'always')} ${v.en}.`, `The assassin is ${no(n, 'never', 'always')} very ${v.en}.`] }),
+    (v, n) => ({ lat: `sicarius ${v.k}${no(n, ' non', '')} erat.`, en: `The assassin was ${no(n, 'not ', '')}${v.en}.`, gram: [`The assassin is ${no(n, 'not ', '')}${v.en}.`, `The assassins were ${no(n, 'not ', '')}${v.en}.`] }),
+    (v, n) => ({ lat: `sicarius ${v.k}${no(n, ' non', '')} fuerat.`, en: `The assassin had ${no(n, 'not ', '')}been ${v.en}.`, gram: [`The assassin will ${no(n, 'not ', '')}be ${v.en}.`, `The assassins had ${no(n, 'not ', '')}been ${v.en}.`] }),
+    (v, n) => ({ lat: `sicarius, ${no(n, 'non ', '')}${v.k}, a militibus visus est.`, en: `The assassin, ${no(n, 'not ', '')}${v.en}, was seen by the soldiers.`, gram: [`The assassin, ${no(n, 'not ', '')}${v.en}, saw the soldiers.`, `The assassin, ${no(n, 'not ', '')}${v.en}, will be seen by the soldiers.`] }),
+    (v, n) => ({ lat: `constat sicarium ${no(n, 'non ', '')}${v.acc} fuisse.`, en: `It is agreed that the assassin was ${no(n, 'not ', '')}${v.en}.`, gram: [`It is agreed that the assassin will ${no(n, 'not ', '')}be ${v.en}.`, `It was agreed that the assassin is ${no(n, 'not ', '')}${v.en}.`] })
+  ],
+  drink: [
+    (v, n) => ({ lat: `sicarius ${v.acc}${no(n, ' non', '')} bibit.`, en: `The assassin ${no(n, 'is not drinking', 'is drinking')} ${v.en}.`, gram: [`The assassins ${no(n, 'are not drinking', 'are drinking')} ${v.en}.`] }),
+    (v, n) => ({ lat: `ancilla sicario ${v.acc}${no(n, ' non', '')} dat.`, en: `The slave-girl ${no(n, 'is not giving', 'is giving')} ${v.en} to the assassin.`, gram: [`The assassin ${no(n, 'is not giving', 'is giving')} ${v.en} to the slave-girl.`, `The slave-girl ${no(n, 'is not giving', 'is giving')} ${v.en} to the assassins.`] }),
+    (v, n) => ({ lat: `ancilla sicario ${v.acc}${no(n, ' non', '')} dedit.`, en: `The slave-girl ${no(n, 'did not give', 'gave')} ${v.en} to the assassin.`, gram: [`The assassin ${no(n, 'did not give', 'gave')} ${v.en} to the slave-girl.`, `The slave-girl ${no(n, 'is not giving', 'is giving')} ${v.en} to the assassin.`] }),
+    (v, n) => ({ lat: `ancilla sicario ${v.acc}${no(n, ' non', '')} dederat.`, en: `The slave-girl had ${no(n, 'not ', '')}given ${v.en} to the assassin.`, gram: [`The slave-girl will ${no(n, 'not ', '')}give ${v.en} to the assassin.`, `The assassin had ${no(n, 'not ', '')}given ${v.en} to the slave-girl.`] }),
+    (v, n) => ({ lat: `${v.nom} sicario ab ancilla${no(n, ' non', '')} dabatur.`, en: `${cap(v.en)} ${no(n, 'was not being given', 'was being given')} to the assassin by the slave-girl.`, gram: [`${cap(v.en)} ${no(n, 'was not being given', 'was being given')} to the slave-girl by the assassin.`, `${cap(v.en)} will ${no(n, 'not ', '')}be given to the assassin by the slave-girl.`] }),
+    (v, n) => ({ lat: `ancilla dixit sicarium ${v.acc}${no(n, ' non', '')} bibisse.`, en: `The slave-girl said that the assassin had ${no(n, 'not ', '')}drunk ${v.en}.`, gram: [`The slave-girl said that the assassin would ${no(n, 'not ', '')}drink ${v.en}.`, `The assassin said that the slave-girl had ${no(n, 'not ', '')}drunk ${v.en}.`] })
+  ],
+  /* alibis clear one suspect by name (from Year 6) */
+  alibi: [
+    null,
+    s => ({ lat: `${s} in villa cum amicis manet.`, en: `${s} is staying at home with his friends.`, gram: [`${s} is staying at home with his friend.`, `His friends are staying at home with ${s}.`, `${s} is staying at home without his friends.`] }),
+    s => ({ lat: `${s} in villa dormiebat.`, en: `${s} was sleeping at home.`, gram: [`${s} is sleeping at home.`, `${s} slept in the forum.`, `${s} was sleeping in the wood.`] }),
+    s => ({ lat: `${s} cum fratre in villa manserat.`, en: `${s} had stayed at home with his brother.`, gram: [`${s} will stay at home with his brother.`, `${s} had stayed at home with his brothers.`, `${s} had stayed at home without his brother.`] }),
+    s => ({ lat: `${s} in villa a servis custodiebatur.`, en: `${s} was being guarded at home by slaves.`, gram: [`${s} was guarding the slaves at home.`, `${s} will be guarded at home by slaves.`, `${s} was being guarded at home by a slave.`] }),
+    s => ({ lat: `servi dicunt ${s.replace(/us$/, 'um')} in villa dormivisse.`, en: `The slaves say that ${s} slept at home.`, gram: [`The slaves say that ${s} is sleeping at home.`, `${s} says that the slaves slept at home.`, `The slaves said that ${s} would sleep at home.`] })
+  ]
+};
+const GLOSS = ['sicarius: assassin', 'sicarius: assassin', 'sicarius: assassin', 'sicarius: assassin; miles, militis: soldier', 'sicarius: assassin; miles, militis: soldier', 'sicarius: assassin; testis: witness; constat: it is agreed'];
+
+/* ---------- making a case ---------- */
+function makeCase(li, preview) {
+  const combos = [];
+  DIMS.item.forEach(i => DIMS.mood.forEach(m => DIMS.drink.forEach(d => combos.push({ item: i, mood: m, drink: d }))));
+  const n = [6, 7, 7, 8, 8, 8][li] || 7;
+  const picked = (preview ? combos.slice(0, n) : shuffle(combos).slice(0, n));
+  const names = preview ? NAMES.slice(0, n) : shuffle(NAMES).slice(0, n);
+  const sus = picked.map((c, i) => Object.assign({ name: names[i] }, c));
+  const killer = preview ? sus[0] : pick(sus);
+  /* facts that are true of the assassin, each ruling out some suspects */
+  const facts = [];
+  Object.keys(DIMS).forEach(d => DIMS[d].forEach(v => {
+    if (killer[d] === v) facts.push({ d, v, n: false, out: sus.filter(s => s[d] !== v) });
+    else facts.push({ d, v, n: true, out: sus.filter(s => s[d] === v) });
+  }));
+  if (li >= 1) sus.filter(s => s !== killer).forEach(s => facts.push({ d: 'alibi', s: s.name, out: [s] }));
+  let left = sus.filter(s => s !== killer);
+  const clues = [];
+  let alibis = 0;
+  while (left.length && clues.length < 8) {
+    const useful = facts.filter(f => !clues.includes(f) && f.out.some(s => left.includes(s)) && (f.d !== 'alibi' || alibis < 1));
+    if (!useful.length) break;
+    /* prefer clues that rule out a few suspects, not everyone at once */
+    const half = Math.ceil(left.length / 2);
+    const nice = useful.filter(f => f.out.filter(s => left.includes(s)).length <= half && !clues.some(c => c.d === f.d && c.v === f.v));
+    const f = preview ? useful[0] : pick(nice.length ? nice : useful);
+    if (f.d === 'alibi') alibis++;
+    clues.push(f);
+    left = left.filter(s => !f.out.includes(s));
+  }
+  /* at least three clues: add true ones that do not rule anybody else out */
+  for (const f of shuffle(facts.filter(f => f.d !== 'alibi' && !clues.includes(f)))) { if (clues.length >= 3) break; clues.push(f); }
+  return { sus, killer, clues: preview ? clues : shuffle(clues), crossed: new Set() };
+}
+function clueText(f, li) {
+  return f.d === 'alibi' ? T.alibi[Math.max(1, li)](f.s) : T[f.d][li](f.v, f.n);
+}
+function wrongsFor(f, li, c) {
+  if (f.d === 'alibi') return c.gram;
+  const others = DIMS[f.d].filter(v => v !== f.v).map(v => T[f.d][li](v, f.n).en);
+  return shuffle(c.gram).slice(0, 2).concat([T[f.d][li](f.v, !f.n).en], shuffle(others));
+}
+const inscribe = s => s.toUpperCase().replace(/U/g, 'V').replace(/[.,]/g, '').split(' ').join(' · ');
+
+/* ---------- drawing ---------- */
+function face(mood) {
+  if (mood === 'iratus') return '<path d="M-9-19l6 3M9-19l-6 3" stroke="#3a2608" stroke-width="2"/><circle cx="-5" cy="-14" r="1.8" fill="#3a2608"/><circle cx="5" cy="-14" r="1.8" fill="#3a2608"/><path d="M-6-4q6-5 12 0" stroke="#3a2608" stroke-width="2" fill="none"/>';
+  if (mood === 'laetus') return '<circle cx="-5" cy="-15" r="1.8" fill="#3a2608"/><circle cx="5" cy="-15" r="1.8" fill="#3a2608"/><path d="M-7-7q7 7 14 0" stroke="#3a2608" stroke-width="2" fill="none"/><circle cx="-9" cy="-9" r="2.5" fill="#ff9e7a" opacity=".6"/><circle cx="9" cy="-9" r="2.5" fill="#ff9e7a" opacity=".6"/>';
+  return '<path d="M-8-14h5M3-14h5" stroke="#3a2608" stroke-width="2"/><path d="M-4-6h8" stroke="#3a2608" stroke-width="2"/><text x="14" y="-22" font-size="9" fill="#5a6474">z</text>';
+}
+function card(s, x, G, y) {
+  const crossed = G.state.c.crossed.has(s.name), accused = G.escaped && s === G.state.c.killer;
+  return `<g transform="translate(${x} ${y})" data-sus="${s.name}" role="button" aria-label="${s.name}${crossed ? ', crossed off' : ''}">
+    <rect class="card" x="-42" y="-64" width="84" height="122" rx="8" fill="${accused ? '#ffe08a' : '#fffaf0'}" stroke="#c9ad74" stroke-width="2"/>
+    <path d="M-26 34q-2-26 26-28q28 2 26 28z" fill="#fbfbf6" stroke="#b9b2a0" stroke-width="2"/>
+    <path d="M-6 6q-4 14-2 28" stroke="#7a2a8a" stroke-width="5" fill="none"/>
+    <circle cx="0" cy="-12" r="15" fill="#f3c9a0" stroke="#8a5a3a" stroke-width="1.5"/>
+    <path d="M-15-16q0-14 15-14q15 0 15 14q-6-7-15-7t-15 7z" fill="#5a3a1c"/>
+    ${face(s.mood.k)}
+    ${SVG.emo(28, 16, 18, s.item.e)}${SVG.emo(-28, 16, 16, s.drink.e)}
+    <text x="0" y="50" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="12" fill="#3a2608">${s.name}</text>
+    ${crossed ? '<path d="M-34-56L34 50M34-56L-34 50" stroke="#d9483b" stroke-width="5" stroke-linecap="round" opacity=".85"/>' : ''}
+    ${accused ? SVG.emo(30, -52, 20, '⭐') : ''}
+  </g>`;
+}
+function scene(G) {
+  const C = G.state.c, n = C.sus.length, t = G.frac || 0;
+  /* on a phone the suspects stand in two rows, so their faces stay big enough to see */
+  const narrow = window.innerWidth < 640, W = narrow ? 400 : 800, cols = narrow ? Math.ceil(n / 2) : n, w = W / cols;
+  const rows = Math.ceil(n / cols), H = 100 + rows * 136;
+  const sky = `hsl(${(205 - t * 180).toFixed(0)} ${(70 + t * 10).toFixed(0)}% ${(75 - t * 25).toFixed(0)}%)`;
+  const temple = (x, k) => `<g transform="translate(${x} 0)" fill="#fff3d6" stroke="#b08a4a" stroke-width="2"><path d="M0 60L70 34L140 60Z"/><rect x="4" y="60" width="132" height="6"/>
+    ${Array.from({ length: k }, (_, i) => `<rect x="${12 + i * (116 / (k - 1)) - 4}" y="66" width="8" height="34"/>`).join('')}</g>`;
+  const basilica = x => `<g transform="translate(${x} 0)" fill="#fff3d6" stroke="#b08a4a" stroke-width="2"><rect x="0" y="44" width="200" height="56"/><path d="M-4 44h208l-14-12H10z"/>
+    ${[20, 60, 100, 140, 180].map(a => `<path d="M${a - 10} 100v-26a10 10 0 0 1 20 0v26" fill="#c9ad74"/>`).join('')}</g>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The suspects in the Forum. Click a suspect to cross them off.">
+    <rect width="${W}" height="${H}" fill="${sky}" id="sky"/>
+    <circle cx="${SVG.mix(W - 160, W - 80, t).toFixed(0)}" cy="${SVG.mix(30, 90, t).toFixed(0)}" r="20" fill="${t > .6 ? '#ff8a3a' : '#ffd23f'}"/>
+    ${narrow ? temple(30, 6) + basilica(190) : temple(40, 6) + basilica(300) + temple(620, 5)}
+    <rect y="100" width="${W}" height="${H - 100}" fill="#e9dcc0"/><path d="M0 100H${W}" stroke="#c9ad74" stroke-width="3"/>
+    ${C.sus.map((s, i) => card(s, w / 2 + (i % cols) * w, G, 172 + Math.floor(i / cols) * 136)).join('')}
+    ${G.caught ? `<rect width="${W}" height="${H}" fill="#1a1230" opacity=".45"/>` + SVG.label(W / 2, 70, narrow ? 18 : 26, 'The assassin has escaped!', '#ffd56f') : ''}
+  </svg>`;
+}
+function notebook(G) {
+  const C = G.state.c, got = C.clues.slice(0, Math.min(G.done, C.clues.length));
+  return `<div class="notebook"><b>📓 Your notebook</b> <span class="muted">· click a suspect to cross them off</span>${got.length ? `<ol>${got.map(f => `<li>${esc(clueText(f, G.li).en)}</li>`).join('')}</ol>` : '<div class="muted">No clues yet. Translate the first inscription.</div>'}</div>`;
+}
+
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-sus]'), G = Effuge.game && Effuge.game();
+  if (!c || !G || G.over) return;
+  const X = G.state.c.crossed, nm = c.dataset.sus;
+  if (X.has(nm)) X.delete(nm); else X.add(nm);
+  const el = document.getElementById('scene'); if (el) el.innerHTML = scene(G);
+});
+
+Effuge.run({
+  id: 'forum', title: 'Detective in the Forum', sub: 'Quis senatorem necavit? · who killed the senator?', icon: '🔍',
+  hintIcon: '🕯️', hintName: 'lamp', lockIcon: '🔎', clockIcon: '🌇',
+  story: `<h2>Detective in the Forum</h2><p>At dawn, a senator was found dead on the steps of the Senate House. The <b>assassin</b> (<span class="lat">sicarius</span>) is still somewhere in the Forum, and will slip out of Rome at sunset.</p>
+    <p>Witnesses have left clues carved on stones and scratched on walls. Translate each clue, note what it tells you, and cross off the suspects it rules out. Then <b>unmask the assassin</b>.</p>`,
+  howto: `<p>Every case is new: a different assassin and different suspects each time. Look carefully at each suspect: what they are carrying, how they look, and what they are drinking. Your notebook keeps every clue you have translated. A lamp 🕯️ rules out wrong answers.</p>`,
+  filter: t => ['v_pres12', 'v_pres345', 'v_sum', 'n1_na', 'n2_na', 'n1_all', 'n2_all', 'prep', 'v_impf', 'v_perf', 'v_plup', 'v_pass', 's_indst'].includes(t.id),
+  locks: G => { G.state.c = G.state.c || makeCase(G.li, true); return G.state.c.clues.length + 1; },
+  secs: G => [55, 55, 60, 60, 65, 65][G.li] || 60,
+  init(G) { G.state.c = makeCase(G.li, G.preview); G.total = G.state.c.clues.length + 1; },
+  makeLock(G) {
+    const C = G.state.c;
+    if (G.done >= C.clues.length) {
+      const options = shuffle(C.sus.map(s => s.name));
+      return { type: 'mcq', ask: 'Who is the assassin? Use your notebook.', prompt: 'Quis est sicarius?', lat: true, options, answer: C.killer.name, long: false,
+        explain: `It was ${C.killer.name}: ${C.clues.filter(f => f.d !== 'alibi').map(f => clueText(f, G.li).en.replace(/\.$/, '').replace(/^The /, 'the ')).join('; ')}.`,
+        hint: 'Go through your notebook one clue at a time, crossing off everyone each clue rules out.' };
+    }
+    const f = C.clues[G.done], c = clueText(f, G.li);
+    const where = pick(['carved on a column', 'scratched on the wall of the Basilica', 'chalked on the steps of the Senate House', 'painted on a shop front', 'written on a wax tablet dropped in the street']);
+    return Effuge.mcq({ ask: `Clue ${G.done + 1}, ${where}. What does it say?`, prompt: c.lat,
+      promptHTML: `<span class="eff-inscr">${esc(inscribe(c.lat))}</span><span class="eff-trans">${esc(c.lat)}</span><span class="eff-gloss">${esc(GLOSS[G.li])}</span>`,
+      answer: c.en, wrongs: wrongsFor(f, G.li, c), long: true, explain: '', hint: 'Find the verb and its tense first, then the subject and the object.' });
+  },
+  lockTitle: G => G.done >= G.state.c.clues.length ? 'Unmask the assassin' : `Clue ${G.done + 1} of ${G.state.c.clues.length}`,
+  scene,
+  caption: G => notebook(G),
+  tick(G, el) { const s = el.querySelector('#sky'); if (s) s.setAttribute('fill', `hsl(${(205 - G.frac * 180).toFixed(0)} ${(70 + G.frac * 10).toFixed(0)}% ${(75 - G.frac * 25).toFixed(0)}%)`); },
+  openLine: G => G.done > G.state.c.clues.length ? 'Caught! The vigiles drag the assassin away.' : 'Into your notebook it goes.',
+  wrongLine: () => 'That is not what it says.',
+  retryLabel: 'Look again',
+  win: G => `${esc(G.state.c.killer.name)} was the assassin! The vigiles arrest them just as the sun sets. Rome is safe, thanks to you.`,
+  lose: G => G.gaveUp ? `You hand the case over to the vigiles. (It was ${esc(G.state.c.killer.name)}.)` : `The sun sets, and the assassin slips out through the city gate. It was ${esc(G.state.c.killer.name)}! Try a new case.`,
+  loseTitle: 'The assassin got away!', winTitle: 'Bene! Case solved'
+});
+</script>
+<script src="../shared/redi.js" data-default="effuge"></script>
+</body>
+</html>

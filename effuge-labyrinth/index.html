@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Minotaur’s Labyrinth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/effuge.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/effuge.js"></script>
+<script>
+/* THE MINOTAUR'S LABYRINTH (Labyrinthus): every junction is a parsing question.
+   Three passages lead on, each marked with a parse; only the right one goes
+   on. A wrong turn is a dead end, and the Minotaur comes closer. */
+const { SVG, pick, shuffle, esc } = Effuge;
+const PARSE = ['v_pres12', 'v_pres345', 'v_sum', 'v_impf', 'v_perf', 'v_sumpast', 'v_fut', 'v_plup', 'v_irreg2', 'v_pass', 'v_irreg3', 'v_dep', 'n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n4', 'n5'];
+const PASSAGES = ['Left passage', 'Straight on', 'Right passage'];
+
+/* a fixed, gently winding route for the map: one point per junction, then the way out */
+function route(n) {
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: 70 + i * (650 / n), y: [70, 190, 120, 200, 64, 150, 96, 186, 130][i % 9] }));
+}
+function scene(G) {
+  const n = G.total, P = route(n), t = G.frac || 0, at = Math.min(G.done, n);
+  const dead = (G.state.dead || []);
+  const seg = (a, b, w, c, extra) => `<path d="M${a.x} ${a.y} H${(a.x + b.x) / 2} V${b.y} H${b.x}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${extra || ''}/>`;
+  let corridors = '', lit = '', thread = '';
+  for (let i = 0; i < n; i++) {
+    corridors += seg(P[i], P[i + 1], 30, '#3a3026');
+    /* the side passages at every junction */
+    const up = P[i].y > 120;
+    corridors += `<path d="M${P[i].x} ${P[i].y} v${up ? -46 : 46} h${i % 2 ? 22 : -22}" stroke="#3a3026" stroke-width="22" fill="none" stroke-linejoin="round"/>`;
+    if (i < at) { lit += seg(P[i], P[i + 1], 22, '#e9d6a6'); thread += seg(P[i], P[i + 1], 3.5, '#d42c2c', 'stroke-dasharray="1 0"'); }
+  }
+  const deadEnds = dead.map(d => { const p = P[d.i], dy = d.k === 0 ? -1 : 1, dx = d.k === 1 ? 26 : 0;
+    return `<path d="M${p.x} ${p.y} v${dy * 40} h${dx}" stroke="#7a5d3c" stroke-width="16" fill="none" stroke-linejoin="round"/>${SVG.emo(p.x + dx, p.y + dy * 44, 16, '✖️')}`; }).join('');
+  const me = G.escaped ? P[n] : P[at];
+  /* the Minotaur leaves its lair in the middle and closes in as time runs out */
+  const lair = { x: 400, y: 236 }, k = Math.pow(t, 1.6);
+  const mx = SVG.mix(lair.x, me.x + 26, k), my = SVG.mix(lair.y, me.y, k);
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="A map of the Labyrinth. ${G.done} of ${n} junctions passed.">
+    <defs><pattern id="mz" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#8c6a48"/><path d="M0 36H32V6H8V26H22V16H14" fill="none" stroke="#6f5236" stroke-width="5"/></pattern>
+      <radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c0"/><stop offset="1" stop-color="#ffd56f" stop-opacity="0"/></radialGradient></defs>
+    <rect width="800" height="260" fill="url(#mz)"/>
+    <rect x="0" y="0" width="800" height="12" fill="#b8402f"/><rect x="0" y="248" width="800" height="12" fill="#b8402f"/>
+    <path d="M0 6h800M0 254h800" stroke="#f0dcb0" stroke-width="2" stroke-dasharray="10 6"/>
+    ${corridors}${deadEnds}${lit}${thread}
+    <circle cx="${P[n].x}" cy="${P[n].y}" r="46" fill="url(#sun)"/>
+    ${SVG.emo(P[n].x + 4, P[n].y, 30, '☀️', 'class="pulse"')}
+    ${SVG.label(P[n].x, P[n].y + 40, 13, 'EXIT', '#6b3d00')}
+    ${SVG.emo(P[0].x - 34, P[0].y, 22, '🧶')}
+    ${P.slice(0, n).map((p, i) => i >= at ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="${i === at ? '#ffcf4a' : '#5a4632'}" ${i === at && !G.over ? 'class="pulse"' : ''}/>` : '').join('')}
+    ${G.state.flash === 'dead' ? SVG.label(me.x, me.y - 34, 16, 'Dead end!', '#c0341d') : ''}
+    ${SVG.emo(mx, my, 34, '🐂', G.over ? '' : 'class="bob"')}
+    ${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🧔', G.over ? '' : 'class="bob"')}
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".45"/>' + SVG.label(400, 130, 30, 'The Minotaur found you!', '#ff6b5b') : ''}
+  </svg>`;
+}
+
+Effuge.run({
+  id: 'labyrinth', title: 'The Minotaur’s Labyrinth', sub: 'Labyrinthus · parse your way out', icon: '🐂',
+  hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: '🐂',
+  story: `<h2>The Minotaur’s Labyrinth</h2><p>King Minos has thrown you into the Labyrinth that Daedalus built under his palace at Knossos. Somewhere in the dark, the <b>Minotaur</b> is hungry.</p>
+    <p>At every junction a word is carved into the wall, and each passage is marked with a different <b>parse</b>. Take the passage with the right parse. A wrong turn leads to a dead end, and costs you time.</p>`,
+  howto: `<p>Ariadne has given you a ball of thread. Each thread 🧶 you use rules out a wrong passage.</p>`,
+  filter: t => PARSE.includes(t.id),
+  secs: G => [45, 45, 45, 45, 50, 50][G.li] || 45,
+  init(G) { G.state.dead = []; },
+  makeLock(G) {
+    const q = Effuge.lcq(G, { dir: 'parse' });
+    const wrongs = shuffle(q.options.filter(o => o !== q.answer)).slice(0, 2);
+    const options = shuffle([q.answer, ...wrongs]);
+    return Object.assign({}, q, { options, labels: PASSAGES.slice(0, options.length), long: true });
+  },
+  lockTitle: G => `Junction ${G.done + 1} of ${G.total}`,
+  onWrong(G, p) { G.state.dead.push({ i: G.done, k: (G.state.dead.length % 3) }); G.state.flash = 'dead'; setTimeout(() => { G.state.flash = ''; }, 1500); },
+  onRight(G) { G.state.flash = ''; },
+  scene,
+  tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
+  caption: G => G.frac > .7 ? 'You can hear the Minotaur breathing…' : G.frac > .35 ? 'Hooves echo somewhere in the dark.' : 'Unwind Ariadne’s thread behind you as you go.',
+  openLine: G => G.done >= G.total ? 'Daylight! The way out!' : 'The passage goes on. Keep going!',
+  wrongLine: () => 'Dead end! You hurry back to the junction.',
+  retryLabel: 'Back to the junction',
+  win: G => `You follow Ariadne’s thread out into the sunlight. Theseus himself could not have done it faster${G.mistakes ? '' : ', and you never took a wrong turn'}.`,
+  lose: G => G.gaveUp ? 'You sit down in the dark and wait for Theseus to rescue you. Try again!' : `The Minotaur blocks the passage at junction ${G.done + 1}. Try again: parse carefully at every turn.`,
+  loseTitle: 'The Minotaur caught you!', winTitle: 'Evasisti! You found the way out!'
+});
+</script>
+<script src="../shared/redi.js" data-default="effuge"></script>
+</body>
+</html>
