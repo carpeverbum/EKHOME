@@ -103,6 +103,16 @@ details.help summary { cursor: pointer; color: var(--brass); }
 
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
+<style id="art">
+/* ---- art: a proper card with a decorated double border ---- */
+.card { filter: drop-shadow(0 10px 12px rgba(90,60,20,.25)); }
+.face { border: 0 !important; background: linear-gradient(180deg, #fffdf6, #f5e9cc); box-shadow: inset 0 0 0 8px #fff, inset 0 0 0 10px #e3b04d, inset 0 0 0 13px #fff, inset 0 0 0 14px #e3b04d; }
+.face.back { background: linear-gradient(180deg, #fff8e6, #f1e2bd); box-shadow: inset 0 0 0 8px #fff, inset 0 0 0 10px #b8402f, inset 0 0 0 13px #fff, inset 0 0 0 14px #b8402f; }
+.face::before, .face::after { content: '❦'; position: absolute; top: 16px; left: 20px; color: #e3b04d; font-size: 1.2rem; }
+.face::after { left: auto; right: 20px; transform: scaleX(-1); }
+.face.back::before, .face.back::after { color: #b8402f; }
+.mini { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #e3b04d, 0 3px 0 #d9bf87; }
+</style>
 </head>
 
 <body>
