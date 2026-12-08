@@ -5,7 +5,9 @@
    The scenery is fixed behind the page: a sky, a picture on the left and the
    right edge, and a strip of ground along the bottom. Darker, moodier scenes
    add a pale "veil" down the middle, so text never sits on a dark patch.
-   The pictures are made by the scripts in tools/; see tools/README.md. */
+   The pictures are made by the scripts in tools/; see tools/README.md.
+   look.css holds the shared art style (panels, buttons, lettering, motion). */
+@import url("look.css");
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   --scene-h: min(58vh, 460px);
@@ -18,11 +20,6 @@ body::before {
     var(--scene-sky);
 }
 body { background: var(--scene-base, #fff8e8); }
-/* let the scene glow faintly through the panels; the text stays on near-white */
-.panel, body > main > .card {
-  background-color: rgba(255, 255, 255, .94);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-}
 /* the old hills-and-temple strip is replaced by the scene */
 body::after { display: none; }
 @media (max-width: 760px) {

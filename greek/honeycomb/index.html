@@ -138,6 +138,7 @@ function showQ() {
       $('skip').onclick = () => { G.q = null; ask(G.sel[0], G.sel[1]); }; };
     app.querySelectorAll('.opt').forEach(o => { o.disabled = true; o.onclick = () => {
       const i = +o.dataset.i, ok = q.options[i] === q.answer;
+      if (!ok && window.Progress) Progress.recordQ(q, false, q.options[i]);
       if (ok) { UI.markOptions(app, q, i); UI.say($('fb'), `Right! ${UI.esc(q.explain)}`, true); award(G.buzz); }
       else { o.classList.add('wrong'); app.querySelectorAll('.opt').forEach(x => x.disabled = true); G.tried.push(G.buzz);
         UI.say($('fb'), `Not ${UI.esc(q.options[i])}.`, false);
@@ -163,6 +164,7 @@ function award(ti) {
 }
 setup();
 </script>
+<script src="../../shared/progress.js"></script>
 <script src="../shared/redi.js" data-default="teacher"></script>
 </body>
 </html>

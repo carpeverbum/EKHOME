@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ἡ τοῦ διδασκάλου τράπεζα · Teacher’s Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<style>
+main { max-width: 1000px; margin: 0 auto; padding: 24px 18px 60px; }
+h2 span { font-family: var(--f-body); font-size: .9rem; color: var(--muted); letter-spacing: 0; margin-left: 8px; font-weight: 400; }
+.sel, .linkbox { font: inherit; font-size: 1rem; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); width: 100%; max-width: 640px; margin: 6px 0 10px; }
+.linkrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.linkrow .linkbox { flex: 1 1 340px; margin: 0; font-size: .9rem; }
+.small { font-size: .9rem; }
+.btn.sm { padding: 5px 12px; font-size: .9rem; }
+.btn { text-decoration: none; display: inline-block; }
+.tgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 20px; }
+.tgroup h4 { margin: 8px 0 4px; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--brass-2); }
+.trow { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; font-size: .95rem; }
+.trow input { margin-top: 4px; }
+details.more { margin-top: 10px; } details.more summary { cursor: pointer; color: var(--brass-2); }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
+/* worksheet preview on screen */
+.preview { margin-top: 18px; background: #fff; color: #000; border: 1px solid var(--line); border-radius: 6px; padding: 26px 30px; max-height: 70vh; overflow: auto; box-shadow: inset 0 0 0 6px #faf6ec; }
+#sheet { display: none; }
+.ws-page { color: #000; font: 12.5pt/1.45 'Gentium Book Plus', 'GFS Didot', 'Noto Serif', Georgia, serif; }
+.ws-page h1 { font: 700 17pt/1.2 Georgia, serif; margin: 0 0 4mm; color: #000; letter-spacing: 0; }
+.ws-name { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 5mm; }
+.ws-name .ws-fill { flex: 3; border-bottom: 1px solid #000; height: 1.2em; }
+.ws-name .ws-fill.short { flex: 1.2; }
+.ws-instr { margin: 0 0 4mm; font-style: italic; }
+.ws-list { margin: 0; padding-left: 1.6em; }
+.ws-q { margin: 0 0 5mm; break-inside: avoid; page-break-inside: avoid; }
+.ws-ask { font-size: 10.5pt; color: #333; }
+.ws-prompt { font-size: 14pt; font-weight: 700; margin: 1mm 0 0; }
+.ws-prompt.en { font-weight: 400; font-style: italic; }
+.ws-prompt svg { width: 1.6em; height: 1.6em; vertical-align: middle; }
+/* answer lines: below the question, running to the right-hand edge of the page */
+.ws-line { display: block; width: 100%; height: 9mm; border-bottom: 1px solid #000; }
+.ws-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1mm 8mm; margin-top: 1.5mm; }
+.ws-key { margin-top: 12mm; border-top: 2px dashed #999; padding-top: 6mm; }
+.ws-key ol { padding-left: 1.6em; } .ws-key li { margin-bottom: 2mm; }
+.ws-ex { font-size: 10pt; color: #444; }
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  body > *:not(#sheet) { display: none !important; }
+  body { background: #fff !important; }
+  body::after, body::before { display: none !important; }
+  #sheet { display: block; }
+  .ws-key { margin-top: 0; border-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<div id="sheet" aria-hidden="true"></div>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* The games the teacher can set. levelled: the game reads the level and grammar
+   points from the link. To add a game, add a line here as well as on the Greek homepage. */
+window.MAGISTER = { greek: true, games: [
+{
+"href": "oh-no/",
+"title": "Oh No!",
+"sub": "οἴμοι!",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "grave-robbers/",
+"title": "Grammar Grave Robbers",
+"sub": "φεῦγε ἐκ τῆς πυραμίδος!",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "pandoras-jar/",
+"title": "Pandora’s Jar",
+"sub": "ὁ τῆς Πανδώρας πίθος",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "lost-kit/",
+"title": "Lost Kit",
+"sub": "ποῦ ἐστι τὰ ὅπλα;",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "quiz-board/",
+"title": "Quiz Board",
+"sub": "πίναξ",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "honeycomb/",
+"title": "Honeycomb",
+"sub": "κηρίον",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "auction/",
+"title": "Agora Auction",
+"sub": "ἀγορά",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "vocab-quiz/",
+"title": "Vocab Quiz",
+"sub": "λέξεις ταχεῖαι",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "whack-a-mole/",
+"title": "Whack-a-Mole",
+"sub": "ἀσπάλακες",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "chariot-race/",
+"title": "Chariot Race",
+"sub": "ἱππόδρομος",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "battleships/",
+"title": "Battleships",
+"sub": "ναυμαχία",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "dice/",
+"title": "Verb and Noun Dice",
+"sub": "κύβοι",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "pente-grammata/",
+"title": "Pente Grammata",
+"sub": "πέντε γράμματα",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "derivatives/",
+"title": "Derivatives",
+"sub": "ῥίζαι",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "unseen/",
+"title": "Unseen Builder",
+"sub": "ἑρμηνεύς",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "labyrinth/",
+"title": "The Labyrinth",
+"sub": "λαβύρινθος",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "alphabet/",
+"title": "The Alphabet",
+"sub": "τὰ γράμματα",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "transliteration/",
+"title": "Transliteration",
+"sub": "μεταγραφή",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "ekphyge-horse/",
+"title": "The Wooden Horse",
+"sub": "ἔκφυγε!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "ekphyge-thermopylae/",
+"title": "The Pass at Thermopylae",
+"sub": "ἔκφυγε!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "ekphyge-delphi/",
+"title": "The Oracle at Delphi",
+"sub": "ἔκφυγε!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "ekphyge-knossos/",
+"title": "Escape from Knossos",
+"sub": "ἔκφυγε!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "ekphyge-marathon/",
+"title": "The Run from Marathon",
+"sub": "ἔκφυγε!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-odysseus/",
+"title": "Odysseus’s Return",
+"sub": "ἔκφυγε!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "",
+"title": "Worksheet only",
+"sub": "no game",
+"cat": "none",
+"levelled": false
+}
+] };
+UI.topbar('Teacher’s Desk', 'Ἡ τοῦ διδασκάλου τράπεζα · set a game, share a link, print a worksheet');
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../../shared/magister.js"></script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

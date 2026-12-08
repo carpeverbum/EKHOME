@@ -53,3 +53,12 @@
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+/* the living scenery (character, walkers, celebrations): see shared/flair.js */
+(function () {
+  if (window.__ekFlairAsked) return; window.__ekFlairAsked = true;
+  var me = document.currentScript; if (!me || !me.src) return;
+  var s = document.createElement('script');
+  s.src = new URL('flair.js', me.src).href; s.defer = true;
+  document.head.appendChild(s);
+})();

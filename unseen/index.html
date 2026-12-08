@@ -110,6 +110,7 @@ function chunk() {
   $('h').onclick = () => { $('hint').textContent = c.hint; $('h').disabled = true; G.score = Math.max(0, G.score - 1); G.hinted = true; };
   const pick = i => {
     const b = app.querySelectorAll('.opt')[i]; if (!b || b.disabled) return;
+    if (G.firstTry && window.Progress) Progress.record({ ok: c.options[i] === c.en, given: c.options[i], ask: 'What does this mean here?', prompt: c.lat, answer: c.en, options: c.options, lat: true, explain: c.hint, topic: 'unseen:chunk', topicLabel: 'Unseen: meanings of words in a sentence' });
     if (c.options[i] === c.en) {
       b.classList.add('right'); app.querySelectorAll('.opt').forEach(x => x.disabled = true);
       if (G.firstTry) G.score++;
@@ -128,6 +129,7 @@ function whole() {
   let first = true;
   const pick = i => {
     const b = app.querySelectorAll('.opt')[i]; if (!b || b.disabled) return;
+    if (first && window.Progress) Progress.record({ ok: options[i] === s.english, given: options[i], ask: 'Which is the best translation?', prompt: s.latin, answer: s.english, options, lat: true, topic: 'unseen:whole', topicLabel: 'Unseen: whole sentences' });
     if (options[i] === s.english) {
       app.querySelectorAll('.opt').forEach(x => x.disabled = true); b.classList.add('right');
       if (first) G.score += 2;
@@ -150,6 +152,7 @@ function finish() {
 }
 setup();
 </script>
+<script src="../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>

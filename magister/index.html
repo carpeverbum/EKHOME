@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tabula Magistri · Teacher’s Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+main { max-width: 1000px; margin: 0 auto; padding: 24px 18px 60px; }
+h2 span { font-family: var(--f-body); font-size: .9rem; color: var(--muted); letter-spacing: 0; margin-left: 8px; font-weight: 400; }
+.sel, .linkbox { font: inherit; font-size: 1rem; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); width: 100%; max-width: 640px; margin: 6px 0 10px; }
+.linkrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.linkrow .linkbox { flex: 1 1 340px; margin: 0; font-size: .9rem; }
+.small { font-size: .9rem; }
+.btn.sm { padding: 5px 12px; font-size: .9rem; }
+.btn { text-decoration: none; display: inline-block; }
+.tgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 20px; }
+.tgroup h4 { margin: 8px 0 4px; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--brass-2); }
+.trow { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; font-size: .95rem; }
+.trow input { margin-top: 4px; }
+details.more { margin-top: 10px; } details.more summary { cursor: pointer; color: var(--brass-2); }
+.chip:disabled { opacity: .45; cursor: not-allowed; }
+/* worksheet preview on screen */
+.preview { margin-top: 18px; background: #fff; color: #000; border: 1px solid var(--line); border-radius: 6px; padding: 26px 30px; max-height: 70vh; overflow: auto; box-shadow: inset 0 0 0 6px #faf6ec; }
+#sheet { display: none; }
+.ws-page { color: #000; font: 12.5pt/1.45 Georgia, 'Times New Roman', serif; }
+.ws-page h1 { font: 700 17pt/1.2 Georgia, serif; margin: 0 0 4mm; color: #000; letter-spacing: 0; }
+.ws-name { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 5mm; }
+.ws-name .ws-fill { flex: 3; border-bottom: 1px solid #000; height: 1.2em; }
+.ws-name .ws-fill.short { flex: 1.2; }
+.ws-instr { margin: 0 0 4mm; font-style: italic; }
+.ws-list { margin: 0; padding-left: 1.6em; }
+.ws-q { margin: 0 0 5mm; break-inside: avoid; page-break-inside: avoid; }
+.ws-ask { font-size: 10.5pt; color: #333; }
+.ws-prompt { font-size: 14pt; font-weight: 700; margin: 1mm 0 0; }
+.ws-prompt.en { font-weight: 400; font-style: italic; }
+.ws-prompt svg { width: 1.6em; height: 1.6em; vertical-align: middle; }
+/* answer lines: below the question, running to the right-hand edge of the page */
+.ws-line { display: block; width: 100%; height: 9mm; border-bottom: 1px solid #000; }
+.ws-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1mm 8mm; margin-top: 1.5mm; }
+.ws-key { margin-top: 12mm; border-top: 2px dashed #999; padding-top: 6mm; }
+.ws-key ol { padding-left: 1.6em; } .ws-key li { margin-bottom: 2mm; }
+.ws-ex { font-size: 10pt; color: #444; }
+@media print {
+  @page { size: A4; margin: 14mm 15mm; }
+  body > *:not(#sheet) { display: none !important; }
+  body { background: #fff !important; }
+  body::after, body::before { display: none !important; }
+  #sheet { display: block; }
+  .ws-key { margin-top: 0; border-top: 0; padding-top: 0; break-before: page; page-break-before: always; }
+}
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<div id="sheet" aria-hidden="true"></div>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* The games the teacher can set. levelled: the game reads the level and grammar
+   points from the link. To add a game, add a line here as well as on the homepage. */
+window.MAGISTER = { greek: false, games: [
+{
+"href": "oh-no/",
+"title": "Oh No!",
+"sub": "Eheu!",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "grave-robbers/",
+"title": "Grammar Grave Robbers",
+"sub": "Effuge e Pyramide",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "mystery-box/",
+"title": "Mystery Box",
+"sub": "Arca Arcana",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "lost-kit/",
+"title": "Lost Kit",
+"sub": "Ubi sunt arma?",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "quiz-board/",
+"title": "Quiz Board",
+"sub": "Tabula Quaestionum",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "honeycomb/",
+"title": "Honeycomb",
+"sub": "Favus",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "auction/",
+"title": "Grammar Auction",
+"sub": "Auctio",
+"cat": "class",
+"levelled": true
+},
+{
+"href": "trapdoor/",
+"title": "Trapdoor",
+"sub": "Fovea",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "chariot-race/",
+"title": "Chariot Race",
+"sub": "Circus Maximus",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "battleships/",
+"title": "Battleships",
+"sub": "Proelium Navale",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "dice/",
+"title": "Verb and Noun Dice",
+"sub": "Tali",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "whack-a-mole/",
+"title": "Whack-a-Mole",
+"sub": "Talpae",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "unseen/",
+"title": "Unseen Builder",
+"sub": "Interpres",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "derivatives/",
+"title": "Derivatives",
+"sub": "Origines",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "quinque/",
+"title": "Quinque Litterae",
+"sub": "Five Letters",
+"cat": "pupil",
+"levelled": true
+},
+{
+"href": "vocab-quiz/",
+"title": "Vocab Quiz",
+"sub": "Verba Celeria (Year 5)",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "picture-flashcards/",
+"title": "Picture Flashcards",
+"sub": "Imagines (Year 5)",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "verb-endings/",
+"title": "Verb Endings",
+"sub": "Fabrica Verborum (Year 5)",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "noun-endings/",
+"title": "Nouns and Sentences",
+"sub": "Quis quid facit? (Year 5)",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "memory-pairs/",
+"title": "Memory Pairs",
+"sub": "Par Pari (Year 5)",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "tug-of-war/",
+"title": "Tug of War",
+"sub": "Funis (Year 5)",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "roman-roads/",
+"title": "Roman Roads",
+"sub": "Viae Britanniae",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "parse-first/",
+"title": "Parse First",
+"sub": "Latin exam trainer",
+"cat": "pupil",
+"levelled": false
+},
+{
+"href": "effuge-pompeii/",
+"title": "Escape Pompeii",
+"sub": "Fuge Pompeios!",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-labyrinth/",
+"title": "The Minotaur’s Labyrinth",
+"sub": "Labyrinthus",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-colosseum/",
+"title": "Locked in the Colosseum",
+"sub": "Carceres Amphitheatri",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-sibyl/",
+"title": "The Sibyl’s Cave",
+"sub": "Antrum Sibyllae",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-saturn/",
+"title": "Heist at the Temple of Saturn",
+"sub": "Aerarium Saturni",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-odysseus/",
+"title": "Odysseus’s Return",
+"sub": "Reditus Ulixis",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "effuge-forum/",
+"title": "Detective in the Forum",
+"sub": "Quis senatorem necavit?",
+"cat": "escape",
+"levelled": true
+},
+{
+"href": "",
+"title": "Worksheet only",
+"sub": "no game",
+"cat": "none",
+"levelled": false
+}
+] };
+UI.topbar('Teacher’s Desk', 'Tabula Magistri · set a game, share a link, print a worksheet');
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/magister.js"></script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

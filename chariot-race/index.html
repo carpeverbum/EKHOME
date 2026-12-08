@@ -124,6 +124,7 @@ function newQ(i) {
 function answer(i, k) {
   const p = G.p[i]; if (G.over || Date.now() < p.stall || !p.q || k >= p.q.options.length) return;
   const q = p.q, ok = q.options[k] === q.answer, el = $('s' + i);
+  if (window.Progress && !p.cpu) Progress.recordQ(q, ok, q.options[k]);
   if (ok) { p.pos++; p.right++; moveCars(); if (p.pos >= opt.len) return finish(i); newQ(i); $('fb' + i).innerHTML = '<span style="color:var(--good)">Right! Go!</span>'; }
   else { p.wrong++; p.stall = Date.now() + 2000; el.classList.add('stalled');
     el.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (q.options[j] === q.answer) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
@@ -156,6 +157,7 @@ function finish(i) {
 }
 setup();
 </script>
+<script src="../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>
