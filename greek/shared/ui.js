@@ -19,6 +19,21 @@ function loadSettings() {
   return s;
 }
 function saveSettings(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+
+/* Opening an activity from a year-group page (?from=year5 etc.) starts it at
+   that year's level: Year 7 at Level 1, Year 8 at Level 2. Pupils can still change it. A refresh or the Back
+   button keeps whatever level was chosen on the page. */
+const YEAR_LEVEL = { year7: 'l1', year8: 'l2' };
+(function () {
+  try {
+    const lv = YEAR_LEVEL[new URLSearchParams(location.search).get('from')];
+    if (!lv) return;
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) return;
+    const s = loadSettings();
+    if (s.level !== lv) { s.level = lv; saveSettings(s); }
+  } catch (e) {}
+})();
 /* Level 1 words are printed without accents in the syllabus; Level 2 words with them */
 function showAccents() { const s = loadSettings(); return s.accents === 'on' || (s.accents === 'auto' && s.level !== 'l1'); }
 
