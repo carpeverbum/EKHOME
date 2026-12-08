@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Run from Marathon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/effuge.css">
+<style>
+mark.chunk { background: #ffe08a; color: inherit; border-radius: 6px; padding: 0 6px; box-shadow: 0 0 0 2px #f2a93b; }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/effuge.js"></script>
+<script>
+/* THE RUN FROM MARATHON (ὁ δρόμος ἐκ Μαραθῶνος): 490 BC. The Athenians have
+   beaten the Persians at Marathon, but the Persian fleet is sailing round the
+   coast to attack Athens. Run the message home before the ships arrive.
+   Every milestone is one piece of a Greek sentence to translate; at the end
+   of each sentence, choose the best translation of the whole thing. */
+const { SVG, mcq, pick, shuffle, esc } = Effuge;
+
+function plan(G) {
+  const want = [9, 10][G.li] || 9, locks = [];
+  for (let k = 0; locks.length < want - 1 && k < 8; k++) {
+    let s; try { s = LC.sentence(G.cfg); } catch (e) { continue; }
+    if (!s || !s.chunks || !s.chunks.length) continue;
+    s.chunks.forEach((c, i) => locks.push({ s, c, i }));
+    locks.push({ s, whole: true });
+  }
+  return locks;
+}
+function marked(s, c) {
+  const g = s.greek, at = g.indexOf(c.gk);
+  if (at < 0) return `<span class="lat">${esc(g)}</span>`;
+  return `<span class="lat">${esc(g.slice(0, at))}<mark class="chunk">${esc(c.gk)}</mark>${esc(g.slice(at + c.gk.length))}</span>`;
+}
+
+function scene(G) {
+  const n = G.total, t = G.frac || 0;
+  const road = i => ({ x: 110 + i * (560 / n), y: 120 + Math.sin(i * 1.1) * 26 });
+  const stones = Array.from({ length: n }, (_, i) => { const p = road(i + 1), ok = i < G.done, cur = i === G.done && !G.over;
+    return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><rect x="-7" y="-18" width="14" height="22" rx="3" fill="${ok ? '#9ddc95' : '#e9dcc0'}" stroke="${cur ? '#ffcf4a' : '#8a7a5a'}" stroke-width="${cur ? 3 : 2}" ${cur ? 'class="pulse"' : ''}/>${SVG.label(0, -24, 9, GK.greekNumeral(i + 1).replace('ʹ', ''), '#5a3a10')}</g>`; }).join('');
+  const path = Array.from({ length: n + 1 }, (_, i) => road(i)).map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+  const me = G.escaped ? { x: 700, y: 110 } : road(Math.min(G.done, n));
+  /* the Persian fleet sails round the coast from Marathon to Phaleron */
+  const fx = SVG.mix(70, 640, t), fy = 226 - Math.sin(t * Math.PI) * 6;
+  return `<svg viewBox="0 0 800 260" role="img" aria-label="The road from Marathon to Athens. ${G.done} of ${n} milestones passed.">
+    <rect width="800" height="260" fill="#bfe7ff"/>
+    <path d="M0 40 Q200 10 400 50 T800 30 V200 Q600 186 400 200 T0 196Z" fill="#c9dc9a"/>
+    <path d="M140 40 L220 0 L300 46Z M430 46 L520 4 L600 48Z" fill="#a9b98a" stroke="#7a8a5a" stroke-width="2"/>
+    <path d="M0 196 Q200 186 400 200 T800 190 V260 H0Z" fill="#4aa3df"/>
+    <path d="${path}" stroke="#d9c08a" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    ${stones}
+    <g transform="translate(70 130)"><ellipse rx="40" ry="18" fill="#e3cd98"/>${SVG.emo(0, -4, 22, '⚔️')}${SVG.label(0, 30, 11, 'ΜΑΡΑΘΩΝ', '#5a3a10')}</g>
+    <g transform="translate(720 110)"><path d="M-50 30 Q-40 0 0-6 Q40 0 50 30Z" fill="#cdb68a" stroke="#8a6a3a" stroke-width="2"/>
+      <g fill="#fff3d6" stroke="#b08a4a" stroke-width="1.5"><path d="M-26-6L0-22L26-6Z"/><rect x="-24" y="-6" width="48" height="16"/></g>${SVG.label(0, 48, 11, 'ΑΘΗΝΑΙ', '#5a3a10')}</g>
+    <g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})">${SVG.emo(0, 0, 22, '⛵')}${SVG.emo(-26, 6, 18, '⛵')}${SVG.emo(-50, 0, 16, '⛵')}${SVG.label(-24, 26, 9, 'ΠΕΡΣΑΙ', '#7a1d10')}</g>
+    ${SVG.emo(me.x, me.y - 14, 28, G.caught ? '😩' : G.escaped ? '🙌' : '🏃', G.over ? '' : 'class="bob"')}
+    ${G.escaped ? SVG.label(560, 70, 22, 'νενικήκαμεν!', '#1f5a12') : ''}
+    ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".35"/>' + SVG.label(400, 90, 24, 'The Persian ships have reached Athens!', '#ffd56f') : ''}
+  </svg>`;
+}
+
+Effuge.run({
+  id: 'gk-marathon', title: 'The Run from Marathon', sub: 'ὁ δρόμος ἐκ Μαραθῶνος · race the Persian fleet to Athens', icon: '🏃',
+  hintIcon: '🫒', hintName: 'olive', lockIcon: '🏁', clockIcon: '⛵',
+  story: `<h2>The Run from Marathon</h2><p>It is 490 BC. The Athenians have beaten the Persians at <b>Marathon</b>, but the Persian ships are sailing round the coast to attack <b>Athens</b>, which has no army left to guard it.</p>
+    <p>Run the news home before the fleet arrives! At every milestone, translate the highlighted part of a Greek sentence. At the end of each sentence, choose the best translation of the whole thing.</p>`,
+  howto: `<p>The sentences use the grammar switched on below. An olive 🫒 from the roadside gives you strength: it rules out wrong answers.</p>`,
+  filter: t => t.group === 'Sentences' || t.group === 'Word lists',
+  locks: G => [9, 10][G.li] || 9,
+  secs: G => [35, 40][G.li] || 35,
+  init(G) { G.state.plan = G.preview ? [] : plan(G); if (!G.preview && G.state.plan.length) G.total = G.state.plan.length; },
+  makeLock(G) {
+    const L = G.state.plan[G.done];
+    if (!L) return Effuge.lcq(G);
+    if (L.whole) return mcq({ ask: 'You have run the whole sentence! Choose the best translation of it:', prompt: L.s.greek, lat: true, answer: L.s.english, wrongs: L.s.wrong, long: true,
+      explain: L.s.note || '', hint: 'Put together the pieces you translated on the way.' });
+    return { type: 'mcq', ask: 'Translate the highlighted words:', prompt: L.c.gk, promptHTML: marked(L.s, L.c), options: shuffle(L.c.options), answer: L.c.en, long: true,
+      explain: L.c.hint ? `${L.c.gk}: ${L.c.hint}.` : '', hint: L.c.hint ? esc(L.c.hint) : '' };
+  },
+  lockTitle: G => { const L = G.state.plan[G.done]; return L && L.whole ? `Milestone ${G.done + 1} of ${G.total}: the whole sentence` : `Milestone ${G.done + 1} of ${G.total}`; },
+  scene,
+  tick(G, el) { const k = Math.floor(Date.now() / 3000); if (k !== G.state.tk && !G.over) { G.state.tk = k; el.innerHTML = scene(G); } },
+  caption: G => G.frac > .7 ? 'The Persian sails are nearly at the harbour!' : G.frac > .35 ? 'Out at sea, the Persian fleet rounds the cape.' : 'The road to Athens is long and dusty. Run!',
+  openLine: G => G.done >= G.total ? 'Athens! You made it!' : 'You pass another milestone. Keep running!',
+  wrongLine: () => 'Οἴμοι! You stumble on the stony road.',
+  retryLabel: 'Pick yourself up',
+  win: G => 'You stagger into Athens and gasp “νενικήκαμεν!”, “we have won!”. The city is ready, and when the Persian ships arrive, they turn round and sail home.',
+  lose: G => G.gaveUp ? 'You stop for a rest under an olive tree. Try again!' : 'The Persian ships reach the harbour before the news does. Try again!',
+  loseTitle: 'Too late!', winTitle: 'Ἐξέφυγες! νενικήκαμεν!'
+});
+</script>
+<script src="../shared/redi.js" data-default="ekphyge"></script>
+</body>
+</html>

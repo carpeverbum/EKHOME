@@ -242,7 +242,7 @@ function run(R) {
     if (ok) {
       G.done++;
       if (R.onRight) R.onRight(G, p);
-      UI.say(fb, `${pick(R.praise || ['Recte!', 'Optime!', 'Bene!', 'Euge!'])} ${R.openLine ? R.openLine(G) : 'The lock opens.'}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
+      UI.say(fb, `${pick(R.praise || (GREEK ? ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!', 'Εὖ!'] : ['Recte!', 'Optime!', 'Bene!', 'Euge!']))} ${R.openLine ? R.openLine(G) : 'The lock opens.'}${p.explain ? ` <span class="muted">${esc(p.explain)}</span>` : ''}`, true);
       if (p.type === 'code') $('code').classList.add('right');
       drawScene('open'); hud();
       if (G.done >= G.total) return setTimeout(win, 1300);
@@ -253,7 +253,7 @@ function run(R) {
       if (R.onWrong) R.onWrong(G, p);
       const stop = /[.!?]$/.test(p.answer) ? '' : '.';
       const right = p.type === 'code' ? `The code was <b>${esc(p.answer)}</b>.` : `The answer was <b>${p.optionsHTML ? p.optionsHTML[p.options.indexOf(p.answer)] : esc(p.answer)}</b>${stop}`;
-      UI.say(fb, `${R.wrongLine ? R.wrongLine(G) : 'Eheu! The lock holds.'}${G.timed ? ` <b>−${PENALTY} seconds.</b>` : ''} ${right} ${p.explain ? esc(p.explain) : ''}`, false);
+      UI.say(fb, `${R.wrongLine ? R.wrongLine(G) : (GREEK ? 'Οἴμοι! The lock holds.' : 'Eheu! The lock holds.')}${G.timed ? ` <b>−${PENALTY} seconds.</b>` : ''} ${right} ${p.explain ? esc(p.explain) : ''}`, false);
       if (p.type === 'code') $('code').classList.add('wrong');
       drawScene('wrong'); tick();
       if (G.over) return;
@@ -297,9 +297,9 @@ function run(R) {
     G.frac = won ? G.frac : 1;
     const wrongs = G.log.filter(x => !x.ok);
     app.innerHTML = `<section class="panel eff-stage eff-end ${won ? 'won' : 'lost'}"><div class="eff-scene" id="scene"></div></section>
-      <section class="panel result"><h2>${won ? (R.winTitle || 'Evasisti! You escaped!') : (R.loseTitle || 'Captus es! You were caught!')}</h2>
+      <section class="panel result"><h2>${won ? (R.winTitle || (GREEK ? 'Ἐξέφυγες! You escaped!' : 'Evasisti! You escaped!')) : (R.loseTitle || (GREEK ? 'Ἑάλως! You were caught!' : 'Captus es! You were caught!'))}</h2>
         <div class="eff-endtext">${won ? R.win(G) : R.lose(G)}</div>${extra}
-        <div class="row" style="justify-content:center"><button class="btn primary big" id="again">${won ? 'Play again' : 'Try again'}</button><button class="btn" id="set">Change the level or timer</button><a class="btn" href="${GREEK ? '../' : '../#effuge'}">${GREEK ? 'Other activities' : 'Other escape rooms'}</a></div>
+        <div class="row" style="justify-content:center"><button class="btn primary big" id="again">${won ? 'Play again' : 'Try again'}</button><button class="btn" id="set">Change the level or timer</button><a class="btn" href="${GREEK ? '../#ekphyge' : '../#effuge'}">Other escape rooms</a></div>
       </section>
       ${wrongs.length ? `<section class="panel"><h2>Look again <span>the locks that held</span></h2><ul class="eff-review">${wrongs.map(x => `<li>${x.p.promptHTML != null ? x.p.promptHTML : (x.p.lat ? `<span class="lat">${esc(x.p.prompt)}</span>` : esc(x.p.prompt))}<br><span class="muted">${esc(x.p.ask || '')}</span> → <b>${x.p.type === 'mcq' && x.p.optionsHTML ? x.p.optionsHTML[x.p.options.indexOf(x.p.answer)] : esc(x.p.answer)}</b>${x.p.explain ? ` <span class="muted">${esc(x.p.explain)}</span>` : ''}</li>`).join('')}</ul></section>` : ''}`;
     drawScene();

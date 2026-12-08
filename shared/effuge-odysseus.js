@@ -100,6 +100,6 @@ Effuge.run({
   wrongLine: () => 'Eheu! The crew lose their way, and the storm comes closer.',
   win: G => 'Twenty years after he left, Odysseus steps onto the beach of Ithaca. You beat the storm home, and Penelope is waiting.',
   lose: G => G.gaveUp ? 'You decide to stay with the Lotus-Eaters and forget all about home. Try again!' : 'Poseidon’s storm smashes the ship, and you are washed up on a strange shore. Try again!',
-  loseTitle: 'Shipwrecked!', winTitle: 'Evasisti! Home to Ithaca'
+  loseTitle: 'Shipwrecked!', winTitle: GREEK ? 'Ἐξέφυγες! Home to Ithaca' : 'Evasisti! Home to Ithaca'
 });
 })();
