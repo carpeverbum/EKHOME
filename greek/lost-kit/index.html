@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+@media (max-width: 820px) { .stage { grid-template-columns: 1fr; } }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.tl { min-width: 0; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 14px; border: 3px solid #e0952a; background: linear-gradient(160deg, #ffe39a, #ffc45e); font-family: var(--f-display); font-size: clamp(1.4rem, 4vw, 2.6rem); color: #8a3d00; cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 0 #d0851e; transition: transform .15s; padding: 0; }
+.tl:hover:not(:disabled) { transform: translateY(-3px) rotate(-1.5deg); }
+.tl:disabled { cursor: default; box-shadow: none; }
+.tl.wait { opacity: .9; }
+.tl.open { background: #fffdf5; border-color: var(--line); color: var(--muted); font-size: .8rem; font-family: var(--f-body); display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 4px 4px; }
+.tl.open svg { flex: 1 1 0; min-height: 0; width: 100%; }
+.tl.open.kit { background: #e8f7e2; border-color: #9fd38d; }
+.tl.open.pica { background: #fde7e3; border-color: #f0a99f; }
+.tl.open.dis { background: #e7f1fd; border-color: #9fc3ec; }
+.marcusbox { text-align: center; }
+.marcusbox svg.marcus { width: 100%; max-width: 260px; height: auto; }
+.mline { font-size: 1.05rem; margin: 4px 0 10px; }
+.kitstrip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ki { border: 2px dashed var(--line); border-radius: 10px; padding: 4px 2px; font-size: .78rem; color: var(--muted); }
+.ki svg { width: 34px; height: 34px; display: block; margin: 0 auto; opacity: .25; filter: grayscale(1); }
+.ki.got { border-style: solid; border-color: #9fd38d; background: #f1faee; color: var(--text); }
+.ki.got svg { opacity: 1; filter: none; }
+.ki b { font-family: var(--f-latin); display: block; font-size: .9rem; }
+.turn { text-align: center; font-size: 1.25rem; margin: 0 0 12px; }
+.teacher-row { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.btn.ok { background: #e3f6df; border-color: #8fcf84; }
+.btn.no { background: #fde5e1; border-color: #eea197; }
+.reveal { max-width: 640px; text-align: center; }
+.reveal h3 { font-family: var(--f-display); font-size: 2rem; margin: 6px 0; color: var(--brass-2); }
+.reveal h3.bad { color: var(--bad); }
+.reveal .big { font-family: var(--f-display); font-size: 3rem; color: var(--brass-2); line-height: 1; }
+.reveal .big.bad { color: var(--bad); }
+.reveal p { font-size: 1.2rem; }
+.found { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
+.found .it { width: 96px; padding: 6px; border-radius: 12px; background: #f1faee; border: 2px solid #9fd38d; }
+.found.stolen .it { background: #fde7e3; border-color: #f0a99f; }
+.found .it svg { width: 60px; height: 60px; }
+.found .it b { display: block; font-family: var(--f-latin); }
+.found .it small { color: var(--muted); }
+.disg { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.disg button { background: #fff; border: 3px solid #9fc3ec; border-radius: 16px; padding: 10px; cursor: pointer; width: 200px; transition: transform .15s; }
+.disg button:hover:not(:disabled) { transform: translateY(-4px); border-color: var(--blue); }
+.disg button:disabled { cursor: default; }
+.disg button.chosen { border-color: var(--brass); box-shadow: 0 0 0 4px #ffd27a; }
+.disg button.other { opacity: .6; }
+.disg svg { width: 100%; height: auto; }
+.disg .what { font-weight: 700; margin-top: 4px; min-height: 1.4em; }
+.outart svg { width: 180px; height: auto; }
+.pop { animation: pop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.wobble { animation: wob 1.2s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes wob { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+textarea.own { width: 100%; min-height: 150px; font: inherit; font-size: .95rem; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #fffdf5; color: var(--text); box-sizing: border-box; }
+.cast { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; margin: 6px 0 12px; }
+.cast figure { margin: 0; text-align: center; width: 120px; font-size: .85rem; }
+.cast svg { width: 100%; height: 90px; }
+.adj { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px 10px; align-items: center; text-align: left; }
+.adj .sc { font-family: var(--f-display); font-size: 1.4rem; min-width: 2.5em; text-align: center; }
+.qprompt.own { font-size: 1.7rem; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<style id="art">
+/* ---- art: face-down tiles as wax writing tablets ---- */
+.tl { border: 0 !important; border-radius: 6px !important; color: #f6d77a !important; text-shadow: 0 1px 0 #2a1806, 0 0 6px rgba(246,215,122,.35);
+  background: linear-gradient(180deg, #4a3320, #36230f) padding-box !important; box-shadow: inset 0 0 0 7px #b07a3e, inset 0 0 0 9px #7a4f22, 0 5px 0 #5c3a15, 0 8px 12px rgba(80,50,10,.25) !important; font-family: var(--f-display); }
+.tl:hover:not(:disabled) { box-shadow: inset 0 0 0 7px #d19a55, inset 0 0 0 9px #7a4f22, 0 8px 0 #5c3a15, 0 12px 16px rgba(80,50,10,.3) !important; transform: translateY(-3px) rotate(-1deg); }
+</style>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app" class="wide"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* =====================================================================
+   LOST KIT (ποῦ ἐστι τὰ ὅπλα;) — teacher-led team activity, Greek site.
+   The Greek sister of the Latin Lost Kit (Ubi sunt arma?).
+   Nikias the hoplite has lost his kit before the procession.
+   Teams take turns to choose a lettered tile and answer a question.
+   Right answer: the tile is revealed.
+     - Kit found: +1 point for each piece of kit (1–5). Nikias puts it on.
+       The krepides (boots) are a pair, so they count as 2.
+     - Magpies (κίτται): 1–4 magpies appear. Each one steals a piece of kit and
+       costs 2 points. Scores can go below zero, so a reset can help!
+     - Nikias in disguise: pick one of two disguised Nikiases. Behind each is
+       one of: the Persians or the Plague (your score to zero), Olympic victory
+       (+10), Swap (swap scores with a team) or Zeus's thunderbolt (every team's score to zero,
+       at most once a game).
+   No question is asked twice in the same game.
+   Wrong answer: the question passes to the next team. If they get it right,
+   the tile is revealed for them and they still have their own turn after.
+   If they are wrong too, the tile stays face down.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const esc = UI.esc;
+let G = null;
+const opt = { tiles: 25, picae: 'some', disguises: 'some', fire: true, source: 'grammar', showOpts: true };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-lostkit-opts') || '{}')); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('gk-lostkit-opts', JSON.stringify(opt)); } catch (e) {} };
+const OWN_KEY = 'gk-lostkit-own';
+const OWN_SAMPLE = `Name two princes of Troy. | Hector and Paris
+Count to five in Greek. | εἷς, δύο, τρεῖς, τέτταρες, πέντε
+How many letters are there in the Greek alphabet? | 24
+Which goddess is the owl the symbol of? | Athena
+What false name did Odysseus give the Cyclops? | Nobody (Outis)`;
+
+/* ---------- art: all original cartoon drawings ---------- */
+const OL = '#4a3426';
+const KIT = [
+  { id: 'galea', lat: 'κράνος', en: 'helmet' },
+  { id: 'scutum', lat: 'ἀσπίς', en: 'shield' },
+  { id: 'gladius', lat: 'ξίφος', en: 'sword' },
+  { id: 'pilum', lat: 'δόρυ', en: 'spear' },
+  { id: 'lorica', lat: 'θώραξ', en: 'breastplate' },
+  { id: 'caligae', lat: 'κρηπῖδες', en: 'boots', w: 2 }, // a pair: always found together, worth 2
+  { id: 'pugio', lat: 'ἐγχειρίδιον', en: 'dagger' },
+  { id: 'cingulum', lat: 'ζωστήρ', en: 'belt' },
+  { id: 'sarcina', lat: 'πήρα', en: 'pack' },
+];
+const KITBY = Object.fromEntries(KIT.map(k => [k.id, k]));
+const ICON = {
+  galea: `<path d="M12 38Q12 12 32 12T52 38z" fill="#d9a52b" stroke="${OL}" stroke-width="2.5"/><path d="M8 38h48l-3 6H11z" fill="#c38f1d" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 40v14l7 3V42M49 40v14l-7 3V42" fill="#d9a52b" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 14Q32-2 46 14" fill="none" stroke="#c8352a" stroke-width="7" stroke-linecap="round"/>`,
+  scutum: `<circle cx="32" cy="32" r="27" fill="#d9a52b" stroke="${OL}" stroke-width="2.5"/><circle cx="32" cy="32" r="21" fill="#c8352a" stroke="${OL}" stroke-width="2"/><path d="M24 44L32 20l8 24" fill="none" stroke="#f5c542" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  gladius: `<path d="M32 4l5 8v30h-10V12z" fill="#dfe6ea" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 8v32" stroke="#9aa6ad" stroke-width="1.5"/><rect x="20" y="42" width="24" height="5" rx="2" fill="#8a5a2b" stroke="${OL}" stroke-width="2.2"/><rect x="29" y="47" width="6" height="9" fill="#a8743e" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="58" r="4" fill="#d9a52b" stroke="${OL}" stroke-width="2"/>`,
+  pilum: `<path d="M32 2l4 9h-8z" fill="#9aa6ad" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M32 11v20" stroke="#7d8a91" stroke-width="3"/><rect x="29" y="30" width="6" height="5" fill="#d9a52b" stroke="${OL}" stroke-width="1.8"/><path d="M32 35v27" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>`,
+  lorica: `<path d="M14 18q18-8 36 0l2 34q-20 8-40 0z" fill="#c4ccd2" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 27q19 6 38 0M13 36q19 6 38 0M13 45q19 6 38 0" fill="none" stroke="${OL}" stroke-width="2"/><path d="M10 16q6-8 14-4l-2 10q-8-2-12-6zM54 16q-6-8-14-4l2 10q8-2 12-6z" fill="#aeb8bf" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="22" r="1.8" fill="#d9a52b"/>`,
+  caligae: `<path d="M8 24h14v22h10q4 0 4 6v4H8z" fill="#8a5a2b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 30h14M8 36h14M8 42h16M24 46v10M29 46v10" stroke="#f1d3a8" stroke-width="2"/><path d="M34 18h14v22h10q4 0 4 6v4H34z" fill="#9b6834" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M34 24h14M34 30h14M34 36h16M50 40v10M55 40v10" stroke="#f1d3a8" stroke-width="2"/>`,
+  pugio: `<path d="M32 8q7 10 0 30q-7-20 0-30z" fill="#dfe6ea" stroke="${OL}" stroke-width="2.5" stroke-linejoin="round"/><rect x="23" y="38" width="18" height="4" rx="2" fill="#d9a52b" stroke="${OL}" stroke-width="2"/><path d="M30 42h4v10h-4z" fill="#a8743e" stroke="${OL}" stroke-width="2"/><circle cx="32" cy="55" r="4" fill="#d9a52b" stroke="${OL}" stroke-width="2"/>`,
+  cingulum: `<rect x="6" y="14" width="52" height="10" rx="3" fill="#7a4a24" stroke="${OL}" stroke-width="2.4"/><g fill="#d9a52b" stroke="${OL}" stroke-width="1.2"><circle cx="14" cy="19" r="2.3"/><circle cx="24" cy="19" r="2.3"/><circle cx="40" cy="19" r="2.3"/><circle cx="50" cy="19" r="2.3"/></g><rect x="28" y="13" width="8" height="12" rx="1.5" fill="#d9a52b" stroke="${OL}" stroke-width="2"/><g stroke="#7a4a24" stroke-width="4" stroke-linecap="round"><path d="M24 26v26M30 26v28M36 26v28M42 26v26"/></g><g fill="#d9a52b"><circle cx="24" cy="34" r="2"/><circle cx="30" cy="40" r="2"/><circle cx="36" cy="34" r="2"/><circle cx="42" cy="42" r="2"/><circle cx="24" cy="50" r="2"/><circle cx="36" cy="50" r="2"/></g>`,
+  sarcina: `<path d="M8 58L54 8" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M38 14q14 0 14 14q0 12-14 12q-12 0-12-12q0-14 12-14z" fill="#c9965a" stroke="${OL}" stroke-width="2.4"/><path d="M32 22q6 4 14 0" fill="none" stroke="${OL}" stroke-width="2"/><rect x="16" y="36" width="12" height="10" rx="2" fill="#9aa6ad" stroke="${OL}" stroke-width="2.2"/><path d="M14 36h16" stroke="${OL}" stroke-width="2.2"/>`,
+};
+const icon = (id, cls) => `<svg viewBox="0 0 64 64" ${cls ? `class="${cls}"` : ''} aria-hidden="true">${ICON[id]}</svg>`;
+
+/* Nikias (drawn by marcus()): o.kit = list of kit ids he is wearing, o.mood = happy|sad|worried, o.dis = disguise id */
+function marcus(o) {
+  o = o || {}; const k = new Set(o.kit || []), dis = o.dis;
+  const s = [];
+  const arm = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${OL}" stroke-width="15" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#f6c89f" stroke-width="10" stroke-linecap="round"/>`;
+  if (k.has('pilum')) s.push(`<path d="M34 6l4 10h-8z" fill="#9aa6ad" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><path d="M34 16v46" stroke="#7d8a91" stroke-width="3"/><rect x="31" y="60" width="6" height="6" fill="#d9a52b" stroke="${OL}" stroke-width="1.6"/><path d="M34 66v128" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>`);
+  if (k.has('sarcina')) s.push(`<path d="M96 100L142 26" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M134 24q16 0 16 15q0 13-16 13q-13 0-13-13q0-15 13-15z" fill="#c9965a" stroke="${OL}" stroke-width="2.4"/><path d="M127 33q7 4 15 0" fill="none" stroke="${OL}" stroke-width="2"/><rect x="112" y="50" width="12" height="10" rx="2" fill="#9aa6ad" stroke="${OL}" stroke-width="2"/>`);
+  // legs and feet
+  s.push(`<rect x="62" y="150" width="13" height="34" rx="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.5"/><rect x="86" y="150" width="13" height="34" rx="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.5"/>`);
+  if (k.has('caligae')) s.push(`<path d="M60 166h17v18h6q4 0 4 5v3H58z" fill="#8a5a2b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M60 172h17M60 178h17" stroke="#f1d3a8" stroke-width="2"/><path d="M84 166h17v18h6q4 0 4 5v3H82z" fill="#9b6834" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M84 172h17M84 178h17" stroke="#f1d3a8" stroke-width="2"/>`);
+  else s.push(`<ellipse cx="70" cy="187" rx="10" ry="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/><ellipse cx="94" cy="187" rx="10" ry="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/>`);
+  // tunic
+  s.push(`<path d="M52 98Q80 90 108 98L115 156Q80 164 45 156Z" fill="#c8452c" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/>`);
+  // arms: left arm holds the pilum, right arm holds the shield
+  s.push(arm(56, 104, 36, 136), arm(104, 104, 124, 132));
+  s.push(`<circle cx="35" cy="138" r="7" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/><circle cx="125" cy="134" r="7" fill="#f6c89f" stroke="${OL}" stroke-width="2.4"/>`);
+  if (k.has('lorica')) {
+    let b = ''; for (let i = 0; i < 5; i++) { const y = 100 + i * 7.5; b += `<path d="M${53 - i * .3} ${y}Q80 ${y + 5} ${107 + i * .3} ${y}L${107.5 + i * .3} ${y + 8}Q80 ${y + 13} ${52.5 - i * .3} ${y + 8}Z" fill="${i % 2 ? '#b5bec5' : '#c9d1d6'}" stroke="${OL}" stroke-width="1.8"/>`; }
+    s.push(b + `<path d="M46 102q6-12 18-8l-2 10q-10 0-16-2zM114 102q-6-12-18-8l2 10q10 0 16-2z" fill="#aeb8bf" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`);
+  }
+  if (k.has('cingulum')) s.push(`<rect x="50" y="137" width="60" height="7" rx="2" fill="#7a4a24" stroke="${OL}" stroke-width="2"/><g fill="#d9a52b"><circle cx="58" cy="140.5" r="1.8"/><circle cx="68" cy="140.5" r="1.8"/><circle cx="92" cy="140.5" r="1.8"/><circle cx="102" cy="140.5" r="1.8"/></g><g stroke="#7a4a24" stroke-width="3.2" stroke-linecap="round"><path d="M72 145v16M78 145v18M84 145v18M90 145v16"/></g><g fill="#d9a52b"><circle cx="72" cy="152" r="1.6"/><circle cx="78" cy="157" r="1.6"/><circle cx="84" cy="152" r="1.6"/><circle cx="90" cy="157" r="1.6"/></g>`);
+  if (k.has('gladius')) s.push(`<path d="M50 140l-10 30 6 3 10-30z" fill="#8a5a2b" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M46 137l12 5" stroke="#d9a52b" stroke-width="4" stroke-linecap="round"/><circle cx="54" cy="133" r="3.5" fill="#d9a52b" stroke="${OL}" stroke-width="1.8"/>`);
+  if (k.has('pugio')) s.push(`<path d="M106 143l4 16 4-1-2-16z" fill="#7a4a24" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="107" cy="141" r="2.6" fill="#d9a52b" stroke="${OL}" stroke-width="1.4"/>`);
+  // head
+  s.push(`<circle cx="80" cy="62" r="31" fill="#f6c89f" stroke="${OL}" stroke-width="2.6"/><circle cx="49" cy="64" r="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.2"/><circle cx="111" cy="64" r="5" fill="#f6c89f" stroke="${OL}" stroke-width="2.2"/>`);
+  const mood = o.mood || 'happy';
+  const mouth = mood === 'happy' ? `<path d="M70 76Q80 86 90 76" fill="#8a3d2a" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` : mood === 'sad' ? `<path d="M71 82Q80 74 89 82" fill="none" stroke="${OL}" stroke-width="2.6" stroke-linecap="round"/>` : `<ellipse cx="80" cy="80" rx="5" ry="6" fill="#8a3d2a" stroke="${OL}" stroke-width="2.2"/>`;
+  const brows = mood === 'happy' ? '' : `<path d="M64 54l9 3M96 54l-9 3" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/>`;
+  const tear = mood === 'sad' ? `<path d="M66 70q-3 6 0 8q3-2 0-8z" fill="#7cc4f2"/>` : '';
+  s.push(`<circle cx="69" cy="63" r="3.6" fill="${OL}"/><circle cx="91" cy="63" r="3.6" fill="${OL}"/><ellipse cx="62" cy="73" rx="5" ry="3" fill="#f39b8c" opacity=".7"/><ellipse cx="98" cy="73" rx="5" ry="3" fill="#f39b8c" opacity=".7"/>${brows}${mouth}${tear}`);
+  if (k.has('galea')) s.push(`<path d="M47 56Q47 24 80 24T113 56z" fill="#d9a52b" stroke="${OL}" stroke-width="2.6"/><path d="M44 56h72l-3 6H47z" fill="#c38f1d" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 60v18l7 4V62M110 60v18l-7 4V62" fill="#d9a52b" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 28Q80 0 104 28" fill="none" stroke="#c8352a" stroke-width="10" stroke-linecap="round"/><path d="M60 26Q80 6 100 26" fill="none" stroke="#e25a45" stroke-width="3" stroke-linecap="round"/>`);
+  else if (!dis || dis === 'baker') s.push(`<path d="M50 54q2-26 30-26t30 26q-8-10-16-8q-4-6-14-4q-10-2-14 4q-8-2-16 8z" fill="#7a4a24" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`);
+  if (k.has('scutum')) s.push(`<circle cx="130" cy="134" r="30" fill="#d9a52b" stroke="${OL}" stroke-width="2.6"/><circle cx="130" cy="134" r="23" fill="#c8352a" stroke="${OL}" stroke-width="2"/><path d="M121 148l9-26 9 26" fill="none" stroke="#f5c542" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+  // disguises
+  if (dis === 'senator') s.push(`<path d="M50 100Q80 92 110 100L116 158Q80 166 44 158Z" fill="#fbf7ee" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M58 98Q74 128 112 152" fill="none" stroke="#7b3fa0" stroke-width="7" stroke-linecap="round"/><path d="M50 100q20 20 30 54" fill="none" stroke="#d9d0bd" stroke-width="2"/><rect x="117" y="122" width="10" height="26" rx="4" fill="#f3e2b8" stroke="${OL}" stroke-width="2"/><path d="M52 44q28-26 56 0" fill="none" stroke="#5aa04a" stroke-width="5" stroke-dasharray="6 4" stroke-linecap="round"/>`);
+  if (dis === 'gladiator') s.push(`<path d="M52 40q28-22 56 0q4 30-8 46q-20 14-40 0q-12-16-8-46z" fill="#fffefa" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M62 56q7-6 14 0M84 56q7-6 14 0" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="69" cy="62" rx="5" ry="4" fill="${OL}"/><ellipse cx="91" cy="62" rx="5" ry="4" fill="${OL}"/><path d="M66 74q14 16 28 0q-14 6-28 0z" fill="#8a3d2a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M50 44q-8-10 2-16M110 44q8-10-2-16" fill="none" stroke="#6b8e23" stroke-width="4" stroke-linecap="round"/>`);
+  if (dis === 'goose') s.push(`<path d="M44 66q0-42 36-42t36 42v26q-36 16-72 0z" fill="#fffefa" stroke="${OL}" stroke-width="2.6"/><ellipse cx="80" cy="66" rx="24" ry="22" fill="#f6c89f" stroke="${OL}" stroke-width="2"/><circle cx="71" cy="63" r="3.4" fill="${OL}"/><circle cx="89" cy="63" r="3.4" fill="${OL}"/><path d="M70 74Q80 82 90 74" fill="none" stroke="${OL}" stroke-width="2.4" stroke-linecap="round"/><path d="M62 30q18-16 36 0l-6 4q-12-8-24 0z" fill="#f29a2e" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="68" cy="22" r="3" fill="${OL}"/><circle cx="92" cy="22" r="3" fill="${OL}"/><path d="M36 104q-18 20-6 44q10-14 18-18zM124 104q18 20 6 44q-10-14-18-18z" fill="#fffefa" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><path d="M56 184l14 8 14-8M78 184l14 8 14-8" fill="#f29a2e" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`);
+  if (dis === 'baker') s.push(`<path d="M56 34q-12-18 6-22q6-12 18-6q12-6 18 6q18 4 6 22z" fill="#fffefa" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/><rect x="56" y="30" width="48" height="10" rx="3" fill="#fffefa" stroke="${OL}" stroke-width="2.4"/><path d="M60 104h40l6 50q-26 8-52 0z" fill="#fffefa" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="125" cy="128" r="16" fill="#d99a4e" stroke="${OL}" stroke-width="2.4"/><path d="M125 112v32M111 120l28 16M111 136l28-16" stroke="#a8692a" stroke-width="2"/>`);
+  return `<svg class="marcus" viewBox="0 0 160 200" role="img" aria-label="Nikias the hoplite">${s.join('')}</svg>`;
+}
+/* a magpie (pica) carrying something shiny */
+function magpie(flip) {
+  return `<svg viewBox="0 0 120 100" aria-hidden="true"><g ${flip ? 'transform="translate(120 0) scale(-1 1)"' : ''}>
+    <path d="M14 58l-12 22 22-12z" fill="#22303a" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="56" rx="30" ry="20" fill="#fffefa" stroke="${OL}" stroke-width="2.4"/>
+    <path d="M24 50q22-26 52-6q-18 4-24 18q-14-4-28-12z" fill="#22303a" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M36 52q16-12 34-4" fill="none" stroke="#3d7fc4" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="82" cy="40" r="17" fill="#22303a" stroke="${OL}" stroke-width="2.4"/>
+    <circle cx="88" cy="36" r="5" fill="#fff"/><circle cx="89.5" cy="36.5" r="2.6" fill="#111"/>
+    <path d="M97 40l18 4-18 5z" fill="#3a3a3a" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M42 74v14M56 74v14M38 88h8M52 88h8" stroke="#3a3a3a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M86 50q2 8 10 8" fill="none" stroke="${OL}" stroke-width="2" stroke-linecap="round"/>
+  </g></svg>`;
+}
+const OUT_ART = {
+  plague: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#b6d98a" opacity=".55"><circle cx="34" cy="30" r="16"/><circle cx="52" cy="22" r="12"/><circle cx="118" cy="28" r="14"/><circle cx="134" cy="38" r="10"/></g><path d="M126 92q26 4 28-14" fill="none" stroke="#c98b8b" stroke-width="4" stroke-linecap="round"/><ellipse cx="88" cy="84" rx="42" ry="24" fill="#8d8f93" stroke="${OL}" stroke-width="2.6"/><circle cx="48" cy="74" r="20" fill="#9a9ca0" stroke="${OL}" stroke-width="2.6"/><path d="M30 76l-14 6 14 4z" fill="#9a9ca0" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="82" r="3.5" fill="#e08a9a" stroke="${OL}" stroke-width="1.6"/><circle cx="54" cy="56" r="10" fill="#e8b4bc" stroke="${OL}" stroke-width="2.2"/><circle cx="40" cy="70" r="3.6" fill="${OL}"/><circle cx="41" cy="69" r="1.2" fill="#fff"/><path d="M22 74l-10-4M22 80H10M24 86l-10 4" stroke="${OL}" stroke-width="1.4" stroke-linecap="round"/><path d="M66 106v8M104 106v8" stroke="${OL}" stroke-width="4" stroke-linecap="round"/></svg>`,
+  vesuvius: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#6f7782" stroke="${OL}" stroke-width="2.4"><circle cx="50" cy="36" r="20"/><circle cx="80" cy="26" r="24"/><circle cx="112" cy="36" r="20"/><rect x="40" y="36" width="82" height="20" rx="10"/></g><path d="M84 52l-20 30h16l-12 34 34-44H86l12-20z" fill="#ffd23f" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/></svg>`,
+  triumph: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#6fbf73" stroke="${OL}" stroke-width="1.8">${Array.from({ length: 7 }, (_, i) => { const a = (200 + i * 22) * Math.PI / 180, x = 80 + 50 * Math.cos(a), y = 70 + 50 * Math.sin(a); const b = (-20 - i * 22) * Math.PI / 180, x2 = 80 + 50 * Math.cos(b), y2 = 70 + 50 * Math.sin(b); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="5" transform="rotate(${(200 + i * 22 + 70).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/><ellipse cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" rx="11" ry="5" transform="rotate(${(-20 - i * 22 - 70).toFixed(0)} ${x2.toFixed(1)} ${y2.toFixed(1)})"/>`; }).join('')}</g><text x="80" y="82" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="34" fill="#b35a00">+10</text></svg>`,
+  fire: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#fff3d6" stroke="${OL}" stroke-width="2"><rect x="10" y="70" width="34" height="48"/><path d="M50 60l22-12 22 12z"/><rect x="52" y="60" width="40" height="58"/><rect x="100" y="78" width="46" height="40"/></g><g stroke="${OL}" stroke-width="1.6"><path d="M60 64v52M70 64v52M80 64v52"/></g><g fill="#f2702e" stroke="${OL}" stroke-width="2" stroke-linejoin="round"><path d="M14 72q-4-20 10-30q-2 12 8 10q2-14 10-18q0 22 2 38z"/><path d="M56 50q-6-24 12-36q-2 14 8 10q0-14 12-20q4 26 4 46z"/><path d="M104 80q-6-18 10-28q0 10 8 8q2-12 12-16q6 20 2 36z"/></g><g fill="#ffd23f"><path d="M22 66q0-10 6-14q0 8 6 6q0 6-2 8z"/><path d="M66 46q0-12 8-16q0 8 6 6q0 8-2 10z"/><path d="M114 74q0-10 6-12q0 6 6 4q0 6-2 8z"/></g></svg>`,
+  swap: `<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M40 46h70l-14-16M120 74H50l14 16" fill="none" stroke="#2f7fc1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="46" r="14" fill="#ffd27a" stroke="${OL}" stroke-width="2.4"/><circle cx="134" cy="74" r="14" fill="#9fc3ec" stroke="${OL}" stroke-width="2.4"/></svg>`,
+};
+const OUTCOMES = {
+  vesuvius: { title: 'Zeus hurls a thunderbolt!', line: 'Every team’s score goes back to zero.' },
+  triumph: { title: 'An Olympic victory!', line: 'Plus 10 points.' },
+  fire: { title: 'The Persians burn Athens!', line: 'Your score goes back to zero.' },
+  plague: { title: 'The plague of Athens!', line: 'Your score goes back to zero.' },
+  swap: { title: 'Swap!', line: 'Swap scores with another team.' },
+};
+const DISGUISES = [
+  { id: 'senator', name: 'Philosopher Nikias' }, { id: 'gladiator', name: 'Actor Nikias' },
+  { id: 'goose', name: 'Goose Nikias' }, { id: 'baker', name: 'Baker Nikias' },
+];
+
+/* ---------- setup screen ---------- */
+function setup() {
+  UI.topbar('Lost Kit', 'ποῦ ἐστι τὰ ὅπλα; · help Nikias find his kit');
+  const own = localStorage.getItem(OWN_KEY) || '';
+  const chipRow = (id, list, cur) => `<div class="chips" id="${id}">${list.map(([v, t]) => `<button class="chip" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${t}</button>`).join('')}</div>`;
+  app.innerHTML = `
+    <section class="panel"><h2>Help! <span>Nikias has lost his kit and the procession is about to start</span></h2>
+      <div class="cast">
+        <figure>${marcus({ mood: 'sad' })}<figcaption><b>Nikias</b>, a hoplite with no kit</figcaption></figure>
+        <figure><svg viewBox="0 0 64 64">${ICON.galea}</svg><figcaption><b>Kit</b>: plus points</figcaption></figure>
+        <figure>${magpie()}<figcaption><b>Magpies</b> steal kit: minus points</figcaption></figure>
+        <figure>${marcus({ dis: 'goose' })}<figcaption><b>Nikias in disguise</b>: good or bad!</figcaption></figure>
+      </div>
+      <p>Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
+      <ul>
+        <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Nikias puts it on. His <b class="lat">${UI.gk('κρηπῖδες')}</b> (boots) always turn up as a pair, so they count as 2.</li>
+        <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so a disaster that puts you back to zero can be good news!</li>
+        <li><b>Nikias in disguise!</b> Pick one of two Nikiases. Behind each is the <b>Persians</b> burning Athens or the <b>Plague</b> (your score goes to zero), an <b>Olympic victory</b> (plus 10), <b>Swap</b> (swap scores with another team) or <b>Zeus’s thunderbolt</b> (every team goes to zero). Zeus only throws one thunderbolt a game.</li><li>No question comes up twice in the same game.</li>
+      </ul>
+      <p>Get it wrong and the question passes to the next team. If they get it right, the tile is theirs, and they still have their own turn afterwards. If they get it wrong too, the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
+    </section>
+    <section class="panel" id="teams"></section>
+    <section class="panel"><h2>Questions</h2>
+      ${chipRow('src', [['grammar', 'Grammar questions for a level'], ['own', 'My own questions'], ['mix', 'A mix of both']], opt.source)}
+      <div id="gram"></div>
+      <div id="ownbox"><div class="label">My own questions</div>
+        <p class="muted small" style="margin-top:0">One question per line. Put the answer after a | if you want it shown on screen, for example: <span class="lat">Who tutored Alexander the Great? | Aristotle</span>. You mark these as right or wrong yourself.</p>
+        <textarea class="own" id="own" spellcheck="false" placeholder="${esc(OWN_SAMPLE)}">${esc(own)}</textarea>
+        <div class="row"><button class="btn sm" id="sample">Fill in some examples</button><span class="muted small" id="owncount"></span></div>
+      </div>
+    </section>
+    <section class="panel"><h2>Board</h2>
+      <div class="label">How many tiles?</div>${chipRow('nt', [[16, '16 (A–P)'], [20, '20 (A–T)'], [25, '25 (A–Y)']], opt.tiles)}
+      <div class="label">Magpies</div>${chipRow('np', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.picae)}
+      <div class="label">Nikias in disguise</div>${chipRow('nd', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.disguises)}
+      <div class="label">Zeus’s thunderbolt (wipes out every team’s score, at most once a game)</div>${chipRow('fi', [['1', 'Include it'], ['0', 'Leave it out']], opt.fire ? '1' : '0')}
+    </section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
+  const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
+  const gram = $('gram');
+  const showSrc = () => {
+    gram.style.display = opt.source === 'own' ? 'none' : '';
+    $('ownbox').style.display = opt.source === 'grammar' ? 'none' : '';
+    if (opt.source !== 'own' && !gram.dataset.done) {
+      gram.innerHTML = `<div class="panel" id="lv" style="box-shadow:none;margin:6px 0 12px"></div>
+        <div class="label">Answers</div>${chipRow('so', [['1', 'Show four options'], ['0', 'Teams answer out loud, then reveal']], opt.showOpts ? '1' : '0')}`;
+      UI.settingsPanel($('lv'));
+      chips('so', v => { opt.showOpts = v === '1'; });
+      gram.dataset.done = '1';
+    }
+  };
+  function chips(id, f) {
+    $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; f(c.dataset.v); saveOpt(); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  }
+  chips('src', v => { opt.source = v; showSrc(); });
+  chips('nt', v => { opt.tiles = +v; });
+  chips('np', v => { opt.picae = v; });
+  chips('nd', v => { opt.disguises = v; });
+  chips('fi', v => { opt.fire = v === '1'; });
+  const count = () => { const n = parseOwn($('own').value).length; $('owncount').textContent = n ? `${n} question${n === 1 ? '' : 's'}` : ''; try { localStorage.setItem(OWN_KEY, $('own').value); } catch (e) {} };
+  $('own').addEventListener('input', count);
+  $('sample').onclick = () => { $('own').value = ($('own').value.trim() ? $('own').value.trim() + '\n' : '') + OWN_SAMPLE; count(); };
+  count(); showSrc();
+  $('go').onclick = () => {
+    const ownQs = parseOwn($('own').value);
+    if (opt.source !== 'grammar' && !ownQs.length) { $('own').focus(); $('owncount').textContent = 'Type at least one question, or choose grammar questions.'; return; }
+    start(getTeams(), ownQs);
+  };
+}
+function parseOwn(text) {
+  return String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    const m = l.split(/\s*[|\t]\s*/); return { ask: m[0], answer: m.slice(1).join(' | ') };
+  }).filter(q => q.ask);
+}
+
+/* ---------- game ---------- */
+const RATIO = { few: .16, some: .24, lots: .32 };
+const DRATIO = { few: .12, some: .2, lots: .28 };
+function start(teams, ownQs) {
+  const n = opt.tiles, deck = [];
+  const nd = Math.max(1, Math.round(n * DRATIO[opt.disguises])), np = Math.max(1, Math.round(n * RATIO[opt.picae]));
+  for (let i = 0; i < nd; i++) deck.push({ type: 'dis' });
+  for (let i = 0; i < np; i++) deck.push({ type: 'pica', n: 1 + LC.rnd(4) });
+  while (deck.length < n) deck.push({ type: 'kit', n: 1 + LC.rnd(5) });
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXY';
+  G = { cfg: UI.getCfg(), teams, cur: 0, seen: new Set(), erupted: false, worn: [], own: LC.shuffle(ownQs.slice()), ownAt: 0, q: null,
+    deck: LC.shuffle(deck).map((c, i) => Object.assign(c, { letter: letters[i], open: false })) };
+  board();
+}
+const left = () => G.deck.filter(c => !c.open).length;
+const mood = () => G.worn.length >= 5 ? 'happy' : G.worn.length >= 2 ? 'worried' : 'sad';
+const pts = n => `${n} point${Math.abs(n) === 1 ? '' : 's'}`;
+
+function teamsBar() { return UI.teamsBar(G.teams, G.cur); }
+function marcusPanel() {
+  const line = G.worn.length === 9 ? 'Nikias has all his kit! Ready for the procession!' : G.worn.length ? `Nikias has found ${G.worn.length} of his 9 pieces of kit.` : 'Nikias has lost all his kit!';
+  return `<section class="panel marcusbox"><h2 style="margin-bottom:4px">Nikias</h2>${marcus({ kit: G.worn, mood: mood() })}
+    <p class="mline">${line}</p>
+    <div class="kitstrip">${KIT.map(k => `<div class="ki${G.worn.includes(k.id) ? ' got' : ''}">${icon(k.id)}<b>${UI.gk(k.lat)}</b>${k.en}${k.w ? ' (×2)' : ''}</div>`).join('')}</div></section>`;
+}
+function board() {
+  if (!left()) return finish();
+  window.scrollTo(0, 0);
+  document.onkeydown = null;
+  UI.topbar('Lost Kit', 'ποῦ ἐστι τὰ ὅπλα; · help Nikias find his kit', opt.source === 'own' ? null : G.cfg);
+  const t = G.teams[G.cur];
+  app.innerHTML = `${teamsBar()}
+    <div class="stage"><section class="panel"><p class="turn">${UI.teamLabel(t)}: <b>choose a letter</b></p>
+      <div class="tiles">${G.deck.map((c, i) => c.open ? tileOpen(c) : `<button class="tl" data-c="${i}" aria-label="Tile ${c.letter}">${c.letter}</button>`).join('')}</div>
+      <p class="muted small" style="text-align:center;margin:12px 0 0">${left()} tile${left() === 1 ? '' : 's'} left</p></section>
+      ${marcusPanel()}</div>
+    <div class="row end"><button class="btn" id="adj">Adjust scores</button><button class="btn" id="end">End the activity</button></div>`;
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => ask(+b.dataset.c));
+  $('end').onclick = finish; $('adj').onclick = adjust;
+  document.onkeydown = e => { const L = e.key.toUpperCase(); const i = G.deck.findIndex(c => c.letter === L && !c.open); if (i >= 0 && !document.querySelector('.overlay')) ask(i); };
+}
+function tileOpen(c) {
+  if (c.type === 'kit') return `<button class="tl open kit" disabled>${icon(c.items ? c.items[0] : 'galea')}<span>${c.letter}: +${c.n}</span></button>`;
+  if (c.type === 'pica') return `<button class="tl open pica" disabled>${magpie()}<span>${c.letter}: −${2 * c.n}</span></button>`;
+  return `<button class="tl open dis" disabled><svg viewBox="0 0 160 120">${OUT_ART[c.out] ? OUT_ART[c.out].replace(/^<svg[^>]*>|<\/svg>$/g, '') : ''}</svg><span>${c.letter}</span></button>`;
+}
+function nextQuestion() {
+  const useOwn = opt.source === 'own' || (opt.source === 'mix' && G.own.length && Math.random() < .5);
+  if (useOwn && G.own.length) {
+    if (G.ownAt >= G.own.length) { G.own = LC.shuffle(G.own); G.ownAt = 0; }
+    const q = G.own[G.ownAt++]; return { own: true, ask: q.ask, answer: q.answer };
+  }
+  return LC.question(G.cfg, { seen: G.seen });
+}
+function ask(i) {
+  document.onkeydown = null;
+  G.tile = i; G.q = nextQuestion(); G.ans = G.cur; G.passed = false; G.shown = false; G.wrongOpt = -1;
+  askNow();
+}
+/* the team answering (G.ans) is usually the team whose turn it is (G.cur);
+   after a wrong answer the question passes once to the next team, who then
+   still has their own turn */
+const canPass = () => !G.passed && !G.shown && G.teams.length > 1;
+const passTo = () => G.teams[(G.cur + 1) % G.teams.length];
+function passOn() {
+  document.onkeydown = null;
+  UI.say($('fb'), `Not quite! ${UI.teamLabel(passTo())} can have a go at the same question.`, false);
+  const row = document.createElement('div'); row.className = 'teacher-row';
+  row.innerHTML = `<button class="btn primary big" id="pass">Pass to ${UI.teamLabel(passTo())}</button>`;
+  const tr = $('tr'); if (tr) tr.replaceWith(row); else $('fb').after(row);
+  $('pass').onclick = () => { G.passed = true; G.ans = (G.cur + 1) % G.teams.length; askNow(); };
+  $('pass').focus();
+}
+function askNow() {
+  const i = G.tile, t = G.teams[G.ans], c = G.deck[i], q = G.q;
+  const reveal = q.own || !opt.showOpts;
+  const body = q.own
+    ? `<div class="qbox"><div class="qask">Question ${c.letter}</div><div class="qprompt own">${esc(q.ask)}</div><div class="feedback" id="fb" role="status"></div></div>`
+    : UI.questionHTML(q, { hideOptions: !opt.showOpts });
+  app.innerHTML = `${UI.teamsBar(G.teams, G.ans)}<section class="panel"><h2>${UI.teamLabel(t)} <span>tile ${c.letter}${G.passed ? ' · passed over' : ''}</span></h2>${body}
+    ${reveal ? `<div class="teacher-row" id="tr">${q.own && !q.answer ? '' : `<button class="btn" id="rev">Show the answer</button>`}<button class="btn ok big" id="yes">✓ Right</button><button class="btn no big" id="no">✗ Wrong</button></div>` : ''}</section>
+    <div class="row end"><button class="btn" id="back">Back to the board</button></div>`;
+  $('back').onclick = board;
+  if (G.passed) { $('back').remove(); UI.say($('fb'), `${UI.teamLabel(G.teams[G.cur])} got it wrong, so it has passed to ${UI.teamLabel(t)}.`); }
+  if (G.passed && G.wrongOpt >= 0) { const w = app.querySelectorAll('.opt')[G.wrongOpt]; if (w) { w.disabled = true; w.classList.add('wrong'); } }
+  if (reveal) {
+    if ($('rev')) $('rev').onclick = () => { G.shown = true; UI.say($('fb'), q.own ? `Answer: <b>${esc(q.answer)}</b>` : `Answer: <b class="lat">${esc(q.answer)}</b>. ${esc(q.explain || '')}`); $('rev').remove(); };
+    $('yes').onclick = () => judged(true); $('no').onclick = () => { if (canPass()) passOn(); else judged(false); };
+  } else {
+    app.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => {
+      const k = +b.dataset.i, pass = canPass(), ok = UI.tryOption(app, q, k, pass);
+      if (!ok && pass) { G.wrongOpt = k; return passOn(); }
+      UI.say($('fb'), ok ? `Right! ${esc(q.explain || '')}` : `Not quite. The answer is <b class="lat">${esc(q.answer)}</b>. ${esc(q.explain || '')}`, ok);
+      const row = document.createElement('div'); row.className = 'teacher-row';
+      row.innerHTML = `<button class="btn primary big" id="nx">${ok ? `Turn over tile ${c.letter}` : 'Next team'}</button>`;
+      $('fb').after(row); $('nx').onclick = () => judged(ok); $('nx').focus(); if ($('back')) $('back').remove();
+    });
+    document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) { const b = app.querySelectorAll('.opt')[k - 1]; if (b && !b.disabled) b.click(); } };
+  }
+}
+function judged(ok) {
+  document.onkeydown = null;
+  if (!ok) { nextTeam(); return; }
+  const c = G.deck[G.tile]; c.open = true;
+  if (c.type === 'kit') kitFound(c); else if (c.type === 'pica') picae(c); else disguise(c);
+}
+function overlay(html) {
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="card reveal pop">${html}</div>`;
+  document.body.appendChild(ov); return ov;
+}
+function done(ov) { const b = ov.querySelector('#ok'); b.focus(); b.onclick = () => { ov.remove(); nextTeam(); }; }
+function kitFound(c) {
+  const t = G.teams[G.ans];
+  const missing = LC.shuffle(KIT.map(k => k.id).filter(id => !G.worn.includes(id)));
+  // c.n points of kit; the boots (κρηπῖδες) are a pair, so they count as 2
+  const W = id => KITBY[id].w || 1;
+  const items = []; let got = 0;
+  missing.forEach(id => { if (got + W(id) <= c.n) { items.push(id); got += W(id); } });
+  while (got < c.n) { const id = KIT[LC.rnd(KIT.length)].id; if (got + W(id) <= c.n) { items.push(id); got += W(id); } } // all found already: spares
+  c.items = items;
+  items.forEach(id => { if (!G.worn.includes(id)) G.worn.push(id); });
+  t.score += c.n;
+  const ov = overlay(`<h3>Kit found!</h3><div class="big">+${c.n}</div>
+    <div class="found">${items.map(id => `<div class="it">${icon(id)}<b>${UI.gk(KITBY[id].lat)}</b><small>${KITBY[id].en}${W(id) > 1 ? '<br><b style="font-family:inherit;color:var(--good)">a pair: +2</b>' : ''}</small></div>`).join('')}</div>
+    <div style="max-width:170px;margin:0 auto">${marcus({ kit: G.worn, mood: 'happy' })}</div>
+    <p>${UI.teamLabel(t)} now ${t.score === 1 ? 'has' : 'has'} ${pts(t.score)}.</p><button class="btn primary big" id="ok">Next team</button>`);
+  done(ov);
+}
+function picae(c) {
+  const t = G.teams[G.ans];
+  const stolen = LC.shuffle(G.worn.slice()).slice(0, c.n);
+  G.worn = G.worn.filter(id => !stolen.includes(id));
+  t.score -= 2 * c.n;
+  const ov = overlay(`<h3 class="bad">Oh no! Magpies!</h3><div class="big bad">−${2 * c.n}</div><p style="margin:2px 0">${c.n} magpie${c.n === 1 ? '' : 's'} × −2</p>
+    <div style="display:flex;justify-content:center;gap:6px">${Array.from({ length: Math.min(c.n, 4) }, (_, i) => `<div class="wobble" style="width:110px;animation-delay:${i * .2}s">${magpie(i % 2)}</div>`).join('')}</div>
+    ${stolen.length ? `<p>They flew off with Nikias’s:</p><div class="found stolen">${stolen.map(id => `<div class="it">${icon(id)}<b>${UI.gk(KITBY[id].lat)}</b><small>${KITBY[id].en}</small></div>`).join('')}</div>` : `<p>Nikias had nothing left to steal, but the magpies still peck your points.</p>`}
+    <p>${UI.teamLabel(t)} loses ${pts(2 * c.n)} and now has ${pts(t.score)}.</p><button class="btn primary big" id="ok">Next team</button>`);
+  done(ov);
+}
+function disguise(c) {
+  const t = G.teams[G.ans];
+  const pool = ['fire', 'plague', 'triumph', 'triumph', 'triumph', 'swap'].concat(opt.fire && !G.erupted ? ['vesuvius'] : []);
+  const a = pool[LC.rnd(pool.length)]; let b; do { b = pool[LC.rnd(pool.length)]; } while (b === a);
+  const outs = [a, b];
+  const ds = LC.shuffle(DISGUISES.slice()).slice(0, 2);
+  const ov = overlay(`<h3>Nikias is in disguise!</h3><p>${UI.teamLabel(t)}, pick a Nikias. It could be good or bad…</p>
+    <div class="disg">${ds.map((d, i) => `<button data-i="${i}">${marcus({ dis: d.id, mood: 'happy' })}<div class="what">${d.name}</div></button>`).join('')}</div>
+    <div id="res"></div>`);
+  ov.querySelectorAll('[data-i]').forEach(btn => btn.onclick = () => {
+    const i = +btn.dataset.i, out = outs[i];
+    c.out = out;
+    ov.querySelectorAll('[data-i]').forEach((x, k) => { x.disabled = true; x.classList.add(k === i ? 'chosen' : 'other'); x.querySelector('.what').innerHTML = k === i ? `<b>${OUTCOMES[outs[k]].title}</b>` : `<span class="muted">It was: ${OUTCOMES[outs[k]].title}</span>`; });
+    applyOutcome(out, t, ov.querySelector('#res'), () => { ov.remove(); nextTeam(); });
+  });
+}
+function applyOutcome(out, t, el, close) {
+  const o = OUTCOMES[out];
+  const head = `<div class="outart pop">${OUT_ART[out]}</div><h3 class="${['vesuvius', 'fire', 'plague'].includes(out) ? 'bad' : ''}">${o.title}</h3>`;
+  const finish = msg => { el.innerHTML = `${head}<p>${msg}</p><button class="btn primary big" id="ok">Next team</button>`; const b = el.querySelector('#ok'); b.focus(); b.onclick = close; };
+  if (out === 'fire' || out === 'plague') { const was = t.score; t.score = 0; finish(`${UI.teamLabel(t)} ${was > 0 ? `loses all ${pts(was)}` : was < 0 ? `was on ${was}, so this is good news` : 'had no points anyway'}. Score: 0.`); }
+  if (out === 'triumph') { t.score += 10; finish(`${UI.teamLabel(t)} gets 10 points and now has ${pts(t.score)}.`); }
+  if (out === 'vesuvius') { G.erupted = true; G.teams.forEach(x => x.score = 0); finish('Every team’s score is back to zero. Start again!'); }
+  if (out === 'swap') {
+    const others = G.teams.filter(x => x !== t);
+    const doSwap = x => { const s = t.score; t.score = x.score; x.score = s; finish(`${UI.teamLabel(t)} swaps with ${UI.teamLabel(x)}. ${UI.teamLabel(t)}: ${t.score} · ${UI.teamLabel(x)}: ${x.score}.`); };
+    if (others.length === 1) doSwap(others[0]);
+    else {
+      el.innerHTML = `${head}<p>${UI.teamLabel(t)} (${t.score}), choose a team to swap scores with:</p><div class="teacher-row">${others.map((x, k) => `<button class="btn big" data-s="${k}">${UI.teamLabel(x)} (${x.score})</button>`).join('')}</div>`;
+      el.querySelectorAll('[data-s]').forEach(b => b.onclick = () => doSwap(others[+b.dataset.s]));
+    }
+  }
+}
+function nextTeam() { G.cur = (G.cur + 1) % G.teams.length; board(); }
+function adjust() {
+  const ov = overlay(`<h3>Adjust scores</h3><div class="adj">${G.teams.map((t, i) => `<div>${UI.teamLabel(t)}</div><button class="btn" data-d="-1" data-t="${i}">−1</button><div class="sc" id="as${i}">${t.score}</div><button class="btn" data-d="1" data-t="${i}">+1</button>`).join('')}</div>
+    <div class="teacher-row"><button class="btn primary big" id="ok">Done</button></div>`);
+  ov.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const t = G.teams[+b.dataset.t]; t.score += +b.dataset.d; $('as' + b.dataset.t).textContent = t.score; });
+  const ok = ov.querySelector('#ok'); ok.focus(); ok.onclick = () => { ov.remove(); board(); };
+}
+function finish() {
+  document.onkeydown = null;
+  app.innerHTML = `${UI.teamsBar(G.teams, -1)}<section class="panel result"><h2>Τέλος!</h2>
+    <div style="max-width:220px;margin:0 auto">${marcus({ kit: KIT.map(k => k.id), mood: 'happy' })}</div>
+    <p style="font-size:1.2rem">With everyone’s help, Nikias is ready for the procession!</p>
+    <p style="font-size:1.4rem">${UI.winnerLine(G.teams)}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  UI.confetti();
+  $('again').onclick = () => start(G.teams.map(t => Object.assign({}, t, { score: 0 })), parseOwn(localStorage.getItem(OWN_KEY) || ''));
+  $('set').onclick = setup;
+}
+setup();
+</script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

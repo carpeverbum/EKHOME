@@ -282,12 +282,23 @@ function qNounMake(n, cases) {
   const m = mc(f, pool);
   return { ask: `Choose the ${CASES[c]} ${pl ? 'plural' : 'singular'} of`, prompt: latHtml(n.lat) + ` <span class="muted" style="font-size:1.1rem">(${esc(n.en)})</span>`, options: m.options.map(latHtml), answer: m.answer, note: `${CASES[c]} ${pl ? 'plural' : 'singular'} of ${n.lat}: ${f}` };
 }
-function qNounId(n) { // nominative/accusative only: these four forms are always different
-  const c = pick([0, 2]), pl = rnd(2), f = nform(n, c, pl);
+/* every case and number a form could be, among the cases being practised (default: all six), UK style:
+   "nominative or accusative singular"; with all cases on, "nominative, vocative or accusative singular" */
+function nounParses(n, f, cases = [0, 1, 2, 3, 4, 5]) { const out = []; for (let pl = 0; pl < 2; pl++) for (const k of cases) if (hasForm(n, k, pl) && nform(n, k, pl) === f) out.push([k, pl]); return out.sort((a, b) => a[1] - b[1] || a[0] - b[0]); }
+function parseDesc(n, f, cases) {
+  const ps = nounParses(n, f, cases), orList = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+  return [0, 1].map(pl => { const cs = ps.filter(p => p[1] === pl).map(p => CASES[p[0]]); return cs.length ? `${orList(cs)} ${pl ? 'plural' : 'singular'}` : ''; }).filter(Boolean).join(', or ');
+}
+function qNounId(n) { // subject or object: a nominative or accusative form; the answer lists both if the form could be either
+  const NA = [0, 2], c = pick(NA), pl = rnd(2), f = nform(n, c, pl), ps = nounParses(n, f, NA);
   const lab = (cc, pp) => `${CASES[cc]} ${pp ? 'plural' : 'singular'}`;
-  const all = [lab(0, 0), lab(0, 1), lab(2, 0), lab(2, 1)];
-  const m = mc(lab(c, pl), all);
-  return { ask: 'Which case and number is…', prompt: latHtml(f), options: m.options.map(esc), answer: m.answer, note: `${f} is ${lab(c, pl)} (${c ? 'the object' : 'the subject'}): ${pl ? n.pl : n.sg}` };
+  const right = parseDesc(n, f, NA);
+  const others = [...new Set([[0, 0], [0, 1], [2, 0], [2, 1]].map(([cc, pp]) => nform(n, cc, pp)).filter(x => x !== f))].map(x => parseDesc(n, x, NA));
+  const singles = [[0, 0], [0, 1], [2, 0], [2, 1]].filter(([cc, pp]) => !ps.some(p => p[0] === cc && p[1] === pp)).map(([cc, pp]) => lab(cc, pp));
+  const m = mc(right, others.length >= 3 ? others : others.concat(shuffle(singles)));
+  const role = `${c ? 'the object' : 'the subject'}`;
+  return { ask: 'Which case and number is…', prompt: latHtml(f), options: m.options.map(esc), answer: m.answer,
+    note: ps.length > 1 ? `${f} can be ${right}, so it could be the subject or the object: ${pl ? n.pl : n.sg}` : `${f} is ${right} (${role}): ${pl ? n.pl : n.sg}` };
 }
 /* Sentences: subject (nominative) + object (accusative) + verb (3rd person) */
 const PEOPLE = WORDS.filter(w => w.person).map(w => w.lat);
