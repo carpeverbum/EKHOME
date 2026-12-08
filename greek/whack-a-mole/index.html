@@ -114,6 +114,7 @@ function whack(i) {
   const item = G.live[i]; if (!item || G.time <= 0) return;
   clearTimeout(item.tm);
   const el = $('m' + i);
+  if (window.Progress) Progress.record({ ok: !!item.good, ask: ($('tg') ? $('tg').textContent + ': ' : '') + 'does this fit?', prompt: item.text, answer: (item.good ? 'Yes. ' : 'No. ') + item.why, lat: true, termText: item.why, topic: 'whack', topicLabel: 'Whack-a-Mole: sorting forms' });
   if (item.good) { G.score++; el.className = 'mole up hitgood'; $('log').innerHTML = `<span style="color:var(--good)">✓ ${UI.esc(item.why)}</span>`; G.log.push({ text: item.text, why: item.why, kind: 'good' }); }
   else { G.score--; el.className = 'mole up hitbad'; $('log').innerHTML = `<span style="color:var(--bad)">✗ ${UI.esc(item.why)}</span>`; G.log.push({ text: item.text, why: item.why, kind: 'bad' }); }
   $('sc').textContent = G.score;
@@ -139,6 +140,7 @@ function finish() {
 }
 setup();
 </script>
+<script src="../../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>

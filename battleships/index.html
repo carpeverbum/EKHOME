@@ -196,8 +196,9 @@ function aim(r, c) {
   const cell = G.table.cells[r][c], me = G.p[G.turn];
   const target = `<div class="target">Give the Latin for: <b>${UI.esc(G.table.rows[r])}</b>, <b>${UI.esc(G.table.cols[c])}</b>${G.table.kind === 'verb' && G.table.title !== 'Verbs' ? ` of <b>${UI.esc(G.table.title)}</b>` : ''}</div>`;
   app.querySelectorAll('.board.target .sq').forEach(b => b.classList.toggle('sel', b.dataset.r == r && b.dataset.c == c));
-  const shoot = ok => {
+  const shoot = (ok, given) => {
     me.tries++; if (ok) me.right++;
+    if (window.Progress && !(G.cpu && me === G.p[1])) Progress.record({ ok, given, ask: 'Give the form for', prompt: cell.desc, answer: cell.f, lat: false, termText: cell.desc, topic: 'tables:' + G.table.kind, topicLabel: G.table.kind === 'verb' ? 'Verb tables' : 'Noun tables' });
     const them = G.p[1 - G.turn];
     let outcome = 'none', say;
     if (!ok) say = `It is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': ' + UI.esc(cell.en) : ''}). You lose this shot.`;
@@ -213,13 +214,13 @@ function aim(r, c) {
   if (opt.input === 'type') {
     $('fire').innerHTML = `<div>${target}<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Latin"> <button class="btn primary" id="shoot">Fire!</button><div class="kbdhint">Macrons are not needed. Changed your mind? Click another square.</div></div>`;
     $('ans').focus();
-    const go = () => { const v = $('ans').value; if (!v.trim()) return; shoot(UI.norm(v) === UI.norm(cell.f)); };
+    const go = () => { const v = $('ans').value; if (!v.trim()) return; shoot(UI.norm(v) === UI.norm(cell.f), v); };
     $('shoot').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') go(); };
   } else {
     const flat = G.table.cells.flat().map(x => x.f).filter(f => f !== cell.f);
     const options = LC.shuffle([cell.f, ...LC.shuffle(LC.uniq(flat)).slice(0, 3)]);
     $('fire').innerHTML = `<div style="width:100%">${target}<div class="opts">${options.map((o, i) => `<button class="opt lat" data-i="${i}">${UI.esc(o)}</button>`).join('')}</div></div>`;
-    $('fire').querySelectorAll('.opt').forEach(b => b.onclick = () => shoot(options[+b.dataset.i] === cell.f));
+    $('fire').querySelectorAll('.opt').forEach(b => b.onclick = () => shoot(options[+b.dataset.i] === cell.f, options[+b.dataset.i]));
   }
 }
 function cpuTurn() {
@@ -253,6 +254,7 @@ function win(i) {
 }
 setup();
 </script>
+<script src="../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>
 </html>
