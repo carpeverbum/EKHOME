@@ -71,7 +71,7 @@ function chooseCats() {
     <div class="row" style="margin-top:12px"><button class="btn" id="shuf">Pick at random again</button><span style="flex:1"></span><button class="btn primary big" id="play">Play</button></div></section>`;
   app.querySelectorAll('select').forEach(s => s.onchange = () => { G.cats[+s.dataset.i] = s.value; });
   $('shuf').onclick = () => { G.cats = LC.shuffle(all).slice(0, opt.ncat); chooseCats(); };
-  $('play').onclick = () => { G.used = G.cats.map(() => VALUES.map(() => false)); board(); };
+  $('play').onclick = () => { G.used = G.cats.map(() => VALUES.map(() => false)); G.seen = new Set(); board(); };
 }
 function board() {
   UI.topbar('Quiz Board', 'Tabula Quaestionum · a category quiz for teams', G.cfg);
@@ -86,7 +86,7 @@ function board() {
 }
 function ask(ci, vi) {
   G.used[ci][vi] = true;
-  const value = VALUES[vi], q = LC.question(G.cfg, { topic: G.cats[ci], dir: DIR[value] });
+  const value = VALUES[vi], q = LC.question(G.cfg, { topic: G.cats[ci], dir: DIR[value], seen: G.seen });
   const t = G.teams[G.cur];
   app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>${UI.esc(LC.TOPIC[G.cats[ci]].label)} for ${value} <span>${UI.teamLabel(t)} to answer</span></h2>
     ${UI.questionHTML(q, { hideOptions: !opt.showOpts })}<div class="award" id="aw">${opt.showOpts ? '' : '<button class="btn primary" id="rev">Reveal the answer</button>'}</div></section>`;

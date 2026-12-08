@@ -905,8 +905,17 @@ const GEN = {
   s_svo: sentenceQuestion, s_purp: sentenceQuestion, s_indcom: sentenceQuestion, s_ablabs: sentenceQuestion, s_indst: sentenceQuestion, s_cum: sentenceQuestion
 };
 /* opts: { topic, dir: 'toEn' | 'toLat' | 'parse', noSentences: true, shortOnly: true } */
+/* opts.seen: a Set kept for one game. Questions whose prompt is already in it
+   are skipped, so nothing repeats in that game (unless the pool runs dry). */
 function question(cfg, opts) {
   opts = opts || {};
+  if (opts.seen) {
+    const seen = opts.seen, o = Object.assign({}, opts, { seen: null });
+    let q;
+    for (let i = 0; i < 80; i++) { q = question(cfg, o); if (!seen.has(q.prompt)) break; }
+    seen.add(q.prompt);
+    return q;
+  }
   let topics = cfg.topics.filter(t => GEN[t]);
   if (opts.noSentences || opts.shortOnly) topics = topics.filter(t => !t.startsWith('s_'));
   if (!topics.length) topics = ['voc_noun'];

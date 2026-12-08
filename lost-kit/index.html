@@ -91,8 +91,10 @@ textarea.own { width: 100%; min-height: 150px; font: inherit; font-size: .95rem;
      - Magpies (picae): 1–4 magpies appear. Each one steals a piece of kit and
        costs 2 points. Scores can go below zero, so a reset can help!
      - Marcus in disguise: pick one of two disguised Marcuses. Behind each is
-       one of: Vesuvius (your score to zero), Triumph (+10),
-       the Great Fire (everyone's score to zero) or Swap (swap scores with a team).
+       one of: the Great Fire or the Plague (your score to zero), Triumph (+10),
+       Swap (swap scores with a team) or Vesuvius (every team's score to zero,
+       at most once a game).
+   No question is asked twice in the same game.
    Wrong answer: the tile stays face down and it is the next team's turn.
    ===================================================================== */
 const $ = id => document.getElementById(id);
@@ -191,15 +193,17 @@ function magpie(flip) {
   </g></svg>`;
 }
 const OUT_ART = {
+  plague: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#b6d98a" opacity=".55"><circle cx="34" cy="30" r="16"/><circle cx="52" cy="22" r="12"/><circle cx="118" cy="28" r="14"/><circle cx="134" cy="38" r="10"/></g><path d="M126 92q26 4 28-14" fill="none" stroke="#c98b8b" stroke-width="4" stroke-linecap="round"/><ellipse cx="88" cy="84" rx="42" ry="24" fill="#8d8f93" stroke="${OL}" stroke-width="2.6"/><circle cx="48" cy="74" r="20" fill="#9a9ca0" stroke="${OL}" stroke-width="2.6"/><path d="M30 76l-14 6 14 4z" fill="#9a9ca0" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="82" r="3.5" fill="#e08a9a" stroke="${OL}" stroke-width="1.6"/><circle cx="54" cy="56" r="10" fill="#e8b4bc" stroke="${OL}" stroke-width="2.2"/><circle cx="40" cy="70" r="3.6" fill="${OL}"/><circle cx="41" cy="69" r="1.2" fill="#fff"/><path d="M22 74l-10-4M22 80H10M24 86l-10 4" stroke="${OL}" stroke-width="1.4" stroke-linecap="round"/><path d="M66 106v8M104 106v8" stroke="${OL}" stroke-width="4" stroke-linecap="round"/></svg>`,
   vesuvius: `<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M0 120L56 40h48l56 80z" fill="#8a5a3c" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M56 40q8 14 2 30q12-6 14 8q10-12 18-2q4-16 14-36z" fill="#e2552c" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><g fill="#9aa1a6" stroke="${OL}" stroke-width="2"><circle cx="70" cy="26" r="14"/><circle cx="90" cy="18" r="16"/><circle cx="108" cy="28" r="12"/><circle cx="80" cy="6" r="10"/></g><g fill="#ff8a3d"><circle cx="40" cy="24" r="4"/><circle cx="128" cy="14" r="5"/><circle cx="140" cy="36" r="3"/><circle cx="24" cy="42" r="3"/></g></svg>`,
   triumph: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#6fbf73" stroke="${OL}" stroke-width="1.8">${Array.from({ length: 7 }, (_, i) => { const a = (200 + i * 22) * Math.PI / 180, x = 80 + 50 * Math.cos(a), y = 70 + 50 * Math.sin(a); const b = (-20 - i * 22) * Math.PI / 180, x2 = 80 + 50 * Math.cos(b), y2 = 70 + 50 * Math.sin(b); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="5" transform="rotate(${(200 + i * 22 + 70).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/><ellipse cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" rx="11" ry="5" transform="rotate(${(-20 - i * 22 - 70).toFixed(0)} ${x2.toFixed(1)} ${y2.toFixed(1)})"/>`; }).join('')}</g><text x="80" y="82" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="34" fill="#b35a00">+10</text></svg>`,
   fire: `<svg viewBox="0 0 160 120" aria-hidden="true"><g fill="#fff3d6" stroke="${OL}" stroke-width="2"><rect x="10" y="70" width="34" height="48"/><path d="M50 60l22-12 22 12z"/><rect x="52" y="60" width="40" height="58"/><rect x="100" y="78" width="46" height="40"/></g><g stroke="${OL}" stroke-width="1.6"><path d="M60 64v52M70 64v52M80 64v52"/></g><g fill="#f2702e" stroke="${OL}" stroke-width="2" stroke-linejoin="round"><path d="M14 72q-4-20 10-30q-2 12 8 10q2-14 10-18q0 22 2 38z"/><path d="M56 50q-6-24 12-36q-2 14 8 10q0-14 12-20q4 26 4 46z"/><path d="M104 80q-6-18 10-28q0 10 8 8q2-12 12-16q6 20 2 36z"/></g><g fill="#ffd23f"><path d="M22 66q0-10 6-14q0 8 6 6q0 6-2 8z"/><path d="M66 46q0-12 8-16q0 8 6 6q0 8-2 10z"/><path d="M114 74q0-10 6-12q0 6 6 4q0 6-2 8z"/></g></svg>`,
   swap: `<svg viewBox="0 0 160 120" aria-hidden="true"><path d="M40 46h70l-14-16M120 74H50l14 16" fill="none" stroke="#2f7fc1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="46" r="14" fill="#ffd27a" stroke="${OL}" stroke-width="2.4"/><circle cx="134" cy="74" r="14" fill="#9fc3ec" stroke="${OL}" stroke-width="2.4"/></svg>`,
 };
 const OUTCOMES = {
-  vesuvius: { title: 'Vesuvius erupts!', line: 'Your score goes back to zero.' },
+  vesuvius: { title: 'Vesuvius erupts!', line: 'Every team’s score goes back to zero.' },
   triumph: { title: 'A triumph!', line: 'Plus 10 points.' },
-  fire: { title: 'The Great Fire of Rome!', line: 'Every team’s score goes back to zero.' },
+  fire: { title: 'The Great Fire of Rome!', line: 'Your score goes back to zero.' },
+  plague: { title: 'The plague!', line: 'Your score goes back to zero.' },
   swap: { title: 'Swap!', line: 'Swap scores with another team.' },
 };
 const DISGUISES = [
@@ -223,8 +227,8 @@ function setup() {
       <p>Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
       <ul>
         <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Marcus puts it on. His <b class="lat">caligae</b> (army boots) always turn up as a pair, so they count as 2.</li>
-        <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so Vesuvius or the Great Fire putting you back to zero can be good news!</li>
-        <li><b>Marcus in disguise!</b> Pick one of two Marcuses. Behind each is <b>Vesuvius</b> (your score goes to zero), a <b>Triumph</b> (plus 10), <b>Swap</b> (swap scores with another team) or the <b>Great Fire of Rome</b> (everyone goes to zero).</li>
+        <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so a disaster that puts you back to zero can be good news!</li>
+        <li><b>Marcus in disguise!</b> Pick one of two Marcuses. Behind each is the <b>Great Fire of Rome</b> or the <b>Plague</b> (your score goes to zero), a <b>Triumph</b> (plus 10), <b>Swap</b> (swap scores with another team) or <b>Vesuvius</b> (every team goes to zero). Vesuvius can only erupt once in a game.</li><li>No question comes up twice in the same game.</li>
       </ul>
       <p>Get it wrong and the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
     </section>
@@ -242,7 +246,7 @@ function setup() {
       <div class="label">How many tiles?</div>${chipRow('nt', [[16, '16 (A–P)'], [20, '20 (A–T)'], [25, '25 (A–Y)']], opt.tiles)}
       <div class="label">Magpies</div>${chipRow('np', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.picae)}
       <div class="label">Marcus in disguise</div>${chipRow('nd', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.disguises)}
-      <div class="label">The Great Fire of Rome (wipes out every team’s score)</div>${chipRow('fi', [['1', 'Include it'], ['0', 'Leave it out']], opt.fire ? '1' : '0')}
+      <div class="label">Vesuvius (wipes out every team’s score, at most once a game)</div>${chipRow('fi', [['1', 'Include it'], ['0', 'Leave it out']], opt.fire ? '1' : '0')}
     </section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
@@ -292,7 +296,7 @@ function start(teams, ownQs) {
   for (let i = 0; i < np; i++) deck.push({ type: 'pica', n: 1 + LC.rnd(4) });
   while (deck.length < n) deck.push({ type: 'kit', n: 1 + LC.rnd(5) });
   const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXY';
-  G = { cfg: UI.getCfg(), teams, cur: 0, worn: [], own: LC.shuffle(ownQs.slice()), ownAt: 0, q: null,
+  G = { cfg: UI.getCfg(), teams, cur: 0, seen: new Set(), erupted: false, worn: [], own: LC.shuffle(ownQs.slice()), ownAt: 0, q: null,
     deck: LC.shuffle(deck).map((c, i) => Object.assign(c, { letter: letters[i], open: false })) };
   board();
 }
@@ -334,7 +338,7 @@ function nextQuestion() {
     if (G.ownAt >= G.own.length) { G.own = LC.shuffle(G.own); G.ownAt = 0; }
     const q = G.own[G.ownAt++]; return { own: true, ask: q.ask, answer: q.answer };
   }
-  return LC.question(G.cfg);
+  return LC.question(G.cfg, { seen: G.seen });
 }
 function ask(i) {
   document.onkeydown = null;
@@ -404,7 +408,7 @@ function picae(c) {
 }
 function disguise(c) {
   const t = G.teams[G.cur];
-  const pool = ['vesuvius', 'triumph', 'triumph', 'swap'].concat(opt.fire ? ['fire'] : []);
+  const pool = ['fire', 'plague', 'triumph', 'triumph', 'triumph', 'swap'].concat(opt.fire && !G.erupted ? ['vesuvius'] : []);
   const a = pool[LC.rnd(pool.length)]; let b; do { b = pool[LC.rnd(pool.length)]; } while (b === a);
   const outs = [a, b];
   const ds = LC.shuffle(DISGUISES.slice()).slice(0, 2);
@@ -420,11 +424,11 @@ function disguise(c) {
 }
 function applyOutcome(out, t, el, close) {
   const o = OUTCOMES[out];
-  const head = `<div class="outart pop">${OUT_ART[out]}</div><h3 class="${out === 'vesuvius' || out === 'fire' ? 'bad' : ''}">${o.title}</h3>`;
+  const head = `<div class="outart pop">${OUT_ART[out]}</div><h3 class="${['vesuvius', 'fire', 'plague'].includes(out) ? 'bad' : ''}">${o.title}</h3>`;
   const finish = msg => { el.innerHTML = `${head}<p>${msg}</p><button class="btn primary big" id="ok">Next team</button>`; const b = el.querySelector('#ok'); b.focus(); b.onclick = close; };
-  if (out === 'vesuvius') { const was = t.score; t.score = 0; finish(`${UI.teamLabel(t)} ${was > 0 ? `loses all ${pts(was)}` : was < 0 ? `was on ${was}, so this is good news` : 'had no points anyway'}. Score: 0.`); }
+  if (out === 'fire' || out === 'plague') { const was = t.score; t.score = 0; finish(`${UI.teamLabel(t)} ${was > 0 ? `loses all ${pts(was)}` : was < 0 ? `was on ${was}, so this is good news` : 'had no points anyway'}. Score: 0.`); }
   if (out === 'triumph') { t.score += 10; finish(`${UI.teamLabel(t)} gets 10 points and now has ${pts(t.score)}.`); }
-  if (out === 'fire') { G.teams.forEach(x => x.score = 0); finish('Every team’s score is back to zero. Start again!'); }
+  if (out === 'vesuvius') { G.erupted = true; G.teams.forEach(x => x.score = 0); finish('Every team’s score is back to zero. Start again!'); }
   if (out === 'swap') {
     const others = G.teams.filter(x => x !== t);
     const doSwap = x => { const s = t.score; t.score = x.score; x.score = s; finish(`${UI.teamLabel(t)} swaps with ${UI.teamLabel(x)}. ${UI.teamLabel(t)}: ${t.score} · ${UI.teamLabel(x)}: ${x.score}.`); };
