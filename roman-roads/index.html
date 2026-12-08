@@ -952,7 +952,9 @@ function bind() {
 }
 
 /* ---------- setup screen ---------- */
-let SETUP = { n: 2, players: [0, 1, 2, 3, 4].map(i => ({ name: '', level: 0 })), showEng: true };
+/* opened from Year 8: start everyone at CE Level 2; otherwise CE Level 1. Each player can still change it. */
+const START_LEVEL = (() => { try { return new URLSearchParams(location.search).get('from') === 'year8' ? 1 : 0; } catch (e) { return 0; } })();
+let SETUP = { n: 2, players: [0, 1, 2, 3, 4].map(i => ({ name: '', level: START_LEVEL })), showEng: true };
 function renderSetup() {
   const saved = loadSaved();
   const rows = SETUP.players.slice(0, SETUP.n).map((p, i) => `<div class="prow"><span class="chip" style="background:${PLAYER_COLOURS[i].hex}"></span>
@@ -974,7 +976,7 @@ function renderSetup() {
   const keep = () => SETUP.players.slice(0, SETUP.n).forEach((p, i) => { p.name = document.getElementById('pname' + i).value; p.level = Number(document.getElementById('plevel' + i).value); });
   document.getElementById('start').onclick = () => { keep(); SETUP.showEng = document.getElementById('showEng').checked; newGame({ players: SETUP.players.slice(0, SETUP.n), showEng: SETUP.showEng }); };
   const add = document.getElementById('addP'); if (add) add.onclick = () => { keep(); SETUP.n++; renderSetup(); };
-  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); const i = Number(b.dataset.rm); const [x] = SETUP.players.splice(i, 1); SETUP.players.push({ name: '', level: 0 }); SETUP.n--; renderSetup(); });
+  document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { keep(); const i = Number(b.dataset.rm); const [x] = SETUP.players.splice(i, 1); SETUP.players.push({ name: '', level: START_LEVEL }); SETUP.n--; renderSetup(); });
   const rs = document.getElementById('resume'); if (rs) rs.onclick = () => { S = saved; UI = { sel: null, picked: new Set(), greyCat: '', ticketPick: null, overlay: null, zoom: 1 }; if (S.phase === 'setupTickets' && !S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Resuming: choose your routes.' }; else if (!S.pending) S.pending = { type: 'pass', who: S.current, msg: 'Resumed.' }; render(); };
   document.getElementById('rulesBtn2').onclick = () => document.querySelector('.howto').scrollIntoView({ behavior: 'smooth' });
 }
