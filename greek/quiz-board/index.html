@@ -18,6 +18,16 @@
 </style>
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../shared/greek.css">
+<style id="art">
+/* ---- art: a marble temple board with enamelled tablets ---- */
+.board { padding: 16px; border-radius: 8px; background: linear-gradient(135deg, #fbf8f1 0 30%, #ece6d8 45%, #faf7ef 60%, #e9e2d2); box-shadow: inset 0 0 0 4px #d8cfb8, 0 8px 18px rgba(120,100,60,.2); position: relative; margin-top: 46px; }
+.board::before { content: ''; position: absolute; left: -10px; right: -10px; top: -44px; height: 44px; background: linear-gradient(#f3ecdc, #e2d8c0); clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.board .cat { background: linear-gradient(180deg, #fff, #f1ead8); border: 2px solid #c9b88e; color: #6b3d00; border-radius: 4px; box-shadow: 0 3px 0 #c9b88e; }
+.board .cell { color: #fff; border: 3px solid #e3b04d; box-shadow: 0 4px 0 #8a6a1c, inset 0 0 0 2px rgba(255,255,255,.25); text-shadow: 0 2px 0 #1d5a90, 0 0 10px rgba(255,255,255,.4); background: radial-gradient(circle at 40% 30%, #6fb3f0, #2f7fc1 70%); }
+.board .cell:hover:not(:disabled) { border-color: #ffd56f; }
+.board .cell:disabled { opacity: 1; background: repeating-linear-gradient(45deg, #efe8d6 0 6px, #e7dfca 6px 12px); border-color: #d8cfb8; color: transparent; text-shadow: none; box-shadow: none; position: relative; }
+.board .cell:disabled::after { content: '🌿'; color: initial; position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.6rem; opacity: .7; }
+</style>
 </head>
 <body>
 <header class="topbar" id="top"></header>

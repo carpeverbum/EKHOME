@@ -30,6 +30,19 @@
 @media (max-width: 640px) { :root { --hex: 58px; } .hex { font-size: 1.4rem; } }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
+<style id="art">
+/* ---- art: a wooden hive frame of wax cells, honey and buzzing bees ---- */
+.hexwrap { position: relative; }
+.hexwrap::before, .hexwrap::after { content: '🐝'; position: absolute; font-size: 1.8rem; pointer-events: none; z-index: 3; animation: buzz 7s ease-in-out infinite; top: 8%; left: 6%; }
+.hexwrap::after { top: 70%; left: auto; right: 6%; animation-duration: 9s; animation-direction: reverse; }
+@keyframes buzz { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(40px,-20px) rotate(12deg); } 50% { transform: translate(10px,30px) rotate(-8deg); } 75% { transform: translate(-30px,6px) rotate(6deg); } 100% { transform: translate(0,0); } }
+.hexboard { border-radius: 16px; border-width: 14px; background: radial-gradient(ellipse at 50% 40%, #e9b54a, #c98a1e); box-shadow: inset 0 0 0 3px rgba(0,0,0,.08), 0 8px 18px rgba(140,90,20,.25); }
+.hex { background: radial-gradient(circle at 50% 45%, #fffbe8 0 38%, #f5e1a6 62%, #e4c070 80%); color: #6b4a14; text-shadow: 0 1px 0 #fff; }
+.hex.g { background: radial-gradient(circle at 38% 30%, #fff7c2 0 10%, #ffc93c 30%, #e79a12 70%, #b86f05); color: #4a2a00; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
+.hex.b { background: radial-gradient(circle at 38% 30%, #e6f4ff 0 10%, #8cc4f2 30%, #4b8fd6 70%, #2c66a8); color: #0b1d33; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+.hex.sel { background: radial-gradient(circle, #fff 0 50%, #ffe8a0); }
+@media (prefers-reduced-motion: reduce) { .hexwrap::before, .hexwrap::after { animation: none; } }
+</style>
 </head>
 <body>
 <header class="topbar" id="top"></header>

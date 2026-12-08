@@ -43,6 +43,14 @@
 </style>
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../shared/greek.css">
+<style id="art">
+/* ---- art: a hot sun, sandstone blocks and carved tomb doorways ---- */
+.tomb::before { content: ''; position: absolute; right: 22%; top: 12px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, #fff6b0 0 40%, #ffcf3a 70%); box-shadow: 0 0 0 8px rgba(255,214,90,.35), 0 0 30px 12px rgba(255,214,90,.4); }
+.room { height: 56px; border-radius: 26px 26px 2px 2px; border: 3px solid #7a5420; color: #fff3d6; text-shadow: 0 1px 0 #3a2508;
+  background: linear-gradient(180deg, rgba(0,0,0,0) 0 35%, rgba(0,0,0,.08) 35%), repeating-linear-gradient(90deg, transparent 0 9px, rgba(80,50,10,.18) 9px 10px), radial-gradient(ellipse at 50% 100%, #2a1a08 0 55%, #5a3a14 56% 60%, #c99a4a 61%); }
+.room.done { background: radial-gradient(ellipse at 50% 100%, #fff3b0 0 40%, #f5c96a 55%, #b5d98a 61%); color: #2c5214; text-shadow: none; }
+.room.exit { background: radial-gradient(ellipse at 50% 100%, #fffbe0 0 45%, #9fdc7c 60%, #2f9e44 62%); text-shadow: none; }
+</style>
 </head>
 <body>
 <header class="topbar" id="top"></header>
