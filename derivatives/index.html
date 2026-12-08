@@ -12,8 +12,22 @@
 .qbar { height: 8px; background: var(--ink-3); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
 .qbar > div { height: 100%; background: var(--brass); transition: width .3s; }
 .review li { margin-bottom: 6px; }
-.board .qprompt .lat, .board .qprompt { font-size: 3.2rem; }
-.board .opt { font-size: 1.6rem; }
+.dq { font-size: 1.35rem; text-align: center; line-height: 1.5; margin: 6px auto 16px; max-width: 40em; }
+.dq .lat { font-size: 1.5rem; font-weight: 700; }
+.dv-box { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.dv-box input { font-size: 1.3rem; padding: 10px 14px; width: min(340px, 90%); text-align: center; }
+.dv-box input.ok { border-color: var(--good); box-shadow: 0 0 0 2px var(--good) inset; }
+.dv-box input.no { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad) inset; }
+.dv-box input.chk { border-color: #c98a12; box-shadow: 0 0 0 2px #c98a12 inset; }
+.dv-fb { text-align: center; }
+.dv-fb p { margin: 4px 0; }
+.dv-fb .chk { color: #b07400; }
+.family { margin-top: 10px; color: var(--muted); font-size: .95rem; }
+.family b { color: var(--text); }
+.hintline { text-align: center; color: var(--blue); min-height: 1.4em; margin-top: 8px; }
+.board .dq { font-size: 2.2rem; } .board .dq .lat { font-size: 2.6rem; }
+.board .family { font-size: 1.4rem; }
+.check-list { background: #fff6dd; border: 1px solid #e8c66d; border-radius: 10px; padding: 10px 14px; margin: 12px auto; max-width: 34em; text-align: left; }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
 <style id="art">
@@ -46,66 +60,105 @@ main .panel:has(.qprompt)::before { content: ''; position: absolute; left: 0; ri
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="../shared/derivations.js"></script>
 <script>
-/* DERIVATIVES (Origines) — which English word comes from which Latin word?
-   Uses the vocabulary for the chosen level. Solo quiz, or a big-screen
-   version for the class. */
+/* DERIVATIVES: English words from Latin roots, with TYPED answers.
+   The marking (shared/derivations.js) accepts any English word on the
+   root's list, in any ordinary form and in British or American spelling.
+   Words that contain the root but are not on the list are shown as
+   "check with your teacher" rather than marked wrong.
+   The kinds of question follow the level: Year 5 and 6 mostly "give an
+   English word from this root"; CE Level 2 upwards also gives inflected
+   forms (find the root first); Scholarship asks for two words. */
 const $ = id => document.getElementById(id);
 const app = $('app');
+const GREEK = false;
 const topicOK = t => /^voc_(noun|verb|adj|adv|conj|prep)$/.test(t.id);
+const SUB = 'Origines · English words with Latin roots';
 let G = null;
-const opt = { n: 10, mode: 'solo' };
-try { Object.assign(opt, JSON.parse(localStorage.getItem('deriv-opts') || '{}')); } catch (e) {}
+const opt = { n: 10, mode: 'solo', kind: 'mix' };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('deriv-opts2') || '{}')); } catch (e) {}
+const KINDS = [['mix', 'Mixed, for my level'], ['give', 'English words from the root'], ['root', 'Find the Latin root'], ['mean', 'What the root means']];
 
 function setup() {
-  UI.topbar('Derivatives', 'Origines · English words with Latin roots');
+  UI.topbar('Derivatives', SUB);
   app.innerHTML = `<section class="panel" id="lv"></section>
-    <section class="panel"><h2>Quiz</h2>
+    <section class="panel"><h2>Derivations</h2>
+      <p>Type your answers. Any English word that really comes from the Latin word counts, so there is usually more than one right answer.</p>
       <div class="label">Who is playing?</div><div class="chips" id="md"><button class="chip" data-v="solo" aria-pressed="${opt.mode === 'solo'}">Just me</button><button class="chip" data-v="class" aria-pressed="${opt.mode === 'class'}">The class (big screen)</button></div>
-      <div class="label">Questions</div><div class="chips" id="nq">${[10, 20, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div>
-      <p class="muted small">The Latin words come from the vocabulary for the level chosen above.</p></section>
+      <div class="label">Questions</div><div class="chips" id="kd">${KINDS.map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${v === opt.kind}">${l}</button>`).join('')}</div>
+      <div class="label">How many?</div><div class="chips" id="nq">${[10, 20, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div>
+      <p class="muted small">The Latin words come from the vocabulary for the level chosen above. On the big screen, the class calls out answers and you reveal the list.</p></section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
   UI.settingsPanel($('lv'), { filter: topicOK });
-  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('deriv-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
-  chips('md', 'mode', String); chips('nq', 'n', Number);
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('deriv-opts2', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('md', 'mode', String); chips('nq', 'n', Number); chips('kd', 'kind', String);
   $('go').onclick = start;
 }
 function start() {
   const cfg = UI.cfgFor(topicOK), qs = [], seen = new Set();
-  for (let i = 0; qs.length < opt.n && i < opt.n * 30; i++) { const q = LC.derivativeQuestion(cfg); const k = q.prompt + q.answer; if (!seen.has(k) && !seen.has(q.answer)) { seen.add(k); seen.add(q.answer); qs.push(q); } }
-  G = { cfg, qs, i: 0, score: 0, wrong: [] };
+  const pool = Deriv.entries(cfg);
+  if (!pool.length) { app.innerHTML = '<section class="panel"><p>There are no derivations for this level and these word lists yet. Try another level.</p></section>'; return; }
+  const kinds = opt.kind === 'mix' ? Deriv.kindsFor(cfg.level) : [opt.kind];
+  for (let i = 0; qs.length < opt.n && i < opt.n * 40; i++) {
+    const e = LC.pick(pool);
+    if (seen.has(e.key) && seen.size < pool.length) continue;
+    seen.add(e.key); qs.push(Deriv.question(cfg, LC.pick(kinds), e));
+  }
+  G = { cfg, qs, i: 0, score: 0, total: 0, wrong: [], check: [] };
   ask();
 }
+function family(e) { return `<div class="family">Other English words from <span class="lat">${UI.esc(e.key)}</span> (${UI.esc(e.meaning)}): <b>${UI.esc(e.words.slice(0, 8).join(', '))}</b></div>`; }
 function ask() {
-  UI.topbar('Derivatives', 'Origines · English words with Latin roots', G.cfg);
+  UI.topbar('Derivatives', SUB, G.cfg);
   if (G.i >= G.qs.length) return finish();
   const q = G.qs[G.i];
-  app.innerHTML = `<section class="panel${opt.mode === 'class' ? ' board' : ''}"><div class="qmeta"><span>Question ${G.i + 1} of ${G.qs.length}</span><span>Score ${G.score}</span></div>
-    <div class="qbar"><div style="width:${G.i / G.qs.length * 100}%"></div></div>${UI.questionHTML(q)}
+  const board = opt.mode === 'class';
+  app.innerHTML = `<section class="panel${board ? ' board' : ''}"><div class="qmeta"><span>Question ${G.i + 1} of ${G.qs.length}</span><span>${board ? '' : `Score ${G.score}`}</span></div>
+    <div class="qbar"><div style="width:${G.i / G.qs.length * 100}%"></div></div>
+    <div class="qprompt dq">${q.html}</div>
+    ${board ? '' : `<form class="dv-box" id="f">${Deriv.inputsHTML(q)}</form><div class="hintline" id="hint"></div>`}
+    <div class="feedback dv-fb" id="fb" aria-live="polite"></div>
     <div class="row" style="justify-content:center;margin-top:10px" id="nx"></div></section>`;
-  const done = i => {
-    document.onkeydown = null;
-    const ok = UI.markOptions(app, q, i);
-    if (ok) G.score++; else G.wrong.push(q);
-    const extra = q.meaningOf ? ` (${q.options.filter(o => o !== q.answer).map(o => `${o} = ${q.meaningOf[o]}`).join('; ')})` : '';
-    UI.say($('fb'), (ok ? 'Right! ' : 'Not quite. ') + UI.esc(q.explain) + `<span class="muted small">${UI.esc(extra)}</span>`, ok);
-    $('nx').innerHTML = `<button class="btn primary big" id="next">Next</button>`; $('next').focus();
-    $('next').onclick = () => { G.i++; ask(); };
-  };
-  if (opt.mode === 'class') {
-    app.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  const next = () => { G.i++; ask(); };
+  const nextBtn = () => { $('nx').innerHTML = `<button class="btn primary big" id="next">Next</button>`; $('next').focus(); $('next').onclick = next; };
+  if (board) {
     $('nx').innerHTML = `<button class="btn primary big" id="rev">Reveal</button>`;
-    $('rev').onclick = () => { const i = q.options.indexOf(q.answer); UI.markOptions(app, q, i); G.score++; UI.say($('fb'), UI.esc(q.explain), true); $('nx').innerHTML = `<button class="btn primary big" id="next">Next</button>`; $('next').onclick = () => { G.i++; ask(); }; };
+    $('rev').onclick = () => {
+      const ans = q.kind === 'root' ? `<span class="lat">${UI.esc(q.e.dict || q.e.key)}</span>, “${UI.esc(q.e.meaning)}”` : q.kind === 'mean' ? `“${UI.esc(q.e.meaning)}”` : '';
+      $('fb').innerHTML = (ans ? `<p style="font-size:1.6rem">${ans}</p>` : '') + family(q.e); nextBtn();
+    };
     return;
   }
-  app.querySelectorAll('.opt').forEach(b => b.onclick = () => done(+b.dataset.i));
-  document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) done(k - 1); };
+  const ins = [...app.querySelectorAll('.dv-in')];
+  if (GREEK && q.kind === 'root') UI.greekInput(ins[0], { after: $('f') });
+  ins[0].focus();
+  $('nx').innerHTML = `<button class="btn primary big" id="chk">Check</button><button class="btn" id="hb">Hint</button>`;
+  $('hb').onclick = () => { $('hint').textContent = Deriv.hint(q); ins[0].focus(); };
+  const check = () => {
+    if (ins.every(x => !x.value.trim())) { ins[0].focus(); return; }
+    const vals = ins.map(x => x.value), r = Deriv.mark(q, vals);
+    ins.forEach((x, k) => { x.disabled = true; const p = r.parts[k] || r.parts[0]; x.classList.add(p.ok ? 'ok' : p.check ? 'chk' : 'no'); });
+    G.score += r.marks; G.total += q.marks;
+    r.check.forEach(w => G.check.push(`${w} (from ${q.e.key})`));
+    const full = r.marks === q.marks;
+    if (!full && !r.check.length) G.wrong.push(q);
+    $('fb').innerHTML = r.parts.map(p => `<p class="${p.ok ? 'good' : p.check ? 'chk' : 'bad'}">${p.ok ? '✓' : p.check ? '?' : '✗'} ${UI.esc(p.msg)}</p>`).join('') + family(q.e);
+    $('fb').className = 'feedback dv-fb';
+    const answer = q.kind === 'root' ? (q.e.dict || q.e.key) : q.kind === 'mean' ? q.e.meaning : q.e.words.slice(0, 6).join(', ');
+    if (!r.check.length && window.Progress) Progress.record({ ok: full, prompt: q.plain, answer, given: vals.join(', '), ask: q.kind === 'root' ? `Which Latin word?` : q.kind === 'mean' ? 'What does it mean?' : 'Give an English derivative', topic: 'deriv', topicLabel: 'Derivations', explain: q.explain, lat: q.kind === 'root' ? false : true });
+    nextBtn();
+  };
+  $('f').onsubmit = e => { e.preventDefault(); const k = ins.indexOf(document.activeElement); if (k >= 0 && k < ins.length - 1 && !ins[k + 1].value) { ins[k + 1].focus(); return; } check(); };
+  $('chk').onclick = check;
 }
 function finish() {
-  app.innerHTML = `<section class="panel result"><h2>Finis!</h2>${opt.mode === 'class' ? '<p style="font-size:1.3rem">Well done, everyone!</p>' : `<div class="score">${G.score} / ${G.qs.length}</div>`}
+  const board = opt.mode === 'class';
+  app.innerHTML = `<section class="panel result"><h2>Finis!</h2>${board ? '<p style="font-size:1.3rem">Well done, everyone!</p>' : `<div class="score">${G.score} / ${G.total}</div>`}
+    ${G.check.length ? `<div class="check-list"><b>Check these with your teacher.</b> They are not on my list, but they may well be right: ${G.check.map(UI.esc).join(', ')}.</div>` : ''}
     ${G.wrong.length ? `<div class="review"><h3>Worth remembering</h3><ul>${G.wrong.map(q => `<li>${UI.esc(q.explain)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
-  if (opt.mode !== 'class' && G.score >= G.qs.length * .8) UI.confetti();
+  if (!board && G.score >= G.total * .8) UI.confetti();
   $('again').onclick = start; $('set').onclick = setup;
 }
 setup();

@@ -52,6 +52,7 @@
    A puzzle is either
      { type: 'mcq', ask, prompt, lat, promptHTML?, options, optionsHTML?, labels?, answer, explain, hint? }
      { type: 'code', ask, promptHTML, answer: '47', explain, hint }
+     { type: 'typed', ask, prompt, lat, answer (shown if wrong), check(text) → true/false, placeholder?, explain, hint }
    LC.question() objects are already 'mcq' puzzles.
    ===================================================================== */
 (function (root) {
@@ -453,6 +454,9 @@ function run(E) {
     if (p.type === 'code') {
       body = `<div class="eff-code" id="code">${p.answer.split('').map(() => '<span class="dig"></span>').join('')}</div>
         <div class="eff-pad" id="pad">${'1234567890'.split('').map(d => `<button class="btn" data-d="${d}">${d}</button>`).join('')}<button class="btn" data-d="back" title="Rub out">⌫</button><button class="btn primary" data-d="ok">Try the code</button></div>`;
+    } else if (p.type === 'typed') {
+      /* a typed answer (e.g. derivations): p.check(text) returns true or false; p.answer is shown if wrong */
+      body = `<form class="eff-typed" id="tform" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:6px 0"><input type="text" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(p.placeholder || 'Type your answer')}" aria-label="Your answer" style="font-size:1.25rem;padding:9px 12px;width:min(320px,90%);text-align:center"><button class="btn primary" type="submit">Try it</button></form>`;
     } else if (p.type === 'word') {
       body = `<div class="eff-slots" id="slots"></div><div class="eff-tray big" id="pool"></div>
         <div class="row" style="justify-content:center"><button class="btn sm" id="clear">Start again</button></div>`;
@@ -477,6 +481,9 @@ function run(E) {
       $('pad').onclick = e => { const b = e.target.closest('[data-d]'); if (b) press(b.dataset.d); };
       document.onkeydown = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('back'); else if (e.key === 'Enter') press('ok'); };
       show();
+    } else if (p.type === 'typed') {
+      const tin = $('tin'); tin.focus();
+      $('tform').onsubmit = e => { e.preventDefault(); if (G.answered || !tin.value.trim()) return; tin.disabled = true; answer(!!p.check(tin.value), tin.value.trim()); };
     } else if (p.type === 'word') {
       drawWord();
     } else {
