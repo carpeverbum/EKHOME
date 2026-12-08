@@ -8,17 +8,44 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
 <link rel="stylesheet" href="../shared/style.css">
 <style>
-.boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
-.box { aspect-ratio: 1; border-radius: 12px; border: 2px solid #6b5326; background: linear-gradient(160deg, #8a6a2e, #4e3a17); color: #fbe7b5; font-family: var(--f-display); font-size: 2rem; cursor: pointer; position: relative; box-shadow: inset 0 -10px 0 rgba(0,0,0,.18); transition: transform .15s; }
-.box::before { content: ''; position: absolute; left: 0; right: 0; top: 22%; height: 10px; background: rgba(0,0,0,.25); }
-.box:hover:not(:disabled) { transform: translateY(-3px) scale(1.03); border-color: var(--brass-2); }
+.boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px 12px; padding: 8px 4px; }
+.box { aspect-ratio: 1; background: none; border: 0; padding: 0; cursor: pointer; position: relative; transition: transform .15s; }
+.box:hover:not(:disabled) { transform: translateY(-4px) scale(1.04); }
+.box:hover:not(:disabled) .lid { transform: rotate(-6deg) translateY(-4px); }
 .box:disabled { cursor: default; }
-.box.done { background: var(--ink-3); border-color: var(--line); color: var(--muted); font-size: .95rem; box-shadow: none; }
-.box.done::before { display: none; }
+/* a Roman strongbox: domed lid, wooden planks, brass bands and a name-plate */
+.chest { position: absolute; left: 7%; right: 7%; bottom: 8%; height: 76%; display: block; filter: drop-shadow(0 5px 4px rgba(80,50,10,.3)); }
+.chest .body { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; border-radius: 4px 4px 8px 8px; border: 3px solid #5c3a15;
+  background: linear-gradient(90deg, transparent 14%, #d9a441 14% 22%, transparent 22% 78%, #d9a441 78% 86%, transparent 86%),
+    repeating-linear-gradient(180deg, #a5672c 0 12px, #8d5422 12px 14px); display: grid; place-items: center; }
+.chest .lid { position: absolute; left: -3%; right: -3%; bottom: 57%; height: 40%; border-radius: 50% 50% 4px 4px / 80% 80% 4px 4px; border: 3px solid #5c3a15; transform-origin: 4% 100%; transition: transform .5s cubic-bezier(.3,1.4,.5,1); z-index: 2;
+  background: linear-gradient(90deg, transparent 14%, #e3b04d 14% 22%, transparent 22% 78%, #e3b04d 78% 86%, transparent 86%),
+    radial-gradient(ellipse at 50% 120%, #b8763a, #8a5121); }
+.chest .plate { position: relative; z-index: 3; min-width: 46%; padding: 0 6px; background: radial-gradient(circle at 35% 30%, #fff1b8, #e8b84a 60%, #b07c1c); border: 2px solid #7a5310; border-radius: 6px; color: #4a2e05; font-family: var(--f-display); font-weight: 700; font-size: 1.6rem; line-height: 1.25; box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+.chest .glow { position: absolute; left: 6%; right: 6%; top: -6%; height: 24%; border-radius: 50%; background: radial-gradient(ellipse, #2b1806 40%, #5c3a15); opacity: 0; z-index: 1; }
+.box.done .lid, .bigchest.open .lid { transform: rotate(-24deg) translate(-4%, -8%); }
+.box.done .glow { opacity: 1; }
+.box.done .chest { filter: grayscale(.35) drop-shadow(0 3px 3px rgba(80,50,10,.25)); }
+.box.done .plate { font-size: 1rem; line-height: 1.1; padding: 3px 6px; background: #fffaf0; color: #5a4a30; }
+.box.done .plate.good { color: #23803a; } .box.done .plate.bad { color: #b8342a; }
+.box.done .plate small { display: block; font-size: .75rem; opacity: .7; }
+/* the reveal: a big chest that springs open */
 .reveal { text-align: center; }
-.reveal .what { font-family: var(--f-display); font-size: 2.4rem; color: var(--brass-2); margin: 8px 0; }
-.reveal .what.bad { color: var(--bad); }
+.bigchest { position: relative; width: 200px; height: 150px; margin: 120px auto 14px; }
+.bigchest .chest { left: 0; right: 0; bottom: 0; height: 100%; }
+.bigchest .lid { transition: transform .6s cubic-bezier(.3,1.6,.5,1) .35s; }
+.bigchest .glow { opacity: 1; background: radial-gradient(ellipse, #fff6c4 10%, #ffcf4a 50%, #8a5121); }
+.bigchest.bad .glow { background: radial-gradient(ellipse, #3a3a3a 20%, #1d1d1d 60%, #5c3a15); }
+.bigchest .rays { position: absolute; left: 50%; top: 10%; width: 320px; height: 320px; margin: -160px 0 0 -160px; border-radius: 50%; background: repeating-conic-gradient(rgba(255,214,90,.55) 0 10deg, rgba(255,214,90,0) 10deg 22deg); opacity: 0; transform: scale(.3); transition: opacity .5s .7s, transform 1s .7s; pointer-events: none; -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.bigchest.open .rays { opacity: 1; transform: scale(1) rotate(20deg); }
+.bigchest.bad .rays { background: radial-gradient(circle, rgba(90,90,90,.6), rgba(90,90,90,0) 60%); }
+.reveal .what { position: absolute; left: -60px; right: -60px; top: 0; z-index: 4; font-family: var(--f-display); font-size: 2.6rem; color: var(--brass-2); margin: 0; opacity: 0; transform: translateY(70px) scale(.4); transition: transform .6s cubic-bezier(.3,1.5,.5,1) .75s, opacity .3s .75s; text-shadow: 0 2px 0 #fff, 0 0 18px rgba(255,200,60,.8); }
+.reveal .what.bad { color: var(--bad); text-shadow: 0 2px 0 #fff; }
+.reveal.go .what { opacity: 1; transform: translateY(-105px) scale(1); }
+.reveal .after { opacity: 0; transition: opacity .4s 1.2s; }
+.reveal.go .after { opacity: 1; }
 .choice { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .chest .lid, .bigchest .lid, .bigchest .rays, .reveal .what, .reveal .after { transition: none !important; } }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
 </head>
@@ -75,7 +102,7 @@ function board() {
   if (G.boxes.every(b => b.open)) return finish();
   const t = G.teams[G.cur];
   app.innerHTML = `${UI.teamsBar(G.teams, G.cur)}<section class="panel"><h2>${UI.teamLabel(t)} <span>choose a box</span></h2>
-    <div class="boxes">${G.boxes.map((b, i) => b.open ? `<button class="box done" disabled>${b.id}<br>${UI.esc(b.label)}</button>` : `<button class="box" data-b="${i}">${b.id}</button>`).join('')}</div></section>
+    <div class="boxes">${G.boxes.map((b, i) => b.open ? `<button class="box done" disabled aria-label="Box ${b.id}: ${UI.esc(b.label)}"><span class="chest"><span class="lid"></span><span class="glow"></span><span class="body"><span class="plate${b.good === false ? ' bad' : b.good ? ' good' : ''}"><small>${b.id}</small>${UI.esc(b.label)}</span></span></span></button>` : `<button class="box" data-b="${i}" aria-label="Box ${b.id}"><span class="chest" aria-hidden="true"><span class="lid"></span><span class="glow"></span><span class="body"><span class="plate">${b.id}</span></span></span></button>`).join('')}</div></section>
     <div class="row end"><button class="btn" id="end">End the game</button></div>`;
   app.querySelectorAll('[data-b]').forEach(el => el.onclick = () => question(+el.dataset.b));
   $('end').onclick = finish;
@@ -106,8 +133,11 @@ function openBox(owner) {
   const b = G.sel; b.open = true;
   const msg = owner ? `${UI.teamLabel(owner)}: ${b.apply(owner, G.teams)}` : 'Nobody gets it this time.';
   const ov = document.createElement('div'); ov.className = 'overlay';
-  ov.innerHTML = `<div class="card reveal" style="max-width:560px"><div class="muted">Box ${b.id} contains…</div><div class="what${b.good === false ? ' bad' : ''}">${UI.esc(b.label)}</div><p style="font-size:1.25rem">${msg}</p><button class="btn primary big" id="ok">Next team</button></div>`;
+  ov.innerHTML = `<div class="card reveal" style="max-width:560px"><div class="muted">Box ${b.id} contains…</div>
+    <div class="bigchest${b.good === false ? ' bad' : ''}"><span class="rays" aria-hidden="true"></span><span class="chest" aria-hidden="true"><span class="lid"></span><span class="glow"></span><span class="body"><span class="plate">${b.id}</span></span></span><div class="what${b.good === false ? ' bad' : ''}">${UI.esc(b.label)}</div></div>
+    <div class="after"><p style="font-size:1.25rem">${msg}</p><button class="btn primary big" id="ok">Next team</button></div></div>`;
   document.body.appendChild(ov); $('ok').focus();
+  requestAnimationFrame(() => requestAnimationFrame(() => { ov.querySelector('.bigchest').classList.add('open'); ov.querySelector('.reveal').classList.add('go'); }));
   $('ok').onclick = () => { ov.remove(); G.cur = (G.cur + 1) % G.teams.length; board(); };
 }
 function finish() {

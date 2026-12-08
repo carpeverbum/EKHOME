@@ -25,6 +25,21 @@
 .money { font-size: .95rem; color: var(--muted); }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
+<style id="art">
+/* ---- art: an auction house catalogue, lot tickets and gold coins ---- */
+.lot { background: linear-gradient(180deg, #fffaf0, #f7ebcf); border: 2px solid #e2cc9c; border-radius: 4px 12px 12px 4px; box-shadow: 0 3px 0 #e2cc9c; position: relative; }
+.lot .no { position: relative; background: #8a2e1e; color: #fff3d6; border-radius: 6px 50% 50% 6px / 6px 30% 30% 6px; padding: 6px 4px; font-size: 1.1rem; box-shadow: inset -6px 0 0 rgba(0,0,0,.15); }
+.lot .no::after { content: ''; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: #fff3d6; transform: translateY(-50%); }
+.lot.cur { border-color: #f2a93b; box-shadow: 0 0 0 3px #f2a93b, 0 6px 18px rgba(242,169,59,.35); transform: scale(1.01); }
+.lot.true { background: linear-gradient(180deg, #f2fbef, #dcf2d4); }
+.lot.false { background: linear-gradient(180deg, #fff3f1, #fbdcd7); }
+.lot .verdict { font-family: var(--f-display); letter-spacing: .06em; padding: 2px 10px; border: 3px solid currentColor; border-radius: 6px; transform: rotate(-8deg); display: inline-block; }
+.bid .amt { display: inline-flex; align-items: center; gap: 6px; background: radial-gradient(circle at 35% 30%, #fff3b8, #f2c04a 55%, #b8860b); color: #4a2e05; border-radius: 999px; padding: 2px 18px; box-shadow: 0 3px 0 #8a6408, inset 0 0 0 3px #e3a92c; }
+.bid .amt::before { content: '🔨'; font-size: 1.4rem; display: inline-block; animation: gavel 2.4s ease-in-out infinite; transform-origin: 80% 80%; }
+@keyframes gavel { 0%, 80%, 100% { transform: rotate(0); } 88% { transform: rotate(-35deg); } 94% { transform: rotate(10deg); } }
+.tchip[aria-pressed="true"] { box-shadow: 0 3px 0 #d0851e; }
+@media (prefers-reduced-motion: reduce) { .bid .amt::before { animation: none; } }
+</style>
 </head>
 <body>
 <header class="topbar" id="top"></header>

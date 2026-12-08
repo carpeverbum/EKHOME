@@ -30,6 +30,34 @@
 </style>
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../shared/greek.css">
+<style id="art">
+/* ---- art: the Circus Maximus, with stands, a sand track and drawn chariots ---- */
+.track { margin-top: 64px; border: 0; border-radius: 6px 6px 14px 14px; padding: 10px 14px 10px 66px; overflow: visible;
+  background: radial-gradient(circle at 20% 30%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0 / 37px 23px, radial-gradient(circle at 60% 70%, rgba(120,80,30,.18) 0 2px, transparent 3px) 0 0 / 29px 31px, linear-gradient(180deg, #e7c383, #d6a960);
+  box-shadow: inset 0 -8px 0 #b88a48, 0 6px 16px rgba(120,80,30,.25); }
+.track::before { content: ''; position: absolute; left: 0; right: 0; top: -60px; height: 60px; border-radius: 8px 8px 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23f3dfb6'/%3E%3Cg fill='%23e94f4f'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3Ccircle cx='38' cy='9' r='4'/%3E%3C/g%3E%3Cg fill='%233f7fd0'%3E%3Ccircle cx='23' cy='7' r='4'/%3E%3Ccircle cx='53' cy='8' r='4'/%3E%3C/g%3E%3Cg fill='%23ffd166'%3E%3Ccircle cx='15' cy='18' r='4'/%3E%3Ccircle cx='45' cy='19' r='4'/%3E%3C/g%3E%3Cg fill='%2358b368'%3E%3Ccircle cx='30' cy='18' r='4'/%3E%3C/g%3E%3Crect y='25' width='60' height='5' fill='%23c9a66b'/%3E%3Cpath d='M4 60V44A11 11 0 0 1 26 44V60ZM34 60V44A11 11 0 0 1 56 44V60Z' fill='%23a5763c'/%3E%3C/svg%3E") repeat-x 0 0 / 60px 60px;
+  box-shadow: inset 0 -4px 0 #a5763c; }
+.lane { height: 80px; border-bottom: 3px solid rgba(255,255,255,.75); }
+.lane .who { left: -60px; top: 14px; width: 52px; height: 48px; display: grid; place-items: center; color: #fff; border-radius: 26px 26px 4px 4px !important; box-shadow: inset 0 -6px 0 rgba(0,0,0,.18); font-family: var(--f-display); letter-spacing: .04em; }
+.finish { width: 14px; right: 14px; background: repeating-conic-gradient(#fff 0 25%, #222 0 50%) 0 0 / 14px 14px; box-shadow: 0 0 0 2px #fff; }
+.finish::before { content: '🏁'; position: absolute; top: -34px; left: -8px; font-size: 1.6rem; }
+.chariot { top: 4px; transform: none; width: 96px; height: 74px; font-size: 0; filter: drop-shadow(0 3px 1px rgba(90,60,20,.35)); }
+.chariot svg { width: 96px; height: 74px; display: block; overflow: visible; }
+.chariot .wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: wheel .6s linear infinite; }
+.chariot .legs path { transform-box: fill-box; transform-origin: 50% 0; animation: gallop .35s ease-in-out infinite alternate; }
+.chariot .legs path:nth-child(even) { animation-direction: alternate-reverse; }
+.chariot::after { content: ''; position: absolute; left: -16px; bottom: 2px; width: 26px; height: 12px; border-radius: 50%; background: radial-gradient(ellipse, rgba(200,160,100,.8), rgba(200,160,100,0) 70%); animation: dust .6s ease-out infinite; }
+@keyframes wheel { to { transform: rotate(360deg); } }
+@keyframes gallop { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+@keyframes dust { from { transform: scale(.4) translateX(10px); opacity: 1; } to { transform: scale(1.4) translateX(-8px); opacity: 0; } }
+.side { background: #fff; border-width: 3px; box-shadow: 0 4px 14px rgba(140,100,30,.1); }
+.side h3 { font-size: 1.25rem; }
+.side.stalled { opacity: .55; filter: grayscale(.4); }
+.countdown { font-size: 6rem; text-shadow: 0 4px 0 #fff, 0 6px 14px rgba(180,90,0,.3); }
+@media (prefers-reduced-motion: reduce) { .chariot .wheel, .chariot .legs path, .chariot::after { animation: none; } }
+@media (max-width: 600px) { .track { padding-left: 50px; } .lane .who { left: -46px; width: 40px; font-size: .7rem; } }
+</style>
 </head>
 <body>
 <header class="topbar" id="top"></header>
@@ -78,7 +106,7 @@ function countdown(n) {
   if (n) setTimeout(() => countdown(n - 1), 800); else setTimeout(race, 500);
 }
 function race() {
-  app.innerHTML = `<div class="track"><div class="finish"></div>${G.p.map((p, i) => `<div class="lane"><span class="who" style="background:${i ? 'var(--red)' : 'var(--blue)'};border-radius:6px">${i ? 'Red' : 'Blue'}</span><span class="chariot" id="ch${i}">${i ? '🏇🏽' : '🏇'}</span></div>`).join('')}</div>
+  app.innerHTML = `<div class="track"><div class="finish"></div>${G.p.map((p, i) => `<div class="lane"><span class="who" style="background:${i ? 'var(--red)' : 'var(--blue)'};border-radius:6px">${i ? 'Red' : 'Blue'}</span><span class="chariot" id="ch${i}">${i ? CHARIOT_R : CHARIOT_B}</span></div>`).join('')}</div>
     <div class="sides"><div class="side a" id="s0"></div><div class="side b" id="s1"></div></div>`;
   G.p.forEach((p, i) => { newQ(i); });
   moveCars();
@@ -102,7 +130,9 @@ function answer(i, k) {
     $('fb' + i).innerHTML = `<span style="color:var(--bad)">${UI.esc(q.explain)}</span>`;
     setTimeout(() => { if (G.over) return; el.classList.remove('stalled'); newQ(i); }, 2000); }
 }
-function moveCars() { G.p.forEach((p, i) => { const el = $('ch' + i); if (el) el.style.left = `calc(${(p.pos / opt.len) * 100}% - ${(p.pos / opt.len) * 70}px)`; }); }
+/* drawn chariots in the two team colours */
+const CHARIOT_B = `<svg viewBox="0 0 70 54" aria-hidden="true"><path d="M40 22 Q38 30 30 32" stroke="#6b4a24" stroke-width="2" fill="none"/><g class="legs" stroke="#6e4220" stroke-width="3" stroke-linecap="round"><path d="M45 30v14"/><path d="M49 30v14"/><path d="M58 30v14"/><path d="M62 29v14"/></g><path d="M40 26 Q42 18 52 19 L60 19 Q63 12 64 6 L70 9 L67 13 L64 15 Q66 24 62 31 L44 32 Q38 32 40 26Z" fill="#a8693a" stroke="#6e4220" stroke-width="1.5"/><path d="M41 22 q-6 2 -8 10" stroke="#4a2c14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 8 q-4 2 -6 8" stroke="#4a2c14" stroke-width="3" fill="none"/><line x1="26" y1="36" x2="46" y2="30" stroke="#6b4a24" stroke-width="2.5"/><circle cx="15" cy="20" r="5" fill="#f1c27d" stroke="#6b4a24" stroke-width="1"/><path d="M10 18 q5-7 10 0" fill="#2f7fc1"/><path d="M11 25 h8 l2 8 h-12z" fill="#2f7fc1"/><path d="M18 27 L63 10" stroke="#3b2a12" stroke-width="1"/><path d="M4 44 L6 28 Q16 24 28 28 L28 44Z" fill="#2f7fc1" stroke="#3b2a12" stroke-width="1.5"/><path d="M8 32 h16" stroke="#ffd166" stroke-width="2"/><g class="wheel"><circle cx="15" cy="44" r="9" fill="#f4e2bc" stroke="#5a3a1a" stroke-width="2.5"/><path d="M15 35v18M6 44h18M9 38l12 12M21 38l-12 12" stroke="#5a3a1a" stroke-width="1.6"/></g></svg>`, CHARIOT_R = `<svg viewBox="0 0 70 54" aria-hidden="true"><path d="M40 22 Q38 30 30 32" stroke="#6b4a24" stroke-width="2" fill="none"/><g class="legs" stroke="#6e4220" stroke-width="3" stroke-linecap="round"><path d="M45 30v14"/><path d="M49 30v14"/><path d="M58 30v14"/><path d="M62 29v14"/></g><path d="M40 26 Q42 18 52 19 L60 19 Q63 12 64 6 L70 9 L67 13 L64 15 Q66 24 62 31 L44 32 Q38 32 40 26Z" fill="#a8693a" stroke="#6e4220" stroke-width="1.5"/><path d="M41 22 q-6 2 -8 10" stroke="#4a2c14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 8 q-4 2 -6 8" stroke="#4a2c14" stroke-width="3" fill="none"/><line x1="26" y1="36" x2="46" y2="30" stroke="#6b4a24" stroke-width="2.5"/><circle cx="15" cy="20" r="5" fill="#f1c27d" stroke="#6b4a24" stroke-width="1"/><path d="M10 18 q5-7 10 0" fill="#d9483b"/><path d="M11 25 h8 l2 8 h-12z" fill="#d9483b"/><path d="M18 27 L63 10" stroke="#3b2a12" stroke-width="1"/><path d="M4 44 L6 28 Q16 24 28 28 L28 44Z" fill="#d9483b" stroke="#3b2a12" stroke-width="1.5"/><path d="M8 32 h16" stroke="#ffd166" stroke-width="2"/><g class="wheel"><circle cx="15" cy="44" r="9" fill="#f4e2bc" stroke="#5a3a1a" stroke-width="2.5"/><path d="M15 35v18M6 44h18M9 38l12 12M21 38l-12 12" stroke="#5a3a1a" stroke-width="1.6"/></g></svg>`;
+function moveCars() { G.p.forEach((p, i) => { const el = $('ch' + i); if (el) el.style.left = `calc(${(p.pos / opt.len) * 100}% - ${(p.pos / opt.len) * 96}px)`; }); }
 function cpuLoop() {
   const p = G.p[1], base = CPU_SPEED[opt.cpu];
   setTimeout(() => {
