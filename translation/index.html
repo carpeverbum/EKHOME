@@ -63,6 +63,7 @@ const PASSAGES = UNSEEN_PASSAGES[SITE];
 const STORE = 'classicsUnseen-v1';
 const TITLE = 'Versio', SUB = 'Translation Practice';
 let level = UI.getCfg().level, P = null, answers = [], ticks = [];
+if (!LC.LEVELS.some(l => l.id === level)) level = 'sch';   /* GCSE (teacher-only) has no passages here yet */
 
 const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
 const best = id => loadStore()[id];

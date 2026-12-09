@@ -27,12 +27,16 @@ const KEY = GREEK ? 'greekGames-magister' : 'latinGames-magister';
 let st = { game: M.games[0].href, year: YEARS[0], level: YEAR_LEVEL[YEARS[0]], topics: null, tempus: 0, n: 15, style: 'written', key: true, source: 'new', title: '', sense: 'serious' };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (!LC.LEVEL[st.level]) st.level = YEAR_LEVEL[st.year] || LC.LEVELS[0].id;
+/* the teacher section's GCSE tile opens the desk at that level: magister/?lv=gcse */
+try { const q = new URLSearchParams(location.search).get('lv'); if (q && LC.LEVEL[q] && q !== st.level) { st.level = q; st.topics = null; } } catch (e) {}
+/* every level, including the teacher-only GCSE level on the Latin site */
+const DESK_LEVELS = LC.ALL_LEVELS || LC.LEVELS;
 if (!M.games.some(g => g.href === st.game)) st.game = M.games[0].href;
 if (!LC.SENSES.some(x => x[0] === st.sense)) st.sense = 'serious';
 const saveSt = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const topicsNow = () => (Array.isArray(st.topics) ? st.topics : LC.defaultTopics(st.level)).filter(t => LC.TOPIC[t]);
 const game = () => M.games.find(g => g.href === st.game);
-const lvIndex = id => LC.LEVELS.findIndex(l => l.id === id);
+const lvIndex = id => DESK_LEVELS.findIndex(l => l.id === id);
 /* Greek Level 1 is printed without accents, as in the syllabus */
 const gkShow = s => (GREEK && st.level === 'l1' && root.GK && root.GK.noAccents) ? root.GK.noAccents(String(s)) : String(s);
 
@@ -67,8 +71,9 @@ function render() {
     <select id="game" class="sel">${cats.map(([c, l]) => opt(M.games.filter(x => x.cat === c), l)).join('')}</select>
     ${g && !g.levelled && g.href ? `<p class="muted small">${esc(g.title)} has its own word lists and settings, so the level and grammar points below are used only for the worksheet. The timer still works.</p>` : ''}
     <div class="label">Year group</div><div class="chips" id="years">${YEARS.map(y => `<button class="chip" data-y="${y}" aria-pressed="${y === st.year}">Year ${y}</button>`).join('')}</div>
-    <div class="label">Level</div><div class="chips" id="levels">${LC.LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === st.level}">${esc(l.name)}</button>`).join('')}</div>
+    <div class="label">Level</div><div class="chips" id="levels">${DESK_LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === st.level}">${esc(l.name)}</button>`).join('')}</div>
     <p class="muted small">${esc(LC.LEVEL[st.level].about)}</p>
+    ${LC.LEVEL[st.level].teacher ? `<p class="muted small"><b>Teachers only for now:</b> pupils cannot choose ${esc(LC.LEVEL[st.level].name)} in the games. A link made here still opens the game at this level, so use it on the board, or send it only when you want pupils to try it. GCSE grammar points win no legion standards yet. The extra words are the OCR GCSE Latin (J282) Defined Vocabulary List words that the CE lists do not have.</p>` : ''}
     <div class="label">Grammar points and vocabulary lists <span class="muted">(${on.length} chosen)</span></div>
     <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
     ${box(nowT)}
