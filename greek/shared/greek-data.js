@@ -391,5 +391,31 @@ const ENGLISH_NAMES = {
   Thermopylai: ['Thermopylae']
 };
 
+/* ---------------- SENSE: which words make sense together in made-up sentences ----------------
+   Used by the "Serious / Silly / Both" sentence setting (see greek-core.js).
+   Extra noun kinds on top of 'k' above: c a place that can be captured, saved or
+   harmed (city, country, island, camp, house); g a group of people (army, people).
+   Verbs: 'kinds that make sense | kinds that are borderline', and nouns that never
+   make sense with the verb (no). A silly sentence uses an object that is neither
+   sensible nor borderline ("the soldier writes the horse"); '*' means the verb
+   suits too much to be made silly ("have", "find").                              */
+const EXTRA_KIND = { 'γῆ': 'c', 'ἀγορά': 'c', 'οἰκία': 'c', 'χώρα': 'c', 'νῆσος': 'c', 'πόλις': 'c', 'στρατόπεδον': 'c', 'Ἀθῆναι': 'c', 'στρατιά': 'g', 'δῆμος': 'g' };
+NOUNS.forEach(n => { n.k = (n.k || '') + (EXTRA_KIND[n.nom] || ''); });
+const VERB_SENSE = {
+  'ἄγω': ['pag|t'], 'βάλλω': ['pa|gc'], 'γράφω': ['w|n'], 'ἔχω': ['at|*'], 'θεραπεύω': ['pag|ct'], 'κολάζω': ['pg|a'],
+  'λαμβάνω': ['pac|tlwg'], 'μένω': ['p|gat'], 'παιδεύω': ['pag|'], 'παύω': ['pg|a'], 'σῴζω': ['pacg|tl'],
+  'ἀγγέλλω': ['n|w'], 'βλάπτω': ['pacg|tl'], 'διώκω': ['pag|t'], 'κωλύω': ['pg|a'], 'πείθω': ['pg|'],
+  'πέμπω': ['ptwg|a', ['ὕδωρ', 'ὄνομα', 'λόγος']], 'φυλάσσω': ['patlg|w'], 'ἀποκτείνω': ['pa|g'], 'εὑρίσκω': ['patlg|*'],
+  'κελεύω': ['pg|a'], 'κρύπτω': ['tw|a', ['ὕδωρ', 'ὄνομα', 'λόγος']], 'λείπω': ['plg|*'], 'παρασκευάζω': ['tg|', ['χρυσός']]
+};
+VERBS.forEach(v => { const x = VERB_SENSE[v.lemma]; if (!x) return; const [o, m] = x[0].split('|'); v.obj = o; v.meh = m || ''; v.no = x[1] || []; });
+/* adjectives: kinds of noun they suit, or particular nouns ('=' first) */
+const ADJ_FIT = {
+  'ἀγαθός': 'patlw', 'δεινός': 'pa', 'κακός': 'pa', 'καλός': 'patlw', 'μικρός': 'patl', 'μῶρος': 'p', 'σοφός': 'p', 'φίλιος': 'p',
+  'ἀνδρεῖος': 'p', 'δίκαιος': 'p', 'μακρός': '=ὁδός,ἐπιστολή,λόγος,ποταμός,βίβλος', 'χαλεπός': '=ὁδός,ἐπιστολή,βίβλος,λόγος',
+  'αἰσχρός': 'pw', 'ἐλεύθερος': 'p', 'ἑτοῖμος': 'p', 'πλούσιος': 'p', 'χρήσιμος': 'atw'
+};
+ADJECTIVES.forEach(a => { a.fit = ADJ_FIT[a.lemma] || ''; });
+
 root.GREEK_DATA = { VERBS, IRREG, NOUNS, ADJECTIVES, OTHER, PREPS, PRONOUNS, NUMBERS, DERIVATIVES, NAMES, ENGLISH_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);

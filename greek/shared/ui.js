@@ -14,7 +14,7 @@ const KEY = 'greekActivities-settings-v1';
 function fromYear() { try { const f = new URLSearchParams(location.search).get('from') || sessionStorage.getItem('greekGames-from') || ''; return f === 'year8' ? 'l2' : f === 'year7' ? 'l1' : ''; } catch (e) { return ''; } }
 function loadSettings() {
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (!s || !LC.LEVEL[s.level]) s = { level: fromYear() || 'l1', topics: {}, accents: 'auto' };
+  if (!s || !LC.LEVEL[s.level]) s = { level: fromYear() || 'l1', topics: {}, accents: 'auto', sense: s && s.sense };
   if (!s.accents) s.accents = 'auto';
   return s;
 }
@@ -71,9 +71,30 @@ function topbar(title, sub, cfg) {
 function getCfg() {
   const s = loadSettings();
   const topics = (s.topics[s.level] || LC.defaultTopics(s.level)).filter(t => LC.TOPIC[t]);
-  return { level: s.level, topics: topics.length ? topics : LC.defaultTopics(s.level) };
+  return { level: s.level, topics: topics.length ? topics : LC.defaultTopics(s.level), sense: senseNow(s) };
+}
+/* Serious, silly or both kinds of made-up sentence (see LC.SENSES) */
+function senseNow(s) { s = s || loadSettings(); return LC.SENSES.some(x => x[0] === s.sense) ? s.sense : 'serious'; }
+/* A link can set it too: ?sense=silly (the teacher's desk adds it). */
+(function () {
+  try {
+    const v = new URLSearchParams(location.search).get('sense');
+    if (!v || !LC.SENSES.some(x => x[0] === v)) return;
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) return;
+    const s = loadSettings(); s.sense = v; saveSettings(s);
+  } catch (e) {}
+})();
+/* the chips for the sentence setting, shown when an activity uses sentences */
+function senseRow(e) {
+  const cur = senseNow(), about = LC.SENSES.find(x => x[0] === cur)[2];
+  return `<div class="accrow senserow"><span class="label" style="margin:0">Serious or silly sentences?</span><div class="chips" style="margin:0" role="group" aria-label="Serious or silly sentences">
+    ${LC.SENSES.map(([v, l]) => `<button class="chip" data-sense="${v}" aria-pressed="${cur === v}" title="${e(LC.SENSES.find(x => x[0] === v)[2])}">${l}</button>`).join('')}</div>
+    <span class="muted small">${e(cur === 'both' ? 'A mixture of serious sentences (grammatically correct and sensible) and silly ones (grammatically correct but nonsense).' : cur[0].toUpperCase() + cur.slice(1) + ' sentences are ' + about + '.')}</span></div>`;
 }
 const ALWAYS = t => t.group === 'Word lists';
+/* grammar points that make subject-verb-object sentences, where the sentence setting matters */
+const SENSE_TOPIC = t => ['s_svo', 's_imp', 's_inf'].includes(t.id);
 /* Render the chooser into el. opts.filter(topic) hides topics an activity cannot use. */
 function settingsPanel(el, opts) {
   opts = opts || {};
@@ -98,13 +119,16 @@ function settingsPanel(el, opts) {
       ${later.length ? `<details class="more"${later.some(t => cfg.topics.includes(t.id)) ? ' open' : ''}><summary>Add grammar points from Level 2</summary>${block(later)}</details>` : ''}
       <div class="accrow"><span class="label" style="margin:0">Accents</span><div class="chips" style="margin:0">
         ${[['auto', 'As in the syllabus'], ['on', 'Always show'], ['off', 'Never show']].map(([v, l]) => `<button class="chip" data-acc="${v}" aria-pressed="${s.accents === v}">${l}</button>`).join('')}</div>
-        <span class="muted small">The syllabus prints Level 1 words without accents and Level 2 words with them. Breathings are always shown. You never need to type accents.</span></div>`;
+        <span class="muted small">The syllabus prints Level 1 words without accents and Level 2 words with them. Breathings are always shown. You never need to type accents.</span></div>
+      ${usable.some(t => SENSE_TOPIC(t)) ? senseRow(esc0) : ''}`;
   }
   function setTopics(list) { const s = loadSettings(); s.topics[s.level] = list; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
   el.addEventListener('click', e => {
     const lv = e.target.closest('[data-lv]'), only = e.target.closest('[data-only]'), act = e.target.closest('[data-act]'), acc = e.target.closest('[data-acc]');
     if (lv) { const s = loadSettings(); s.level = lv.dataset.lv; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
     if (acc) { const s = loadSettings(); s.accents = acc.dataset.acc; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
+    const sn = e.target.closest('[data-sense]');
+    if (sn) { const s = loadSettings(); s.sense = sn.dataset.sense; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
     if (only) { const keep = getCfg().topics.filter(t => LC.TOPIC[t] && ALWAYS(LC.TOPIC[t])); setTopics(keep.concat([only.dataset.only])); }
     if (act) {
       const cfg = getCfg(), li = LC.lvIndex(cfg.level);
@@ -127,7 +151,7 @@ function cfgFor(filter) {
   if (!filter) return c;
   const keep = id => LC.TOPIC[id] && (ALWAYS(LC.TOPIC[id]) || filter(LC.TOPIC[id]));
   const t = c.topics.filter(keep);
-  return { level: c.level, topics: t.some(id => !ALWAYS(LC.TOPIC[id])) ? t : LC.defaultTopics(c.level).filter(keep) };
+  return { level: c.level, topics: t.some(id => !ALWAYS(LC.TOPIC[id])) ? t : LC.defaultTopics(c.level).filter(keep), sense: c.sense };
 }
 
 /* ---------- team themes ---------- */
@@ -291,6 +315,6 @@ function greekInput(input, opts) {
 }
 const KBD_HINT = 'Type with the keys shown on the Greek keyboard (u = θ, j = ξ, c = ψ, v = ω, x = χ). Accents are not needed; σ at the end of a word becomes ς by itself.';
 
-root.UI = { esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
+root.UI = { senseNow, senseRow, esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
   questionHTML, markOptions, tryOption, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
 })(window);

@@ -131,6 +131,7 @@ input.name { font: inherit; background: var(--ink-3); color: var(--text); border
 </style>
 <link rel="stylesheet" href="../shared/scenes/campus.css">
 <script src="../shared/visuals.js"></script>
+<script src="../shared/sense.js"></script>
 </head>
 
 <body>
@@ -340,13 +341,28 @@ const OBJ = {
   narro: ['fabula'], deleo: ['villa', 'taberna', 'mensa', 'hasta'], habeo: ['hasta', 'villa', 'taberna', 'mensa', 'aqua'],
   teneo: ['hasta', 'mensa'], moveo: ['mensa', 'hasta'], moneo: PEOPLE, terreo: PEOPLE, timeo: PEOPLE, video: PEOPLE.concat(['insula', 'villa', 'hasta', 'mensa', 'taberna', 'via']),
 };
+/* silly sentences (see shared/sense.js): objects that are plainly nonsense with each verb.
+   Verbs that suit almost anything (amo, laudo, video, habeo…) are left out of silly sentences. */
+const THINGS = WORDS.filter(w => w.pos === 'noun' && !w.person).map(w => w.lat);
+const SILLY = {
+  voco: ['mensa', 'hasta', 'via', 'cena', 'insula', 'villa', 'taberna'], neco: ['mensa', 'fabula', 'via', 'aqua', 'cena', 'insula', 'terra'],
+  supero: ['mensa', 'cena', 'fabula', 'aqua'], rogo: ['mensa', 'hasta', 'via', 'villa', 'insula', 'cena', 'aqua'],
+  aedifico: PEOPLE.concat(['aqua', 'cena', 'fabula', 'terra']), porto: ['insula', 'terra', 'via', 'villa', 'taberna'], paro: ['insula', 'terra', 'via'],
+  oppugno: ['cena', 'fabula', 'aqua', 'mensa'], narro: ['mensa', 'hasta', 'villa', 'insula', 'via', 'aqua', 'cena'],
+  teneo: ['insula', 'terra', 'via', 'taberna', 'villa'], moveo: ['insula', 'terra', 'via', 'fabula'],
+  moneo: ['mensa', 'hasta', 'via', 'villa', 'insula', 'cena', 'aqua', 'taberna'], terreo: ['mensa', 'hasta', 'via', 'villa', 'insula', 'cena', 'aqua', 'taberna', 'fabula'],
+  timeo: ['mensa', 'cena', 'aqua', 'fabula']
+};
 function nounEn(n, pl) { return 'the ' + (pl ? n.pl : n.sg); }
 function sentEn(s, sp, v, o, op) {
   const subj = nounEn(s, sp); return subj[0].toUpperCase() + subj.slice(1) + ' ' + (sp ? v.base : third(v.base)) + ' ' + nounEn(o, op) + '.';
 }
 function qSentence() {
-  const v = W[pick(Object.keys(OBJ))], s = W[pick(PEOPLE)];
-  let o; do { o = W[pick(OBJ[v.lat])]; } while (o === s);
+  const silly = window.Sense && Sense.silly(), list = silly ? SILLY : OBJ;
+  const v = W[pick(Object.keys(list))];
+  /* a silly sentence sometimes has a thing as its subject ("the table warns the farmer") */
+  const s = W[silly && !rnd(3) ? pick(THINGS) : pick(PEOPLE)];
+  let o; do { o = W[pick(list[v.lat])]; } while (o === s);
   const sp = rnd(2), op = rnd(2);
   const lat = `${nform(s, 0, sp)} ${nform(o, 2, op)} ${vform(v, sp ? 5 : 2)}`;
   const right = sentEn(s, sp, v, o, op);
@@ -469,6 +485,7 @@ function setup() {
     <div class="label">Team names</div><div class="chips" id="theme"></div>
     <div class="factions" id="factions"></div>
     <div class="label">Questions on</div><div class="chips" id="topics"></div>
+    <div class="label">Sentences <span class="muted">(when Sentences is chosen)</span></div><div class="chips" id="sense"></div>
     <div class="label">Pulls needed to win</div><div class="chips" id="len"></div>
     <button class="btn primary big" id="go">Start pulling!</button> <span id="warn" style="color:var(--bad)"></span>
     <p class="muted">Two players share one screen (or board). Both see the same question. The first to tap the right answer on <b>their own side</b> pulls the rope one step towards them. A wrong answer locks you out until the next question, so do not guess wildly! Keyboard: left team uses A S D F, right team uses J K L ;</p></div>`;
@@ -476,9 +493,10 @@ function setup() {
   const sels = th => app.querySelector('#factions').innerHTML = [0, 1].map(p => `<select id="f${p}" aria-label="${p ? 'Right' : 'Left'} team">${th.teams.map((f, k) => `<option value="${k}"${S.f[p] === k ? ' selected' : ''}>${teamLabel(f)} (${f.en})</option>`).join('')}</select>`).join(' <b>contra</b> ');
   const gth = themeChips(app.querySelector('#theme'), S.theme, sels); sels(gth());
   const gl = chipGroup(app.querySelector('#len'), [['3', '3 (quick)'], ['5', '5'], ['7', '7 (long)']], { initial: [S.len] });
+  const gs = chipGroup(app.querySelector('#sense'), Sense.LIST, { initial: [Sense.get()] });
   app.querySelector('#go').onclick = () => { const f = [+app.querySelector('#f0').value, +app.querySelector('#f1').value];
     if (f[0] === f[1]) { app.querySelector('#warn').textContent = 'Choose two different teams!'; return; }
-    S = { topics: gt(), len: gl(), theme: gth().id, f }; play(); };
+    S = { topics: gt(), len: gl(), theme: gth().id, f }; Sense.set(gs()); play(); };
 }
 function gen() {
   const t = pick(S.topics);

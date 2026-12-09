@@ -6,7 +6,8 @@
    1. Choose a game, a year group, a level, the grammar points and word lists,
       and a timer. The page makes a link to send to pupils (or to open on the
       board). The link sets the level and grammar points when it is opened
-      (see the ?lv=…&t=… code in ui.js) and shows the timer (?tempus=…,
+      (see the ?lv=…&t=… code in ui.js), and whether made-up sentences are
+      serious, silly or both (?sense=…), and shows the timer (?tempus=…,
       see progress.js).
    2. Print a worksheet of questions on the same grammar points, before the
       game or as a follow-up. The follow-up can use the mistakes recorded on
@@ -23,10 +24,11 @@ const YEAR_LEVEL = GREEK ? { 7: 'l1', 8: 'l2' } : { 5: 'y5', 6: 'y6', 7: 'ce1', 
 const isTeacher = () => { try { return sessionStorage.getItem('latinGames-teacher') === '1'; } catch (e) { return false; } };
 const KEY = GREEK ? 'greekGames-magister' : 'latinGames-magister';
 
-let st = { game: M.games[0].href, year: YEARS[0], level: YEAR_LEVEL[YEARS[0]], topics: null, tempus: 0, n: 15, style: 'written', key: true, source: 'new', title: '' };
+let st = { game: M.games[0].href, year: YEARS[0], level: YEAR_LEVEL[YEARS[0]], topics: null, tempus: 0, n: 15, style: 'written', key: true, source: 'new', title: '', sense: 'serious' };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (!LC.LEVEL[st.level]) st.level = YEAR_LEVEL[st.year] || LC.LEVELS[0].id;
 if (!M.games.some(g => g.href === st.game)) st.game = M.games[0].href;
+if (!LC.SENSES.some(x => x[0] === st.sense)) st.sense = 'serious';
 const saveSt = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const topicsNow = () => (Array.isArray(st.topics) ? st.topics : LC.defaultTopics(st.level)).filter(t => LC.TOPIC[t]);
 const game = () => M.games.find(g => g.href === st.game);
@@ -39,6 +41,7 @@ function link() {
   const u = new URL('../' + g.href, location.href);
   u.searchParams.set('from', 'year' + st.year);
   if (g.levelled) { u.searchParams.set('lv', st.level); u.searchParams.set('t', topicsNow().join(',')); }
+  if (g.levelled || g.sentences) u.searchParams.set('sense', st.sense);
   if (st.tempus) u.searchParams.set('tempus', String(st.tempus));
   return u.href.replace(/%2C/g, ',');
 }
@@ -70,6 +73,8 @@ function render() {
     <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
     ${box(nowT)}
     ${later.length ? `<details class="more"${later.some(t => on.includes(t.id)) ? ' open' : ''}><summary>Grammar points from later levels</summary>${box(later)}</details>` : ''}
+    <div class="label">Serious or silly sentences?</div><div class="chips" id="sense">${LC.SENSES.map(([v, l]) => `<button class="chip" data-sense="${v}" aria-pressed="${v === st.sense}">${l}</button>`).join('')}</div>
+    <p class="muted small">${esc(st.sense === 'both' ? 'A mixture of serious sentences (grammatically correct and sensible) and silly ones (grammatically correct but nonsense).' : LC.SENSES.find(x => x[0] === st.sense)[1] + ' sentences are ' + LC.SENSES.find(x => x[0] === st.sense)[2] + '.')} This is used by the games that make up sentences, and by the worksheet.</p>
     <div class="label">Timer</div><div class="chips" id="tempus">${[0, 5, 10, 15, 20, 30].map(m => `<button class="chip" data-m="${m}" aria-pressed="${m === st.tempus}">${m ? m + ' minutes' : 'No timer'}</button>`).join('')}</div>
   </section>
 
@@ -117,7 +122,7 @@ function makeQuestions() {
   if (st.source === 'errors' && root.Progress) {
     return root.Progress.reviewList().slice(0, st.n).map(it => ({ ask: it.k || '', prompt: it.p, answer: it.a, options: it.o && !it.html ? it.o : null, html: !!it.html, explain: it.x || '' }));
   }
-  const cfg = { level: st.level, topics: topicsNow() };
+  const cfg = { level: st.level, topics: topicsNow(), sense: st.sense };
   let qs = [];
   try { qs = LC.questions(cfg, st.n); } catch (e) { console.warn(e); }
   return qs.map(q => ({ ask: q.ask, prompt: q.prompt, answer: q.answer, options: q.options, lat: q.lat, explain: q.explain || '', long: q.long || String(q.prompt).length > 40 }));
@@ -145,7 +150,7 @@ function drawSheet() {
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-y],[data-lv],[data-m],[data-n],[data-s],[data-src],[data-act]');
+  const t = e.target.closest('[data-y],[data-lv],[data-m],[data-n],[data-s],[data-src],[data-sense],[data-act]');
   if (!t || !t.closest('#app')) return;
   const d = t.dataset;
   if (d.y) { st.year = +d.y; st.level = YEAR_LEVEL[st.year]; st.topics = null; }
@@ -154,6 +159,7 @@ document.addEventListener('click', e => {
   else if (d.n) { st.n = +d.n; }
   else if (d.s) st.style = d.s;
   else if (d.src) st.source = d.src;
+  else if (d.sense) st.sense = d.sense;
   else if (d.act === 'def') st.topics = null;
   else if (d.act === 'all') st.topics = LC.TOPICS.filter(x => lvIndex(x.from) <= lvIndex(st.level)).map(x => x.id);
   else if (d.act === 'none') st.topics = [];
