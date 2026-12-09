@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Οἱ πρέσβεις: the Diplomats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.intro { display: flex; gap: 18px; align-items: center; }
+.intro .seal { flex: none; width: 92px; height: 92px; }
+.intro p { margin: 0 0 6px; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-top: 8px; }
+.tier { text-align: left; border: 2px solid var(--line); background: var(--ink-3); border-radius: 12px; padding: 10px 14px; cursor: pointer; font: inherit; color: inherit; }
+.tier b { display: block; font-family: var(--f-display); letter-spacing: .03em; }
+.tier small { color: var(--muted); display: block; line-height: 1.3; }
+.tier[aria-pressed="true"] { border-color: var(--brass); background: linear-gradient(180deg, #fff, #ffefc9); box-shadow: 0 3px 0 #e2c27c; }
+.missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.mission { position: relative; text-align: left; display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 14px; border-radius: 14px; border: 2px solid #e2cc9c; background: linear-gradient(180deg, #fffdf7, #f8edd5); box-shadow: 0 4px 0 #d9bf87; cursor: pointer; font: inherit; color: inherit; transition: transform .15s; }
+.mission:hover:not(:disabled), .mission:focus-visible { transform: translateY(-3px); outline: none; border-color: var(--brass); }
+.mission:disabled { opacity: .5; cursor: not-allowed; }
+.mission .mi { font-size: 2.2rem; line-height: 1; }
+.mission h3 { margin: 0; font-family: var(--f-display); font-size: 1.15rem; color: var(--brass-2); }
+.mission .gk { font-family: var(--f-greek, var(--f-latin)); font-style: italic; color: var(--muted); }
+.mission p { margin: 0; font-size: .95rem; }
+.mission .best { margin-top: auto; padding-top: 4px; font-size: .85rem; color: var(--muted); }
+.mission .stamp { position: absolute; top: 10px; right: 12px; width: 52px; height: 52px; border-radius: 50%; border: 3px double #b3261e; color: #b3261e; display: grid; place-items: center; font: 700 .62rem/1.05 var(--f-display); text-align: center; transform: rotate(-14deg); opacity: .85; }
+.stats { display: flex; justify-content: center; gap: 22px; color: var(--muted); margin-bottom: 10px; flex-wrap: wrap; }
+.stats b { color: var(--brass-2); font-size: 1.2rem; }
+.qprompt .lang { display: block; font-family: var(--f-body); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.qprompt .big { font-size: 2rem; color: var(--brass-2); }
+.qprompt .mid { font-size: 1.35rem; }
+.tr { display: block; font-family: var(--f-body); font-size: .8rem; color: var(--muted); font-style: italic; }
+.opt .tr { margin-top: 2px; }
+.explain { margin-top: 8px; }
+.explain .lat { font-weight: 700; }
+.result .review li { margin-bottom: 6px; }
+.howto { color: var(--muted); font-size: .95rem; margin: 4px 0 0; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<style id="art">
+main .panel:has(.qprompt) { position: relative; overflow: hidden; padding-top: 34px; }
+main .panel:has(.qprompt)::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 16px; background: var(--band); background-size: auto 100%; }
+.qprompt { display: table; margin: 8px auto 22px; padding: 8px 40px; position: relative; background: linear-gradient(180deg, #fffaf0, #f6e8c8); border-top: 2px solid #e5cf9f; border-bottom: 2px solid #e5cf9f; min-width: min(320px, 80%); text-align: center; }
+.qprompt::before, .qprompt::after { content: ''; position: absolute; top: -8px; bottom: -8px; width: 20px; border-radius: 10px; background: linear-gradient(90deg, #c99a52, #f3d79a 45%, #b07c35); box-shadow: 0 2px 3px rgba(90,60,20,.3); }
+.qprompt::before { left: -10px; } .qprompt::after { right: -10px; }
+.opt { border: 2px solid #e2cc9c; background: linear-gradient(180deg, #fffdf7, #f8edd5); box-shadow: 0 4px 0 #d9bf87, 0 6px 10px rgba(140,100,30,.12); border-radius: 12px; }
+.opt:hover:not(:disabled) { box-shadow: 0 6px 0 #d9bf87, 0 10px 14px rgba(140,100,30,.18); }
+.opt.right { box-shadow: 0 4px 0 #1f7a33; animation: cheer .4s; } .opt.wrong { box-shadow: 0 4px 0 #9d2a20; animation: wobble .4s; }
+@keyframes cheer { 50% { transform: scale(1.06); } } @keyframes wobble { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .opt.right, .opt.wrong { animation: none; } }
+/* the band: Roman red and Greek blue meander, the two powers side by side */
+:root { --band: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16'%3E%3Crect width='32' height='16' fill='%23b3261e'/%3E%3Crect x='32' width='32' height='16' fill='%232f5f9e'/%3E%3Cpath d='M0 13H24V3H5V10H17V6H11M32 13H56V3H37V10H49V6H43' fill='none' stroke='%23f6e7c8' stroke-width='2.2'/%3E%3C/svg%3E") repeat-x; }
+</style>
+<link rel="stylesheet" href="../../shared/scenes/greek-harbour.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* =====================================================================
+   ΟἹ ΠΡΕΣΒΕΙΣ (the Diplomats): challenges for pupils who learn both Latin
+   and Greek. Six missions, each 10 questions, at four levels:
+     tier 0  Novice (Years 5–6): Latin pupils meeting Greek for the first time
+     tier 1  Level 1 (Year 7)     tier 2  Level 2 (Year 8)     tier 3  Scholarship
+   A round takes items up to the chosen tier, mostly from that tier.
+   Latin is written without macrons, as on the Latin site and in CE papers.
+   Greek is written with accents; they are hidden for Novice and Level 1
+   (as the Level 1 syllabus prints them), unless the pupil has switched
+   accents on in the settings of another Greek activity.
+   TO ADD A QUESTION: add a row to the right list below with its tier.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const TITLE = 'Οἱ πρέσβεις', SUB = 'the Diplomats · Latin and Greek together';
+const TIERS = [
+  { n: 0, name: 'Novice', sub: 'Years 5–6: Latin, and your first Greek' },
+  { n: 1, name: 'Level 1', sub: 'Year 7: CE Level 1 Greek' },
+  { n: 2, name: 'Level 2', sub: 'Year 8: CE Level 2 Greek' },
+  { n: 3, name: 'Scholarship', sub: 'Beyond CE: syntax and sound changes' }
+];
+const ROUND = 10;
+let state = { tier: 1 };
+try { Object.assign(state, JSON.parse(localStorage.getItem('gk-presbeis') || '{}')); } catch (e) {}
+(function () { /* a year-group link sets the starting level */
+  try { const f = new URLSearchParams(location.search).get('from'); if (f === 'year7') state.tier = 1; if (f === 'year8') state.tier = 2; } catch (e) {}
+})();
+const saveState = () => { try { localStorage.setItem('gk-presbeis', JSON.stringify(state)); } catch (e) {} };
+const best = () => { try { return JSON.parse(localStorage.getItem('gk-presbeis-best') || '{}'); } catch (e) { return {}; } };
+
+/* accents: shown from Level 2, or always/never if the pupil chose that elsewhere */
+function accentsOn() { const s = UI.loadSettings(); return s.accents === 'on' || (s.accents !== 'off' && state.tier >= 2); }
+const g = s => accentsOn() ? String(s) : GK.noAccents(String(s));
+const h = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const isGreek = s => /[Ͱ-Ͽἀ-῿]/.test(s);
+/* text with Greek in it, accents applied, ready for the page */
+const show = s => h(g(s));
+const translit = s => isGreek(s) && state.tier === 0 ? `<span class="tr">${h(GK.transliterate(GK.noAccents(s).replace(/\(ν\)/g, 'ν')))}</span>` : '';
+const shuffle = LC.shuffle;
+
+/* =====================================================================
+   1. GODS IN DISGUISE: Roman name ↔ Greek name
+   [Roman, Greek, what they are god of, tier]
+   ===================================================================== */
+const GODS = [
+  ['Iuppiter', 'Ζεύς', 'king of the gods, god of the sky and thunder', 0],
+  ['Iuno', 'Ἥρα', 'queen of the gods, goddess of marriage', 0],
+  ['Neptunus', 'Ποσειδῶν', 'god of the sea, earthquakes and horses', 0],
+  ['Minerva', 'Ἀθηνᾶ', 'goddess of wisdom, crafts and war; Athens is named after her', 0],
+  ['Mars', 'Ἄρης', 'god of war', 0],
+  ['Venus', 'Ἀφροδίτη', 'goddess of love and beauty', 0],
+  ['Mercurius', 'Ἑρμῆς', 'messenger of the gods, god of travellers and thieves', 0],
+  ['Vulcanus', 'Ἥφαιστος', 'god of fire and the forge', 0],
+  ['Diana', 'Ἄρτεμις', 'goddess of hunting and the moon', 0],
+  ['Apollo', 'Ἀπόλλων', 'god of music, poetry, healing and prophecy; he has the same name in both languages', 0],
+  ['Ceres', 'Δημήτηρ', 'goddess of the harvest and corn', 0],
+  ['Vesta', 'Ἑστία', 'goddess of the hearth', 0],
+  ['Bacchus', 'Διόνυσος', 'god of wine and the theatre', 0],
+  ['Pluto', 'Ἅιδης', 'god of the Underworld', 1],
+  ['Cupido', 'Ἔρως', 'god of love, son of Venus (Aphrodite)', 1],
+  ['Saturnus', 'Κρόνος', 'father of Jupiter (Zeus), king of the Titans', 1],
+  ['Proserpina', 'Περσεφόνη', 'daughter of Ceres (Demeter), queen of the Underworld', 1],
+  ['Aurora', 'Ἠώς', 'goddess of the dawn', 1],
+  ['Hercules', 'Ἡρακλῆς', 'the hero of the twelve labours', 1],
+  ['Ulixes', 'Ὀδυσσεύς', 'the cunning hero of the Odyssey', 1],
+  ['Aesculapius', 'Ἀσκληπιός', 'god of medicine', 2],
+  ['Fortuna', 'Τύχη', 'goddess of luck', 2],
+  ['Sol', 'Ἥλιος', 'the Sun, who drives his chariot across the sky', 2],
+  ['Luna', 'Σελήνη', 'the Moon', 2],
+  ['Victoria', 'Νίκη', 'goddess of victory', 2],
+  ['Faunus', 'Πάν', 'god of the wild, shepherds and flocks', 3],
+  ['Tellus', 'Γαῖα', 'Mother Earth', 3],
+  ['Caelus', 'Οὐρανός', 'the Sky, the first father of the gods', 3],
+  ['Pollux', 'Πολυδεύκης', 'twin brother of Castor, a famous boxer', 3],
+  ['Aiax', 'Αἴας', 'the huge warrior with the great shield at Troy', 3]
+];
+
+function godsQ(item, pool) {
+  const [la, gk, what] = item, toGk = Math.random() < .5;
+  const others = shuffle(pool.filter(x => x !== item)).slice(0, 3);
+  return {
+    ask: toGk ? 'This Roman god or hero is in disguise. What is the Greek name?' : 'This Greek god or hero is in disguise. What is the Roman name?',
+    prompt: toGk ? la : gk, promptLang: toGk ? 'Latin' : 'Greek', answer: toGk ? gk : la,
+    options: shuffle([toGk ? gk : la].concat(others.map(o => toGk ? o[1] : o[0]))),
+    explain: `${la} = ${gk} (${GK.transliterate(GK.noAccents(gk))}): ${what}.`,
+    topic: 'presbeis:gods', topicLabel: 'Diplomats: Roman and Greek gods'
+  };
+}
+
+/* =====================================================================
+   2. WORD COUSINS: Latin and Greek words that come from the same
+   ancestor language (Indo-European). [Latin, Greek, meaning, English, tier, note]
+   ===================================================================== */
+const COUSINS = [
+  ['pater', 'πατήρ', 'father', 'paternal, patriarch', 0],
+  ['mater', 'μήτηρ', 'mother', 'maternal, metropolis (mother city)', 0],
+  ['nox', 'νύξ', 'night', 'nocturnal', 0],
+  ['novus', 'νέος', 'new', 'novel, neon', 0],
+  ['duo', 'δύο', 'two', 'dual, duet, dyad', 0],
+  ['tres', 'τρεῖς', 'three', 'triangle, tripod', 0],
+  ['decem', 'δέκα', 'ten', 'December, decade, decathlon', 0],
+  ['est', 'ἐστί(ν)', 'is', 'essence', 0],
+  ['nomen', 'ὄνομα', 'name', 'nominate, anonymous', 0],
+  ['pes', 'πούς', 'foot', 'pedal, podium, tripod', 0],
+  ['genus', 'γένος', 'race, kind, family', 'gender, genetic, genealogy', 0],
+  ['mus', 'μῦς', 'mouse (and muscle!)', 'muscle, myology', 0],
+  ['ager', 'ἀγρός', 'field', 'agriculture', 1],
+  ['ego', 'ἐγώ', 'I', 'egoist', 1],
+  ['tu', 'σύ', 'you (one person)', '', 1, 'Greek σ- here matches Latin t-'],
+  ['domus', 'δόμος', 'house', 'domestic, dome', 1],
+  ['dens', 'ὀδούς', 'tooth', 'dentist, orthodontist', 1],
+  ['iugum', 'ζυγόν', 'yoke', 'conjugate, zygote', 1],
+  ['fero', 'φέρω', 'I carry, bring', 'transfer, metaphor', 1],
+  ['fuga', 'φυγή', 'flight, running away', 'fugitive, refugee', 1],
+  ['ovis', 'ὄϊς', 'sheep', 'ovine', 1],
+  ['frater', 'φράτηρ', 'brother (in Greek, a clansman)', 'fraternal', 1],
+  ['sex', 'ἕξ', 'six', 'sextet, hexagon', 2, 'Latin s- at the start of a word often becomes a rough breathing (h) in Greek'],
+  ['septem', 'ἑπτά', 'seven', 'September, heptathlon', 2, 'Latin s- becomes a rough breathing in Greek'],
+  ['sal', 'ἅλς', 'salt (in Greek, also the sea)', 'saline, halogen', 2, 'Latin s- becomes a rough breathing in Greek'],
+  ['super', 'ὑπέρ', 'over, above', 'superior, hyperactive', 2, 'Latin s- becomes a rough breathing in Greek'],
+  ['sub', 'ὑπό', 'under', 'submarine, hypodermic', 2, 'Latin s- becomes a rough breathing in Greek'],
+  ['semi-', 'ἡμι-', 'half', 'semicircle, hemisphere', 2, 'Latin s- becomes a rough breathing in Greek'],
+  ['serpo', 'ἕρπω', 'I creep', 'serpent, herpetology', 2, 'Latin s- becomes a rough breathing in Greek'],
+  ['sunt', 'εἰσί(ν)', 'they are', '', 2, 'both come from an old form *senti'],
+  ['vinum', 'οἶνος', 'wine', 'vine, oenology', 3, 'Latin v (said w) matches a Greek letter, digamma (ϝ), that dropped out of Attic Greek'],
+  ['vicus', 'οἶκος', 'village; in Greek, house', 'economy, ecology', 3, 'the lost digamma (ϝ) again: ϝοῖκος'],
+  ['video', 'οἶδα', 'I see; in Greek, I know (I have seen)', 'video, idea', 3, 'the lost digamma (ϝ): ϝοῖδα'],
+  ['centum', 'ἑκατόν', 'a hundred', 'century, hecatomb', 3, 'Latin c (k) and Greek κ match'],
+  ['cor', 'καρδία', 'heart', 'cordial, cardiac', 3],
+  ['canis', 'κύων', 'dog', 'canine, cynic', 3],
+  ['cornu', 'κέρας', 'horn', 'unicorn, rhinoceros', 3],
+  ['quis', 'τίς', 'who?', '', 3, 'Latin qu before i or e can match Greek τ'],
+  ['quinque', 'πέντε', 'five', 'quintet, pentagon', 3, 'Latin qu matches Greek π (and τ before e)'],
+  ['sequor', 'ἕπομαι', 'I follow', 'sequence', 3, 'two changes at once: s- becomes a rough breathing, and qu becomes π'],
+  ['equus', 'ἵππος', 'horse', 'equestrian, hippopotamus', 3, 'qu becomes π (Greek also doubled it and added a rough breathing)'],
+  ['lupus', 'λύκος', 'wolf', 'lupine, lycanthrope', 3, 'Latin p and Greek κ both come from an old kw sound']
+];
+function cousinQ(item, pool) {
+  const [la, gk, mean, eng, , note] = item, toGk = Math.random() < .5;
+  const others = shuffle(pool.filter(x => x !== item && x[0] !== la)).slice(0, 3);
+  return {
+    ask: toGk ? 'Find the Greek cousin of this Latin word.' : 'Find the Latin cousin of this Greek word.',
+    prompt: toGk ? la : gk, promptLang: toGk ? 'Latin' : 'Greek', answer: toGk ? gk : la,
+    options: shuffle([toGk ? gk : la].concat(others.map(o => toGk ? o[1] : o[0]))),
+    explain: `${la} and ${gk} are cousins: they mean “${mean}”.${eng ? ' In English: ' + eng + '.' : ''}${note ? ' Codebreaker’s rule: ' + note + '.' : ''}`,
+    topic: 'presbeis:cousins', topicLabel: 'Diplomats: Latin and Greek word cousins'
+  };
+}
+
+/* =====================================================================
+   3. WORD FOR WORD: the Greek word with the same meaning (not cousins)
+   [Latin, Greek, English, tier]. Greek tiers follow the CE lists.
+   ===================================================================== */
+const WORDS = [
+  ['deus', 'θεός', 'god', 0], ['equus', 'ἵππος', 'horse', 0], ['servus', 'δοῦλος', 'slave', 0], ['mare', 'θάλασσα', 'sea', 0],
+  ['aurum', 'χρυσός', 'gold', 0], ['donum', 'δῶρον', 'gift', 0], ['epistula', 'ἐπιστολή', 'letter', 0], ['nauta', 'ναύτης', 'sailor', 0],
+  ['et', 'καί', 'and', 0], ['non', 'οὐ', 'not', 0], ['dies', 'ἡμέρα', 'day', 0], ['victoria', 'νίκη', 'victory', 0],
+  ['terra', 'γῆ', 'earth, land', 0], ['dea', 'θεά', 'goddess', 0], ['miles', 'στρατιώτης', 'soldier', 0],
+  ['dominus', 'δεσπότης', 'master', 1], ['verbum', 'λόγος', 'word', 1], ['via', 'ὁδός', 'road', 1], ['flumen', 'ποταμός', 'river', 1],
+  ['proelium', 'μάχη', 'battle', 1], ['vox', 'φωνή', 'voice', 1], ['vita', 'βίος', 'life', 1], ['arbor', 'δένδρον', 'tree', 1],
+  ['civis', 'πολίτης', 'citizen', 1], ['iudex', 'κριτής', 'judge', 1], ['medicus', 'ἰατρός', 'doctor', 1], ['exercitus', 'στρατιά', 'army', 1],
+  ['forum', 'ἀγορά', 'marketplace', 1], ['villa', 'οἰκία', 'house', 1], ['navis', 'πλοῖον', 'ship', 1], ['populus', 'δῆμος', 'people', 1],
+  ['animal', 'ζῷον', 'animal', 1], ['liber', 'βίβλος', 'book', 1], ['mors', 'θάνατος', 'death', 1], ['periculum', 'κίνδυνος', 'danger', 1],
+  ['insula', 'νῆσος', 'island', 1], ['poeta', 'ποιητής', 'poet', 1], ['sapientia', 'σοφία', 'wisdom', 1], ['imperator', 'στρατηγός', 'general', 1],
+  ['opus', 'ἔργον', 'work, deed', 1], ['morbus', 'νόσος', 'illness', 1], ['somnus', 'ὕπνος', 'sleep', 1], ['sol', 'ἥλιος', 'sun', 1],
+  ['scribo', 'γράφω', 'I write', 1], ['dico', 'λέγω', 'I say', 1], ['habeo', 'ἔχω', 'I have', 1], ['duco', 'ἄγω', 'I lead', 1],
+  ['maneo', 'μένω', 'I remain', 1], ['servo', 'σῴζω', 'I save', 1], ['punio', 'κολάζω', 'I punish', 1], ['mitto', 'πέμπω', 'I send', 1],
+  ['fugio', 'φεύγω', 'I flee', 1], ['capio', 'λαμβάνω', 'I take, capture', 1], ['bonus', 'ἀγαθός', 'good', 1], ['malus', 'κακός', 'bad', 1],
+  ['parvus', 'μικρός', 'small', 1], ['pulcher', 'καλός', 'beautiful', 1], ['sapiens', 'σοφός', 'wise', 1], ['fortis', 'ἀνδρεῖος', 'brave', 1],
+  ['iustus', 'δίκαιος', 'just', 1], ['difficilis', 'χαλεπός', 'difficult', 1], ['sed', 'ἀλλά', 'but', 1], ['in (+ abl.)', 'ἐν', 'in, on', 1],
+  ['ex', 'ἐκ', 'out of', 1], ['ad', 'πρός', 'towards', 1], ['nunc', 'νῦν', 'now', 1], ['frater', 'ἀδελφός', 'brother', 1],
+  ['rex', 'βασιλεύς', 'king', 2], ['pax', 'εἰρήνη', 'peace', 2], ['filia', 'θυγάτηρ', 'daughter', 2], ['nuntius', 'κῆρυξ', 'messenger, herald', 2],
+  ['bellum', 'πόλεμος', 'war', 2], ['castra', 'στρατόπεδον', 'camp', 2], ['honor', 'τιμή', 'honour', 2], ['filius', 'υἱός', 'son', 2],
+  ['timor', 'φόβος', 'fear', 2], ['custos', 'φύλαξ', 'guard', 2], ['pecunia', 'χρήματα', 'money', 2], ['tempus', 'χρόνος', 'time', 2],
+  ['praemium', 'ἆθλον', 'prize, reward', 2], ['ira', 'ὀργή', 'anger', 2], ['aqua', 'ὕδωρ', 'water', 2], ['urbs', 'πόλις', 'city', 2],
+  ['audio', 'ἀκούω', 'I hear', 2], ['iubeo', 'κελεύω', 'I order', 2], ['invenio', 'εὑρίσκω', 'I find', 2], ['dormio', 'καθεύδω', 'I sleep', 2],
+  ['relinquo', 'λείπω', 'I leave', 2], ['occido', 'ἀποκτείνω', 'I kill', 2], ['cado', 'πίπτω', 'I fall', 2], ['credo', 'πιστεύω', 'I trust, believe', 2],
+  ['volo', 'ἐθέλω', 'I wish, am willing', 2], ['paro', 'παρασκευάζω', 'I prepare', 2], ['celo', 'κρύπτω', 'I hide', 2], ['adsum', 'πάρειμι', 'I am present', 2],
+  ['possum', 'οἷός τ’ εἰμί', 'I am able', 2], ['dives', 'πλούσιος', 'rich', 2], ['liber (adj.)', 'ἐλεύθερος', 'free', 2], ['primus', 'πρῶτος', 'first', 2],
+  ['solus', 'μόνος', 'alone, only', 2], ['alius', 'ἄλλος', 'other', 2], ['utilis', 'χρήσιμος', 'useful', 2], ['paratus', 'ἑτοῖμος', 'ready', 2],
+  ['turpis', 'αἰσχρός', 'shameful', 2], ['vir', 'ἀνήρ', 'man', 3], ['femina', 'γυνή', 'woman', 3], ['puer', 'παῖς', 'boy, child', 3],
+  ['hostis', 'πολέμιος', 'enemy', 3], ['amicus', 'φίλος', 'friend', 3], ['res', 'πρᾶγμα', 'thing, matter', 3], ['virtus', 'ἀρετή', 'courage, excellence', 3],
+  ['lex', 'νόμος', 'law', 3], ['mos', 'ἔθος', 'custom', 3], ['iter', 'πορεία', 'journey, march', 3], ['oratio', 'λόγος', 'speech', 3],
+  ['video', 'ὁράω', 'I see', 3], ['venio', 'ἔρχομαι', 'I come, go', 3], ['timeo', 'φοβοῦμαι', 'I fear', 3], ['vinco', 'νικάω', 'I conquer', 3],
+  ['do', 'δίδωμι', 'I give', 3], ['sto', 'ἵστημι', 'I stand', 3], ['scio', 'οἶδα', 'I know', 3], ['facio', 'ποιέω', 'I make, do', 3]
+];
+function wordQ(item, pool) {
+  const [la, gk, en] = item, toGk = Math.random() < .5;
+  const others = shuffle(pool.filter(x => x !== item && x[0] !== la && x[1] !== gk && x[2] !== en)).slice(0, 3);
+  return {
+    ask: toGk ? 'You are the interpreter. Which Greek word means the same as this Latin word?' : 'You are the interpreter. Which Latin word means the same as this Greek word?',
+    prompt: toGk ? la : gk, promptLang: toGk ? 'Latin' : 'Greek', answer: toGk ? gk : la,
+    options: shuffle([toGk ? gk : la].concat(others.map(o => toGk ? o[1] : o[0]))),
+    explain: `${la} = ${gk} = “${en}”.`,
+    topic: 'presbeis:words', topicLabel: 'Diplomats: Latin and Greek word for word'
+  };
+}
+
+/* =====================================================================
+   4. FORM FOR FORM: a Latin form and the Greek form that does the same job.
+   Latin forms are made here; Greek forms come from the site's own Greek
+   data (greek-data.js), so they match every other Greek activity.
+   ===================================================================== */
+const PERS = ['1st person singular', '2nd person singular', '3rd person singular', '1st person plural', '2nd person plural', '3rd person plural'];
+/* Latin verbs: [present, conjugation (5 = mixed, like capio), stem, perfect stem, Greek verb] */
+const LVERBS = [
+  ['mitto', 3, 'mitt', 'mis', 'πέμπω'], ['duco', 3, 'duc', 'dux', 'ἄγω'], ['scribo', 3, 'scrib', 'scrips', 'γράφω'], ['dico', 3, 'dic', 'dix', 'λέγω'],
+  ['habeo', 2, 'hab', 'habu', 'ἔχω'], ['maneo', 2, 'man', 'mans', 'μένω'], ['iubeo', 2, 'iub', 'iuss', 'κελεύω'], ['doceo', 2, 'doc', 'docu', 'παιδεύω'],
+  ['servo', 1, 'serv', 'servav', 'σῴζω'], ['libero', 1, 'liber', 'liberav', 'λύω'], ['paro', 1, 'par', 'parav', 'παρασκευάζω'], ['celo', 1, 'cel', 'celav', 'κρύπτω'],
+  ['sacrifico', 1, 'sacrific', 'sacrificav', 'θύω'], ['audio', 4, 'aud', 'audiv', 'ἀκούω'], ['punio', 4, 'pun', 'puniv', 'κολάζω'], ['custodio', 4, 'custod', 'custodiv', 'φυλάσσω'],
+  ['dormio', 4, 'dorm', 'dormiv', 'καθεύδω'], ['impedio', 4, 'imped', 'impediv', 'κωλύω'], ['fugio', 5, 'fug', 'fug', 'φεύγω'], ['capio', 5, 'cap', 'cep', 'λαμβάνω'],
+  ['persuadeo', 2, 'persuad', 'persuas', 'πείθω'], ['credo', 3, 'cred', 'credid', 'πιστεύω'], ['relinquo', 3, 'relinqu', 'reliqu', 'λείπω'], ['cado', 3, 'cad', 'cecid', 'πίπτω'],
+  ['sedeo', 2, 'sed', 'sed', 'καθίζω'], ['noceo', 2, 'noc', 'nocu', 'βλάπτω'], ['invenio', 4, 'inven', 'inven', 'εὑρίσκω'], ['nuntio', 1, 'nunti', 'nuntiav', 'ἀγγέλλω']
+];
+const SIX = ['m', 's', 't', 'mus', 'tis', 'nt'];
+function latinTense(v, t) {
+  const [, c, s, pf] = v;
+  if (t === 'pres') return ({ 1: ['o', 'as', 'at', 'amus', 'atis', 'ant'], 2: ['eo', 'es', 'et', 'emus', 'etis', 'ent'], 3: ['o', 'is', 'it', 'imus', 'itis', 'unt'], 4: ['io', 'is', 'it', 'imus', 'itis', 'iunt'], 5: ['io', 'is', 'it', 'imus', 'itis', 'iunt'] })[c].map(e => s + e);
+  if (t === 'impf') return SIX.map(e => s + ({ 1: 'aba', 2: 'eba', 3: 'eba', 4: 'ieba', 5: 'ieba' })[c] + e);
+  if (t === 'fut') return c <= 2 ? ['o', 'is', 'it', 'imus', 'itis', 'unt'].map(e => s + (c === 1 ? 'ab' : 'eb') + e) : ['am', 'es', 'et', 'emus', 'etis', 'ent'].map(e => s + (c === 3 ? '' : 'i') + e);
+  if (t === 'aor') return ['i', 'isti', 'it', 'imus', 'istis', 'erunt'].map(e => pf + e);
+}
+const SUM = { pres: ['sum', 'es', 'est', 'sumus', 'estis', 'sunt'], impf: ['eram', 'eras', 'erat', 'eramus', 'eratis', 'erant'] };
+const TNAME = { pres: 'present', impf: 'imperfect', fut: 'future', aor: 'aorist' };
+const LTNAME = { pres: 'present', impf: 'imperfect', fut: 'future', aor: 'perfect' };
+/* Latin nouns: [nominative, pattern or explicit forms, Greek noun, is a person (so it has a vocative)]
+   explicit forms: { sg: [nom, voc, acc, gen, dat], pl: [...] } (no ablative: Greek has none) */
+const L1D = (st) => ({ sg: [st + 'a', st + 'a', st + 'am', st + 'ae', st + 'ae'], pl: [st + 'ae', st + 'ae', st + 'as', st + 'arum', st + 'is'] });
+const L2M = (st, nom, voc) => ({ sg: [nom || st + 'us', voc || (nom || st + 'e'), st + 'um', st + 'i', st + 'o'], pl: [st + 'i', st + 'i', st + 'os', st + 'orum', st + 'is'] });
+const L2N = st => ({ sg: [st + 'um', st + 'um', st + 'um', st + 'i', st + 'o'], pl: [st + 'a', st + 'a', st + 'a', st + 'orum', st + 'is'] });
+const L3 = (nom, st, neut, gpl) => ({ sg: [nom, nom, neut ? nom : st + 'em', st + 'is', st + 'i'], pl: [st + (neut ? 'a' : 'es'), st + (neut ? 'a' : 'es'), st + (neut ? 'a' : 'es'), gpl || st + 'um', st + 'ibus'] });
+const LNOUNS = [
+  ['servus', L2M('serv'), 'δοῦλος', 1], ['equus', L2M('equ'), 'ἵππος'], ['ager', L2M('agr', 'ager', 'ager'), 'ἀγρός'], ['verbum', L2N('verb'), 'λόγος'],
+  ['donum', L2N('don'), 'δῶρον'], ['via', L1D('vi'), 'ὁδός'], ['insula', L1D('insul'), 'νῆσος'], ['nauta', L1D('naut'), 'ναύτης', 1],
+  ['poeta', L1D('poet'), 'ποιητής', 1], ['epistula', L1D('epistul'), 'ἐπιστολή'], ['liber', L2M('libr', 'liber', 'liber'), 'βίβλος'], ['periculum', L2N('pericul'), 'κίνδυνος'],
+  ['victoria', L1D('victori'), 'νίκη'], ['fluvius', L2M('fluvi', 'fluvius', 'fluvi'), 'ποταμός'], ['proelium', L2N('proeli'), 'μάχη'], ['morbus', L2M('morb'), 'νόσος'],
+  ['medicus', L2M('medic'), 'ἰατρός', 1], ['dominus', L2M('domin'), 'δεσπότης', 1], ['populus', L2M('popul'), 'δῆμος'],
+  ['rex', L3('rex', 'reg'), 'βασιλεύς', 1], ['pater', L3('pater', 'patr'), 'πατήρ', 1], ['mater', L3('mater', 'matr'), 'μήτηρ', 1], ['nomen', L3('nomen', 'nomin', true), 'ὄνομα'],
+  ['nox', L3('nox', 'noct', false, 'noctium'), 'νύξ'], ['custos', L3('custos', 'custod'), 'φύλαξ', 1], ['urbs', L3('urbs', 'urb', false, 'urbium'), 'πόλις'], ['bellum', L2N('bell'), 'πόλεμος']
+];
+const CASE5 = ['nominative', 'vocative', 'accusative', 'genitive', 'dative'];
+const VERB = l => GK.VERBS.find(v => v.lemma === l), NOUN = n => GK.NOUNS.find(x => x.nom === n);
+
+/* every matching cell of a Latin word and its Greek partner: { la, gk, label } */
+function verbCells(tier) {
+  const tenses = tier === 0 ? [] : tier === 1 ? ['pres', 'impf', 'fut'] : ['pres', 'impf', 'fut', 'aor'];
+  const sets = [];
+  const eimi = VERB('εἰμί');
+  ['pres', 'impf'].filter(t => t === 'pres' || tier >= 1).forEach(t => {
+    const G = GK.tenseForms(eimi, t);
+    sets.push({ word: `sum = εἰμί (I am)`, cells: SUM[t].map((la, p) => ({ la, gk: G[p], label: `${PERS[p]}, ${TNAME[t]}`, en: GK.enTense('be', t, p) })) });
+  });
+  LVERBS.forEach(v => {
+    const gv = VERB(v[4]); if (!gv || gv.tier > (tier >= 2 ? 2 : 1)) return;
+    tenses.forEach(t => {
+      const G = GK.tenseForms(gv, t), L = latinTense(v, t); if (!G || !L) return;
+      sets.push({ word: `${v[0]} = ${v[4]}`, cells: L.map((la, p) => ({ la, gk: G[p], label: t === 'aor' ? `${PERS[p]}: Latin perfect, Greek aorist` : `${PERS[p]}, ${TNAME[t]}`, en: GK.enTense(gv.e, t, p) })) });
+    });
+  });
+  return sets;
+}
+function nounCells(tier) {
+  if (tier === 0) return [];
+  const sets = [];
+  LNOUNS.forEach(([la, F, gk, person]) => {
+    const n = NOUN(gk); if (!n || n.tier > (tier >= 2 ? 2 : 1)) return;
+    const T = GK.decline(n), cells = [];
+    ['sg', 'pl'].forEach(num => { if (!T[num]) return; T[num].forEach((f, i) => { if (!f || (i === 1 && !person)) return; cells.push({ la: F[num][i], gk: f, label: `${CASE5[i]} ${num === 'sg' ? 'singular' : 'plural'}` }); }); });
+    sets.push({ word: `${la} = ${gk} (${n.en.split(',')[0]})`, cells });
+  });
+  return sets;
+}
+const bare = s => GK.noAccents(String(s)).replace(/\(ν\)/g, '');
+function formQ(tier) {
+  const sets = verbCells(tier).concat(tier >= 1 ? nounCells(tier) : []);
+  const set = LC.pick(sets), cell = LC.pick(set.cells), toGk = Math.random() < .5;
+  const from = toGk ? 'la' : 'gk', to = toGk ? 'gk' : 'la';
+  /* any cell whose prompt-side form matches could be meant, so its answer is not a wrong option */
+  const same = set.cells.filter(c => bare(c[from]) === bare(cell[from]));
+  const okAnswers = new Set(same.map(c => bare(c[to])));
+  const wrong = LC.uniq(shuffle(set.cells.filter(c => !okAnswers.has(bare(c[to])))).map(c => c[to])).slice(0, 3);
+  const labels = LC.uniq(same.map(c => c.label));
+  const isVerb = !!cell.en || /person/.test(cell.label);
+  return {
+    ask: toGk ? `Which Greek form does the same job as this Latin ${isVerb ? 'verb' : 'noun'}?` : `Which Latin form does the same job as this Greek ${isVerb ? 'verb' : 'noun'}?`,
+    prompt: cell[from], promptLang: toGk ? 'Latin' : 'Greek', answer: cell[to],
+    options: shuffle([cell[to]].concat(wrong)),
+    explain: `${cell.la} = ${cell.gk}: ${labels.join(' or ')}${cell.en ? ` (“${cell.en}”)` : ''}. The word: ${set.word}.`,
+    topic: 'presbeis:forms', topicLabel: 'Diplomats: Latin and Greek forms side by side'
+  };
+}
+
+/* =====================================================================
+   5. COMPARE THE GRAMMAR: [question, right answer, three wrong answers, why, tier]
+   ===================================================================== */
+const COMPARE = [
+  ['How many letters are there in the Greek alphabet?', '24', ['26', '22', '20'], 'Greek has 24 letters, from alpha to omega. The Latin alphabet the Romans used had 23.', 0],
+  ['Where did the Romans get their alphabet from?', 'A Greek alphabet, through the Etruscans', ['The Egyptians', 'The Persians', 'They invented it themselves'], 'Greek colonists in Italy passed their alphabet to the Etruscans, and the Romans took it from them. That is why A, B, E, K, M, N, O, T look the same in both.', 0],
+  ['Which English word is made from the first two Greek letters?', 'alphabet', ['abacus', 'alpine', 'beetle'], 'alpha + beta = alphabet.', 0],
+  ['Latin “est” and Greek “ἐστί” are cousins. What do they both mean?', 'he, she or it is', ['he has', 'he goes', 'he sees'], 'est and ἐστί both mean “is”. Latin sum and Greek εἰμί (I am) are cousins too.', 0],
+  ['Latin and Greek nouns both change their endings. Why?', 'To show the job the word does in the sentence (its case)', ['To show how old the word is', 'To show whether it is a person', 'They do not change'], 'Both languages use cases: the ending tells you who does what to whom, so the word order can change.', 0],
+  ['Which of these does Greek have but Latin does not?', 'A word for “the” (the article)', ['Plural nouns', 'Verbs', 'A word for “and”'], 'Latin has no article: servus can mean “a slave” or “the slave”. Greek has ὁ, ἡ, τό: ὁ δοῦλος is “the slave”.', 0],
+  ['Neither Latin nor Greek usually needs a separate word for “I” or “we”. Why not?', 'The verb ending shows who is doing it', ['They are always left out', 'They have no word for “I”', 'The word order shows it'], 'portamus and φέρομεν both mean “we carry”: -mus and -μεν show “we”.', 0],
+  ['Latin “et” means “and”. Which Greek word means “and”?', 'καί', ['ἀλλά', 'οὐ', 'ἐν'], 'καί means “and” (and also “also” or “even”). ἀλλά means “but”.', 0],
+  ['Rich Roman children learnt another language as well as Latin. Which?', 'Greek', ['Egyptian', 'Etruscan', 'Gaulish'], 'Educated Romans learnt Greek, the language of philosophy, science and poetry. Many Roman teachers were Greek slaves or freedmen.', 0],
+  ['Greek πατήρ and Latin pater are cousins. What do they both mean?', 'father', ['mother', 'brother', 'country'], 'Both mean “father”, and English “father” is a cousin too.', 0],
+
+  ['Latin has six cases. How many does Greek have?', 'Five', ['Six', 'Four', 'Seven'], 'Greek has nominative, vocative, accusative, genitive and dative. It has no ablative.', 1],
+  ['Which Latin case has no Greek equivalent?', 'Ablative', ['Genitive', 'Dative', 'Vocative'], 'Greek has no ablative. Its jobs are shared out between the genitive and the dative.', 1],
+  ['Latin uses the ablative for “with” a tool (gladio, “with a sword”). Which Greek case does this job?', 'Dative', ['Genitive', 'Accusative', 'Nominative'], 'The dative of instrument: τῷ ξίφει, “with the sword”.', 1],
+  ['Latin “ex urbe” (out of the city) uses the ablative. Which case follows Greek ἐκ (out of)?', 'Genitive', ['Dative', 'Accusative', 'Vocative'], 'ἐκ and ἀπό (from) take the genitive: ἐκ τῆς οἰκίας, “out of the house”.', 1],
+  ['Latin “in” + ablative means “in, on”. Which case follows Greek ἐν?', 'Dative', ['Genitive', 'Accusative', 'Nominative'], 'ἐν + dative: ἐν τῇ ὁδῷ, “on the road”.', 1],
+  ['Latin “in” + accusative means “into”. Which Greek word does this job?', 'εἰς (+ accusative)', ['ἐν (+ dative)', 'ἐκ (+ genitive)', 'ἀπό (+ genitive)'], 'εἰς + accusative: εἰς τὴν οἰκίαν, “into the house”. Both languages use the accusative for motion towards.', 1],
+  ['Latin 2nd-declension nouns like servus end in -us. Greek 2nd-declension nouns like δοῦλος end in…', '-ος', ['-η', '-ης', '-α'], 'servus and δοῦλος work in the same way. Very early Latin even wrote -os (servos).', 1],
+  ['Latin servos (accusative plural) matches which Greek ending?', '-ους (δούλους)', ['-οι (δοῦλοι)', '-ων (δούλων)', '-οις (δούλοις)'], 'Both are accusative plural: servos = δούλους.', 1],
+  ['Latin servi (“slaves”, nominative plural) matches which Greek ending?', '-οι (δοῦλοι)', ['-ους (δούλους)', '-ου (δούλου)', '-ῳ (δούλῳ)'], 'Both are nominative plural. Early Latin wrote -oi too, which later became -i.', 1],
+  ['Latin nauta (sailor) is a masculine noun in the 1st declension. Which Greek noun is just like it?', 'ναύτης', ['ἐπιστολή', 'λόγος', 'δῶρον'], 'ναύτης (and πολίτης, στρατιώτης) are masculine 1st-declension nouns, like nauta, poeta and agricola.', 1],
+  ['Greek ἡ ὁδός (road) looks masculine but is feminine. Which Latin noun is a surprise in the same way, but the other way round?', 'agricola: it looks feminine but is masculine', ['puella', 'servus', 'bellum'], 'Some nouns do not follow the usual gender of their declension: ἡ ὁδός, ἡ νῆσος and ἡ νόσος are feminine; nauta and agricola are masculine.', 1],
+  ['Latin -nt (portant, “they carry”) matches which Greek ending?', '-ουσι(ν)', ['-ομεν', '-ετε', '-ει'], 'φέρουσι(ν) = ferunt, “they carry”.', 1],
+  ['Latin -mus (“we”) matches which Greek ending?', '-μεν', ['-τε', '-σι', '-ς'], 'λύομεν = “we set free”. Compare -tis and -τε for “you” (plural).', 1],
+  ['The Latin imperfect has -ba- in the middle (portabat). What does the Greek imperfect add at the front?', 'An augment, ἐ- (ἔλυε)', ['-ba- in the middle', 'Nothing at all', 'A rough breathing'], 'The augment ἐ- marks a past tense in Greek: λύει, “he frees”; ἔλυε, “he was freeing”.', 1],
+  ['Latin “non” matches which Greek word?', 'οὐ (οὐκ, οὐχ)', ['μή', 'καί', 'ἀλλά'], 'οὐ before a consonant, οὐκ before a smooth breathing, οὐχ before a rough breathing.', 1],
+  ['Latin says “mihi est liber” (I have a book) with the dative. What does Greek do?', 'Uses the dative too: ἔστι μοι βίβλος', ['Uses the genitive', 'Uses the ablative', 'Greek cannot say this'], 'Both languages have the dative of possession: “there is to me a book”.', 1],
+  ['What does a Greek question mark look like?', ';', ['?', ':', '·'], 'The Greek question mark looks like an English semicolon. The raised dot (·) is a Greek colon or semicolon.', 1],
+
+  ['A Latin story uses the perfect (misit, “he sent”). Which Greek tense usually does the same job?', 'Aorist', ['Imperfect', 'Future', 'Present'], 'The aorist is the simple past of a story: ἔπεμψε, “he sent”.', 2],
+  ['The Greek weak aorist has σ before its ending (ἔλυσα). Which Latin perfect also has an s?', 'scripsi (and dixi, misi)', ['portavi', 'audivi', 'monui'], 'Some Latin perfects, like scripsi and dixi (x = cs), have an s just like the Greek weak aorist: ἔγραψα (ψ = πσ).', 2],
+  ['Latin rex, regis and Greek βασιλεύς, βασιλέως are both…', '3rd declension', ['1st declension', '2nd declension', 'Not nouns'], 'In both languages the 3rd declension is the big mixed family, and you need the genitive to find the stem.', 2],
+  ['Latin makes comparatives with -ior (altior). Greek usually uses…', '-τερος (σοφώτερος)', ['-ιστος only', '-ior as well', 'μᾶλλον only'], 'σοφός → σοφώτερος (wiser) → σοφώτατος (wisest). Compare English “-er” and “-est”.', 2],
+  ['Latin “quam” (than) matches Greek ἤ. Latin can also use the ablative of comparison. What does Greek use instead?', 'The genitive of comparison', ['The dative of comparison', 'The accusative of comparison', 'Nothing: it must use ἤ'], 'σοφώτερος τοῦ δούλου = sapientior servo, “wiser than the slave”.', 2],
+  ['Latin says “time when” with the ablative (eo die, “on that day”). Greek uses…', 'The dative', ['The genitive', 'The accusative', 'The ablative'], 'ἐκείνῃ τῇ ἡμέρᾳ, “on that day”.', 2],
+  ['Latin says “for three days” with the accusative (tres dies). Greek uses…', 'The accusative too', ['The dative', 'The genitive', 'A preposition'], 'τρεῖς ἡμέρας, “for three days”: the same as Latin.', 2],
+  ['Latin says “within three days” with the ablative (tribus diebus). Greek uses…', 'The genitive', ['The dative', 'The accusative', 'The vocative'], 'τριῶν ἡμερῶν, “within three days”.', 2],
+  ['Latin esse (to be) matches which Greek word?', 'εἶναι', ['εἰμί', 'ἦν', 'ἐστί'], 'εἶναι is the present infinitive of εἰμί.', 2],
+  ['Latin possum (I am able) matches which Greek expression?', 'οἷός τ’ εἰμί', ['ἐθέλω', 'πάρειμι', 'κελεύω'], 'Both are made from the verb “to be”: pot + sum, οἷός τε + εἰμί.', 2],
+  ['Latin present infinitives end in -re (portare). Greek present infinitives of -ω verbs end in…', '-ειν', ['-ναι', '-σαι', '-ων'], 'λύειν, “to set free”. (εἶναι is the odd one out.)', 2],
+  ['Latin “iubeo te venire” uses an accusative and an infinitive. What does Greek κελεύω take?', 'An accusative and an infinitive too', ['A dative and an infinitive', 'ἵνα + subjunctive', 'A genitive'], 'κελεύω σε μένειν, “I order you to stay”: just like iubeo.', 2],
+  ['Latin ego and tu match which Greek words?', 'ἐγώ and σύ', ['ἡμεῖς and ὑμεῖς', 'αὐτός and αὐτή', 'μοι and σοι'], 'ἐγώ is a cousin of ego, and σύ of tu.', 2],
+  ['Latin “quis?” (who?) matches which Greek word?', 'τίς;', ['τις', 'ὅς', 'οὐδείς'], 'τίς; with an accent asks “who?”. τις without an accent means “someone”, like Latin aliquis.', 2],
+  ['Latin unus, duo, tres matches which Greek?', 'εἷς, δύο, τρεῖς', ['μία, δύο, τρία', 'πρῶτος, δεύτερος, τρίτος', 'ἕν, δέκα, ἑκατόν'], 'δύο and τρεῖς are cousins of duo and tres.', 2],
+  ['Greek 3rd-declension dative plurals often end in -σι(ν) (πατράσι). Latin 3rd-declension dative plurals end in…', '-ibus', ['-is', '-orum', '-arum'], 'patribus = πατράσι(ν), “to/for the fathers”.', 2],
+
+  ['Latin has the ablative absolute (urbe capta, “the city having been captured”). What does Greek use?', 'The genitive absolute', ['The dative absolute', 'The accusative absolute', 'The ablative absolute too'], 'τῆς πόλεως ληφθείσης: Greek has no ablative, so it uses the genitive.', 3],
+  ['Which mood does Greek have that Latin does not?', 'The optative', ['The subjunctive', 'The imperative', 'The indicative'], 'The optative is used for wishes (“may it happen!”) and, after a past verb, in purpose clauses and reported speech.', 3],
+  ['Which voice does Greek have that Latin does not have as a separate set of forms?', 'The middle', ['The passive', 'The active', 'The deponent'], 'The middle often means doing something for yourself: λύομαι, “I ransom” (free for myself).', 3],
+  ['Greek has a “number” that Latin has lost almost completely. What is it?', 'The dual, for pairs', ['The trial, for threes', 'The collective', 'The plural'], 'τὼ ἀδελφώ, “the two brothers”. Latin keeps traces in duo and ambo.', 3],
+  ['Latin initial s- often turns up in Greek as…', 'A rough breathing (sex = ἕξ, septem = ἑπτά)', ['A σ that stays', 'A φ', 'A smooth breathing'], 'super = ὑπέρ, sub = ὑπό, sal = ἅλς, semi- = ἡμι-.', 3],
+  ['Latin f- often matches which Greek letter?', 'φ (fero = φέρω)', ['β', 'θ', 'π'], 'frater = φράτηρ, fuga = φυγή, fagus (beech) = φηγός (oak).', 3],
+  ['Greek lost a letter, digamma (ϝ), which sounded like Latin v. Which pair shows this?', 'vinum and οἶνος', ['fero and φέρω', 'pater and πατήρ', 'sex and ἕξ'], 'vinum = (ϝ)οἶνος, vicus = (ϝ)οἶκος, video = (ϝ)οἶδα.', 3],
+  ['Greek can turn an infinitive into a noun with the article (τὸ μανθάνειν, “learning”). What does Latin use?', 'The gerund (discendi, discendo) or the infinitive', ['The supine only', 'The future participle', 'A relative clause'], 'ars discendi = ἡ τοῦ μανθάνειν τέχνη, “the art of learning”.', 3],
+  ['The Latin perfect can mean “I did” or “I have done”. How does Greek split these?', 'Aorist (I did) and perfect (I have done)', ['Imperfect and pluperfect', 'Present and future', 'It cannot tell them apart'], 'ἔλυσα, “I freed”; λέλυκα, “I have freed (and it is done)”.', 3],
+  ['A present and an aorist infinitive in Greek (λύειν, λῦσαι) usually differ in…', 'Aspect: ongoing action against a single event', ['Time: present against past', 'Voice', 'Mood'], 'Outside reported speech the aorist infinitive is not past: it shows the action as one complete event.', 3],
+  ['Latin cum + subjunctive (“when he had heard…”) is often turned into Greek with…', 'A participle (ἀκούσας)', ['ἵνα + subjunctive', 'The optative alone', 'An infinitive'], 'Greek loves participles: ταῦτα ἀκούσας ἀπῆλθεν, “having heard this, he went away”.', 3],
+  ['After a past main verb, Latin uses the imperfect subjunctive in a purpose clause. What may Greek use?', 'The optative', ['The aorist indicative', 'The infinitive', 'The future'], 'ἦλθον ἵνα ἴδοιεν, “they came to see”. Greek can also keep the subjunctive for vividness.', 3],
+  ['Latin “timeo ne veniat” and Greek “φοβοῦμαι μὴ ἔλθῃ” both mean “I fear that he may come”. What do they share?', 'A word for “not” (ne, μή) that means “that”', ['A word for “and”', 'An infinitive', 'An ablative'], 'In fear clauses both languages use the negative ne / μή for “that”, and ut / μὴ οὐ for “that … not”.', 3],
+  ['Greek has two words for “not”, οὐ and μή. When does Greek use μή, where Latin often uses ne?', 'In commands, wishes, purpose and conditions', ['Only in questions', 'Only with nouns', 'Never in prose'], 'μὴ φεῦγε, “do not run away” = noli fugere (or ne fugeris).', 3]
+];
+function compareQ(item) {
+  const [q, right, wrongs, why] = item;
+  return { ask: 'Compare the grammar.', prompt: q, promptLang: '', long: true, answer: right, options: shuffle([right].concat(wrongs)), explain: why,
+    topic: 'presbeis:compare', topicLabel: 'Diplomats: comparing Latin and Greek grammar' };
+}
+
+/* =====================================================================
+   6. THE AMBASSADOR'S LETTER: whole sentences, Latin ↔ Greek.
+   [Latin, Greek, English, wrong Latin ×3, wrong Greek ×3, note, tier]
+   Each wrong answer changes one thing (a case, a tense, a number...).
+   ===================================================================== */
+const LETTERS = [
+  ['servus epistulam scribit.', 'ὁ δοῦλος ἐπιστολὴν γράφει.', 'The slave is writing a letter.',
+    ['servi epistulam scribunt.', 'servum epistula scribit.', 'servus epistulas scribit.'],
+    ['ὁ δοῦλος ἐπιστολὴ γράφει.', 'ὁ δοῦλος ἐπιστολὴν γράφουσι(ν).', 'τὸν δοῦλον ἐπιστολὴ γράφει.'],
+    'Greek adds the article (ὁ, “the”); Latin has none. The object is accusative in both.', 1],
+  ['nautae in via manebant.', 'οἱ ναῦται ἐν τῇ ὁδῷ ἔμενον.', 'The sailors were waiting on the road.',
+    ['nautae in viam manebant.', 'nautae in via manent.', 'nauta in via manebat.'],
+    ['οἱ ναῦται ἐν τὴν ὁδὸν ἔμενον.', 'οἱ ναῦται ἐν τῇ ὁδῷ μένουσι(ν).', 'ὁ ναύτης ἐν τῇ ὁδῷ ἔμενε(ν).'],
+    'in + ablative = ἐν + dative. The imperfect: -bant = ἐ- … -ον.', 1],
+  ['dominus servos punit.', 'ὁ δεσπότης τοὺς δούλους κολάζει.', 'The master punishes the slaves.',
+    ['dominum servi puniunt.', 'dominus servum punit.', 'dominus servi punit.'],
+    ['τὸν δεσπότην οἱ δοῦλοι κολάζουσι(ν).', 'ὁ δεσπότης τὸν δοῦλον κολάζει.', 'ὁ δεσπότης οἱ δοῦλοι κολάζει.'],
+    'servos and τοὺς δούλους are both accusative plural.', 1],
+  ['equi ex agro fugiunt.', 'οἱ ἵπποι ἐκ τοῦ ἀγροῦ φεύγουσι(ν).', 'The horses are running away out of the field.',
+    ['equi in agrum fugiunt.', 'equus ex agro fugit.', 'equi ex agrum fugiunt.'],
+    ['οἱ ἵπποι εἰς τὸν ἀγρὸν φεύγουσι(ν).', 'ὁ ἵππος ἐκ τοῦ ἀγροῦ φεύγει.', 'οἱ ἵπποι ἐκ τὸν ἀγρὸν φεύγουσι(ν).'],
+    'ex + ablative = ἐκ + genitive.', 1],
+  ['milites dominum servabunt.', 'οἱ στρατιῶται τὸν δεσπότην σώσουσι(ν).', 'The soldiers will save the master.',
+    ['milites dominum servant.', 'miles dominum servabit.', 'milites dominus servabunt.'],
+    ['οἱ στρατιῶται τὸν δεσπότην σῴζουσι(ν).', 'ὁ στρατιώτης τὸν δεσπότην σώσει.', 'οἱ στρατιῶται ὁ δεσπότης σώσουσι(ν).'],
+    'The future: -bunt = -σουσι(ν). The σ of the Greek future is like the b of the Latin one.', 1],
+  ['poetae est liber.', 'τῷ ποιητῇ βίβλος ἐστίν.', 'The poet has a book.',
+    ['poeta est liber.', 'poetae sunt libri.', 'poetam est liber.'],
+    ['ὁ ποιητὴς βίβλος ἐστίν.', 'τῷ ποιητῇ βίβλοι εἰσίν.', 'τὸν ποιητὴν βίβλος ἐστίν.'],
+    'The dative of possession works in both: “there is a book to the poet”.', 1],
+  ['o serve, mane in via!', 'ὦ δοῦλε, μένε ἐν τῇ ὁδῷ.', 'Slave, wait on the road!',
+    ['o servus, mane in via!', 'o serve, manete in via!', 'o serve, manes in via!'],
+    ['ὦ δοῦλος, μένε ἐν τῇ ὁδῷ.', 'ὦ δοῦλε, μένετε ἐν τῇ ὁδῷ.', 'ὦ δοῦλε, μένεις ἐν τῇ ὁδῷ.'],
+    'Vocative serve = δοῦλε, and the singular command mane = μένε.', 1],
+  ['deus nautas non servabat.', 'ὁ θεὸς τοὺς ναύτας οὐκ ἔσῳζεν.', 'The god was not saving the sailors.',
+    ['deus nautas non servat.', 'dei nautas non servabant.', 'deus nautae non servabat.'],
+    ['ὁ θεὸς τοὺς ναύτας οὐ ἔσῳζεν.', 'οἱ θεοὶ τοὺς ναύτας οὐκ ἔσῳζον.', 'ὁ θεὸς οἱ ναῦται οὐκ ἔσῳζεν.'],
+    'non = οὐ, which becomes οὐκ before a vowel with a smooth breathing.', 1],
+  ['medicus fratrem curat.', 'ὁ ἰατρὸς τὸν ἀδελφὸν θεραπεύει.', 'The doctor looks after the brother.',
+    ['medicum frater curat.', 'medicus fratrem curabit.', 'medicus frater curat.'],
+    ['τὸν ἰατρὸν ὁ ἀδελφὸς θεραπεύει.', 'ὁ ἰατρὸς τὸν ἀδελφὸν θεραπεύσει.', 'ὁ ἰατρὸς ὁ ἀδελφὸς θεραπεύει.'],
+    'Watch the cases: the doctor (nominative) does it to the brother (accusative).', 1],
+  ['cives deo sacrificant.', 'οἱ πολῖται τῷ θεῷ θύουσι(ν).', 'The citizens sacrifice to the god.',
+    ['cives deum sacrificant.', 'civis deo sacrificat.', 'cives deo sacrificabant.'],
+    ['οἱ πολῖται τὸν θεὸν θύουσι(ν).', 'ὁ πολίτης τῷ θεῷ θύει.', 'οἱ πολῖται τῷ θεῷ ἔθυον.'],
+    '“To the god” is dative in both. (τὸν θεὸν θύουσι would mean they sacrifice the god!)', 1],
+
+  ['rex nuntium misit.', 'ὁ βασιλεὺς κήρυκα ἔπεμψεν.', 'The king sent a messenger.',
+    ['rex nuntium mittit.', 'regem nuntius misit.', 'rex nuntius misit.'],
+    ['ὁ βασιλεὺς κήρυκα πέμπει.', 'τὸν βασιλέα κῆρυξ ἔπεμψεν.', 'ὁ βασιλεὺς κῆρυξ ἔπεμψεν.'],
+    'The Latin perfect misit = the Greek aorist ἔπεμψε(ν).', 2],
+  ['dux milites manere iussit.', 'ὁ στρατηγὸς τοὺς στρατιώτας μένειν ἐκέλευσεν.', 'The general ordered the soldiers to stay.',
+    ['dux milites manent iussit.', 'dux milites manere iubet.', 'dux militibus manere iussit.'],
+    ['ὁ στρατηγὸς τοὺς στρατιώτας μένουσι(ν) ἐκέλευσεν.', 'ὁ στρατηγὸς τοὺς στρατιώτας μένειν κελεύει.', 'ὁ στρατηγὸς οἱ στρατιῶται μένειν ἐκέλευσεν.'],
+    'iubeo and κελεύω both take an accusative and an infinitive.', 2],
+  ['nauta sapientior est quam miles.', 'ὁ ναύτης σοφώτερός ἐστιν ἢ ὁ στρατιώτης.', 'The sailor is wiser than the soldier.',
+    ['nauta sapientissimus est quam miles.', 'nauta sapiens est quam miles.', 'nauta sapientior est quam militem.'],
+    ['ὁ ναύτης σοφώτατός ἐστιν ἢ ὁ στρατιώτης.', 'ὁ ναύτης σοφός ἐστιν ἢ ὁ στρατιώτης.', 'ὁ ναύτης σοφώτερός ἐστιν ἢ τὸν στρατιώτην.'],
+    'quam = ἤ, and the two things compared are in the same case.', 2],
+  ['nauta sapientior est milite.', 'ὁ ναύτης σοφώτερός ἐστι τοῦ στρατιώτου.', 'The sailor is wiser than the soldier.',
+    ['nauta sapientior est militis.', 'nauta sapientior est militem.', 'nauta sapientissimus est milite.'],
+    ['ὁ ναύτης σοφώτερός ἐστι τῷ στρατιώτῃ.', 'ὁ ναύτης σοφώτερός ἐστι τὸν στρατιώτην.', 'ὁ ναύτης σοφώτατός ἐστι τοῦ στρατιώτου.'],
+    'Without quam / ἤ: Latin uses the ablative, Greek the genitive of comparison.', 2],
+  ['tres dies in urbe mansimus.', 'τρεῖς ἡμέρας ἐν τῇ πόλει ἐμείναμεν.', 'We stayed in the city for three days.',
+    ['tribus diebus in urbe mansimus.', 'tres dies in urbem mansimus.', 'tres dies in urbe manemus.'],
+    ['τρισὶν ἡμέραις ἐν τῇ πόλει ἐμείναμεν.', 'τριῶν ἡμερῶν ἐν τῇ πόλει ἐμείναμεν.', 'τρεῖς ἡμέρας ἐν τῇ πόλει μένομεν.'],
+    '“For three days” (how long) is accusative in both languages.', 2],
+  ['ego tibi epistulam scripsi.', 'ἐγώ σοι ἐπιστολὴν ἔγραψα.', 'I wrote a letter to you.',
+    ['ego te epistulam scripsi.', 'tu mihi epistulam scripsisti.', 'ego tibi epistulam scribo.'],
+    ['ἐγώ σε ἐπιστολὴν ἔγραψα.', 'σύ μοι ἐπιστολὴν ἔγραψας.', 'ἐγώ σοι ἐπιστολὴν γράφω.'],
+    'tibi = σοι (dative); scripsi = ἔγραψα (Latin perfect, Greek aorist).', 2],
+  ['filia dormire vult.', 'ἡ θυγάτηρ καθεύδειν ἐθέλει.', 'The daughter wants to sleep.',
+    ['filia dormit vult.', 'filia dormire volebat.', 'filiam dormire vult.'],
+    ['ἡ θυγάτηρ καθεύδει ἐθέλει.', 'ἡ θυγάτηρ καθεύδειν ἤθελεν.', 'τὴν θυγατέρα καθεύδειν ἐθέλει.'],
+    'volo and ἐθέλω both take an infinitive: dormire = καθεύδειν.', 2],
+  ['hostes urbem capere non poterant.', 'οἱ πολέμιοι τὴν πόλιν λαμβάνειν οὐχ οἷοί τ’ ἦσαν.', 'The enemy were not able to capture the city.',
+    ['hostes urbem capere non possunt.', 'hostes urbem capiunt non poterant.', 'hostes urbs capere non poterant.'],
+    ['οἱ πολέμιοι τὴν πόλιν λαμβάνειν οὐχ οἷοί τ’ εἰσίν.', 'οἱ πολέμιοι τὴν πόλιν λαμβάνουσιν οὐχ οἷοί τ’ ἦσαν.', 'οἱ πολέμιοι ἡ πόλις λαμβάνειν οὐχ οἷοί τ’ ἦσαν.'],
+    'poterant = οἷοί τ’ ἦσαν: both are made from “to be”. οὐ becomes οὐχ before a rough breathing.', 2],
+  ['quis epistulam scripsit?', 'τίς τὴν ἐπιστολὴν ἔγραψεν;', 'Who wrote the letter?',
+    ['quis epistulam scribit?', 'quem epistulam scripsit?', 'aliquis epistulam scripsit.'],
+    ['τίς τὴν ἐπιστολὴν γράφει;', 'τίνα τὴν ἐπιστολὴν ἔγραψεν;', 'τις τὴν ἐπιστολὴν ἔγραψεν.'],
+    'quis? = τίς; (with an accent). τις with no accent means “someone”.', 2],
+  ['mater nomen filiae audivit.', 'ἡ μήτηρ τὸ ὄνομα τῆς θυγατρὸς ἤκουσεν.', 'The mother heard her daughter’s name.',
+    ['mater nomen filiae audit.', 'matrem nomen filiae audivit.', 'mater nomen filiam audivit.'],
+    ['ἡ μήτηρ τὸ ὄνομα τῇ θυγατρὶ ἤκουσεν.', 'ἡ μήτηρ τὸ ὄνομα τῆς θυγατρὸς ἀκούει.', 'τὴν μητέρα τὸ ὄνομα τῆς θυγατρὸς ἤκουσεν.'],
+    '“Of the daughter” is genitive in both: filiae = τῆς θυγατρός.', 2],
+
+  ['rege mortuo, cives timebant.', 'τοῦ βασιλέως ἀποθανόντος, οἱ πολῖται ἐφοβοῦντο.', 'When the king had died, the citizens were afraid.',
+    ['rex mortuus, cives timebant.', 'regis mortui, cives timebant.', 'rege moriente, cives timebant.'],
+    ['τῷ βασιλεῖ ἀποθανόντι, οἱ πολῖται ἐφοβοῦντο.', 'ὁ βασιλεὺς ἀποθανών, οἱ πολῖται ἐφοβοῦντο.', 'τοῦ βασιλέως ἀποθνῄσκοντος, οἱ πολῖται ἐφοβοῦντο.'],
+    'The ablative absolute = the genitive absolute. ἀποθνῄσκοντος would mean “while he was dying”.', 3],
+  ['dicit nautam sapientem esse.', 'φησὶ τὸν ναύτην σοφὸν εἶναι.', 'He says that the sailor is wise.',
+    ['dicit nautam sapientem est.', 'dicit nauta sapiens esse.', 'dicit quod nauta sapiens est.'],
+    ['φησὶ ὁ ναύτης σοφὸς εἶναι.', 'φησὶ τὸν ναύτην σοφόν ἐστιν.', 'λέγει ὅτι τὸν ναύτην σοφὸν εἶναι.'],
+    'φημί takes an accusative and infinitive, just like dico. Greek can also say λέγει ὅτι ὁ ναύτης σοφός ἐστιν; classical Latin cannot use quod like that.', 3],
+  ['milites venerunt ut urbem caperent.', 'οἱ στρατιῶται ἦλθον ἵνα τὴν πόλιν λάβοιεν.', 'The soldiers came to capture the city.',
+    ['milites venerunt ut urbem capere.', 'milites venerunt ut urbs caperent.', 'milites venerunt ut urbem ceperunt.'],
+    ['οἱ στρατιῶται ἦλθον ἵνα τὴν πόλιν λαμβάνειν.', 'οἱ στρατιῶται ἦλθον ἵνα ἡ πόλις λάβοιεν.', 'οἱ στρατιῶται ἦλθον ἵνα τὴν πόλιν ἔλαβον.'],
+    'ut + subjunctive = ἵνα + subjunctive or (after a past verb) optative. Neither language uses an infinitive or indicative here.', 3],
+  ['cum nuntium audivisset, dux discessit.', 'ὁ στρατηγὸς τοῦ κήρυκος ἀκούσας ἀπῆλθεν.', 'When he had heard the messenger, the general went away.',
+    ['cum nuntium audiret, dux discessit.', 'cum nuntium audivisset, ducem discessit.', 'cum nuntium audivit, dux discedit.'],
+    ['ὁ στρατηγὸς τοῦ κήρυκος ἀκούων ἀπῆλθεν.', 'τοῦ στρατηγοῦ τοῦ κήρυκος ἀκούσαντος ἀπῆλθεν.', 'ὁ στρατηγὸς τοῦ κήρυκος ἀκούσας ἀπέρχεται.'],
+    'A Latin cum clause often becomes a Greek participle. The aorist ἀκούσας = “having heard”; ἀκούω takes the genitive of the person heard.', 3],
+  ['timeo ne hostes veniant.', 'φοβοῦμαι μὴ οἱ πολέμιοι ἔλθωσιν.', 'I am afraid that the enemy may come.',
+    ['timeo ut hostes veniant.', 'timeo hostes venire.', 'timeo ne hostes veniunt.'],
+    ['φοβοῦμαι μὴ οὐκ ἔλθωσιν οἱ πολέμιοι.', 'φοβοῦμαι ὅτι οἱ πολέμιοι ἔλθωσιν.', 'φοβοῦμαι μὴ οἱ πολέμιοι ἐλθεῖν.'],
+    'ne = μή in fear clauses, with the subjunctive. timeo ut and μὴ οὐ mean “that … not”.', 3],
+  ['scribere difficile est.', 'τὸ γράφειν χαλεπόν ἐστιν.', 'Writing is difficult.',
+    ['scribens difficile est.', 'scribere difficilis est.', 'scribendum difficilis est.'],
+    ['ὁ γράφων χαλεπός ἐστιν.', 'τὸ γράφειν χαλεπός ἐστιν.', 'τὸ γράφει χαλεπόν ἐστιν.'],
+    'An infinitive used as a noun is neuter in both languages. Greek adds the article τό.', 3],
+  ['milites se paraverunt.', 'οἱ στρατιῶται παρεσκευάσαντο.', 'The soldiers got (themselves) ready.',
+    ['milites paraverunt.', 'milites se parant.', 'miles se paravit.'],
+    ['οἱ στρατιῶται παρεσκεύασαν.', 'οἱ στρατιῶται παρασκευάζονται.', 'ὁ στρατιώτης παρεσκευάσατο.'],
+    'Latin needs se (themselves); Greek can use the middle voice instead. παρεσκεύασαν (active) would need an object.', 3],
+  ['puer quem vidi frater meus est.', 'ὁ παῖς ὃν εἶδον ὁ ἐμὸς ἀδελφός ἐστιν.', 'The boy whom I saw is my brother.',
+    ['puer qui vidi frater meus est.', 'puer quem vidit frater meus est.', 'puer cuius vidi frater meus est.'],
+    ['ὁ παῖς ὃς εἶδον ὁ ἐμὸς ἀδελφός ἐστιν.', 'ὁ παῖς ὃν εἶδεν ὁ ἐμὸς ἀδελφός ἐστιν.', 'ὁ παῖς οὗ εἶδον ὁ ἐμὸς ἀδελφός ἐστιν.'],
+    'The relative pronoun takes its case from its own clause: I saw him, so quem = ὅν (accusative).', 3]
+];
+function letterQ(item) {
+  const [la, gk, en, wl, wg, note] = item, toGk = Math.random() < .5;
+  return {
+    ask: toGk ? 'Rome sends this message to Athens. Which Greek version is right?' : 'Athens sends this message to Rome. Which Latin version is right?',
+    prompt: toGk ? la : gk, promptLang: toGk ? 'Latin' : 'Greek', long: true, answer: toGk ? gk : la,
+    options: shuffle([toGk ? gk : la].concat(toGk ? wg : wl)),
+    explain: `${la} = ${gk} “${en}” ${note}`,
+    topic: 'presbeis:letters', topicLabel: 'Diplomats: Latin and Greek sentences'
+  };
+}
+
+/* =====================================================================
+   THE MISSIONS
+   ===================================================================== */
+const MISSIONS = [
+  { id: 'gods', icon: '🎭', title: 'Gods in Disguise', gk: 'κρυπτοὶ θεοί', from: 0, about: 'The gods are travelling under false names. Unmask them: match each Roman god or hero with their Greek name.', list: GODS, make: godsQ },
+  { id: 'cousins', icon: '🔑', title: 'Word Cousins', gk: 'συγγενεῖς λέξεις', from: 0, about: 'Latin and Greek are related. Find the Greek cousin of a Latin word, and crack the codes that link their spellings.', list: COUSINS, make: cousinQ },
+  { id: 'words', icon: '🗣️', title: 'Word for Word', gk: 'λέξις ἀντὶ λέξεως', from: 0, about: 'Be the interpreter at a meeting of Romans and Athenians. Give the Greek for a Latin word, or the Latin for a Greek one.', list: WORDS, make: wordQ },
+  { id: 'forms', icon: '🔁', title: 'Form for Form', gk: 'σχῆμα ἀντὶ σχήματος', from: 0, about: 'A Latin ending and a Greek ending that do the same job: match verbs by person and tense, and nouns by case and number.', make: formQ },
+  { id: 'compare', icon: '⚖️', title: 'Compare the Grammar', gk: 'σύγκρισις', from: 0, about: 'How many cases? Which case does the ablative’s job? Spot what is the same and what is different.', list: COMPARE, make: compareQ },
+  { id: 'letters', icon: '📜', title: 'The Ambassador’s Letter', gk: 'ἡ τοῦ πρεσβευτοῦ ἐπιστολή', from: 1, about: 'Messages pass between Rome and Athens. Choose the right translation of each sentence: one small slip changes the meaning.', list: LETTERS, make: letterQ }
+];
+const tierOf = x => x[x.length - 1];
+/* a round: items up to the tier, mostly (two in three) from the tier itself */
+function roundFor(m) {
+  const T = state.tier;
+  if (!m.list) { const out = [], seen = new Set(); for (let i = 0; out.length < ROUND && i < 200; i++) { const q = m.make(T); if (!seen.has(q.prompt)) { seen.add(q.prompt); out.push(q); } } return out; }
+  const pool = m.list.filter(x => tierOf(x) <= T);
+  const top = shuffle(pool.filter(x => tierOf(x) === T)), rest = shuffle(pool.filter(x => tierOf(x) < T));
+  const nTop = Math.min(top.length, rest.length ? Math.ceil(ROUND * 2 / 3) : ROUND);
+  const items = shuffle(top.slice(0, nTop).concat(rest.slice(0, ROUND - nTop)).concat(top.slice(nTop)).slice(0, ROUND));
+  return items.map(x => m.make(x, pool));
+}
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+const SEAL = '<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#b3261e"/><circle cx="50" cy="50" r="38" fill="none" stroke="#f6e7c8" stroke-width="2" stroke-dasharray="3 3"/><path d="M50 22 L50 78 M38 30 Q50 22 62 30 M40 36 Q50 30 60 36" stroke="#f6e7c8" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M50 30 c-10 6 -10 12 0 16 c10 4 10 10 0 16" stroke="#ffd56f" stroke-width="3" fill="none"/><path d="M50 30 c10 6 10 12 0 16 c-10 4 -10 10 0 16" stroke="#ffd56f" stroke-width="3" fill="none"/></svg>';
+function home() {
+  UI.topbar(TITLE, SUB);
+  const B = best();
+  app.innerHTML = `<section class="panel"><div class="intro">${SEAL}<div><h2 style="margin-top:0">Οἱ πρέσβεις <span>the Diplomats</span></h2>
+      <p>You know Latin <i>and</i> Greek, so Rome and Athens have chosen you as their envoy. Your missions: unmask gods in disguise, find word cousins, interpret, and carry letters from one city to the other without a single slip.</p>
+      <p class="howto">Each mission has 10 questions. Score 8 or more to win the seal of that mission at your level.</p></div></div></section>
+    <section class="panel"><h2>Your level</h2><div class="tiers" id="tiers">${TIERS.map(t => `<button class="tier" data-t="${t.n}" aria-pressed="${t.n === state.tier}"><b>${t.name}</b><small>${t.sub}</small></button>`).join('')}</div></section>
+    <div class="missions">${MISSIONS.map(m => {
+      const locked = state.tier < m.from, b = B[m.id + state.tier];
+      return `<button class="mission" data-m="${m.id}" ${locked ? 'disabled' : ''}>
+        ${b >= 8 ? `<span class="stamp" title="Seal won at this level">σφρα&shy;γίς</span>` : ''}
+        <span class="mi" aria-hidden="true">${m.icon}</span><h3>${m.title}</h3><span class="gk">${show(m.gk)}</span><p>${h(m.about)}</p>
+        <span class="best">${locked ? '🔒 From Level 1' : b != null ? `Best at this level: ${b} / ${ROUND}` : 'Not tried yet at this level'}</span></button>`;
+    }).join('')}</div>`;
+  $('tiers').onclick = e => { const b = e.target.closest('.tier'); if (!b) return; state.tier = +b.dataset.t; saveState(); home(); };
+  app.querySelectorAll('.mission').forEach(b => b.onclick = () => start(MISSIONS.find(m => m.id === b.dataset.m)));
+}
+let G = null;
+function start(m) { G = { m, qs: roundFor(m), k: 0, score: 0, missed: [] }; next(); }
+function next() {
+  UI.topbar(TITLE, `${G.m.title} · ${TIERS[state.tier].name}`);
+  if (G.k >= G.qs.length) return finish();
+  const q = G.qs[G.k++];
+  const long = q.long || q.options.some(x => x.length > 30);
+  app.innerHTML = `<div class="stats"><span>${G.m.icon} ${h(G.m.title)}</span><span>Question <b>${G.k}</b> / ${G.qs.length}</span><span>Score <b>${G.score}</b></span></div>
+    <section class="panel"><div class="qbox"><div class="qask">${h(q.ask)}</div>
+      <div class="qprompt">${q.promptLang ? `<span class="lang">${q.promptLang}</span>` : ''}<span class="lat ${long ? 'mid' : 'big'}">${show(q.prompt)}</span>${translit(q.prompt)}</div>
+      <div class="opts${long ? ' long' : ''}">${q.options.map((x, i) => `<button class="opt lat" data-i="${i}"><span class="k">${i + 1}</span>${show(x)}${translit(x)}</button>`).join('')}</div>
+      <div class="feedback" id="fb" role="status"></div></div></section>`;
+  const pickI = i => {
+    if (app.querySelector('.opt:disabled')) return;
+    document.onkeydown = null;
+    const ok = UI.markOptions(app, q, i); /* also records the answer in Ἡ προκοπή μου */
+    if (ok) G.score++; else G.missed.push(q.explain);
+    UI.say($('fb'), `${ok ? 'Right!' : 'Not quite.'} <span class="explain">${show(q.explain)}</span>`, ok);
+    const b = document.createElement('div'); b.className = 'row'; b.style.cssText = 'justify-content:center;margin-top:12px';
+    b.innerHTML = `<button class="btn primary big" id="nx">${G.k < G.qs.length ? 'Next' : 'See results'}</button>`; $('fb').after(b); $('nx').focus(); $('nx').onclick = next;
+  };
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => pickI(+b.dataset.i));
+  document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) pickI(k - 1); };
+}
+function finish() {
+  document.onkeydown = null;
+  const B = best(), key = G.m.id + state.tier, sealed = G.score >= 8;
+  if (B[key] == null || G.score > B[key]) { B[key] = G.score; try { localStorage.setItem('gk-presbeis-best', JSON.stringify(B)); } catch (e) {} }
+  app.innerHTML = `<section class="panel result"><h2>${sealed ? 'Εὖ γε, ὦ πρέσβυ!' : 'Τέλος!'}</h2><div class="score">${G.score} / ${G.qs.length}</div>
+    <p>${sealed ? `Well done, ambassador! You have won the seal of <b>${h(G.m.title)}</b> at ${TIERS[state.tier].name}.` : 'Score 8 or more to win the seal of this mission.'}</p>
+    ${G.missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${G.missed.map(m => `<li class="lat">${show(m)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="back">Choose another mission</button></div></section>`;
+  if (sealed) UI.confetti();
+  $('again').onclick = () => start(G.m); $('back').onclick = home;
+}
+home();
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
