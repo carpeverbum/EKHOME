@@ -107,6 +107,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
 </style>
 <script src="../shared/visuals.js"></script>
+<script src="../shared/famous.js"></script>
 </head>
 <body>
 <header>
@@ -263,7 +264,8 @@ function viewHome() {
     <div class="quick" aria-label="Quick practice">
       <a href="daily/"><span class="qi" aria-hidden="true">☀️</span><span><b>Daily Challenge</b><span class="l">Ὁ ἀγὼν τῆς ἡμέρας</span><small>Five questions, new every day</small></span></a>
       <a href="derivatives/"><span class="qi" aria-hidden="true">🌳</span><span><b>Derivations</b><span class="l">ῥίζαι</span><small>English words from Greek roots</small></span></a>
-    </div>`;
+    </div>
+    ${window.Famous ? Famous.homeHTML() : ''}`;
 }
 function viewYear(n) {
   const list = pupilGames(n), y = YEARS.find(x => x.n === n);

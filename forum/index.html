@@ -130,6 +130,8 @@ html.ek-nox .bigrank .rn { color: #ff9a8a; }
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/progress.js"></script>
+<script src="../shared/famous.js"></script>
+<script src="../shared/fact-files.js"></script>
 <script src="../shared/medal.js"></script>
 <script>
 /* =====================================================================
@@ -203,6 +205,9 @@ const PLACES = [
   { id: 'rostra', name: 'Rostra', en: 'Speakers’ Platform', what: 'Every grammar point you have practised, strongest and weakest',
     history: 'Orators such as Cicero spoke to the people from the Rostra. It was named after the bronze rams (rostra) of enemy warships fixed to its front.',
     flag: f => [String(f.topics.length), f.topics.length === 1 ? 'grammar point' : 'grammar points'] },
+  { id: 'statuae', name: 'Statuae', en: 'Hall of Statues', what: 'Your collection of famous Romans',
+    history: 'Augustus lined the colonnades of his new forum, next to the Forum Romanum, with statues of the great men of Rome’s past, each with an inscription telling what he had done. Here stand the famous Romans you have collected.',
+    flag: () => { const F = window.Famous; return F ? [Object.keys(F.load()).filter(id => F.PEOPLE.some(p => p.id === id)).length + '/' + F.PEOPLE.length, 'collected'] : null; } },
   { id: 'avatar', name: 'Imago mea', en: 'Your avatar', what: 'Choose who stands in your Forum',
     history: 'Statues of famous Romans stood all over the Forum. Here is yours: its kit gets finer as your rank rises.',
     flag: () => null }
@@ -272,6 +277,16 @@ const DRAW = {
     ${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => `<path d="M${332 + k * 22.8} 556v-16" stroke="${INK}" stroke-width="3"/>`).join('')}<path d="M326 540h240" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
     <g transform="translate(470 498)"><circle cx="0" cy="0" r="9" fill="#f3dcb4" stroke="${INK}" stroke-width="2"/><path d="M-12 40l4-30h16l4 30z" fill="#fbf6ea" stroke="${INK}" stroke-width="2"/><path d="M8 14l16-10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g></g>
     ${flagSVG(250, 486, 620, ...cur.flags.rostra)}`,
+  statuae: () => {
+    const F = window.Famous, c = F ? F.load() : {};
+    const got = F ? F.PEOPLE.filter(p => c[p.id]).sort((a, b) => c[a.id] < c[b.id] ? 1 : -1).slice(0, 3) : [];
+    const pics = [0, 1, 2].map(k => { const p = got[k]; const svg = F ? F.portrait(p || F.PEOPLE[0], !p) : ''; return svg.replace('<svg ', `<svg x="${1012 + k * 62}" y="572" width="44" height="48" `); }).join('');
+    return `<g class="body"><ellipse cx="1092" cy="650" rx="98" ry="8" fill="#cdb07a" opacity=".6"/>
+      ${[0, 1, 2].map(k => `<rect x="${1016 + k * 62}" y="616" width="36" height="16" fill="#e9d6ad" stroke="${INK}" stroke-width="2"/>`).join('')}
+      <rect x="998" y="630" width="188" height="20" fill="#f3e6c8" stroke="${INK}" stroke-width="2.5"/>
+      <text x="1092" y="645" font-size="12" text-anchor="middle" fill="#7a5a32" font-family="Cinzel,Georgia,serif" font-weight="700" letter-spacing="2">STATVAE</text>${pics}</g>
+    ${cur.flags.statuae ? flagSVG(1092, 490, 574, ...cur.flags.statuae) : ''}`;
+  },
   avatar: () => {
     const EK = window.EK, av = EK && EK.myAvatar ? EK.myAvatar() : null;
     const pic = EK && EK.avatar ? EK.avatar(av ? av.id : EK.AVATARS[0].id, EK.tierOf(cur.f.r.i, cur.f.r.n), av ? av.skin : 0) : '';
@@ -281,7 +296,7 @@ const DRAW = {
       ${av ? '' : '<g><rect x="826" y="470" width="132" height="44" rx="10" fill="#fffdf7" stroke="#f2a93b" stroke-width="2.5"/><path d="M826 492l-12 6 12 2z" fill="#fffdf7" stroke="#f2a93b" stroke-width="2.5"/><text x="892" y="489" font-size="13" text-anchor="middle" fill="#7a5a32" font-family="Alegreya Sans,sans-serif" font-weight="700">Click to choose</text><text x="892" y="505" font-size="13" text-anchor="middle" fill="#7a5a32" font-family="Alegreya Sans,sans-serif" font-weight="700">your avatar</text></g>'}</g>`;
   }
 };
-const HIT = { tabularium: [14, 140, 246, 304], saturn: [256, 90, 208, 354], vesta: [462, 118, 136, 326], basilica: [598, 140, 294, 302], curia: [892, 76, 180, 366], arcus: [1064, 122, 134, 320], rostra: [180, 474, 396, 180], avatar: [712, 448, 252, 156] };
+const HIT = { tabularium: [14, 140, 246, 304], saturn: [256, 90, 208, 354], vesta: [462, 118, 136, 326], basilica: [598, 140, 294, 302], curia: [892, 76, 180, 366], arcus: [1064, 122, 134, 320], rostra: [180, 474, 396, 180], avatar: [712, 448, 252, 156], statuae: [990, 472, 204, 186] };
 
 function sceneSVG() {
   const sky = `<defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop class="sky0" offset="0" stop-color="#9fd8ff"/><stop class="sky1" offset="1" stop-color="#e4f5ff"/></linearGradient>
@@ -293,7 +308,7 @@ function sceneSVG() {
     ${[[30, 300], [560, 262], [880, 250], [1190, 280]].map(([x, y]) => `<path d="M${x} ${y + 140}c-10-40-6-110 0-140 6 30 10 100 0 140z" fill="#3f7a3a" stroke="#2f5a2a" stroke-width="2"/>`).join('')}
     <rect y="440" width="1200" height="220" fill="url(#fstones)"/><path d="M0 440h1200" stroke="#cdb07a" stroke-width="3"/>
     <path d="M560 660Q600 520 620 440h120Q760 520 840 660z" fill="#e2cf9f" opacity=".6"/>`;
-  const order = ['tabularium', 'saturn', 'vesta', 'basilica', 'curia', 'arcus', 'rostra', 'avatar'];
+  const order = ['tabularium', 'saturn', 'vesta', 'basilica', 'curia', 'arcus', 'rostra', 'avatar', 'statuae'];
   const blds = order.map(id => { const p = PLACES.find(x => x.id === id), h = HIT[id], fl = cur.flags[id];
     return `<g class="bld" data-place="${id}" role="button" tabindex="0" aria-label="${esc(p.name)}, ${esc(p.en)}: ${esc(p.what)}${fl ? '. ' + esc(fl.join(' ')) : ''}">
       <rect class="hit" x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}" rx="10"/>${DRAW[id]()}</g>`; }).join('');
@@ -333,8 +348,8 @@ const INSIDE = {
   saturn(f) {
     const EK = window.EK, R = f.B.RANKS;
     const ranks = R.slice(0, f.r.i + 1).map((x, k) => `<li>${EK.rank(k, x[3], true)}<div><b>${esc(x[1])}</b><span>${k ? `Promoted for reaching ${x[0]} points` : 'Your first rank, for joining the legion'}</span></div></li>`).join('');
-    const stds = f.won.map(w => `<li>${EK.std(f.B.standardFor(w.id), true, w.idx)}<div><b>${esc(w.name)}</b><span>For mastering <b style="display:inline;font-size:.88rem">${esc(w.label)}</b>, won on ${enDate(w.d)}</span></div></li>`).join('');
-    const near = f.near.map(t => `<li class="locked">${EK.std(f.B.standardFor(t.id), false, Math.max(0, f.tops.findIndex(x => x.id === t.id)))}<div><b>${esc(t.label)}</b><span>${t.n < 20 ? `${t.n} of 20 answers so far` : '20 answers done'} · ${t.recent}% right recently${t.recent < 80 ? ' (you need 80%)' : ''}</span></div></li>`).join('');
+    const stds = f.won.map(w => `<li class="won" data-ff="${esc(f.B.standardFor(w.id).short)}" data-ff-for="${esc(w.label)}" title="Click to read its fact file">${EK.std(f.B.standardFor(w.id), true, w.idx)}<div><b>${esc(w.name)}</b><span>For mastering <b style="display:inline;font-size:.88rem">${esc(w.label)}</b>, won on ${enDate(w.d)}</span></div></li>`).join('');
+    const near = f.near.map(t => `<li class="locked" data-ff="${esc(f.B.standardFor(t.id).short)}">${EK.std(f.B.standardFor(t.id), false, Math.max(0, f.tops.findIndex(x => x.id === t.id)))}<div><b>${esc(t.label)}</b><span>${t.n < 20 ? `${t.n} of 20 answers so far` : '20 answers done'} · ${t.recent}% right recently${t.recent < 80 ? ' (you need 80%)' : ''}</span></div></li>`).join('');
     return `<h3>Gradus <small>${plural(f.r.i + 1, 'rank')} reached</small></h3><ul class="blist">${ranks}</ul>
       <h3>Signa legionum <small>${plural(f.won.length, 'legion standard')} won, one for each grammar point you master</small></h3>
       ${stds ? `<ul class="blist">${stds}</ul>` : '<p class="empty">No standards yet. Win one by answering at least 20 questions on a grammar point and getting 80% of your most recent 20 right.</p>'}
@@ -362,7 +377,7 @@ const INSIDE = {
     if (!f.topics.length) return nothingYet;
     const t = f.topics.slice().sort((a, b) => b.p - a.p || b.n - a.n);
     const strong = t.filter(x => x.n >= 5 && x.p >= 70).slice(0, 3), weak = t.filter(x => x.n >= 5 && x.p < 70).slice(-3).reverse();
-    const card = x => `<li>${f.std[x.id] ? window.EK.std(f.B.standardFor(x.id), true, Math.max(0, f.tops.findIndex(y => y.id === x.id))) : ''}<div><b>${esc(x.label)}</b><span>${x.p}% right · ${plural(x.n, 'answer')}</span></div></li>`;
+    const card = x => `<li${f.std[x.id] ? ` class="won" data-ff="${esc(f.B.standardFor(x.id).short)}" data-ff-for="${esc(x.label)}"` : ''}>${f.std[x.id] ? window.EK.std(f.B.standardFor(x.id), true, Math.max(0, f.tops.findIndex(y => y.id === x.id))) : ''}<div><b>${esc(x.label)}</b><span>${x.p}% right · ${plural(x.n, 'answer')}</span></div></li>`;
     return `${strong.length ? `<h3>Your strongest <small>at least 5 answers</small></h3><ul class="blist">${strong.map(card).join('')}</ul>` : ''}
       ${weak.length ? `<h3>Worth more practice</h3><ul class="blist">${weak.map(card).join('')}</ul>` : ''}
       <h3>Every grammar point and word list <small>weakest first</small></h3>${t.slice().reverse().map(x => row(x.label, x.r, x.n)).join('')}`;
@@ -370,6 +385,9 @@ const INSIDE = {
   arcus(f) {
     const EK = window.EK, n = f.tops.length || f.B.STANDARDS.length;
     return `<p>A legion’s fortress lights up on the map for each grammar point you master. <b>${f.won.length} of ${n}</b> lit so far.</p>${EK && EK.map ? EK.map(f.lit) : ''}`;
+  },
+  statuae() {
+    return window.Famous ? '<div class="fx-collwrap">' + window.Famous.collectionHTML() + '</div>' : '<p class="empty">The collection could not be loaded.</p>';
   },
   avatar(f) {
     const EK = window.EK;
@@ -434,6 +452,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ov) { closePlace(); return; }
   const b = e.target.closest && e.target.closest('.bld[data-place]');
   if (b && !ov && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPlace(b.getAttribute('data-place')); }
+});
+/* a famous person collected: refresh the statues, and the collection if it is open */
+document.addEventListener('fx-collected', () => {
+  cur.f = facts(); PLACES.forEach(p => { cur.flags[p.id] = p.flag(cur.f); });
+  const sc = document.querySelector('.scene-wrap'); if (sc) sc.innerHTML = sceneSVG();
+  const body = ov && ov.querySelector('.fx-collwrap'); if (body) body.outerHTML = INSIDE.statuae(cur.f);
 });
 /* the progress dialog may change things (practice, clearing): redraw when it closes */
 new MutationObserver(() => { if (!document.querySelector('.pg-ov') && cur.f && JSON.stringify(Progress.load().xp) !== JSON.stringify(cur.f.s.xp)) draw(); }).observe(document.body, { childList: true });

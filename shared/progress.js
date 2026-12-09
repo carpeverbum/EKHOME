@@ -41,6 +41,11 @@ if (!root.EK && ME && ME.src && !document.querySelector('script[src*="visuals.js
   const vs = document.createElement('script'); vs.src = new URL('visuals.js', ME.src).href; vs.async = true;
   (document.head || document.documentElement).appendChild(vs);
 }
+/* the notes and fact files for legion standards and cities live in fact-files.js */
+if (!root.FactFiles && ME && ME.src && !document.querySelector('script[src*="fact-files.js"]')) {
+  const fs = document.createElement('script'); fs.src = new URL('fact-files.js', ME.src).href; fs.async = true;
+  (document.head || document.documentElement).appendChild(fs);
+}
 const MAX_ITEMS = 800;
 
 const T = GREEK ? {
@@ -195,7 +200,12 @@ function toast(b, what) {
     el.innerHTML = what === 'rank'
       ? `${rankSVG(b.i, b.kind, true)}<div><b>${esc(GREEK ? 'Εὖ γε! Νῦν εἶ ' + b.name : 'Promotus es! Nunc es ' + b.name)}</b><span>New rank: ${esc(b.name)}, ${esc(b.en)}</span></div>`
       : `${stdSVG(b, true)}<div><b>${esc(GREEK ? 'Νέα πόλις: ' + b.name : 'Signum novum: ' + b.name)}</b><span>${GREEK ? 'A new city for mastering a grammar point' : 'A new legion standard for mastering a grammar point'}</span></div>`;
-    el.addEventListener('click', () => { el.remove(); openProgress('badges'); });
+    el.addEventListener('click', () => {
+      el.remove();
+      const FF = root.FactFiles;
+      if (what !== 'rank' && FF) FF.needFamous(() => { if (!FF.openWon(b.short, b.label)) openProgress('badges'); });
+      else openProgress('badges');
+    });
     document.body.appendChild(el); setTimeout(() => el.classList.add('out'), 5200); setTimeout(() => el.remove(), 6000);
   } catch (e) {}
 }
@@ -205,7 +215,7 @@ function badgesHTML(s) {
   const ladder = RANKS.map((x, k) => `<li class="${k === r.i ? 'now' : k < r.i ? 'won' : ''}" title="${x[0]} points">${rankSVG(k, x[3], k <= r.i)}<span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></li>`).join('');
   const all = standardTopics();
   const won = Object.entries(std);
-  const grid = (all.length ? all.map((t, ti) => { const b = standardFor(t.id), e = std[t.id]; return `<li class="${e ? 'won' : ''}" title="${esc(t.label)}${e ? ': won ' + e.d : ': not yet won'}">${stdSVG(b, !!e, ti)}<span><b>${esc(b.name)}</b><small>${esc(t.label)}</small></span></li>`; })
+  const grid = (all.length ? all.map((t, ti) => { const b = standardFor(t.id), e = std[t.id]; return `<li class="${e ? 'won' : ''}" data-ff="${esc(b.short)}" data-ff-for="${esc(t.label)}" aria-label="${esc(b.name)}, ${esc(t.label)}${e ? ': won ' + e.d : ': not yet won'}">${stdSVG(b, !!e, ti)}<span><b>${esc(b.name)}</b><small>${esc(t.label)}</small></span></li>`; })
     : won.map(([, e]) => { const b = { name: e.name, short: e.name.replace(/^Legio /, '') }; return `<li class="won">${stdSVG(b, true)}<span><b>${esc(e.name)}</b><small>${esc(e.label)}</small></span></li>`; })).join('');
   const EK = root.EK, av = EK && EK.myAvatar ? EK.myAvatar() : null;
   const me = EK && EK.avatar ? `<span class="ek-me" title="${av ? 'Your avatar' : 'Your rank'}">${av ? EK.avatar(av.id, EK.tierOf(r.i, RANKS.length), av.skin) : rankSVG(r.i, r.kind, true)}</span>` : '';
@@ -261,7 +271,9 @@ function record(o) {
   s.std = s.std || {};
   let newStd = null;
   if (ok && !s.std[topic] && standardTopics().some(t => t.id === topic) && mastered(tp.d)) {
-    const b = standardFor(topic); s.std[topic] = { d, name: b.name, label: topicLabel }; s.xp += XP_STANDARD; newStd = b;
+    const b = standardFor(topic); s.std[topic] = { d, name: b.name, label: topicLabel }; s.xp += XP_STANDARD; newStd = Object.assign({ label: topicLabel }, b);
+    /* its fact file unrolls on a scroll when the game is over */
+    try { if (root.FactFiles) root.FactFiles.queue(b.short, topicLabel); else localStorage.setItem(KEY.replace('progress', 'scrolls'), JSON.stringify([{ s: b.short, l: topicLabel }])); } catch (e) {}
   }
   const rankAfter = rankOf(s.xp);
   save(s);
@@ -738,8 +750,10 @@ function addReviewNear(btn) {
   if (!box || box.querySelector('.pg-review, .pg-review-none')) return;
   const tmp = document.createElement('span'); tmp.innerHTML = reviewButtonHTML();
   btn.insertAdjacentElement('afterend', tmp.firstElementChild);
-  ended = true;
+  ended = true; scrollsAfterGame();
 }
+/* a game has ended: unroll the scroll of any standard or city just won */
+function scrollsAfterGame() { const FF = root.FactFiles; if (FF && FF.pending().length) setTimeout(() => FF.needFamous(() => FF.showPending()), 900); }
 function hideReviewButtons() { /* a new game has started: the old buttons go when their screen is redrawn */ }
 function scanForEnd(root0) {
   if (!run.length) return;
@@ -750,9 +764,9 @@ function scanForEnd(root0) {
 function gameOver(el) {
   if (!run.length) return;
   const host = el || document.querySelector('.result, .panel.result') || document.getElementById('app');
-  if (!host || host.querySelector('.pg-review, .pg-review-none')) { ended = true; return; }
+  if (!host || host.querySelector('.pg-review, .pg-review-none')) { ended = true; scrollsAfterGame(); return; }
   const d = document.createElement('div'); d.className = 'row'; d.style.cssText = 'justify-content:center;margin-top:12px';
-  d.innerHTML = reviewButtonHTML(); host.appendChild(d); ended = true;
+  d.innerHTML = reviewButtonHTML(); host.appendChild(d); ended = true; scrollsAfterGame();
 }
 
 /* ---------------- start ---------------- */
