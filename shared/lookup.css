@@ -68,3 +68,4 @@ html.ek-nox .lk-beyond { background: #2a2440; border-color: #5a4a8a; } html.ek-n
 .vn-list td { vertical-align: top; }
 .btn.small { font-size: .85rem; padding: 3px 10px; }
 main a.btn { text-decoration: none; color: inherit; }
+.vn-steps li { margin: 4px 0; }
