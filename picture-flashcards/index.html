@@ -114,6 +114,7 @@ details.help summary { cursor: pointer; color: var(--brass); }
 .mini { box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 4px #e3b04d, 0 3px 0 #d9bf87; }
 </style>
 <link rel="stylesheet" href="../shared/scenes/street.css">
+<script src="../shared/visuals.js"></script>
 </head>
 
 <body>
@@ -203,6 +204,8 @@ V2.forEach(w => WORDS.push({ lat: w[0], dict: w[1] + ' (2)', en: w[2], base: w[3
 WORDS.push({ lat: 'sum', dict: 'sum, esse (irreg.)', en: 'I am; be', base: 'be', pic: '🟰', deck: 'sum', pos: 'verb', conj: 0 });
 N1.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4], pic: w[5], person: !!w[6], deck: 'n1', pos: 'noun', decl: 1 }));
 N2.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4], pic: w[5], person: !!w[6], deck: 'n2', pos: 'noun', decl: 2 }));
+/* drawn pictures (shared/visuals.js) for the concrete nouns that only have an emoji */
+if (window.EK) WORDS.forEach(w => { if (w.pos === 'noun' && !/^</.test(w.pic)) { const d = EK.pic(w.lat); if (d) w.pic = d; } });
 const W = Object.fromEntries(WORDS.map(w => [w.lat, w]));
 const DECKS = [
   { id: 'v1', name: '1st conjugation verbs (-are)' },

@@ -66,8 +66,27 @@
     '.ek-say::after{content:"";position:absolute;left:14px;bottom:-9px;border:8px solid transparent;border-top-color:#c07a22;border-bottom:0}',
     '.ek-say.on{opacity:1;transform:none}',
     '.ek-confetti{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}',
+    /* the guide can be tapped for a tip; long sayings wrap */
+    '.ek-pal svg{pointer-events:auto;cursor:pointer}',
+    '.ek-say.long{white-space:normal;width:min(260px,40vw);font:600 .95rem/1.35 var(--f-body,system-ui,sans-serif)}',
+    /* ambient motion: smoke from Vesuvius, waves on the sea, torchlight, drifting clouds */
+    '.ek-amb{position:fixed;pointer-events:none;z-index:-1}',
+    '.ek-plume{--sh:min(58vh,460px);left:calc(var(--sh)*240/460*560/560 - 30px);bottom:calc(var(--sh)*.5);width:60px;height:calc(var(--sh)*.5)}',
+    '.ek-plume i{position:absolute;left:18px;bottom:0;width:26px;height:26px;border-radius:50%;background:rgba(150,140,150,.55);animation:ekSmoke 9s linear infinite;opacity:0}',
+    '.ek-plume i:nth-child(2){animation-delay:-3s}.ek-plume i:nth-child(3){animation-delay:-6s}',
+    '@keyframes ekSmoke{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:.8}100%{transform:translate(30px,calc(var(--sh)*-.42)) scale(2.6);opacity:0}}',
+    '.ek-waves{left:0;right:0;bottom:0;height:calc(min(58vh,460px)*.13);background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27120%27 height=%2730%27%3E%3Cpath d=%27M0 12q15-8 30 0t30 0 30 0 30 0%27 fill=%27none%27 stroke=%27white%27 stroke-opacity=%27.55%27 stroke-width=%272%27/%3E%3Cpath d=%27M-15 24q15-8 30 0t30 0 30 0 30 0 30 0%27 fill=%27none%27 stroke=%27white%27 stroke-opacity=%27.35%27 stroke-width=%272%27/%3E%3C/svg%3E") repeat-x 0 0/120px 30px;animation:ekWaves 14s linear infinite}',
+    '@keyframes ekWaves{from{background-position:0 0}to{background-position:-240px 0}}',
+    '.ek-torch{bottom:0;width:38vw;height:70vh;background:radial-gradient(ellipse at 50% 80%,rgba(255,170,60,.28),rgba(255,170,60,0) 65%);animation:ekFlicker 2.6s ease-in-out infinite alternate}',
+    '.ek-torch.l{left:-8vw}.ek-torch.r{right:-8vw;animation-delay:-1.3s}',
+    '@keyframes ekFlicker{0%{opacity:.55}30%{opacity:.85}55%{opacity:.6}80%{opacity:.95}100%{opacity:.7}}',
+    '.ek-cloud{top:3vh;left:0;width:150px;height:56px;opacity:.75;animation:ekCloud var(--dur,150s) linear infinite}',
+    '.ek-cloud svg{width:100%;height:100%}',
+    '@keyframes ekCloud{from{transform:translateX(-200px)}to{transform:translateX(calc(100vw + 40px))}}',
+    '@media (max-width:760px){.ek-plume{--sh:min(38vh,300px)}.ek-waves{height:calc(min(38vh,300px)*.13)}.ek-cloud{width:100px;height:38px}}',
+    'html.ek-nox .ek-cloud{display:none}html.ek-nox .ek-torch{opacity:.9}',
     '@media (max-width:760px){.ek-walk{height:40px}}',
-    '@media print{.ek-layer,.ek-walk,.ek-pal{display:none!important}}'
+    '@media print{.ek-layer,.ek-walk,.ek-pal,.ek-amb{display:none!important}}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -118,6 +137,21 @@
     walker.style.animationDelay = (-Math.random() * 30).toFixed(1) + 's';
   }
 
+  /* ---------------- ambient motion (never when reduced motion is asked for) ---------------- */
+  var TORCH = { 'labyrinth-roman': 1, knossos: 1, sibyl: 1, saturn: 1, colosseum: 1, pyramid: 0 };
+  var INDOOR = { atrium: 1, 'library-roman': 1, ludus: 1, taberna: 1, fabrica: 1, academy: 1, 'greek-school': 1, 'labyrinth-roman': 1, knossos: 1, sibyl: 1, 'storm-rome': 1, 'storm-olympus': 1, pompeii: 1, saturn: 1, odysseus: 1 };
+  if (!CALM) {
+    if (SCENE === 'pompeii') el('ek-amb ek-plume', '<i></i><i></i><i></i>');
+    if (SEA[SCENE]) el('ek-amb ek-waves');
+    if (TORCH[SCENE]) { el('ek-amb ek-torch l'); el('ek-amb ek-torch r'); }
+    if (!INDOOR[SCENE] && !TORCH[SCENE]) {
+      var CLOUD = '<svg viewBox="0 0 150 56"><path d="M20 50a16 16 0 0 1 4-31 24 24 0 0 1 44-8 18 18 0 0 1 32 4 16 16 0 0 1 30 14 12 12 0 0 1-6 21z" fill="#fff"/></svg>';
+      [[150, -20, '3vh'], [210, -120, '11vh']].forEach(function (c) {
+        var d = el('ek-amb ek-cloud', CLOUD); d.style.setProperty('--dur', c[0] + 's'); d.style.animationDelay = c[1] + 's'; d.style.top = c[2];
+      });
+    }
+  }
+
   /* ---------------- the character in the corner ---------------- */
   var LEGIONARY = '<svg viewBox="0 0 100 110" aria-hidden="true">' +
     '<path d="M18 110q0-30 32-30t32 30z" fill="#b8352b" stroke="#6a1a12" stroke-width="2"/><path d="M34 84h32v10H34z" fill="#cfd4dc" stroke="#6c7480" stroke-width="1.5"/>' +
@@ -147,14 +181,21 @@
   var WORDS = GREEK
     ? { happy: ['εὖ γε!', 'καλῶς!', 'ὀρθῶς!', 'εὖ!'], sad: ['οἴμοι!', 'αὖθις πειρῶ.', 'φεῦ!'], cheer: ['νενίκηκας!', 'ἀλαλαί!', 'ἄριστα!'] }
     : { happy: ['Optime!', 'Euge!', 'Bene!', 'Recte!'], sad: ['Eheu!', 'Iterum tempta!', 'Vae!'], cheer: ['Io triumphe!', 'Vicisti!', 'Optime!'] };
-  var pal = el('ek-pal', (GREEK ? OWL : LEGIONARY) + '<div class="ek-say" aria-hidden="true"></div>');
+  function guideSVG() { return window.EK && EK.guide ? EK.guide.svg : (GREEK ? OWL : LEGIONARY); }
+  var pal = el('ek-pal', guideSVG() + '<div class="ek-say" aria-hidden="true"></div>');
+  var palFromEK = !!(window.EK && EK.guide);
+  window.addEventListener('ek-ready', function () {
+    if (palFromEK || !window.EK || !EK.guide) return; palFromEK = true;
+    var old = pal.querySelector('svg'); var tmp = document.createElement('div'); tmp.innerHTML = EK.guide.svg;
+    if (old && tmp.firstChild) pal.replaceChild(tmp.firstChild, old);
+  });
   pal.setAttribute('data-f', 'idle');
   var say = pal.querySelector('.ek-say'), palTimer = 0;
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-  function feel(f, ms) {
+  function feel(f, ms, text) {
     pal.setAttribute('data-f', 'idle'); void pal.offsetWidth; /* restart the hop */
     pal.setAttribute('data-f', f);
-    say.textContent = pick(WORDS[f]); say.classList.add('on');
+    say.textContent = text || pick(WORDS[f]); say.classList.toggle('long', !!text); say.classList.add('on');
     clearTimeout(palTimer);
     palTimer = setTimeout(function () { pal.setAttribute('data-f', 'idle'); say.classList.remove('on'); }, ms || 1600);
   }
@@ -170,6 +211,18 @@
     pal.classList.toggle('show', asked && room && window.innerWidth >= 1000);
   }
   window.addEventListener('resize', placePal);
+  /* tap the guide for a tip */
+  pal.addEventListener('click', function () { if (window.EK && EK.nextTip) feel('happy', 6500, EK.guide.name + ': ' + EK.nextTip()); });
+  /* the guide says hello when a game opens (on screens wide enough to show it) */
+  function hello() {
+    if (!window.EK || !EK.guide) { window.addEventListener('ek-ready', function h() { window.removeEventListener('ek-ready', h); hello(); }); return; }
+    var t = document.querySelector('.topbar .brand, header.top h1');
+    var name = '';
+    if (t) { var c = t.cloneNode(true); [].forEach.call(c.querySelectorAll('small, .lvbadge, svg'), function (x) { x.remove(); }); name = c.textContent.replace(/[^A-Za-z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\s’'!?-]/g, '').replace(/\s+/g, ' ').trim(); }
+    asked = true; placePal();
+    if (pal.classList.contains('show')) feel('happy', 4200, EK.guide.hello + (name ? ' Let’s play ' + name + '.' : '') + ' Tap me for a tip.');
+  }
+  var wrongRun = 0;
 
   /* ---------------- glow and mood ---------------- */
   function pulse(good) {
@@ -247,8 +300,8 @@
       if (c.contains('qbox') || c.contains('opt') || (n.querySelector && n.querySelector('.qbox,.opts,.opt'))) asked = true;
     });
     if (party) { celebrate(party === 'big'); return; }
-    if (bad) { asked = true; placePal(); feel('sad'); pulse(false); }
-    else if (good) { asked = true; placePal(); feel('happy'); pulse(true); }
+    if (bad) { asked = true; placePal(); wrongRun++; if (wrongRun >= 2 && window.EK && EK.nextTip) { feel('sad', 6500, EK.guide.name + ': ' + EK.nextTip()); wrongRun = 0; } else feel('sad'); pulse(false); }
+    else if (good) { asked = true; placePal(); wrongRun = 0; feel('happy'); pulse(true); }
   }
   var bumpSeen = new WeakMap();
   function bumpScores() {
@@ -284,6 +337,7 @@
     asked = !!document.querySelector('.qbox,.opts');
     mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
     bumpScores(); readEscape(); placePal();
+    setTimeout(hello, 900);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

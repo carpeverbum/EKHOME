@@ -44,6 +44,8 @@
 @media (prefers-reduced-motion: reduce) { .hexwrap::before, .hexwrap::after { animation: none; } }
 </style>
 <link rel="stylesheet" href="../shared/scenes/hives-roman.css">
+<style>/* small phones: a smaller board so that it fits the screen */
+@media (max-width: 440px) { :root { --hex: 50px; } .hex { font-size: 1.25rem; } .hexboard { padding: 12px 10px; border-width: 8px; } }</style>
 </head>
 <body>
 <header class="topbar" id="top"></header>

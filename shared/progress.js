@@ -34,9 +34,17 @@ if (root.Progress) return;
 const GREEK = /\/greek\//.test(location.pathname);
 const KEY = GREEK ? 'greekGames-progress-v1' : 'latinGames-progress-v1';
 const FONT_KEY = 'classicsGames-clearLetters';
+const NOX_KEY = 'classicsGames-nox';
+const ME = document.currentScript;
+/* the drawn pictures, guide, avatars and map live in visuals.js (same folder as this script) */
+if (!root.EK && ME && ME.src && !document.querySelector('script[src*="visuals.js"]')) {
+  const vs = document.createElement('script'); vs.src = new URL('visuals.js', ME.src).href; vs.async = true;
+  (document.head || document.documentElement).appendChild(vs);
+}
 const MAX_ITEMS = 800;
 
 const T = GREEK ? {
+  day: 'Ἡμέρα', night: 'Νύξ', dnTitle: 'Ἡμέρα / Νύξ: day or night. Night is a darker, lamplit look that is easier on the eyes in a dim room.',
   font: 'Γράμματα σαφῆ', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
   prog: 'Ἡ προκοπή μου', progTitle: 'My progress: words, forms and grammar to revise',
   review: 'Τὰ ἁμαρτήματα', reviewTitle: 'Review errors: look again at the questions you got wrong in this game',
@@ -45,6 +53,7 @@ const T = GREEK ? {
   revise: 'Ἀναθεώρησον', practise: 'Γύμναζε', skills: 'Ἡ γραμματική', overTime: 'Κατὰ ἡμέραν',
   close: 'Χαῖρε', well: 'Εὖ γε!', again: 'Πάλιν'
 } : {
+  day: 'Dies', night: 'Nox', dnTitle: 'Dies / Nox: day or night. Night is a darker, lamplit look that is easier on the eyes in a dim room.',
   font: 'Litterae clarae', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
   prog: 'Progressus meus', progTitle: 'My progress: words, forms and grammar to revise',
   review: 'Errata recognosce', reviewTitle: 'Review errors: look again at the questions you got wrong in this game',
@@ -162,6 +171,7 @@ function mastered(days) {
 }
 /* small pictures */
 function rankSVG(i, kind, earned) {
+  if (root.EK && root.EK.rank) return root.EK.rank(i, kind, earned);
   const c = earned ? (kind === 'civic' ? '#7a3fb0' : '#b3261e') : '#c9bfa8', g = earned ? '#f2a93b' : '#ddd3bd';
   if (kind === 'civic') return GREEK
     ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${g}" stroke="${c}" stroke-width="2"/><path d="M11 29h18M13 26V15M18 26V15M22 26V15M27 26V15M10 15l10-6 10 6z" stroke="${c}" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>`
@@ -171,7 +181,8 @@ function rankSVG(i, kind, earned) {
     ? `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="${g}" stroke="${c}" stroke-width="2.5"/><circle cx="20" cy="20" r="11" fill="none" stroke="${c}" stroke-width="1.5"/><text x="20" y="25" font-size="13" text-anchor="middle" fill="${c}" font-family="serif">${'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞ'[i] || 'Ω'}</text></svg>`
     : `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 10q12-6 24 0v12q0 10-12 15q-12-5-12-15z" fill="${g}" stroke="${c}" stroke-width="2.2"/>${Array.from({ length: stripes }, (_, k) => `<path d="M13 ${15 + k * 5}l7 3 7-3" fill="none" stroke="${c}" stroke-width="2"/>`).join('')}</svg>`;
 }
-function stdSVG(b, earned) {
+function stdSVG(b, earned, idx) {
+  if (root.EK && root.EK.std) return root.EK.std(b, earned, idx);
   const c = earned ? '#8a1c1c' : '#c9bfa8', g = earned ? '#f2a93b' : '#e4dccb';
   if (GREEK) return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="${g}" stroke="${earned ? '#9a7a20' : '#c9bfa8'}" stroke-width="2.5"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="${earned ? '#9a7a20' : '#c9bfa8'}" stroke-width="1" stroke-dasharray="2 2"/><text x="20" y="25" font-size="13" text-anchor="middle" fill="${earned ? '#5a4410' : '#b0a68f'}" font-family="serif">${esc(b.short.charAt(0))}</text></svg>`;
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4v34" stroke="#6b4a26" stroke-width="2"/><path d="M12 8h16" stroke="#6b4a26" stroke-width="2"/><rect x="11" y="9" width="18" height="15" fill="${earned ? '#b3261e' : '#e4dccb'}" stroke="${g}" stroke-width="1.5"/><path d="M11 24l3 4 3-4 3 4 3-4 3 4 3-4" fill="none" stroke="${g}" stroke-width="1.5"/><path d="M15 4l5-3 5 3" fill="none" stroke="${g}" stroke-width="2"/></svg>`;
@@ -194,11 +205,21 @@ function badgesHTML(s) {
   const ladder = RANKS.map((x, k) => `<li class="${k === r.i ? 'now' : k < r.i ? 'won' : ''}" title="${x[0]} points">${rankSVG(k, x[3], k <= r.i)}<span><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span></li>`).join('');
   const all = standardTopics();
   const won = Object.entries(std);
-  const grid = (all.length ? all.map(t => { const b = standardFor(t.id), e = std[t.id]; return `<li class="${e ? 'won' : ''}" title="${esc(t.label)}${e ? ': won ' + e.d : ': not yet won'}">${stdSVG(b, !!e)}<span><b>${esc(b.name)}</b><small>${esc(t.label)}</small></span></li>`; })
+  const grid = (all.length ? all.map((t, ti) => { const b = standardFor(t.id), e = std[t.id]; return `<li class="${e ? 'won' : ''}" title="${esc(t.label)}${e ? ': won ' + e.d : ': not yet won'}">${stdSVG(b, !!e, ti)}<span><b>${esc(b.name)}</b><small>${esc(t.label)}</small></span></li>`; })
     : won.map(([, e]) => { const b = { name: e.name, short: e.name.replace(/^Legio /, '') }; return `<li class="won">${stdSVG(b, true)}<span><b>${esc(e.name)}</b><small>${esc(e.label)}</small></span></li>`; })).join('');
-  return `<div class="pg-rank">${rankSVG(r.i, r.kind, true)}<div style="flex:1"><div class="pg-note">${GREEK ? 'Your rank' : 'Your rank'}</div><b class="pg-rname">${esc(r.name)}</b> <span class="pg-note">${esc(r.en)}</span>
+  const EK = root.EK, av = EK && EK.myAvatar ? EK.myAvatar() : null;
+  const me = EK && EK.avatar ? `<span class="ek-me" title="${av ? 'Your avatar' : 'Your rank'}">${av ? EK.avatar(av.id, EK.tierOf(r.i, RANKS.length), av.skin) : rankSVG(r.i, r.kind, true)}</span>` : '';
+  /* places won on the map: { place: grammar point } */
+  const lit = {};
+  if (all.length) all.forEach(t => { if (std[t.id]) lit[standardFor(t.id).short] = t.label; });
+  else won.forEach(([, e]) => { lit[String(e.name).replace(/^Legio /, '')] = e.label; });
+  const mapHTML = EK && EK.map ? `<h3>${GREEK ? 'Ὁ χάρτης' : 'Tabula orbis'} <small>${GREEK ? 'a city of the Greek world lights up for each grammar point you master' : 'a legion’s fortress lights up for each grammar point you master'}</small></h3>
+    <div class="ek-mapwrap">${EK.map(lit)}<span class="ek-mapcap">${Object.keys(lit).length} of ${GREEK ? (all.length || STANDARDS.length) + ' cities' : (all.length || STANDARDS.length) + ' fortresses'} lit</span></div>` : '';
+  const avHTML = EK && EK.avatarPanelHTML ? `<h3>${GREEK ? 'Ἡ εἰκών μου' : 'Imago mea'} <small>your avatar</small></h3>${EK.avatarPanelHTML(r.i, RANKS.length, RANKS.map(x => x[1]))}` : '';
+  return `<div class="pg-rank">${me || rankSVG(r.i, r.kind, true)}<div style="flex:1"><div class="pg-note">${GREEK ? 'Your rank' : 'Your rank'}</div><b class="pg-rname">${esc(r.name)}</b> <span class="pg-note">${esc(r.en)}</span>
       <div class="pg-bar" style="margin-top:6px" title="${xp} points"><div style="width:${pct}%;background:#f2a93b"></div></div>
       <div class="pg-note">${xp} points${r.next ? ` · ${r.next.at - xp} more to become <b>${esc(r.next.name)}</b> (${esc(r.next.en)})` : ' · the highest rank!'}</div></div></div>
+    ${avHTML}${mapHTML}
     <p class="pg-note">Points: 1 for each right answer, 4 more when a word or form becomes secure, 25 more for each ${GREEK ? 'city' : 'standard'} won.</p>
     <h3>${GREEK ? 'Τάξεις' : 'Gradus'} <small>${GREEK ? 'the ranks, from light-armed soldier to general, then the offices of Athens' : 'the ranks, from recruit to legate, then the cursus honorum'}</small></h3><ol class="pg-ladder">${ladder}</ol>
     <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each grammar point you master: at least 20 answers, with 80% right in your most recent 20</small></h3>
@@ -369,6 +390,70 @@ html.pg-clear body, html.pg-clear body *:not(svg):not(svg *) {
 }
 html.pg-clear p, html.pg-clear li, html.pg-clear .qask, html.pg-clear .feedback { line-height: 1.65; }
 @media print { .pg-tools, .pg-review, .pg-noerr, .pg-ov { display: none !important; } }
+
+
+/* ---------- tidier layouts on phones and iPads (every page) ---------- */
+select { max-width: 100%; }
+img, canvas, video { max-width: 100%; }
+.pg-tools { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+@media (pointer: coarse) { .btn, .chip, .pg-btn, .domum { min-height: 40px; } .opt { min-height: 52px; } }
+@media (min-width: 601px) and (max-width: 1100px) {
+  main { padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+  /* four answers: two by two on an iPad, not three and one */
+  .opts:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .topbar { gap: 8px 10px; padding: 8px max(12px, env(safe-area-inset-left, 0px)); }
+  .topbar .brand { font-size: 1.15rem; }
+  main { padding: 14px max(10px, env(safe-area-inset-left, 0px)) 48px; }
+  .panel { padding: 14px; border-radius: 12px; }
+  .qprompt { font-size: 1.6rem; margin-bottom: 16px; }
+  .teams .team { min-width: 0; flex: 1 1 130px; }
+  .row { gap: 8px; }
+  .overlay .card { padding: 16px; }
+  .pg-dlg { font-size: 16px; }
+  .pg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+/* ---------- DIES / NOX: the day and night switch, and lamplight (dark) mode ---------- */
+/* ---------- lamplight ---------- */
+html.ek-nox{--ink:#1c1610;--ink-2:#2a2018;--ink-3:#382a1e;--line:#5c4630;--text:#f1e4c8;--muted:#cbb895;--brass:#f2a93b;--brass-2:#ffc766;--tablet:#3a2c1e;--tablet-ink:#f5e6c8;--bg:#1c1610;--panel:#2a2018;--raised:#382a1e;--good:#7fd08a;--bad:#ff8a7a;--blue:#8ec2f0;--red:#f0a070;--solo:#7fd08a;--multi:#8ec2f0;--teacher:#f0a070;--ek-plaster:rgba(42,32,24,.93);--ek-head:#ffc766;--ek-marble-edge:#5c4630;color-scheme:dark}
+html.ek-nox body{background-color:#17120d!important;background-image:radial-gradient(ellipse at 50% -10%,rgba(255,170,60,.16),rgba(0,0,0,0) 60%)!important;background-attachment:fixed!important;color:var(--text)}
+html.ek-nox body::before{filter:brightness(.42) saturate(.85) sepia(.2)}
+html.ek-nox .ek-walk,html.ek-nox .ek-amb.ek-waves{filter:brightness(.55)}
+html.ek-nox body::after{filter:brightness(.38) saturate(.7)}
+html.ek-nox .topbar,html.ek-nox header.topbar,html.ek-nox header.top{background:#221a12!important;border-bottom-color:#8a5a20!important;color:var(--text)}
+html.ek-nox header .scene{filter:brightness(.6) saturate(.8)}
+html.ek-nox h1,html.ek-nox h2,html.ek-nox h3,html.ek-nox .brand,html.ek-nox .panel h2,html.ek-nox .tile h3{color:var(--brass-2)!important;text-shadow:none!important}
+html.ek-nox .panel,html.ek-nox .tile,html.ek-nox .doors .door,html.ek-nox .door,html.ek-nox .lock,html.ek-nox .team,html.ek-nox .board,html.ek-nox .console,html.ek-nox .overlay .card,html.ek-nox .quick a,html.ek-nox .card,html.ek-nox .box,html.ek-nox .cell{background-color:#2a2018!important;background-image:none!important;color:var(--text)!important;border-color:#5c4630!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+html.ek-nox .panel:not(.eff-cert){box-shadow:inset 0 6px 0 #6a2a20,inset 0 9px 0 #8a6a2a,0 4px 14px rgba(0,0,0,.35)!important}
+html.ek-nox .btn,html.ek-nox .chip,html.ek-nox .opt,html.ek-nox .domum,html.ek-nox .back,html.ek-nox .pg-btn{background-color:#3a2c1e!important;background-image:none!important;color:#f5e6c8!important;border-color:#6c5236!important}
+html.ek-nox .btn.primary,html.ek-nox .lock button{background-image:linear-gradient(180deg,#f7cf7d,#e0a040 52%,#c07a22)!important;color:#241200!important;border-color:#8a5212!important}
+html.ek-nox .chip[aria-pressed="true"]{background-image:linear-gradient(180deg,#d98a5a,#b8653a)!important;color:#1a0a00!important}
+html.ek-nox .opt.right{background:#2f7a3a!important;color:#fff!important}html.ek-nox .opt.wrong{background:#a83a30!important;color:#fff!important}
+html.ek-nox input,html.ek-nox select,html.ek-nox textarea,html.ek-nox .typein{background:#1c1610!important;color:var(--text)!important;border-color:#6c5236!important}
+html.ek-nox .qask,html.ek-nox .muted,html.ek-nox .latin,html.ek-nox .tile .latin,html.ek-nox .door .latin,html.ek-nox header p,html.ek-nox footer,html.ek-nox .tag{color:var(--muted)!important}
+html.ek-nox .qprompt,html.ek-nox .qprompt .lat,html.ek-nox p,html.ek-nox li,html.ek-nox label,html.ek-nox td,html.ek-nox th{color:inherit}
+html.ek-nox .feedback.good{color:#8fe09a!important}html.ek-nox .feedback.bad{color:#ff9a8a!important}
+html.ek-nox .tile .art .ek-tileart{filter:brightness(.82) saturate(.9)}
+html.ek-nox .ek-bubble{background:#2a2018;color:var(--text);border-color:#c07a22}html.ek-nox .ek-bubble b{color:#ffc766}html.ek-nox .ek-bubble .ek-gtip{color:var(--muted)}
+html.ek-nox .pg-dlg,html.ek-nox .pg-toast{background:#241c14!important;color:#f1e4c8!important;border-color:#6c5236!important}
+html.ek-nox .pg-dlg h2,html.ek-nox .pg-dlg h3,html.ek-nox .pg-rname,html.ek-nox .pg-stat b,html.ek-nox .pg-toast b,html.ek-nox .pg-timeup b{color:#ffc766!important}
+html.ek-nox .pg-dlg small,html.ek-nox .pg-note,html.ek-nox .pg-stat span,html.ek-nox .pg-list .pg-ask,html.ek-nox .pg-list .pg-tl,html.ek-nox .pg-list .pg-ex,html.ek-nox .pg-trend,html.ek-nox .pg-dlab,html.ek-nox .pg-empty,html.ek-nox .pg-toast span{color:#cbb895!important}
+html.ek-nox .pg-list .pg-p,html.ek-nox .pg-card .pg-big,html.ek-nox .pg-x,html.ek-nox .pg-tab,html.ek-nox .pg-plain,html.ek-nox .pg-opt{color:#f1e4c8!important}
+html.ek-nox .pg-x,html.ek-nox .pg-tab,html.ek-nox .pg-plain,html.ek-nox .pg-opt,html.ek-nox .pg-stat,html.ek-nox .pg-rank,html.ek-nox .pg-ladder li,html.ek-nox .pg-stds li,html.ek-nox .pg-list li,html.ek-nox .ek-avchoose button{background:#2f251b!important;border-color:#5c4630!important;color:#f1e4c8!important;box-shadow:none!important}
+html.ek-nox .pg-tab[aria-selected="true"],html.ek-nox .ek-avchoose button[aria-pressed="true"],html.ek-nox .pg-ladder li.now{background:#5a3e1a!important;border-color:#f2a93b!important}
+html.ek-nox .pg-ladder li:not(.won):not(.now),html.ek-nox .pg-stds li:not(.won){color:#9a8a6c!important}
+html.ek-nox .ek-stages figure{color:#cbb895}html.ek-nox .ek-stages figure.now{color:#ffc766}
+html.ek-nox .ek-mapwrap{border-color:#6c5236}html.ek-nox .ek-map{filter:brightness(.78) saturate(.85)}html.ek-nox .ek-mapcap{background:rgba(36,28,20,.92);color:#f1e4c8}
+html.ek-nox a{color:#ffc766}html.ek-nox .tile,html.ek-nox .door,html.ek-nox .quick a{color:var(--text)!important}
+html.ek-nox .overlay{background:rgba(8,6,4,.78)!important}
+/* lamplight: a soft warm pool of light at the top, as from an oil lamp */
+html.ek-nox body > .ek-lamp{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 60% 45% at 50% 0%,rgba(255,180,80,.13),rgba(255,180,80,0) 70%)}
+.pg-nox .ek-dn{display:inline-flex;gap:0;align-items:center}
+.pg-nox .ek-dn i{font-style:normal;padding:0 2px;opacity:.55}
+html:not(.ek-nox) .pg-nox .ek-d,html.ek-nox .pg-nox .ek-n{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.pg-nox svg .ek-sunpart{display:inline}.pg-nox svg .ek-moonpart{display:none}
+html.ek-nox .pg-nox svg .ek-sunpart{display:none}html.ek-nox .pg-nox svg .ek-moonpart{display:inline}
 `;
 function addStyle() {
   if (document.getElementById('pg-style')) return;
@@ -383,13 +468,24 @@ function applyFont() { document.documentElement.classList.toggle('pg-clear', cle
 applyFont();
 function toggleFont() { try { localStorage.setItem(FONT_KEY, clearOn() ? '0' : '1'); } catch (e) {} applyFont(); }
 
+/* ---------------- dies / nox (lamplight mode) ---------------- */
+const noxOn = () => { try { return localStorage.getItem(NOX_KEY) === '1'; } catch (e) { return false; } };
+function applyNox() { document.documentElement.classList.toggle('ek-nox', noxOn()); document.querySelectorAll('.pg-nox').forEach(b => b.setAttribute('aria-pressed', String(noxOn()))); }
+applyNox();
+function toggleNox() { try { localStorage.setItem(NOX_KEY, noxOn() ? '0' : '1'); } catch (e) {} applyNox(); }
+/* the lamplight glow behind the page */
+function lamp() { if (document.body && !document.querySelector('body > .ek-lamp')) { const d = document.createElement('div'); d.className = 'ek-lamp'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); } }
+
 /* ---------------- banner buttons ---------------- */
+const ICON_DN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="ek-sunpart"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".25"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g><g class="ek-moonpart"><path d="M15 3.5a8.5 8.5 0 1 0 5.5 13A7 7 0 0 1 15 3.5z" fill="currentColor" fill-opacity=".25"/></g></svg>';
 const ICON_STILUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15.5 8.5"/><path d="M14 6.5l3.5 3.5 2.3-2.3a1.6 1.6 0 0 0 0-2.3l-1.2-1.2a1.6 1.6 0 0 0-2.3 0z" fill="currentColor" fill-opacity=".25"/><path d="M4 20l1-3.6L7.6 19z" fill="currentColor"/><path d="M3 21.5h8" opacity=".6"/></svg>';
 const ICON_SCROLL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20v-5M10.5 20v-9M15 20v-6M19.5 20V6" stroke-width="2.6"/><path d="M4 11l5-4 4 3 6-6" opacity=".7"/><path d="M16 4h3v3" opacity=".7"/></svg>';
 const ICON_GLASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/><path d="M10 19h4l-2-2z" fill="currentColor"/></svg>';
 
 function toolsHTML() {
-  return `<button type="button" class="pg-btn pg-font" aria-pressed="${clearOn()}" title="${esc(T.fontTitle)}">${ICON_STILUS}<span class="pg-lbl">${esc(T.font)}</span></button>` +
+  const L = GREEK ? 'grc' : 'la';
+  return `<button type="button" class="pg-btn pg-nox" aria-pressed="${noxOn()}" title="${esc(T.dnTitle)}">${ICON_DN}<span class="pg-lbl ek-dn"><i class="ek-d" lang="${L}">${esc(T.day)}</i>/<i class="ek-n" lang="${L}">${esc(T.night)}</i></span></button>` +
+    `<button type="button" class="pg-btn pg-font" aria-pressed="${clearOn()}" title="${esc(T.fontTitle)}">${ICON_STILUS}<span class="pg-lbl">${esc(T.font)}</span></button>` +
     `<button type="button" class="pg-btn pg-prog" title="${esc(T.progTitle)}">${ICON_SCROLL}<span class="pg-lbl">${esc(T.prog)}</span></button>` +
     (timer.end ? `<span class="pg-btn pg-timer" role="timer" aria-live="off" title="Time left">${ICON_GLASS}<span class="pg-lbl">${timerText()}</span></span>` : '');
 }
@@ -405,9 +501,10 @@ function placeTools() {
   });
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('.pg-font, .pg-prog, .pg-review');
+  const b = e.target.closest('.pg-nox, .pg-font, .pg-prog, .pg-review');
   if (!b) return;
-  if (b.classList.contains('pg-font')) toggleFont();
+  if (b.classList.contains('pg-nox')) toggleNox();
+  else if (b.classList.contains('pg-font')) toggleFont();
   else if (b.classList.contains('pg-prog')) openProgress();
   else openReview();
 });
@@ -660,7 +757,7 @@ function gameOver(el) {
 
 /* ---------------- start ---------------- */
 function start() {
-  addStyle(); placeTools(); scanForEnd(document);
+  addStyle(); lamp(); placeTools(); scanForEnd(document);
   new MutationObserver(muts => {
     placeTools();
     muts.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !(ov && ov.contains(n))) scanForEnd(n); }));
@@ -668,5 +765,5 @@ function start() {
 }
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
-root.Progress = { BADGES: { RANKS, STANDARDS, standardFor, standardTopics, rankSVG, stdSVG, XP_RIGHT, XP_SECURE, XP_STANDARD }, record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn };
+root.Progress = { BADGES: { RANKS, STANDARDS, standardFor, standardTopics, rankSVG, stdSVG, XP_RIGHT, XP_SECURE, XP_STANDARD }, record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn, noxOn, rankNames: () => RANKS.map(r => r[1]) };
 })(window);
