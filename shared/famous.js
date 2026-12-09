@@ -510,7 +510,43 @@ header .pm-home.fx-famous { left: calc(max(16px, env(safe-area-inset-left, 0px))
 .fx-diei p { margin: 0; font-size: .9rem; line-height: 1.4; color: #3a3020; font-style: normal; font-family: var(--f-body, system-ui, sans-serif); }
 html.ek-nox .fx-diei { background: #2a2418; border-color: #5a4a2a; box-shadow: 0 3px 0 #5a4a2a; }
 html.ek-nox .fx-diei p { color: #ece6d6; } html.ek-nox .fx-diei h3 small { color: #c8bca4; }
-@media (max-width: 1260px) { .fx-diei { top: 58px; width: 250px; } }
+@media (max-width: 1260px) { .fx-diei { width: 250px; } }
+.fx-look { top: 104px; }
+.fx-look h3 a { color: inherit; text-decoration: none; } .fx-look h3 a:hover { text-decoration: underline; }
+.fx-lrow { display: flex; gap: 6px; margin: 4px 0 5px; }
+.fx-lrow input { flex: 1; min-width: 0; font: 1rem var(--f-latin, Georgia, serif); padding: 6px 10px; border: 2px solid #e3c88e; border-radius: 10px; background: #fff; color: #2b2418; }
+.fx-lrow input:focus { outline: none; border-color: var(--brass, #d8a84a); }
+.fx-lrow button { font-size: 1rem; border: 0; border-radius: 10px; background: #f2a93b; padding: 0 12px; cursor: pointer; box-shadow: 0 2px 0 #d0851e; }
+.fx-lrow button:hover, .fx-lrow button:focus-visible { background: #ffbf55; outline: none; }
+.fx-look p { font-size: .8rem; color: #6b604c; }
+html.ek-nox .fx-lrow input { background: #1e1a12; color: #ece6d6; border-color: #5a4a2a; } html.ek-nox .fx-look p { color: #c8bca4; }
+
+/* Res diei: a marble stone that turns over */
+.fx-stone { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; perspective: 900px; min-height: 250px; display: block; width: 100%; text-align: center; border-radius: 16px; }
+.fx-stone:focus-visible { outline: 3px solid var(--brass, #d8a84a); outline-offset: 3px; }
+.fx-sin { position: relative; display: block; width: 100%; height: 100%; min-height: 250px; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3, .7, .3, 1); }
+.fx-stone.on .fx-sin { transform: rotateY(180deg); }
+.fx-stone:hover .fx-sin { transform: rotateY(-6deg); } .fx-stone.on:hover .fx-sin { transform: rotateY(174deg); }
+@media (prefers-reduced-motion: reduce) { .fx-sin { transition: none; } .fx-stone:hover .fx-sin { transform: none; } .fx-stone.on:hover .fx-sin { transform: rotateY(180deg); } }
+.fx-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px 18px; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border: 1px solid #b9b2a4; box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .35), inset 0 0 0 7px rgba(120, 110, 95, .35), 0 6px 14px rgba(60, 50, 30, .22);
+  background:
+    linear-gradient(115deg, transparent 38%, rgba(140, 130, 115, .35) 39%, transparent 41%),
+    linear-gradient(160deg, transparent 62%, rgba(150, 140, 125, .28) 63%, transparent 64.5%),
+    linear-gradient(35deg, transparent 18%, rgba(160, 150, 135, .22) 19%, transparent 20.5%),
+    radial-gradient(ellipse at 25% 20%, #ffffff 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 85%, #ddd6c8 0%, transparent 60%),
+    linear-gradient(180deg, #f4f1ea, #e6e0d4); }
+.fx-back { transform: rotateY(180deg); background:
+    radial-gradient(ellipse at 70% 15%, #ffffff 0%, transparent 55%),
+    linear-gradient(140deg, transparent 70%, rgba(150, 140, 125, .25) 71%, transparent 72.5%),
+    linear-gradient(180deg, #f3efe6, #e4ddcf); }
+.fx-carve { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 1.9rem; letter-spacing: .14em; color: #8f8778; text-shadow: 0 1px 0 #ffffff, 0 -1px 0 rgba(70, 60, 45, .55); line-height: 1.2; padding: 10px 6px; border-top: 2px solid rgba(143, 135, 120, .55); border-bottom: 2px solid rgba(143, 135, 120, .55); }
+.fx-hint { font-size: .78rem; color: #7a7262; font-family: var(--f-body, system-ui, sans-serif); }
+.fx-bh { font-family: 'Cinzel', Georgia, serif; font-weight: 700; letter-spacing: .1em; color: #7a6a52; font-size: .95rem; }
+.fx-bt { font-size: .98rem; line-height: 1.45; color: #2b2418; font-family: var(--f-body, system-ui, sans-serif); }
+html.ek-nox .fx-face { filter: brightness(.82); }
+
 @media (max-width: 1180px) {
   header { padding-top: 64px; }
   header .pm-home { position: static; display: inline-flex; vertical-align: top; margin: 0 6px 4px; }
@@ -596,9 +632,19 @@ function collectionHTML() {
 
 /* ---------------- the homepage header ----------------
    The famous person of the day sits beside Progressus meus (mouse over for
-   a few facts, click for the scroll), and the fact of the day ("res diei")
-   sits on the right, under the buttons. */
-const HEAD = GREEK ? { m: 'Ἕλλην ἔνδοξος', f: 'Ἑλληνὶς ἔνδοξος', fact: 'Τὸ τῆς ἡμέρας' } : { m: 'Romanus clarus hodie', f: 'Romana clara hodie', fact: 'Res diei' };
+   a few facts, click for the scroll), and the Word Lookup box sits on the
+   right. The fact of the day ("res diei") is a stone tile among the doors. */
+const HEAD = GREEK
+  ? { m: 'Ἕλλην ἔνδοξος', f: 'Ἑλληνὶς ἔνδοξος', fact: 'Τὸ τῆς ἡμέρας', stone: 'ΤΟ ΤΗΣ ΗΜΕΡΑΣ', look: 'λεξικόν', ph: 'e.g. λόγους', lookHelp: 'Type a Greek word to parse it and find its meaning.' }
+  : { m: 'Romanus clarus hodie', f: 'Romana clara hodie', fact: 'Res diei', stone: 'RES DIEI', look: 'Quaere verbum', ph: 'e.g. puellam', lookHelp: 'Type a Latin word to parse it and find its meaning.' };
+/* "Res diei": a marble stone tile beside the year doors; click it to turn it over and read today's fact */
+function stoneHTML() {
+  addCSS();
+  return `<button type="button" class="fx-stone" aria-pressed="false" aria-label="${esc(HEAD.fact)}: turn the stone over to read today’s fact">
+    <span class="fx-sin"><span class="fx-face fx-front"><span class="fx-carve">${esc(HEAD.stone)}</span><span class="fx-hint">a new fact every day · click to turn over</span></span>
+    <span class="fx-face fx-back"><span class="fx-bh">${esc(HEAD.fact)}</span><span class="fx-bt">${esc(factOfDay())}</span><span class="fx-hint">click to turn back</span></span></span></button>`;
+}
+document.addEventListener('click', e => { const st = e.target.closest && e.target.closest('.fx-stone'); if (st) { const on = !st.classList.contains('on'); st.classList.toggle('on', on); st.setAttribute('aria-pressed', String(on)); } });
 function mountHeader() {
   addCSS();
   const pm = document.getElementById('pmHome'); if (!pm) return;
@@ -610,8 +656,11 @@ function mountHeader() {
   b.setAttribute('aria-label', `${isF(p) ? HEAD.f : HEAD.m}: ${p.n}, ${p.d}, ${p.r}. Click to read about ${isF(p) ? 'her' : 'him'}${got ? '' : ' and collect ' + (isF(p) ? 'her' : 'him')}.`);
   b.innerHTML = `${portrait(p)}<span class="fx-star" aria-hidden="true">${got ? '✓' : '★'}</span><span class="pm-cap">${esc(isF(p) ? HEAD.f : HEAD.m)}</span><span class="pm-rank">${esc(p.n)}</span>`;
   if (!document.querySelector('.fx-diei')) {
-    const d = document.createElement('aside'); d.className = 'fx-diei'; d.setAttribute('aria-label', 'Fact of the day');
-    d.innerHTML = `<h3>${esc(HEAD.fact)} <small>a fact for today</small></h3><p>${esc(factOfDay())}</p>`;
+    /* the Word Lookup: type a word and go straight to lookup/ with it */
+    const d = document.createElement('form'); d.className = 'fx-diei fx-look'; d.action = 'lookup/'; d.method = 'get'; d.setAttribute('role', 'search');
+    d.innerHTML = `<h3><a href="lookup/">${esc(HEAD.look)}</a> <small>Word Lookup</small></h3>
+      <div class="fx-lrow"><input name="q" type="search" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${esc(HEAD.ph)}" aria-label="Word to look up" required><button type="submit" aria-label="Look it up">🔍</button></div>
+      <p>${esc(HEAD.lookHelp)}</p>`;
     const nav = pm.parentNode.querySelector('.sitenav');
     (nav || pm).insertAdjacentElement('afterend', d);
   }
@@ -645,5 +694,5 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov) { closeOv(); e.stopImmediatePropagation(); } });
 
 root.Famous = { GREEK, FACTS, PEOPLE, ROMANS, GREEKS, ROMAN_FACTS, GREEK_FACTS, factOfDay, personOfDay, has, collect, load,
-  homeHTML, mountHeader, collectionHTML, openPerson, openScroll: openOv, closeScroll: closeOv, addCSS, portrait, label: fixLabel, WORD };
+  homeHTML, mountHeader, stoneHTML, collectionHTML, openPerson, openScroll: openOv, closeScroll: closeOv, addCSS, portrait, label: fixLabel, WORD };
 })(typeof window !== 'undefined' ? window : this);

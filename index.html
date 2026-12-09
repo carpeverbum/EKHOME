@@ -103,7 +103,9 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
 
 /* the Daily Challenge and Derivations buttons, either side of the motto and date */
-.hrow { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 4px; }
+.hrow { display: flex; align-items: center; justify-content: center; gap: clamp(24px, 6vw, 90px); margin-top: 6px; }
+.hrow .hmid p { font-size: 1.45rem; margin-top: 4px; }
+.hrow .hmid .ldate { font-size: 1.35rem; margin-top: 8px; }
 .hrow .hmid { min-width: 0; }
 .qbtn { display: flex; align-items: center; gap: 10px; width: 230px; flex: none; padding: 9px 14px; text-decoration: none; color: inherit; text-align: left; background: linear-gradient(180deg, #fffdf7, #fff1d2); border: 2px solid #f2c46b; border-radius: 14px; transition: transform .15s, border-color .15s; }
 .qbtn:hover, .qbtn:focus-visible { transform: translateY(-2px); border-color: var(--brass); outline: none; }
@@ -291,6 +293,7 @@ function viewHome() {
   return `<div class="doors">${doors}
     <a class="door effuge" href="#effuge"><span class="icon">${ICONS.effuge}</span><span class="name">Effuge!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
+    ${window.Famous ? Famous.stoneHTML() : ''}
   </div>`;
 }
 
