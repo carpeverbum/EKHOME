@@ -1,0 +1,38 @@
+/* Word Lookup (lookup/ and greek/lookup/) */
+.lk-search { text-align: center; }
+.lk-mode { justify-content: center; margin-bottom: 12px; }
+.lk-form { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+.lk-in { width: min(460px, 100%); }
+.lk-help { max-width: 40em; margin: 10px auto 4px; }
+.lk-try { margin: 4px 0 0; }
+.lk-ex { font: inherit; font-family: var(--f-latin); background: var(--ink-3); color: var(--brass-2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 12px; margin: 2px; cursor: pointer; }
+.lk-ex:hover { border-color: var(--brass); }
+.lk-word h2 { margin-top: 0; font-size: 1.5rem; }
+.lk-word h2 .lat { font-size: 1.9rem; }
+.lk-count { font-family: var(--f-body); font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 8px; }
+.lk-card { border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 12px 0; background: var(--tablet); color: var(--tablet-ink); }
+.lk-card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.lk-dict { font-size: 1.45rem; font-weight: 700; color: var(--brass-2); }
+.lk-lv { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; background: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; color: var(--muted); }
+.lk-cls { margin: 2px 0; color: var(--muted); font-style: italic; }
+.lk-mean { margin: 4px 0 8px; font-size: 1.15rem; font-weight: 700; }
+.lk-this { margin: 6px 0 2px; font-weight: 700; color: var(--muted); font-size: .95rem; }
+.lk-parses { margin: 0 0 6px; padding-left: 1.2em; }
+.lk-parses li { margin: 3px 0; }
+.lk-p { font-weight: 700; }
+.lk-en { color: var(--blue); }
+.lk-parses .lk-en::before { content: ' → '; color: var(--muted); }
+.lk-note { background: #fff6dd; border-left: 4px solid #e8c66d; padding: 6px 10px; border-radius: 6px; margin: 8px 0; font-size: .95rem; }
+.lk-der { margin: 8px 0; font-size: .95rem; }
+.lk-encl { margin-top: 16px; font-size: 1.05rem; }
+.lk-more { margin-top: 6px; font-size: .95rem; }
+.lk-tables { margin-top: 10px; }
+.lk-sec h4 { margin: 12px 0 4px; color: var(--brass-2); font-family: var(--f-display); font-size: 1rem; }
+.lk-scroll { overflow-x: auto; }
+.lk-grid, .lk-list { border-collapse: collapse; font-size: .98rem; }
+.lk-grid th, .lk-grid td, .lk-list td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+.lk-grid thead th { background: var(--ink-3); font-weight: 700; white-space: nowrap; }
+.lk-grid tbody th { background: var(--ink-3); font-weight: 400; white-space: nowrap; }
+.lk-grid td { white-space: nowrap; }
+.lk-list td.lat { font-weight: 700; white-space: nowrap; }
+@media (max-width: 600px) { .lk-dict { font-size: 1.2rem; } .lk-card { padding: 10px 12px; } }

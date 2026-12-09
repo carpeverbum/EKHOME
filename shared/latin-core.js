@@ -1304,6 +1304,8 @@ function derivativeQuestion(cfg) {
 root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, IRR, rnd, pick, shuffle, uniq, cap, _enVerb: enVerb };
 root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
+/* the building blocks the Word Lookup (shared/lookup-latin.js) uses to list every form of every word */
+root.LC.kit = { subjCells, imperatives, presPart, presPartStem, infPas, presSubjStem, PRON, CASES, CASE_NAME, CASE_ORDER, ADJ, enPlural, enVerb, enTense, iForm, PERS, SUBJ, TENSE_NAME, SUM, PERF_SUBJ, SUM_PRES_SUBJ, ACT, PAS };
 /* the sentence setting: [value, label, description] */
 root.LC.SENSES = SENSES; root.LC.senseOf = senseOf; root.LC.fits = fits; root.LC.clashes = clashes; root.LC.adjFits = adjFits;
 })(typeof window !== 'undefined' ? window : globalThis);
