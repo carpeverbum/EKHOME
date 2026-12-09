@@ -139,6 +139,10 @@ function finish() {
 }
 setup();
 </script>
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>Hit only the moles holding a word that fits the sign above the field (for example, every plural noun).</p>
+<ul><li>Right word: <b>+1</b></li><li>Wrong word: <b>−1</b></li><li>Words that fit but get away are listed at the end, so you can look at them again.</li></ul>
+<p>Three rounds of 30 seconds, each with a new sign. Read the sign again at the start of each round!</p>` });</script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/redi.js"></script>
 </body>

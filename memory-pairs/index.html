@@ -496,6 +496,8 @@ function play() {
 }
 setup();
 </script>
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>Turn over two tiles. If the word matches the picture, you keep the pair and have another go.</p><p>If not, the tiles turn back over and it is the next player’s turn. The player with the most pairs at the end wins.</p>` });</script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/redi.js" data-default="year5"></script>
 </body>
