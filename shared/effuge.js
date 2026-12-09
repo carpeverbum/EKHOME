@@ -85,10 +85,10 @@ const ORDERS = [
 ];
 const OPTS_KEY = 'effuge-opts';
 const REC_KEY = 'effuge-records';
-/* Hint tokens: 5 by default at every CE and Scholarship level (and both Greek levels), 3 for Years 5 and 6.
-   A choice made on the opening screen is remembered for that level only. */
-const BIG_HINT_LEVELS = ['ce1', 'ce2', 'ce3', 'sch', 'l1', 'l2'];
-const defaultHints = level => BIG_HINT_LEVELS.includes(level) ? 5 : 3;
+/* Locks (questions) in each room: 5 at every CE and Scholarship level (and both Greek levels), 3 for Years 5 and 6.
+   Hint tokens: 3 by default; a choice made on the opening screen is remembered for that level only. */
+const CE_LEVELS = ['ce1', 'ce2', 'ce3', 'sch', 'l1', 'l2'];
+const defaultHints = () => 3;
 const hintsFor = (o, level) => (o.hintsBy && o.hintsBy[level] != null) ? o.hintsBy[level] : defaultHints(level);
 function loadOpts() { const o = { pace: 'standard', hintsBy: {}, order: 'free', name: '' }; try { Object.assign(o, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (e) {} return o; }
 function saveOpts(o) { try { localStorage.setItem(OPTS_KEY, JSON.stringify(o)); } catch (e) {} }
@@ -155,14 +155,22 @@ function choosePassword(G, n) {
   const fit = list => list.filter(w => tiles(w[0]).length === n);
   /* on the Greek site, a themed password must be a word in the site's word lists */
   const known = GREEK ? new Set(vocabWords({ cfg: { level: LC.LEVELS[LC.LEVELS.length - 1].id } }).map(w => plain(w[0]))) : null;
+  /* passwords used in the last few games (in any room) are skipped, so the same word does not keep coming back */
+  let recent = []; try { recent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) {}
+  const fresh = list => list.filter(w => !recent.includes(plain(w[0])));
+  const remember = w => { if (G.preview) return w; try { localStorage.setItem(RECENT_KEY, JSON.stringify([plain(w[0])].concat(recent.filter(x => x !== plain(w[0]))).slice(0, 30))); } catch (e) {} return w; };
   const themed = fit(E_words(G).filter(w => !known || known.has(plain(w[0]))));
-  if (themed.length) return pick(themed);
-  const v = fit(vocabWords(G));
-  if (v.length) return pick(v);
+  const v = fit(vocabWords(G)).filter(w => !themed.some(t => plain(t[0]) === plain(w[0])));
+  /* a themed word if one is fresh (most of the time), otherwise any fresh word from the level's vocabulary */
+  const ft = fresh(themed), fv = fresh(v);
+  if (ft.length && (!fv.length || Math.random() < .6)) return remember(pick(ft));
+  if (fv.length) return remember(pick(fv));
+  if (themed.length || v.length) return remember(pick(themed.concat(v)));
   /* nothing fits: any word of the right length from any level */
   const all = fit(vocabWords({ cfg: { level: LC.LEVELS[LC.LEVELS.length - 1].id } }));
   return all.length ? pick(all) : [GREEK ? 'ἐλευθερία'.slice(0, n) : 'libertatem'.slice(0, n), 'freedom'];
 }
+const RECENT_KEY = 'effuge-recent-words';
 let E_words = () => [];
 /* the letters of a word, as capital tiles without accents */
 function tiles(w) { return [...plain(w).toUpperCase().replace(/[^A-ZΑ-Ω]/g, '')]; }
@@ -200,7 +208,7 @@ function run(E) {
     if (b && E.icon && !b.querySelector('.gicon')) b.insertAdjacentHTML('afterbegin', `<span class="gicon" aria-hidden="true">${E.icon}</span>`);
   }
   const cfgNow = () => UI.cfgFor(filter);
-  const perRoom = g => E.perRoom ? E.perRoom(g) : 3;
+  const perRoom = g => E.perRoom ? E.perRoom(g) : CE_LEVELS.includes(g.cfg.level) ? 5 : 3;
   const maxRooms = g => Math.min(MAX_ROOMS, E.maxRooms ? E.maxRooms(g) : (GREEK ? [7, 8] : [6, 7, 8, 9, 10, 10])[g.li] || 8);
   const secsPer = g => E.secs ? E.secs(g) : 50;
   const roundSecs = s => Math.max(60, Math.round(s / 15) * 15);
@@ -779,6 +787,14 @@ const SVG = {
   who: (x, y, s, name, e, extra) => (window.EK && EK.ART[name])
     ? `<g ${extra || ''}>${EK.place(name, x, y - s * 0.05, s * 1.45)}</g>`
     : SVG.emo(x, y, s, e, extra),
+  /* the player: the pupil's own avatar (chosen in My Progress) if they have one,
+     with mood (an emoji such as 😱 or 🙌) beside it when caught or escaped;
+     otherwise the drawn person, or the mood emoji on its own, as before */
+  me: (x, y, s, name, e, extra, mood) => {
+    const av = window.EK && EK.placeMe ? EK.placeMe(x, y - s * 0.1, s * 1.5) : '';
+    if (!av) return mood ? SVG.emo(x, y, s, mood, extra) : SVG.who(x, y, s, name, e, extra);
+    return `<g ${extra || ''}><ellipse cx="${x}" cy="${(y + s * 0.72).toFixed(1)}" rx="${(s * 0.45).toFixed(1)}" ry="${(s * 0.1).toFixed(1)}" fill="#000" opacity=".25"/>${av}${mood ? SVG.emo(x + s * 0.65, y - s * 0.65, s * 0.65, mood) : ''}</g>`;
+  },
   /* a small door for a scene: a planked leaf in its doorway, swung open (light showing) when open is true */
   door: (x, y, w, h, open, style) => {
     ensureDefs();

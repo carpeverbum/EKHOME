@@ -1,7 +1,9 @@
 /* =====================================================================
    LATIN DATA shared by all the levelled activities.
    Tiers: 0 = Year 5, 2 = CE Level 1 (also Year 6), 3 = CE Level 2,
-          4 = CE Level 3, 5 = Scholarship.
+          4 = CE Level 3, 5 = Scholarship, 6 = GCSE (teacher-only for now).
+   Tier 6 words are the ones on the OCR GCSE Latin (J282) Defined
+   Vocabulary List that the CE lists above do not already have.
    To add a word, add it to the right list with its tier.
    ===================================================================== */
 (function (root) {
@@ -40,7 +42,12 @@ custos|custodis|m|guard|4|p; princeps|principis|m|chief|4|p; imperator|imperator
 tempestas|tempestatis|f|storm|4; nox|noctis|f|night|4|i; gens|gentis|f|tribe|4|i; opus|operis|n|work|4|sg; animal|animalis|n|animal|4|ni;
 res|rei|f|thing|4; dies|diei|m|day|4; spes|spei|f|hope|4|sg; fides|fidei|f|faith|4|sg;
 manus|manus|f|hand|5; exercitus|exercitus|m|army|5||armies; impetus|impetus|m|attack|5; senatus|senatus|m|senate|5|sg; domus|domus|f|house|5|sg;
-cornu|cornus|n|horn|5
+cornu|cornus|n|horn|5;
+cura|curae|f|care|6|sg; ianua|ianuae|f|door|6; poena|poenae|f|punishment|6; porta|portae|f|gate|6; taberna|tabernae|f|shop|6; victoria|victoriae|f|victory|6||victories;
+vita|vitae|f|life|6||lives; animus|animi|m|mind|6; inimicus|inimici|m|enemy|6|p|enemies; modus|modi|m|way|6; castra|castrorum|n|camp|6|pl;
+forum|fori|n|forum|6; gaudium|gaudii|n|joy|6|sg; imperium|imperii|n|empire|6; regnum|regni|n|kingdom|6||kingdoms;
+amor|amoris|m|love|6|sg; consul|consulis|m|consul|6|p; labor|laboris|m|work|6; pes|pedis|m|foot|6; sanguis|sanguinis|m|blood|6|sg; senator|senatoris|m|senator|6|p;
+ars|artis|f|skill|6|i; legio|legionis|f|legion|6; pax|pacis|f|peace|6|sg; caput|capitis|n|head|6; scelus|sceleris|n|crime|6; tempus|temporis|n|time|6
 `).map(r => ({ nom: r[0], gen: r[1], g: r[2], en: r[3], tier: +r[4], flags: (r[5] || '').split(','), enpl: r[6] || '' }));
 
 /* ---------- VERBS: principal parts | conj (5 = mixed) | English | tier | t (transitive) ---------- */
@@ -73,7 +80,18 @@ iuvo iuvare iuvi iutum|1|help|4|t; impero imperare imperavi imperatum|1|order|4;
 relinquo relinquere reliqui relictum|3|leave|4|t; peto petere petivi petitum|3|seek|4|t; cogo cogere coegi coactum|3|force|4|t;
 pello pellere pepuli pulsum|3|drive|4|t; credo credere credidi creditum|3|believe|4; contendo contendere contendi contentum|3|march|4;
 custodio custodire custodivi custoditum|4|guard|4|t; convenio convenire conveni conventum|4|meet|4; interficio interficere interfeci interfectum|5|kill|4|t;
-cognosco cognoscere cognovi cognitum|3|find out|5|t; promitto promittere promisi promissum|3|promise|5|t; quaero quaerere quaesivi quaesitum|3|search for|5|t
+cognosco cognoscere cognovi cognitum|3|find out|5|t; promitto promittere promisi promissum|3|promise|5|t; quaero quaerere quaesivi quaesitum|3|search for|5|t;
+celo celare celavi celatum|1|hide|6|t; cogito cogitare cogitavi cogitatum|1|think|6; invito invitare invitavi invitatum|1|invite|6|t; lacrimo lacrimare lacrimavi lacrimatum|1|weep|6;
+oro orare oravi oratum|1|beg|6|t; puto putare putavi putatum|1|think, consider|6; spero sperare speravi speratum|1|hope|6;
+debeo debere debui debitum|2|owe, ought|6|t; doceo docere docui doctum|2|teach|6|t; faveo favere favi fautum|2|favour|6; iaceo iacere iacui -|2|lie|6;
+sedeo sedere sedi sessum|2|sit|6; taceo tacere tacui tacitum|2|be silent|6;
+accido accidere accidi -|3|happen|6; adduco adducere adduxi adductum|3|lead to|6|t; ago agere egi actum|3|do, drive|6|t; ascendo ascendere ascendi ascensum|3|climb|6|t;
+cado cadere cecidi casum|3|fall|6; descendo descendere descendi descensum|3|go down|6; emo emere emi emptum|3|buy|6|t; gero gerere gessi gestum|3|wear, wage|6|t;
+incendo incendere incendi incensum|3|set fire to, burn|6|t; intellego intellegere intellexi intellectum|3|understand|6|t; opprimo opprimere oppressi oppressum|3|crush|6|t;
+procedo procedere processi processum|3|advance|6; reddo reddere reddidi redditum|3|give back|6|t; resisto resistere restiti -|3|resist|6; surgo surgere surrexi -|3|rise, get up|6;
+tollo tollere sustuli sublatum|3|raise, lift up|6|t; traho trahere traxi tractum|3|drag|6|t; vendo vendere vendidi venditum|3|sell|6|t; verto vertere verti versum|3|turn|6|t;
+vivo vivere vixi victum|3|live|6; conficio conficere confeci confectum|5|finish|6|t; rapio rapere rapui raptum|5|seize, grab|6|t;
+pervenio pervenire perveni perventum|4|arrive, reach|6; scio scire scivi scitum|4|know|6|t; sentio sentire sensi sensum|4|feel, notice|6|t
 `).map(r => { const p = r[0].split(' ');
   return { lemma: p[0], inf: p[1], perf: p[2].slice(0, -1), sup: p[3] === '-' ? null : p[3], conj: +r[1], en: r[2], tier: +r[3], t: r[4] === 't' && p[3] !== '-' }; });
 
@@ -97,7 +115,11 @@ sacer sacra sacrum|sacred|2|12; Romanus Romana Romanum|Roman|2|12; meus mea meum
 fortis forte|brave|3|3; omnis omne|all, every|3|3; tristis triste|sad|3|3; crudelis crudele|cruel|3|3; facilis facile|easy|3|3; difficilis difficile|difficult|3|3;
 nobilis nobile|noble|3|3; ingens ingentis|huge|3|3; audax audacis|bold|3|3; felix felicis|lucky|3|3; sapiens sapientis|wise|3|3;
 longus longa longum|long|4|12; ceteri ceterae cetera|the rest|4|12; primus prima primum|first|4|12; medius media medium|middle|4|12;
-celer celeris celere|quick|5|3
+celer celeris celere|quick|5|3;
+dirus dira dirum|dreadful|6|12; lentus lenta lentum|slow|6|12; perterritus perterrita perterritum|terrified|6|12; proximus proxima proximum|nearest|6|12;
+scelestus scelesta scelestum|wicked|6|12; stultus stulta stultum|stupid|6|12; summus summa summum|highest, top of|6|12; suus sua suum|his own, her own, their own|6|12;
+tantus tanta tantum|so great|6|12; vester vestra vestrum|your (pl.)|6|12; brevis breve|short|6|3; diligens diligentis|careful|6|3; ferox ferocis|fierce|6|3;
+fidelis fidele|faithful, loyal|6|3; gravis grave|heavy, serious|6|3; infelix infelicis|unlucky|6|3; talis tale|such|6|3
 `).map(r => ({ dict: r[0], en: r[1], tier: +r[2], type: +r[3], lemma: r[0].split(' ')[0] }));
 
 /* Comparison (CE Level 2): positive | comparative | superlative | Eng pos | Eng comp | Eng sup */
@@ -118,14 +140,18 @@ non|not|0; saepe|often|0; semper|always|0; numquam|never|0; subito|suddenly|0; s
 iam|now, already|0; mox|soon|0; diu|for a long time|0; bene|well|0; etiam|also, even|0; iterum|again|0; ibi|there|0; deinde|then|0;
 fortiter|bravely|2; magnopere|greatly|2; olim|once upon a time|2; sic|thus, so|2; hic|here|2;
 celeriter|quickly|3; lente|slowly|3; tum|then|3; postea|afterwards|3; quoque|also|3; tamen|however|3;
-nunc|now|4; heri|yesterday|4; hodie|today|4; cras|tomorrow|4; satis|enough|4; vix|scarcely|5; frustra|in vain|5; paene|almost|5
+nunc|now|4; heri|yesterday|4; hodie|today|4; cras|tomorrow|4; satis|enough|4; vix|scarcely|5; frustra|in vain|5; paene|almost|5;
+adeo|so much, to such an extent|6; antea|before|6; domi|at home|6; forte|by chance|6; interea|meanwhile|6; ita|in this way, so|6; libenter|gladly|6;
+maxime|very much, most|6; minime|very little, no|6; multo|much (by much)|6; multum|much|6; postridie|on the next day|6; primo|at first|6; quam|than, how|6;
+simul|at the same time|6; tam|so|6; umquam|ever|6; vehementer|violently, strongly|6
 `);
 
 /* Conjunctions | English | tier */
 const CONJUNCTIONS = rows(`
 et|and|0; sed|but|0; quod|because|0; ubi|when|0; itaque|and so|0; igitur|therefore|0;
 neque|and not, nor|3; quamquam|although|3; nam|for|3; postquam|after|4; ut|in order to, that|4; ne|in order not to, not to|4; dum|while|4;
-cum|when, since|5; simulac|as soon as|5
+cum|when, since|5; simulac|as soon as|5;
+ac|and|6; atque|and|6; enim|for|6; nec|and not, nor|6; nisi|unless, except|6; si|if|6; simulatque|as soon as|6
 `);
 
 /* Prepositions | English | case (acc / abl / both) | tier.  For 'both': English for acc then abl. */
@@ -143,6 +169,18 @@ nonne?|surely?|3; num?|surely … not?|3; quando?|when?|3; quo?|where to?|3; und
 `);
 
 /* Numbers: Latin | value | tier (cardinals) */
+/* GCSE words that do not fit the lists above (irregular verbs, pronouns, quantity words):
+   Latin | English | tier.  Vocabulary questions only. */
+const GCSE_OTHERS = rows(`
+se|himself, herself, themselves|6; quidam|a certain (man)|6; nemo|no one|6; nihil|nothing|6; alius|other, another|6; alter|the other, one (of two)|6;
+nullus|no, not any|6; solus|alone, only|6; totus|whole|6; pauci|few, a few|6; nonnulli|some, several|6; plus|more|6; tot|so many|6;
+quot?|how many?|6; quantus?|how big? how much?|6; qualis?|what sort of?|6; quomodo?|how?|6;
+abeo|I go away|6; absum|I am absent, I am away|6; adeo, adire|I go to, I approach|6; adfero|I bring to|6; adsum|I am here, I am present|6;
+aufero|I take away, I carry off|6; exeo|I go out|6; malo|I prefer|6; offero|I offer|6; pereo|I die, I perish|6; redeo|I go back, I return|6;
+refero|I bring back, I report|6; nescio|I do not know|6; coepi|I began|6; inquit|he says, she says|6; videor|I seem, I am seen|6;
+audeo|I dare|6; gaudeo|I rejoice|6; soleo|I am accustomed|6; regredior|I go back|6; poenas do|I pay the penalty|6
+`);
+
 const NUMBERS = rows(`
 unus|1|2; duo|2|2; tres|3|2; quattuor|4|2; quinque|5|2; sex|6|2; septem|7|2; octo|8|2; novem|9|2; decem|10|2;
 undecim|11|3; duodecim|12|3; tredecim|13|3; quattuordecim|14|3; quindecim|15|3; sedecim|16|3; septendecim|17|3; duodeviginti|18|3; undeviginti|19|3; viginti|20|3;
@@ -222,7 +260,8 @@ const NOUN_KIND = {
   consilium: 'n', periculum: 'n', proelium: 'n', scutum: 'm', copiae: 'gk', arma: 'm', mora: 'n', clamor: 'z', vox: 'zq',
   mors: 'n', virtus: 'q', navis: 's', urbs: 'bc', mons: 'l', flumen: 'l', mare: 'l', hora: 'h', bestia: 'a', annus: 'h', praemium: 'v',
   telum: 'm', leo: 'a', tempestas: 'en', nox: 'h', gens: 'g', animal: 'a', dies: 'h', fides: 'q', exercitus: 'gk', impetus: 'n',
-  senatus: 'g', domus: 'b', cornu: 'o'
+  senatus: 'g', domus: 'b', cornu: 'o',
+  ianua: 'b', porta: 'b', taberna: 'b', victoria: 'n', poena: 'n', castra: 'b', forum: 'l', regnum: 'c', legio: 'gk', pes: 'o', caput: 'o', scelus: 'n'
 };
 NOUNS.forEach(n => { n.k = (n.flags.includes('p') ? 'p' : '') + (NOUN_KIND[n.nom] || ''); });
 const CONCRETE = 'pafdmwovblcsgr';
@@ -240,7 +279,9 @@ const VERB_OBJ = {
   occido: 'pa|gk', reduco: 'pag|k', trado: 'pmvwfocs|abkgd', vinco: 'pgc|ka', invenio: CONCRETE + '|*', punio: 'p|ga',
   accipio: 'wvmfdo|ps', conspicio: 'pasgbcle|rmwfdovk', iuvo: 'pg|ak', relinquo: 'pacblsgmr|*', peto: 'pcblvfa|rmwsdok',
   cogo: '|pgka', pello: 'a|pgk', custodio: 'pcbsmvlra|fdwokg', interficio: 'pa|gk', cognosco: '|n', promitto: 'vf|dmows',
-  quaero: CONCRETE + '|*'
+  quaero: CONCRETE + '|*',
+  celo: 'vmwofa|p', invito: 'p|g', oro: 'p|g', debeo: 'v|', doceo: 'p|g', adduco: 'pag|k', ascendo: 'lb|s', emo: 'fdvomwa|s', gero: 'm|',
+  incendo: 'bslc|w', intellego: 'wy|n', opprimo: 'pgc|k', reddo: 'vmwfo|pa', tollo: 'mo|wfv', traho: 'pao|ms', vendo: 'fdvomwa|s', rapio: 'pamvfwo|d', conficio: 'w|'
   /* dico, cogo and cognosco have no sensible object among the nouns in the lists, so serious sentences leave them out */
 };
 VERBS.forEach(v => { const [o, m] = (VERB_OBJ[v.lemma] || '|*').split('|'); v.obj = o; v.meh = m || ''; });
@@ -251,10 +292,11 @@ const ADJ_FIT = {
   altus: '=murus,mons,unda', notus: 'pbclry', saevus: 'pae', tutus: 'pbclrs', validus: 'pabs', sacer: '=silva,mons,aqua,via,insula',
   fortis: 'p', tristis: 'p', crudelis: 'p', facilis: '=via,fabula,liber,epistula', difficilis: '=via,fabula,liber,epistula', nobilis: 'p',
   ingens: 'pamoblcsge', audax: 'p', felix: 'p', sapiens: 'p', longus: '=via,hasta,murus,epistula,fabula,nox,hora,annus,dies,flumen',
-  primus: 'pamwoblcsgrhy', celer: 'pas'
+  primus: 'pamwoblcsgrhy', celer: 'pas',
+  dirus: 'paen', lentus: 'pas', perterritus: 'pa', scelestus: 'p', stultus: 'p', ferox: 'pa', fidelis: 'pa', gravis: 'mon', infelix: 'p', brevis: 'yw', diligens: 'p', proximus: 'lbc'
   /* omnis ("all") and ceteri ("the rest") do not go between "the" and a noun in English, so they are not used in sentences */
 };
 ADJECTIVES.forEach(a => { a.fit = ADJ_FIT[a.lemma] || ''; });
 
-root.LATIN_DATA = { NOUNS, VERBS, DEPONENTS, ADJECTIVES, COMPARISON, ADVERBS, CONJUNCTIONS, PREPOSITIONS, OTHERS, NUMBERS, ORDINALS, ABL_ABS, DERIVATIVES };
+root.LATIN_DATA = { NOUNS, VERBS, DEPONENTS, ADJECTIVES, COMPARISON, ADVERBS, CONJUNCTIONS, PREPOSITIONS, OTHERS, GCSE_OTHERS, NUMBERS, ORDINALS, ABL_ABS, DERIVATIVES };
 })(typeof window !== 'undefined' ? window : globalThis);

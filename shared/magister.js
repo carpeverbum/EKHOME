@@ -27,12 +27,16 @@ const KEY = GREEK ? 'greekGames-magister' : 'latinGames-magister';
 let st = { game: M.games[0].href, year: YEARS[0], level: YEAR_LEVEL[YEARS[0]], topics: null, tempus: 0, n: 15, style: 'written', key: true, source: 'new', title: '', sense: 'serious' };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 if (!LC.LEVEL[st.level]) st.level = YEAR_LEVEL[st.year] || LC.LEVELS[0].id;
+/* the teacher section's GCSE tile opens the desk at that level: magister/?lv=gcse */
+try { const q = new URLSearchParams(location.search).get('lv'); if (q && LC.LEVEL[q] && q !== st.level) { st.level = q; st.topics = null; } } catch (e) {}
+/* every level, including the teacher-only GCSE level on the Latin site */
+const DESK_LEVELS = LC.ALL_LEVELS || LC.LEVELS;
 if (!M.games.some(g => g.href === st.game)) st.game = M.games[0].href;
 if (!LC.SENSES.some(x => x[0] === st.sense)) st.sense = 'serious';
 const saveSt = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const topicsNow = () => (Array.isArray(st.topics) ? st.topics : LC.defaultTopics(st.level)).filter(t => LC.TOPIC[t]);
 const game = () => M.games.find(g => g.href === st.game);
-const lvIndex = id => LC.LEVELS.findIndex(l => l.id === id);
+const lvIndex = id => DESK_LEVELS.findIndex(l => l.id === id);
 /* Greek Level 1 is printed without accents, as in the syllabus */
 const gkShow = s => (GREEK && st.level === 'l1' && root.GK && root.GK.noAccents) ? root.GK.noAccents(String(s)) : String(s);
 
@@ -67,8 +71,9 @@ function render() {
     <select id="game" class="sel">${cats.map(([c, l]) => opt(M.games.filter(x => x.cat === c), l)).join('')}</select>
     ${g && !g.levelled && g.href ? `<p class="muted small">${esc(g.title)} has its own word lists and settings, so the level and grammar points below are used only for the worksheet. The timer still works.</p>` : ''}
     <div class="label">Year group</div><div class="chips" id="years">${YEARS.map(y => `<button class="chip" data-y="${y}" aria-pressed="${y === st.year}">Year ${y}</button>`).join('')}</div>
-    <div class="label">Level</div><div class="chips" id="levels">${LC.LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === st.level}">${esc(l.name)}</button>`).join('')}</div>
+    <div class="label">Level</div><div class="chips" id="levels">${DESK_LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === st.level}">${esc(l.name)}</button>`).join('')}</div>
     <p class="muted small">${esc(LC.LEVEL[st.level].about)}</p>
+    ${LC.LEVEL[st.level].teacher ? `<p class="muted small"><b>Teachers only for now:</b> pupils cannot choose ${esc(LC.LEVEL[st.level].name)} in the games. A link made here still opens the game at this level, so use it on the board, or send it only when you want pupils to try it. GCSE grammar points win no legion standards yet. The extra words are the OCR GCSE Latin (J282) Defined Vocabulary List words that the CE lists do not have.</p>` : ''}
     <div class="label">Grammar points and vocabulary lists <span class="muted">(${on.length} chosen)</span></div>
     <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
     ${box(nowT)}
@@ -109,7 +114,7 @@ function badgesPanel() {
   const ranks = B.RANKS.map((r, k) => `<tr><td class="bsvg">${B.rankSVG(k, r[3], true)}</td><td><b>${esc(r[1])}</b><div class="muted small">${esc(r[2])}</div></td><td class="num">${r[0]}</td><td class="muted small">${r[3] === 'civic' ? (GREEK ? 'Offices of Athens' : 'Cursus honorum') : (GREEK ? 'Army' : 'Roman army')}</td></tr>`).join('');
   const stds = B.standardTopics().map(t => { const b = B.standardFor(t.id); return `<tr><td class="bsvg">${B.stdSVG(b, true)}</td><td><b>${esc(b.name)}</b></td><td>${esc(t.label)}</td><td class="muted small">${esc(lvName(t.from))}</td></tr>`; }).join('');
   return `<section class="panel" id="badges"><h2>4. Badges <span>what pupils can win in ${esc(GREEK ? 'Ἡ προκοπή μου' : 'Progressus meus')}</span></h2>
-    <p>Pupils earn points as they play: <b>${B.XP_RIGHT}</b> for each right answer, <b>${B.XP_SECURE}</b> more when a word or form becomes secure (right twice in a row), and <b>${B.XP_STANDARD}</b> more for each ${GREEK ? 'city' : 'standard'} won. Points raise their rank. Everything is kept on the pupil’s own computer or tablet, so pupils should use the same device (and browser) to keep climbing.</p>
+    <p>Pupils earn points as they play: <b>${B.XP_RIGHT}</b> for each right answer, <b>${B.XP_SECURE}</b> more when a word or form becomes secure (right four times in a row), and <b>${B.XP_STANDARD}</b> more for each ${GREEK ? 'city' : 'standard'} won. Points raise their rank. Everything is kept on the pupil’s own computer or tablet, so pupils should use the same device (and browser) to keep climbing.</p>
     <details open><summary><b>Ranks</b> (${B.RANKS.length})</summary><table class="btable"><thead><tr><th></th><th>Rank</th><th class="num">Points</th><th>Ladder</th></tr></thead><tbody>${ranks}</tbody></table></details>
     <details><summary><b>${GREEK ? 'Cities' : 'Legion standards'}</b> (${B.standardTopics().length}): one for each grammar point mastered, which means at least 20 answers on it, with 80% right in the most recent 20 or so</summary>
     <table class="btable"><thead><tr><th></th><th>${GREEK ? 'City' : 'Standard'}</th><th>Grammar point</th><th>First taught</th></tr></thead><tbody>${stds}</tbody></table></details>

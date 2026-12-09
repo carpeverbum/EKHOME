@@ -108,7 +108,7 @@ function scene(G) {
     <rect x="726" y="190" width="74" height="70" fill="#4aa3df"/><path d="M726 204 q9-5 18 0 t18 0 t18 0 t18 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
     ${xs.map(gate).join('')}
     ${SVG.emo(766, 196, 34, '⛵', 'class="bob"')}
-    <g data-mover="me">${(G.caught || G.escaped ? SVG.emo(runnerX, 214, 30, G.caught ? '😱' : '🙌', G.over ? '' : 'class="bob"') : SVG.who(runnerX, 214, 30, 'runner', '🏃', G.over ? '' : 'class="bob"'))}</g>
+    <g data-mover="me">${SVG.me(runnerX, 214, 30, 'runner', '🏃', G.over ? '' : 'class="bob"', G.caught ? '😱' : G.escaped ? '🙌' : '')}</g>
     ${SVG.label(752, 245, 11, 'Porta Marina', '#0f4a72')}
     ${G.caught ? '<rect width="800" height="260" fill="#3d3434" opacity=".55"/>' + SVG.label(400, 130, 30, 'Vesuvius erupts!', '#c0341d') : ''}
   </svg>`;

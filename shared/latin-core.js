@@ -11,7 +11,13 @@
      LC.sentence(cfg)                 a sentence in chunks (Unseen Builder)
      LC.wordleWords(cfg), LC.dictionary()
      LC.derivativeQuestion(cfg)
-   cfg = { level: 'y5' | 'y6' | 'ce1' | 'ce2' | 'ce3' | 'sch', topics: [topic ids] }
+   cfg = { level: 'y5' | 'y6' | 'ce1' | 'ce2' | 'ce3' | 'sch' | 'gcse', topics: [topic ids] }
+
+   GCSE (OCR J282 language: the Defined Vocabulary List and its grammar) is a
+   teacher-only level for now. It is not in LC.LEVELS, which the pupils' level
+   choosers show; it is in LC.ALL_LEVELS. LC.levelsFor(current) gives the
+   levels to show: GCSE appears only for a teacher (the Legatus password has
+   been entered in this tab) or when a teacher's link has already set it.
    ===================================================================== */
 (function (root) {
 'use strict';
@@ -34,7 +40,14 @@ const LEVELS = [
   { id: 'ce3', name: 'CE Level 3', short: 'CE3', tier: 4, about: 'Adds the 5th declension, the passive, hic / ille / qui / idem / ipse, volo / nolo / fero, participles, the imperfect subjunctive, purpose clauses and indirect commands.' },
   { id: 'sch', name: 'Scholarship', short: 'Sch', tier: 5, about: 'Adds the 4th declension, deponents, the pluperfect subjunctive, all infinitives, future participles, ablative absolutes, indirect statement and cum clauses.' }
 ];
-const LEVEL = Object.fromEntries(LEVELS.map(l => [l.id, l]));
+const GCSE = { id: 'gcse', name: 'GCSE', short: 'GCSE', tier: 6, teacher: true, about: 'GCSE language (OCR J282): everything up to Scholarship, the rest of the OCR Defined Vocabulary List, the present and perfect subjunctive, indirect questions, result clauses, fear clauses and the gerundive of obligation. Teachers only for now.' };
+const ALL_LEVELS = LEVELS.concat([GCSE]);
+const LEVEL = Object.fromEntries(ALL_LEVELS.map(l => [l.id, l]));
+const teacherOn = () => { try { return root.sessionStorage && root.sessionStorage.getItem('latinGames-teacher') === '1'; } catch (e) { return false; } };
+/* the levels a level chooser should show: GCSE only for a teacher, or if a teacher's link chose it */
+const levelsFor = current => (teacherOn() || current === 'gcse') ? ALL_LEVELS : LEVELS;
+/* grammar points a level chooser should show: the GCSE ones only with the GCSE level */
+const topicsFor = current => levelsFor(current) === ALL_LEVELS ? TOPICS : TOPICS.filter(t => t.from !== 'gcse');
 
 /* group: shown as a heading in the settings panel. from: the level where it is first taught. */
 const TOPICS = [
@@ -89,15 +102,28 @@ const TOPICS = [
   { id: 's_indcom', group: 'Sentences', label: 'Indirect commands', from: 'ce3' },
   { id: 's_ablabs', group: 'Sentences', label: 'Ablative absolutes', from: 'sch' },
   { id: 's_indst', group: 'Sentences', label: 'Indirect statement', from: 'sch' },
-  { id: 's_cum', group: 'Sentences', label: 'cum clauses', from: 'sch' }
+  { id: 's_cum', group: 'Sentences', label: 'cum clauses', from: 'sch' },
+
+  /* GCSE (teacher-only for now). Kept at the end so the legion standards of the
+     grammar points above keep their names. They do not win standards. */
+  { id: 'voc_gcse', group: 'Vocabulary', label: 'GCSE words: irregular verbs, pronouns and quantity words', from: 'gcse' },
+  { id: 'v_subj3', group: 'Verbs', label: 'Present and perfect subjunctive', from: 'gcse' },
+  { id: 's_indq', group: 'Sentences', label: 'Indirect questions', from: 'gcse' },
+  { id: 's_result', group: 'Sentences', label: 'Result clauses', from: 'gcse' },
+  { id: 's_fear', group: 'Sentences', label: 'Fear clauses', from: 'gcse' },
+  { id: 's_gerv', group: 'Sentences', label: 'Gerundive of obligation', from: 'gcse' }
 ];
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-const LEVEL_ORDER = LEVELS.map(l => l.id);
+const LEVEL_ORDER = ALL_LEVELS.map(l => l.id);
 const lvIndex = id => LEVEL_ORDER.indexOf(id);
 /* Year 5 and Year 6 leave out some things by default; they can be added back */
 const DEFAULT_OFF = { y5: [], y6: ['v_impf', 'v_perf', 'v_sumpast', 'voc_pp'] };
 
+/* GCSE starts with the vocabulary, the GCSE grammar and the later constructions it builds on */
+const GCSE_DEFAULT = ['voc_noun', 'voc_verb', 'voc_adj', 'voc_adv', 'voc_conj', 'voc_gcse', 'v_pass', 'v_subj1', 'v_subj2', 'v_subj3', 'v_dep', 'v_part',
+  's_purp', 's_indcom', 's_ablabs', 's_indst', 's_cum', 's_indq', 's_result', 's_fear', 's_gerv'];
 function defaultTopics(level) {
+  if (level === 'gcse') return GCSE_DEFAULT.slice();
   const li = lvIndex(level);
   return TOPICS.filter(t => lvIndex(t.from) <= li && !(DEFAULT_OFF[level] || []).includes(t.id)).map(t => t.id);
 }
@@ -116,9 +142,12 @@ const IRREG_EN = {
   hear: ['heard', 'heard'], find: ['found', 'found'], flee: ['fled', 'fled'], fight: ['fought', 'fought'], sing: ['sang', 'sung'], stand: ['stood', 'stood'],
   build: ['built', 'built'], leave: ['left', 'left'], seek: ['sought', 'sought'], drive: ['drove', 'driven'], meet: ['met', 'met'], catch: ['caught', 'caught'],
   tell: ['told', 'told'], go: ['went', 'gone'], overcome: ['overcame', 'overcome'], speak: ['spoke', 'spoken'], set: ['set', 'set'], show: ['showed', 'shown'],
-  do: ['did', 'done'], know: ['knew', 'known'], bear: ['bore', 'borne']
+  do: ['did', 'done'], know: ['knew', 'known'], bear: ['bore', 'borne'],
+  think: ['thought', 'thought'], weep: ['wept', 'wept'], beg: ['begged', 'begged'], teach: ['taught', 'taught'], lie: ['lay', 'lain'], sit: ['sat', 'sat'],
+  fall: ['fell', 'fallen'], buy: ['bought', 'bought'], wear: ['wore', 'worn'], understand: ['understood', 'understood'], drag: ['dragged', 'dragged'],
+  sell: ['sold', 'sold'], feel: ['felt', 'felt'], rise: ['rose', 'risen'], hide: ['hid', 'hidden']
 };
-const ING_EN = { run: 'running', set: 'setting', die: 'dying', flee: 'fleeing', free: 'freeing', see: 'seeing', be: 'being' };
+const ING_EN = { run: 'running', set: 'setting', die: 'dying', flee: 'fleeing', free: 'freeing', see: 'seeing', be: 'being', lie: 'lying', sit: 'sitting', beg: 'begging', drag: 'dragging' };
 function en1(w) {
   const vowel = c => 'aeiou'.includes(c);
   const s = w === 'have' ? 'has' : w === 'be' ? 'is' : /(s|sh|ch|x|o)$/.test(w) ? w + 'es' : (/y$/.test(w) && !vowel(w[w.length - 2])) ? w.slice(0, -1) + 'ies' : w + 's';
@@ -395,8 +424,21 @@ function verbCells(v, opts) {
   return out;
 }
 function subjBase(v) { if (v.irr) return null; if (!v.dep) return v.inf; return v.conj === 1 ? v.stem + 're' : v.stem + 'ere'; }
+function presSubjStem(v) { const s = v.stem, c = v.conj; return c === 1 ? s.slice(0, -1) + 'e' : c === 5 ? s + 'ia' : s + 'a'; }
+const PERF_SUBJ = ['erim', 'eris', 'erit', 'erimus', 'eritis', 'erint'], SUM_PRES_SUBJ = ['sim', 'sis', 'sit', 'simus', 'sitis', 'sint'];
 function subjCells(v, which) {
   const out = [];
+  if (which === 'pres' || which === 'perf') {
+    if (v.irr || v.dep) return out;
+    if (which === 'pres') {
+      ACT.forEach((e, p) => out.push({ f: presSubjStem(v) + e, desc: `${PERS[p]}, present subjunctive active` }));
+      if (v.t) PAS.forEach((e, p) => out.push({ f: presSubjStem(v) + e, desc: `${PERS[p]}, present subjunctive passive` }));
+    } else {
+      PERF_SUBJ.forEach((e, p) => out.push({ f: v.perf + e, desc: `${PERS[p]}, perfect subjunctive active` }));
+      if (v.t) auxForms(v.ppp, SUM_PRES_SUBJ).forEach((f, p) => out.push({ f, desc: `${PERS[p]}, perfect subjunctive passive` }));
+    }
+    return out;
+  }
   if (which === 'impf') {
     if (v.irr) { v.subj.forEach((f, p) => out.push({ f, desc: `${PERS[p]}, imperfect subjunctive` })); return out; }
     if (v.dep) { PAS.forEach((e, p) => out.push({ f: subjBase(v) + e, desc: `${PERS[p]}, imperfect subjunctive (deponent)` })); return out; }
@@ -546,6 +588,19 @@ function participleQuestion(cfg, topic) {
     return mcq(topic, `What does this participle mean? (${v.lemma})`, f, true, en, wrongs, `${f}: ${desc}.`);
   }
   return mcq(topic, `What is this form? (${v.lemma})`, f, true, desc, opts.map(o => o[2]).concat(['present participle, ablative singular', 'perfect participle, feminine nominative singular']), `${f} means “${en}”.`);
+}
+/* GCSE: present and perfect subjunctive. Forms that could also be read as an
+   indicative (regam is also a future) are skipped, so there is one right answer. */
+function subjunctive3Question(cfg, topic) {
+  for (let i = 0; i < 30; i++) {
+    const v = pick(pool(D.VERBS, tierOf(cfg))), which = pick(['pres', 'perf']);
+    const cells = subjCells(v, which); if (!cells.length) continue;
+    const c = pick(cells);
+    const all = [...subjCells(v, 'pres'), ...subjCells(v, 'perf'), ...subjCells(v, 'impf'), ...verbCells(v, { tenses: ['pres', 'fut', 'perf'], pass: v.t, showVoice: true })];
+    if (all.some(x => x.f === c.f && x.desc !== c.desc)) continue;
+    return mcq(topic, `What is this form? (${v.lemma}, ${v.gl})`, c.f, true, c.desc, all.filter(x => x.f !== c.f).map(x => x.desc), `${c.f} is ${c.desc}.`);
+  }
+  return null;
 }
 function subjunctiveQuestion(cfg, topic) {
   const verbs = pool(D.VERBS, tierOf(cfg)).concat(on(cfg, 'v_dep') ? D.DEPONENTS : []);
@@ -706,6 +761,7 @@ function vocabList(topic, tier) {
     case 'voc_conj': return pool(R(D.CONJUNCTIONS), tier);
     case 'voc_prep': return pool(D.PREPOSITIONS.map(r => ({ lat: r[0], en: r[1], tier: +r[3], dict: `${r[0]} + ${r[2] === 'both' ? 'acc. / abl.' : r[2] + '.'}` })), tier);
     case 'voc_other': return pool(R(D.OTHERS), tier);
+    case 'voc_gcse': return R(D.GCSE_OTHERS).filter(w => w.tier <= tier);
   }
   return [];
 }
@@ -907,6 +963,71 @@ function constructionSentence(cfg, topic) {
       { lat: N(B, 'acc', bn), en: E(B, bn), role: 'subject of the infinitive', hint: 'accusative: subject of the infinitive in indirect statement' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
       { lat: inf, en: perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing, role: 'infinitive', hint: `${perfInf ? 'perfect' : 'present'} infinitive of ${V.lemma} (${V.gl})` }] };
   }
+  if (topic === 's_indq') {
+    const A = pick(people), B = pick(people.filter(x => x !== A)), bn = nounNum(B), { V, O } = VO(A, B), on2 = nounNum(O);
+    const intro = pick([['rogavit', 'asked'], ['nesciebat', 'did not know'], ['scire volebat', 'wanted to know'], ['cognovit', 'found out']]);
+    const qw = pick([['cur', 'why'], ['ubi', 'where'], ['quando', 'when']]), other = pick([['cur', 'why'], ['ubi', 'where'], ['quando', 'when']].filter(x => x !== qw));
+    const plup = rnd(2), p = bn === 'pl' ? 'nt' : 't';
+    const sub = plup ? V.perf + 'isse' + p : V.inf + p;
+    const was = n => n === 'pl' ? 'were' : 'was';
+    const sv = plup ? 'had ' + V.e.pp : was(bn) + ' ' + V.e.ing, svX = plup ? was(bn) + ' ' + V.e.ing : 'had ' + V.e.pp;
+    const latin = `${N(A, 'nom', 'sg')} ${intro[0]} ${qw[0]} ${N(B, 'nom', bn)} ${N(O, 'acc', on2)} ${sub}.`;
+    const english = cap(`${E(A, 'sg')} ${intro[1]} ${qw[1]} ${E(B, bn)} ${sv} ${E(O, on2)}.`);
+    const wrong = [cap(`${E(A, 'sg')} ${intro[1]} ${qw[1]} ${E(B, bn)} ${svX} ${E(O, on2)}.`),
+      cap(`${E(A, 'sg')} ${intro[1]} ${qw[1]} ${E(O, on2)} ${plup ? 'had ' + V.e.pp : was(on2) + ' ' + V.e.ing} ${E(B, bn)}.`),
+      cap(`${E(A, 'sg')} ${intro[1]} ${other[1]} ${E(B, bn)} ${sv} ${E(O, on2)}.`),
+      cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${sv} ${E(O, on2)}.`)];
+    return { latin, english, wrong, silly, chunks: [
+      { lat: N(A, 'nom', 'sg'), en: E(A, 'sg'), role: 'subject', hint: 'nominative: the subject' }, { lat: intro[0], en: intro[1], role: 'verb', hint: 'a verb of asking or knowing: look for a question word and a subjunctive' },
+      { lat: qw[0], en: qw[1], role: 'question word', hint: 'question word + subjunctive: an indirect question' }, { lat: N(B, 'nom', bn), en: E(B, bn), role: 'subject', hint: 'nominative: subject of the question' },
+      { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: sv, role: 'verb', hint: `${plup ? 'pluperfect' : 'imperfect'} subjunctive of ${V.lemma} (${V.gl})` }] };
+  }
+  const reactions = [['ridere', 'laugh', 'laughed'], ['clamare', 'shout', 'shouted'], ['lacrimare', 'weep', 'wept'], ['discedere', 'depart', 'departed'], ['fugere', 'flee', 'fled']];
+  if (topic === 's_result') {
+    const S = pick(people), sn = nounNum(S), { V, O } = VO(S), on2 = nounNum(O), M = pick(people.filter(x => x !== S)), mn = nounNum(M);
+    const adv = pick([['tam saepe', 'so often'], ['tam fortiter', 'so bravely'], ['tam celeriter', 'so quickly'], ['tam diu', 'for so long']]);
+    const res = pick(reactions), main = V.perf + (sn === 'pl' ? 'erunt' : 'it'), sub = res[0] + (mn === 'pl' ? 'nt' : 't');
+    const latin = `${N(S, 'nom', sn)} ${N(O, 'acc', on2)} ${adv[0]} ${main} ut ${N(M, 'nom', mn)} ${sub}.`;
+    const english = cap(`${E(S, sn)} ${V.e.past} ${E(O, on2)} ${adv[1]} that ${E(M, mn)} ${res[2]}.`);
+    const wrong = [cap(`${E(S, sn)} ${V.e.past} ${E(O, on2)} ${adv[1]} in order to make ${E(M, mn)} ${res[1]}.`),
+      cap(`${E(S, sn)} ${V.e.past} ${E(O, on2)} ${adv[1]} that ${E(M, mn)} did not ${res[1]}.`),
+      cap(`${E(S, sn)} ${V.e.past} ${E(O, on2)} ${adv[1]} because ${E(M, mn)} ${res[2]}.`),
+      cap(`${E(M, mn)} ${V.e.past} ${E(O, on2)} ${adv[1]} that ${E(S, sn)} ${res[2]}.`)];
+    return { latin, english, wrong, silly, chunks: [
+      { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
+      { lat: adv[0], en: adv[1], role: 'adverb', hint: 'tam (so): a signpost that a result clause is coming' }, { lat: main, en: V.e.past, role: 'verb', hint: `perfect tense of ${V.lemma} (${V.gl})` },
+      { lat: 'ut', en: 'that', role: 'conjunction', hint: 'ut + subjunctive after tam, tantus, tot or adeo: a result clause' }, { lat: N(M, 'nom', mn), en: E(M, mn), role: 'subject', hint: 'nominative: subject of the result clause' },
+      { lat: sub, en: res[2], role: 'verb', hint: `imperfect subjunctive of ${res[0]} (${res[1]}): translate it as an ordinary past tense` }] };
+  }
+  if (topic === 's_fear') {
+    const S = pick(people), sn = nounNum(S), M = pick(people.filter(x => x !== S)), mn = nounNum(M), { V, O } = VO(M, S), on2 = nounNum(O);
+    const fear = sn === 'pl' ? 'timebant' : 'timebat', was = sn === 'pl' ? 'were' : 'was', sub = V.inf + (mn === 'pl' ? 'nt' : 't');
+    const latin = `${N(S, 'nom', sn)} ${fear} ne ${N(M, 'nom', mn)} ${N(O, 'acc', on2)} ${sub}.`;
+    const english = cap(`${E(S, sn)} ${was} afraid that ${E(M, mn)} would ${V.e.base} ${E(O, on2)}.`);
+    const wrong = [cap(`${E(S, sn)} ${was} afraid that ${E(M, mn)} would not ${V.e.base} ${E(O, on2)}.`),
+      cap(`${E(S, sn)} ${was} afraid that ${E(O, on2)} would ${V.e.base} ${E(M, mn)}.`),
+      cap(`${E(S, sn)} ${was} afraid, so ${E(M, mn)} did not ${V.e.base} ${E(O, on2)}.`),
+      cap(`${E(S, sn)} frightened ${E(M, mn)} so that they would not ${V.e.base} ${E(O, on2)}.`)];
+    return { latin, english, wrong, silly, chunks: [
+      { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: fear, en: was + ' afraid', role: 'verb', hint: 'imperfect tense of timeo: a verb of fearing' },
+      { lat: 'ne', en: 'that', role: 'conjunction', hint: 'after a verb of fearing, ne + subjunctive means “that”, and ut means “that … not”' },
+      { lat: N(M, 'nom', mn), en: E(M, mn), role: 'subject', hint: 'nominative: subject of the fear clause' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
+      { lat: sub, en: 'would ' + V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.gl})` }] };
+  }
+  if (topic === 's_gerv') {
+    const S = pick(people), sn = nounNum(S), { V, O } = VO(S), on2 = nounNum(O);
+    const stem = V.stem + (V.conj <= 2 ? 'nd' : V.conj === 5 ? 'iend' : 'end');
+    const end = { m: ['us', 'i'], f: ['a', 'ae'], n: ['um', 'a'] }[O.g][on2 === 'pl' ? 1 : 0];
+    const ger = stem + end, est = on2 === 'pl' ? 'sunt' : 'est', was = n => n === 'pl' ? 'were' : 'was';
+    const latin = `${N(S, 'dat', sn)} ${N(O, 'nom', on2)} ${ger} ${est}.`;
+    const english = cap(`${E(S, sn)} must ${V.e.base} ${E(O, on2)}.`);
+    const wrong = [cap(`${E(O, on2)} must ${V.e.base} ${E(S, sn)}.`), cap(`${E(S, sn)} ${was(sn)} ${V.e.ing} ${E(O, on2)}.`),
+      cap(`${E(S, sn)} wanted to ${V.e.base} ${E(O, on2)}.`), cap(`${E(O, on2)} ${was(on2)} ${V.e.pp} by ${E(S, sn)}.`)];
+    return { latin, english, wrong, silly, chunks: [
+      { lat: N(S, 'dat', sn), en: E(S, sn), role: 'person who must', hint: 'dative: the person who has to do it (“by” or “for”)' },
+      { lat: N(O, 'nom', on2), en: E(O, on2), role: 'object', hint: 'nominative: grammatically the subject, but in English it becomes the object' },
+      { lat: `${ger} ${est}`, en: 'must ' + V.e.base, role: 'gerundive', hint: `gerundive of ${V.lemma} (${V.gl}) with ${est}, agreeing with ${N(O, 'nom', on2)}: literally “${on2 === 'pl' ? 'are' : 'is'} to be ${V.e.pp}”` }] };
+  }
   /* s_cum */
   const S = pick(people), sn = nounNum(S), { V, O } = VO(S), on2 = nounNum(O), M = pick(people.filter(x => x !== S)), iv = pick(intrans);
   const plup = rnd(2), p = sn === 'pl' ? 5 : 2;
@@ -933,7 +1054,8 @@ const GEN = {
   v_pres12: verbQuestion, v_pres345: verbQuestion, v_sum: verbQuestion, v_impf: verbQuestion, v_perf: verbQuestion, v_sumpast: verbQuestion,
   v_fut: verbQuestion, v_plup: verbQuestion, v_irreg2: verbQuestion, v_pass: verbQuestion, v_irreg3: verbQuestion, v_dep: verbQuestion,
   v_imper: imperativeQuestion, v_inf: infinitiveQuestion, v_infall: infinitiveQuestion, v_part: participleQuestion, v_futpart: participleQuestion,
-  v_subj1: subjunctiveQuestion, v_subj2: subjunctiveQuestion,
+  v_subj1: subjunctiveQuestion, v_subj2: subjunctiveQuestion, v_subj3: subjunctive3Question, voc_gcse: vocabQuestion,
+  s_indq: sentenceQuestion, s_result: sentenceQuestion, s_fear: sentenceQuestion, s_gerv: sentenceQuestion,
   n1_na: nounQuestion, n2_na: nounQuestion, n1_all: nounQuestion, n2_all: nounQuestion, n3: nounQuestion, n5: nounQuestion, n4: nounQuestion,
   adj12: adjQuestion, adj3: adjQuestion, comp: compQuestion, pron1: pronQuestion, pron2: pronQuestion, pron3: pronQuestion, prep: prepQuestion, num: numQuestion,
   s_svo: sentenceQuestion, s_purp: sentenceQuestion, s_indcom: sentenceQuestion, s_ablabs: sentenceQuestion, s_indst: sentenceQuestion, s_cum: sentenceQuestion
@@ -1179,7 +1301,7 @@ function derivativeQuestion(cfg) {
   return mcq('deriv', `Which Latin word does “${word}” come from?`, word, false, d.lat, wrongs, `${word} comes from ${d.lat}, “${d.meaning}”.`, { meaningOf: Object.fromEntries(P.map(x => [x.lat, x.meaning])) });
 }
 
-root.LC = { LEVELS, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
+root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, IRR, rnd, pick, shuffle, uniq, cap, _enVerb: enVerb };
 root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
 /* the sentence setting: [value, label, description] */

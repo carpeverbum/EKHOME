@@ -101,7 +101,7 @@ function start() {
   for (let i = 0; qs.length < opt.floors * 3 && i < 400; i++) { const q = LC.question(cfg, { dir: 'toEn' }); if (q.lat && !seen.has(q.prompt)) { seen.add(q.prompt); qs.push(q); } }
   const floors = Array.from({ length: opt.floors }, (_, f) => qs.slice(f * 3, f * 3 + 3));
   const mk = (name, tok) => ({ name, tok, path: floors.map(() => LC.rnd(3)), at: 0, falls: 0, known: floors.map(() => [null, null, null]), done: false });
-  const players = [mk($('p1') ? $('p1').value.trim() || 'Player 1' : 'Player 1', TOKENS[0])];
+  const players = [mk($('p1') ? $('p1').value.trim() || 'Player 1' : 'Player 1', (window.EK && EK.meArt && EK.meArt()) || TOKENS[0])]; /* player 1 is the pupil's own avatar, if they have chosen one in My Progress */
   if (opt.mode === 'two') players.push(mk(($('p2') && $('p2').value.trim()) || 'Player 2', TOKENS[1]));
   G = { cfg, floors, players, turn: 0, t0: Date.now() };
   draw();

@@ -127,6 +127,7 @@ function make(level) {
 
 let G = null;
 let level = UI.getCfg().level;
+if (!LC.LEVELS.some(l => l.id === level)) level = 'sch';   /* the Daily Challenge has the pupils' levels only */
 function setup() {
   UI.topbar(TITLE, SUB);
   const nice = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

@@ -158,7 +158,7 @@ function scene(G) {
     <rect x="0" y="236" width="800" height="24" fill="#bfa77a"/>
     ${G.escaped ? '' : `<ellipse cx="${gx.toFixed(1)}" cy="226" rx="70" ry="30" fill="url(#torch)"/>
     <g transform="translate(${gx.toFixed(1)} 200)">${GUARD}</g>${SVG.emo(gx + 22, 186, 16, '🔥', 'class="flicker"')}`}
-    <g data-mover="me">${(G.caught ? SVG.emo : (x, y, s, e, c) => SVG.who(x, y, s, 'sneak', e, c))(G.escaped ? 700 : 110 + (G.done / Math.max(1, n)) * 540, 216, 30, G.caught ? '😱' : '🥷', G.over ? '' : 'class="bob"')}</g>
+    <g data-mover="me">${SVG.me(G.escaped ? 700 : 110 + (G.done / Math.max(1, n)) * 540, 216, 30, 'sneak', '🥷', G.over ? '' : 'class="bob"', G.caught ? '😱' : '')}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".35"/>' + SVG.label(400, 120, 28, 'Caught by the guard!', '#ff6b5b') : ''}
   </svg>`;
 }

@@ -152,7 +152,7 @@ const daysAgo = i => dayKey(new Date(Date.now() - i * 864e5));
 function sumDays(d, from, to) { let r = 0, n = 0; Object.keys(d || {}).forEach(k => { if (k >= from && (!to || k < to)) { r += d[k][0]; n += d[k][1]; } }); return [r, n]; }
 const pc = (r, n) => n ? Math.round(r / n * 100) : 0;
 const colour = p => p >= 80 ? '#2f9e44' : p >= 60 ? '#f2a93b' : '#d9483b';
-const isSecure = it => !!it && it.h.length >= 2 && it.h.slice(-2) === '11' && (it.w === 0 || it.h.slice(-3) === '111' || it.h.length < 3);
+const isSecure = it => !!it && it.h.slice(-4) === '1111'; /* secure: right four times in a row */
 const enDate = k => new Date(k + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n, a, b) => n + ' ' + (n === 1 ? a : (b || a + 's'));
 
@@ -355,7 +355,7 @@ const INSIDE = {
     return `<div class="bigrank">${Medal.html(r)}<div style="flex:1;min-width:220px"><div class="rn">${esc(r.name)}</div><div style="color:#6b604c;font-style:italic">${esc(r.en)}</div>
       <div class="xpbar"><div style="width:${pct}%"></div></div>
       <p style="margin:6px 0 0">${plural(r.xp, 'point')}${nx ? `. <b>${nx.at - r.xp}</b> more to be promoted to <b>${esc(nx.name)}</b> (${esc(nx.en)}).` : '. You have reached the highest office in Athens!'}</p></div></div>
-      <h3>How to earn points</h3><div class="tiles">${stat('+1', 'for every right answer')}${stat('+4', 'when a word or form becomes secure (right twice in a row)')}${stat('+25', 'for every city you win')}</div>
+      <h3>How to earn points</h3><div class="tiles">${stat('+1', 'for every right answer')}${stat('+8', 'when a word or form becomes secure (right four times in a row)')}${stat('+25', 'for every city you win')}</div>
       <h3>Τάξεις <small>the ranks, from light-armed soldier to general, then the offices of Athens</small></h3><ul class="blist">${ladder}</ul>`;
   },
   saturn(f) {
@@ -374,7 +374,7 @@ const INSIDE = {
     const UIgk = s => esc(window.UI && UI.gk ? UI.gk(s) : s);
     const list = f.revise.slice(0, 20).map(it => `<li><span class="q">${it.html ? it.p : UIgk(it.p)}<span class="k">${esc(it.k || '')}</span></span><span>${it.html ? it.a : UIgk(it.a)}<span class="tl">${esc(it.tl || '')}</span></span><span class="dots" title="Your last answers, oldest first">${it.h.split('').map(c => `<i class="${c === '1' ? 'ok' : ''}"></i>`).join('')}</span></li>`).join('');
     return `<div class="tiles">${stat(f.revise.length, 'words and forms to revise', f.revise.length ? 'bad' : 'good')}${stat(f.secure, 'words and forms secure', 'good')}${stat(f.items.length, 'different words and forms met')}</div>
-      <h3>To revise <small>each one leaves the list when you get it right twice in a row</small></h3>
+      <h3>To revise <small>each one leaves the list when you get it right three times in a row</small></h3>
       ${list ? `<ul class="wlist">${list}</ul>${f.revise.length > 20 ? `<p class="empty">and ${f.revise.length - 20} more.</p>` : ''}<button type="button" class="go" data-act="practise">Γύμναζε: practise them now</button>` : '<p class="empty">Εὖ γε! Nothing to revise at the moment.</p>'}`;
   },
   vesta(f) {
