@@ -243,7 +243,8 @@ let run = [], ended = false;
 
 function record(o) {
   if (!o || o.prompt == null || o.answer == null) return;
-  if (ended) { run = []; ended = false; hideReviewButtons(); }
+  /* the first answer of a new game (practice in the dialog does not count) */
+  if (ended && !o.practice) { run = []; ended = false; hideReviewButtons(); }
   const ok = !!o.ok;
   const html = !!o.html;
   const prompt = html ? String(o.prompt) : strip(o.prompt);
@@ -1006,7 +1007,7 @@ function drawPractise() {
 function practiseDone(ok, given) {
   const st = practiseState, it = st.items[st.i];
   if (ok) st.right++;
-  record({ ok, prompt: it.p, answer: it.a, ask: it.k, topic: it.t, topicLabel: it.tl, options: it.o, html: it.html, lat: it.lat, explain: it.x, given: given || '' });
+  record({ ok, prompt: it.p, answer: it.a, ask: it.k, topic: it.t, topicLabel: it.tl, options: it.o, html: it.html, lat: it.lat, explain: it.x, given: given || '', practice: true });
   /* practice answers should not appear as errors of the game that has just ended */
   run.pop();
   const fb = ov.querySelector('#pg-fb');
@@ -1130,17 +1131,21 @@ function reviewButtonHTML() {
   return n ? `<button type="button" class="btn pg-review" title="${esc(T.reviewTitle)}">✎ ${esc(T.review)} (${n})</button>`
     : `<span class="pg-noerr pg-review-none" title="${esc(T.noErrEn)}">✓ ${esc(T.noErr)}</span>`;
 }
+/* one review button per game: a game may announce its own end (gameOver) and also show a "Play again" button */
+const shownReview = () => [...document.querySelectorAll('.pg-review, .pg-review-none')].some(x => !x.closest('.pg-ov') && x.isConnected && (x.offsetParent !== null || x.getClientRects().length));
 function addReviewNear(btn) {
   if (!run.length) return;
   const box = btn.parentElement;
-  if (!box || box.querySelector('.pg-review, .pg-review-none')) return;
+  if (!box || box.querySelector('.pg-review, .pg-review-none') || shownReview()) return;
   const tmp = document.createElement('span'); tmp.innerHTML = reviewButtonHTML();
   btn.insertAdjacentElement('afterend', tmp.firstElementChild);
   ended = true; scrollsAfterGame();
 }
 /* a game has ended: unroll the scroll of any standard or city just won */
 function scrollsAfterGame() { const FF = root.FactFiles; if (FF && FF.pending().length) setTimeout(() => FF.needFamous(() => FF.showPending()), 900); }
-function hideReviewButtons() { /* a new game has started: the old buttons go when their screen is redrawn */ }
+function hideReviewButtons() { /* a new game has started: take away any review button left from the last one */
+  document.querySelectorAll('.pg-review, .pg-review-none').forEach(x => { if (!x.closest('.pg-ov')) { const row = x.parentElement; x.remove(); if (row && row.classList.contains('pg-review-row') && !row.children.length) row.remove(); } });
+}
 function scanForEnd(root0) {
   if (!run.length) return;
   const scope = root0 && root0.querySelectorAll ? root0 : document;
@@ -1150,8 +1155,8 @@ function scanForEnd(root0) {
 function gameOver(el) {
   if (!run.length) return;
   const host = el || document.querySelector('.result, .panel.result') || document.getElementById('app');
-  if (!host || host.querySelector('.pg-review, .pg-review-none')) { ended = true; scrollsAfterGame(); return; }
-  const d = document.createElement('div'); d.className = 'row'; d.style.cssText = 'justify-content:center;margin-top:12px';
+  if (!host || host.querySelector('.pg-review, .pg-review-none') || shownReview()) { ended = true; scrollsAfterGame(); return; }
+  const d = document.createElement('div'); d.className = 'row pg-review-row'; d.style.cssText = 'justify-content:center;margin-top:12px';
   d.innerHTML = reviewButtonHTML(); host.appendChild(d); ended = true; scrollsAfterGame();
 }
 
