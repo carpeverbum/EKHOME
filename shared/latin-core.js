@@ -142,7 +142,7 @@ const IRREG_EN = {
   hear: ['heard', 'heard'], find: ['found', 'found'], flee: ['fled', 'fled'], fight: ['fought', 'fought'], sing: ['sang', 'sung'], stand: ['stood', 'stood'],
   build: ['built', 'built'], leave: ['left', 'left'], seek: ['sought', 'sought'], drive: ['drove', 'driven'], meet: ['met', 'met'], catch: ['caught', 'caught'],
   tell: ['told', 'told'], go: ['went', 'gone'], overcome: ['overcame', 'overcome'], speak: ['spoke', 'spoken'], set: ['set', 'set'], show: ['showed', 'shown'],
-  do: ['did', 'done'], know: ['knew', 'known'], bear: ['bore', 'borne'],
+  do: ['did', 'done'], know: ['knew', 'known'], bear: ['bore', 'borne'], bring: ['brought', 'brought'],
   think: ['thought', 'thought'], weep: ['wept', 'wept'], beg: ['begged', 'begged'], teach: ['taught', 'taught'], lie: ['lay', 'lain'], sit: ['sat', 'sat'],
   fall: ['fell', 'fallen'], buy: ['bought', 'bought'], wear: ['wore', 'worn'], understand: ['understood', 'understood'], drag: ['dragged', 'dragged'],
   sell: ['sold', 'sold'], feel: ['felt', 'felt'], rise: ['rose', 'risen'], hide: ['hid', 'hidden']
@@ -341,6 +341,7 @@ D.VERBS.forEach(v => {
   v.ppp = v.sup ? v.sup.slice(0, -2) + 'us' : null;
   v.fap = v.sup ? v.sup.slice(0, -2) + 'urus' : null;
   if (v.lemma === 'fugio') v.fap = 'fugiturus';
+  if (v.lemma === 'iuvo') v.fap = 'iuvaturus';
   v.e = enVerb(v.en);
 });
 D.DEPONENTS.forEach(v => {
@@ -521,14 +522,18 @@ function verbQuestion(cfg, topic, dir) {
   if (!targets.length) targets = cells;
   const c = pick(targets);
   const same = cells.filter(x => x.f === c.f);
-  const tag = v.irr ? v.lemma : `${v.lemma} (${v.gl})`;
+  const tag = v.irr ? v.lemma : `${v.lemma}, ${v.gl}`;
   dir = dir || pick(['toEn', 'toEn', 'toLat', 'parse']);
   if (dir === 'parse') {
     const wrong = cells.filter(x => !same.some(s => s.desc === x.desc)).map(x => x.desc);
     return mcq(topic, `What is this form of ${v.lemma}?`, c.f, true, c.desc, wrong, `${c.f} is ${same.map(s => s.desc).join(' or ')}: “${c.en}”.`);
   }
   if (dir === 'toLat') {
-    const wrong = cells.filter(x => x.f !== c.f && x.en !== c.en).map(x => x.f);
+    /* the same shape first: a two-word answer (portati erant) should not be the only two-word option */
+    const words = f => f.split(' ').length;
+    const all = uniq(cells.filter(x => x.f !== c.f && x.en !== c.en).map(x => x.f));
+    const alike = shuffle(all.filter(f => words(f) === words(c.f)));
+    const wrong = alike.length >= 3 ? alike : alike.concat(shuffle(all.filter(f => words(f) !== words(c.f))).slice(0, 3 - alike.length));
     return mcq(topic, `How do you say this in Latin? (${v.lemma})`, c.en, false, c.f, wrong, `“${c.en}” is ${c.f} (${c.desc}).`);
   }
   const okEn = same.map(s => s.en);
@@ -641,7 +646,10 @@ function nounQuestion(cfg, topic, dir) {
       [subj ? `Object (the ${en} receiving the action)` : `Subject (the ${en} doing the action)`], why);
   }
   if (dir === 'toLat') {
-    const wrong = cells.filter(x => x.f !== c.f).map(x => x.f);
+    let wrong = cells.filter(x => x.f !== c.f).map(x => x.f);
+    /* singular-only nouns (ira, aurum) have few forms: add the plural endings as wrong answers */
+    if (uniq(wrong).length < 3 && has(n, 'sg')) { const ghost = Object.assign({}, n, { flags: n.flags.filter(f => f !== 'sg') });
+      wrong = wrong.concat(nounCells(ghost, cases).filter(x => x.num === 'pl' && x.f !== c.f).map(x => x.f)); }
     return mcq(topic, `Give the ${parseLabel(c.c, c.num)} of ${n.nom} (${n.en}).`, parseLabel(c.c, c.num) + ' of ' + n.nom, false, c.f, wrong, `${n.nom}, ${n.gen}: the ${parseLabel(c.c, c.num)} is ${c.f}.`);
   }
   /* wrong answers: the full descriptions of this noun's other forms, then single labels it cannot be */
@@ -669,6 +677,14 @@ function adjQuestion(cfg, topic) {
   return mcq(topic, `Which form of ${a.lemma} (${a.en}) agrees with this noun?`, cell.f, true, right, wrongs,
     `${cell.f} (${n.nom}, ${n.gen}, ${g}.) is ${G_NAME[g]} and ${same.length > 1 ? 'can be' : 'is'} ${caseDesc(same)}, so the adjective ${okForms.length > 1 ? 'can be ' + orList(okForms) : 'is ' + right}.`);
 }
+/* wrong answers a pupil might really choose: the other degrees, the adverb, and (for irregular adjectives) the regular-looking form */
+function compWrongs(row, which) {
+  const [pos, comp, sup] = row, stem = comp.endsWith('ior') ? comp.slice(0, -3) : null;
+  const regular = stem && sup.startsWith(stem);
+  const out = [which ? comp : sup, pos, sup.replace(/us$/, 'e')];
+  if (!regular) { const s = pos.replace(/(us|er|is)$/, ''); out.push(which ? s + 'issimus' : s + 'ior'); }
+  return out.filter(x => x !== (which ? sup : comp));
+}
 function compQuestion(cfg) {
   const row = pick(D.COMPARISON), [pos, comp, sup, ep, ec, es] = row;
   const k = rnd(3);
@@ -676,7 +692,7 @@ function compQuestion(cfg) {
   if (k === 1) return mcq('comp', 'What does this mean?', sup, true, `${es} / very ${ep}`, [ep, ec, ...D.COMPARISON.filter(r => r !== row).map(r => `${r[5]} / very ${r[3]}`)], `${sup} is the superlative of ${pos}.`);
   const which = rnd(2);
   return mcq('comp', `Give the ${which ? 'superlative' : 'comparative'} of ${pos}.`, `${which ? 'superlative' : 'comparative'} of ${pos} (${ep})`, false, which ? sup : comp,
-    [which ? comp : sup, pos.replace(/us$/, 'ior').replace(/is$/, 'ior'), pos.replace(/(us|is)$/, 'issimus'), pos + 'ior'], `${pos}, ${comp}, ${sup}: ${ep}, ${ec}, ${es}.`);
+    compWrongs(row, which), `${pos}, ${comp}, ${sup}: ${ep}, ${ec}, ${es}.`);
 }
 function pronQuestion(cfg, topic) {
   if (topic === 'pron1') {
@@ -699,7 +715,9 @@ function pronQuestion(cfg, topic) {
 /* person: true = a person (for cum, "with" = in company with); false = a thing */
 function nounForPrep(cfg, person) {
   const declOK = d => d <= 2 || (d === 3 && on(cfg, 'n3'));
-  return pick(pool(D.NOUNS, tierOf(cfg), n => declOK(n.decl) && (person ? has(n, 'p') : !has(n, 'p')) && !has(n, 'pl')));
+  /* things you can go into, out of, near or through (no "in the money" or "from the anger") */
+  const place = n => /[lbcrsomag]/.test(n.k || '');
+  return pick(pool(D.NOUNS, tierOf(cfg), n => declOK(n.decl) && (person ? has(n, 'p') : !has(n, 'p') && place(n)) && !has(n, 'pl')));
 }
 /* "with a sword" as an instrument: plain ablative, no preposition */
 const INSTRUMENTS = ['gladius', 'hasta', 'sagitta', 'aqua', 'cibus', 'vinum', 'pecunia', 'scutum', 'aurum', 'verbum', 'donum', 'telum', 'consilium', 'auxilium', 'clamor', 'vox', 'manus', 'arma', 'virtus'];
@@ -765,8 +783,14 @@ function vocabList(topic, tier) {
   }
   return [];
 }
+/* meanings that overlap ("now" and "now, already") would give two right answers, so they are never wrong options */
+const senses = en => en.replace(/^I /, '').split(/,|\//).map(x => x.replace(/\(.*?\)/g, '').replace(/^\s*I /, '').trim()).filter(Boolean);
+const overlaps = (a, b) => { const sa = senses(a), sb = senses(b); return sa.some(x => sb.includes(x)); };
+const SYNONYMS = [['ubi', 'cum'], ['tum', 'deinde'], ['interficio', 'neco', 'occido']];
+const synonyms = (a, b) => SYNONYMS.some(g => g.includes(a) && g.includes(b));
 function vocabQuestion(cfg, topic, dir) {
-  const list = vocabList(topic, tierOf(cfg)), w = pick(list);
+  const list0 = vocabList(topic, tierOf(cfg)), w = pick(list0);
+  const list = list0.filter(x => x === w || (!overlaps(x.en, w.en) && !synonyms(x.lat, w.lat)));
   dir = dir || pick(['toEn', 'toEn', 'toLat']);
   const name = { voc_noun: 'noun', voc_verb: 'verb', voc_adj: 'adjective', voc_adv: 'adverb', voc_conj: 'conjunction', voc_prep: 'preposition', voc_other: 'word' }[topic];
   if (dir === 'toLat') return mcq(topic, `Which Latin ${name} means this?`, w.en, false, w.lat, list.filter(x => x.en !== w.en).map(x => x.lat), `${w.dict || w.lat} means “${w.en}”.`, { word: w });
@@ -775,7 +799,9 @@ function vocabQuestion(cfg, topic, dir) {
 function ppQuestion(cfg) {
   const v = pick(pool(D.VERBS, tierOf(cfg), x => !['do', 'sto'].includes(x.lemma) || true));
   const right = v.perf + 'i', r = v.lemma.replace(/(i?o)$/, '').replace(/e$/, '');
-  const fakes = shuffle([r + 'avi', r + 'evi', r + 'ui', r + 'i', r + 'si', r + 'ivi', r + 'xi', r + 'ii']).filter(f => f !== right);
+  /* fakes that look like real perfects (no "respondxi" or "dormsi") */
+  const sx = r.length < 3 || v.conj === 1 ? null : /[dt]$/.test(r) ? r.slice(0, -1) + 'si' : /[bp]$/.test(r) ? r.slice(0, -1) + 'psi' : /[cgh]$/.test(r) ? r.slice(0, -1) + 'xi' : null;
+  const fakes = shuffle([r + 'avi', r + 'ivi', r + 'ui', r + 'i', sx, v.conj === 1 ? r + 'ui' : r + 'avi'].filter(Boolean)).filter(f => f !== right);
   return mcq('voc_pp', `What is the perfect tense (“I ${v.e.past}”) of ${v.lemma}, ${v.inf}?`, `${v.lemma}, ${v.inf}, ___`, true, right, fakes,
     `${v.lemma}, ${v.inf}, ${right}${v.sup ? ', ' + v.sup : ''}: ${v.gl}.`);
 }
@@ -915,8 +941,8 @@ function constructionSentence(cfg, topic) {
     const sub = V.inf + (p === 5 ? 'nt' : 't');
     const latin = `${N(S, 'nom', sn)} ${mv} ut ${N(O, 'acc', on2)} ${sub}.`;
     const english = cap(`${E(S, sn)} ${motion[1]} to ${V.e.base} ${E(O, on2)}.`);
-    const wrong = [cap(`${E(S, sn)} ${motion[1]} and ${V.e.past} ${E(O, on2)}.`), cap(`${E(S, sn)} ${motion[1]} because ${E(O, on2)} ${sn === 'pl' ? 'were' : 'was'} ${V.e.ing}.`),
-      cap(`${E(O, on2)} ${motion[1]} to ${V.e.base} ${E(S, sn)}.`), cap(`${E(S, sn)} ${motion[1]} so that ${E(O, on2)} ${V.e.past} them.`)];
+    const wrong = [cap(`${E(S, sn)} ${motion[1]} and ${V.e.past} ${E(O, on2)}.`), cap(`${E(S, sn)} ${motion[1]} because ${E(O, on2)} ${on2 === 'pl' ? 'were' : 'was'} ${V.e.ing} ${E(S, sn)}.`),
+      cap(`${E(O, on2)} ${motion[1]} to ${V.e.base} ${E(S, sn)}.`), cap(`${E(S, sn)} ${motion[1]} so that ${E(O, on2)} ${V.e.past} ${E(S, sn)}.`)];
     return { latin, english, wrong, silly, chunks: [
       { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: mv, en: motion[1], role: 'verb', hint: `perfect tense of ${motion[0]}` },
       { lat: 'ut', en: 'in order to', role: 'conjunction', hint: 'ut + subjunctive: a purpose clause' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
@@ -930,7 +956,7 @@ function constructionSentence(cfg, topic) {
     const latin = `${N(A, 'nom', an)} ${N(B, cmd[2], bn)} ${cmd[0]} ${neg ? 'ne' : 'ut'} ${N(O, 'acc', on2)} ${sub}.`;
     const english = cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} ${neg ? 'not ' : ''}to ${V.e.base} ${E(O, on2)}.`);
     const wrong = [cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} ${neg ? '' : 'not '}to ${V.e.base} ${E(O, on2)}.`), cap(`${E(B, bn)} ${cmd[1]} ${E(A, an)} ${neg ? 'not ' : ''}to ${V.e.base} ${E(O, on2)}.`),
-      cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} because ${E(O, on2)} ${on2 === 'pl' ? 'were' : 'was'} ${V.e.ing}.`), cap(`${E(A, an)} ${V.e.past} ${E(O, on2)} and ${cmd[1]} ${E(B, bn)}.`)];
+      cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} because ${E(O, on2)} ${on2 === 'pl' ? 'were' : 'was'} ${V.e.ing} ${E(A, an)}.`), cap(`${E(A, an)} ${V.e.past} ${E(O, on2)} and ${cmd[1]} ${E(B, bn)}.`)];
     return { latin, english, wrong, silly, chunks: [
       { lat: N(A, 'nom', an), en: E(A, an), role: 'subject', hint: 'nominative: the subject' }, { lat: N(B, cmd[2], bn), en: E(B, bn), role: cmd[2] === 'dat' ? 'indirect object' : 'object', hint: `${CASE_NAME[cmd[2]]}: the person being told` },
       { lat: cmd[0], en: cmd[1], role: 'verb', hint: 'perfect tense' }, { lat: neg ? 'ne' : 'ut', en: neg ? 'not to' : 'to', role: 'conjunction', hint: `${neg ? 'ne' : 'ut'} + subjunctive after a verb of commanding: an indirect command` },
@@ -943,7 +969,7 @@ function constructionSentence(cfg, topic) {
     const english = cap(`${when}, ${E(S, sn)} ${iv[2]}.`);
     const other = pick(D.ABL_ABS.filter(x => x[0] !== aa));
     const wrong = [cap(`${when}, ${E(S, sn)} ${sn === 'pl' ? 'were' : 'was'} ${en1(iv[2] === 'fled' ? 'flee' : iv[2].replace(/ed$/, '').replace(/i$/, 'y')).ing}.`),
-      cap(`${other[2]}, ${E(S, sn)} ${iv[2]}.`), cap(`${when.replace('when ', 'because ').replace(' had been ', ' was being ')}, ${E(S, sn)} will ${iv[2] === 'fled' ? 'flee' : iv[2] === 'departed' ? 'depart' : iv[2] === 'laughed' ? 'laugh' : iv[2] === 'hurried' ? 'hurry' : 'shout'}.`)];
+      cap(`${other[2]}, ${E(S, sn)} ${iv[2]}.`), cap(`${when.replace('when ', 'because ').replace(' had been ', /(is|ibus) /.test(aa + ' ') ? ' were being ' : ' was being ')}, ${E(S, sn)} will ${iv[2] === 'fled' ? 'flee' : iv[2] === 'departed' ? 'depart' : iv[2] === 'laughed' ? 'laugh' : iv[2] === 'hurried' ? 'hurry' : 'shout'}.`)];
     return { latin, english, wrong, chunks: [
       { lat: aa, en: when, role: 'ablative absolute', hint: `noun + perfect participle in the ablative: “${lit}”` },
       { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: sn === 'pl' ? iv[0] : iv[1], en: iv[2], role: 'verb', hint: 'perfect tense' }] };
@@ -955,13 +981,16 @@ function constructionSentence(cfg, topic) {
     const inf = perfInf ? V.perf + 'isse' : V.inf;
     const latin = `${N(A, 'nom', 'sg')} ${intro[0]} ${N(B, 'acc', bn)} ${N(O, 'acc', on2)} ${inf}.`;
     const was = bn === 'pl' ? 'were' : 'was';
-    const english = cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing} ${E(O, on2)}.`);
-    const wrong = [cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${perfInf ? was + ' ' + V.e.ing : 'had ' + V.e.pp} ${E(O, on2)}.`),
-      cap(`${E(A, 'sg')} ${intro[1]} ${E(B, bn)} to ${V.e.base} ${E(O, on2)}.`), cap(`${E(A, 'sg')} ${intro[1]} that ${E(O, on2)} ${perfInf ? 'had ' + V.e.pp : (on2 === 'pl' ? 'were' : 'was') + ' ' + V.e.ing} ${E(B, bn)}.`)];
+    /* verbs of state read better as a simple past: “that the poet loved the gardens”, not “was loving” */
+    const stative = ['amo', 'habeo', 'timeo', 'cupio', 'teneo', 'credo', 'scio', 'intellego', 'debeo', 'puto'].includes(V.lemma);
+    const prog = n => stative ? V.e.past : (n === 'pl' ? 'were' : 'was') + ' ' + V.e.ing;
+    const english = cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${perfInf ? 'had ' + V.e.pp : prog(bn)} ${E(O, on2)}.`);
+    const wrong = [cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${perfInf ? prog(bn) : 'had ' + V.e.pp} ${E(O, on2)}.`),
+      cap(`${E(A, 'sg')} ${intro[1]} ${E(B, bn)} to ${V.e.base} ${E(O, on2)}.`), cap(`${E(A, 'sg')} ${intro[1]} that ${E(O, on2)} ${perfInf ? 'had ' + V.e.pp : prog(on2)} ${E(B, bn)}.`)];
     return { latin, english, wrong, silly, chunks: [
       { lat: N(A, 'nom', 'sg'), en: E(A, 'sg'), role: 'subject', hint: 'nominative: the subject' }, { lat: intro[0], en: intro[1] + ' that', role: 'verb', hint: 'a verb of saying or knowing: look for an accusative and infinitive' },
       { lat: N(B, 'acc', bn), en: E(B, bn), role: 'subject of the infinitive', hint: 'accusative: subject of the infinitive in indirect statement' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
-      { lat: inf, en: perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing, role: 'infinitive', hint: `${perfInf ? 'perfect' : 'present'} infinitive of ${V.lemma} (${V.gl})` }] };
+      { lat: inf, en: perfInf ? 'had ' + V.e.pp : prog(bn), role: 'infinitive', hint: `${perfInf ? 'perfect' : 'present'} infinitive of ${V.lemma} (${V.gl})` }] };
   }
   if (topic === 's_indq') {
     const A = pick(people), B = pick(people.filter(x => x !== A)), bn = nounNum(B), { V, O } = VO(A, B), on2 = nounNum(O);

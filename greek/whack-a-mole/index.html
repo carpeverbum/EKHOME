@@ -111,7 +111,7 @@ function run() {
 }
 function hide(i) { const el = $('m' + i); if (el) el.className = 'mole'; delete G.live[i]; }
 function whack(i) {
-  const item = G.live[i]; if (!item || G.time <= 0) return;
+  const item = G.live && G.live[i]; if (!item || G.time <= 0) return;
   clearTimeout(item.tm);
   const el = $('m' + i);
   if (window.Progress) Progress.record({ ok: !!item.good, ask: ($('tg') ? $('tg').textContent + ': ' : '') + 'does this fit?', prompt: item.text, answer: (item.good ? 'Yes. ' : 'No. ') + item.why, lat: true, termText: item.why, topic: 'whack', topicLabel: 'Whack-a-Mole: sorting forms' });

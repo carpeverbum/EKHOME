@@ -27,7 +27,7 @@ const LC = root.LC;
 const EXTRA_LATIN = `
 aqua|aqu|aquamarine, aqualung, aquaplane, aquifer, aqueous, subaqua
 amo|amor amat amic amia|amour, amateurish, enamoured, amorously
-porto|port|portability, transportation, export, import, report, support, deport, porterage, portfolio, importer, exporter, deportation, airport
+porto|port|portability, transportation, export, import, report, support, deport, porterage, portfolio, importer, exporter, deportation
 voco|voc vok|vocalist, vocabulary, provoke, revoke, evoke, invocation, advocate, convocation, equivocal, vocative, vociferous, irrevocable, provocation, provocative
 laudo|laud plaud plaus|laudatory, applause, plaudits, lauded
 specto|spect spic|inspector, inspection, spectacles, spectacular, respect, prospect, suspect, perspective, retrospect, introspection, circumspect, spectre, expect, aspect, speculate, conspicuous
@@ -56,13 +56,13 @@ dico|dic dict|dictator, diction, contradict, verdict, indicate, edict, benedicti
 duco|duc duct|conductor, deduce, educate, education, introduce, produce, reduce, seduce, abduct, product, deduct, viaduct, ductile, induction, duke, duct, reproduce
 mitto|miss mit|admit, commit, emit, omit, permit, submit, remit, dismiss, emission, commission, missionary, permission, transmission, intermittent, mission, missive, remittance
 scribo|scrib script|describe, inscribe, prescribe, subscribe, transcribe, scripture, manuscript, postscript, description, prescription, subscription, nondescript, scribble, transcript, conscript
-lego|leg lect|legibility, illegible, lectern, lecturer, collect, select, elect, neglect, intellect, dialect, legendary, legion, eligible
+lego|leg lect|legibility, illegible, lectern, lecturer, collect, select, elect, neglect, intellect, legendary, legion, eligible
 rego|reg rect|regulation, regent, regime, regiment, region, rector, correct, direct, erect, rectangle, rectify, regular, irregular
 pono|pon pos posit|positive, deposit, opponent, exponent, proponent, compose, oppose, propose, suppose, impose, expose, dispose, compost, composite, proposition, deposition, preposition, postpone
 curro|curr curs cour|currency, curriculum, cursor, cursory, recur, occur, occurrence, concur, incur, excursion, incursion, precursor, course, courier, concourse
 ludo|lud lus|delude, delusion, illusion, allude, allusion, elude, elusive, interlude, collude, ludicrously
 bibo|bib|bibulous, imbibing
-consumo|consum sumpt|consumer, consumable, consumption, presume, resume, assume, assumption
+consumo|consum sumpt|consumer, consumable, consumption, consumerism
 timeo|tim|timidity, timorously, intimidate
 teneo|ten tain tin|tenacity, tenet, tenure, tenor, tenement, untenable, detain, obtain, contain, maintain, sustain, abstain, attain, retention, detention, content, continent, continue, pertinent, lieutenant
 moveo|mov mot mob|movement, motive, motor, emotion, promote, promotion, remove, removal, demote, locomotion, mobility, momentum, commotion, automobile, immovable
@@ -92,7 +92,7 @@ filius|fili|filial, affiliate
 puer|puer|puerility
 magister|magist|magisterial, magistracy, master, mastery, mistress
 vir|vir|virility, virtuous, virtue, triumvirate, decemvir
-equus|equ|equestrian, equine, equerry
+equus|equ|equestrian, equine, equestrianism
 ager|agr|agrarian, agriculture, agricultural, peregrine, pilgrim
 deus|dei div|deification, deist, deism, divine, divinity
 gladius|gladi|gladiatorial, gladiolus, gladioli
@@ -108,7 +108,7 @@ poeta|poe|poem, poetic, poetical, poetess
 ira|ir|irascible, irate, ire
 liber|libr|librarian, libretto, libraries
 locus|loc|locality, locate, allocate, dislocate, relocate, locomotion, location, locale, lieu
-caelum|cael cel|celestial, ceiling, ceilings
+caelum|cael celest|celestial
 periculum|peri peril|imperil, perilously
 scutum|scut|escutcheon, scutage
 aurum|aur|aureole, auriferous, aureate
@@ -116,7 +116,7 @@ ventus|vent|ventilation, ventilator, vent
 captivus|captiv|captive, captivity, captivate, captivating
 nuntius|nunci nounc|announcement, pronouncement, denounce, enunciate, renounce, pronunciation, annunciation, nuncio
 socius|soci|sociable, socialise, sociology, association, dissociate, socialist
-consilium|consil counsel|counsellor, councillor, counsel, council
+consilium|consil counsel|counsellor, counsel, counselling
 rex|reg|regal, regicide, regalia, reign, regent
 miles|milit|military, militia, militant, militarism, militaristic
 pater|pater patr|paternal, paternity, patriarch, patron, patronise, patrician, paternalism
@@ -134,10 +134,10 @@ mons|mon mount|mountain, mount, mountainous, mountaineer, promontory, surmount, 
 pars|part|part, particle, partial, partition, particular, participate, depart, department, apartment, partner, party, parcel, portion
 corpus|corp|corpse, corporal, corpulent, corporation, incorporate, corps, corpuscle, corporeal
 nomen|nom nomin|nominate, nomination, nominal, nominee, nominative, denomination, noun, pronoun, ignominy
-flumen|flum flu|flume, fluent, fluid, influence, fluctuate
+flumen|flum|flume
 vulnus|vulner|vulnerable, invulnerable, vulnerability
 iter|iter itin|itinerary, itinerant
-mare|mar|marine, mariner, maritime, submarine, ultramarine, aquamarine, marina, mermaid
+mare|mar|marine, mariner, maritime, submarine, ultramarine, aquamarine, marina
 vox|voc voic|vocal, voice, vocalise, vociferous, vowel
 lux|luc lum|lucid, elucidate, lucidity, translucent, Lucifer, luminous, illuminate
 mors|mort|mortal, mortality, immortal, immortality, mortuary, mortician, mortify, mortgage
@@ -157,7 +157,7 @@ altus|alt|altitude, altimeter, exalt, alto, altar
 validus|valid|valid, validate, validity, invalid, invalidate
 fortis|fort|fortitude, fortify, fort, fortress, fortification, comfort, effort, forte
 omnis|omn|omnipotent, omnivore, omnivorous, omnibus, omniscient, omnipresent
-crudelis|crud cruel|cruel, cruelty, cruelly, crude
+crudelis|cruel|cruel, cruelty, cruelly
 facilis|facil|facility, facilitate, facile, facilitator
 difficilis|difficil difficul|difficult, difficulty, difficulties
 nobilis|nobil nobl|noble, nobility, nobleman, ignoble, ennoble
@@ -194,7 +194,7 @@ decem|dec|December, decimal, decimate, decade, decimetre, decathlon
 centum|cent|century, centurion, cent, centipede, centenary, centenarian, centimetre, centennial, percent, percentage
 mille|mill|millennium, millipede, mile, million, millimetre, millilitre, millennial, millionaire
 manus|man|manual, manuscript, manufacture, manipulate, manacle, manicure, manoeuvre, emancipate, mandate, manage
-exercitus|exerc|exercise, exert
+exercitus|exerc|exercise, exercises
 domus|dom|domestic, dome, domicile, domesticate, domesticity
 res|re|republic, reality, real, realistic, realise, rebus
 dies|di|diary, diurnal, dial, meridian, quotidian, dismal
@@ -202,7 +202,7 @@ spes|sper spair|despair, desperate, desperation, desperado, prosper
 nox|noct|nocturnal, nocturne, equinox, equinoctial, noctilucent
 annus|ann enn|annual, anniversary, annuity, annals, perennial, biennial, centennial, millennium
 hora|hor hour|hour, hourly, horoscope
-leo|leo leon lion|leonine, Leo, Leonard, lion, chameleon
+leo|leo leon lion|leonine, Leo, lion
 animal|anim|animal, animate, animation, animated
 tempestas|tempest|tempest, tempestuous
 custos|custod|custody, custodian, custodial
@@ -223,7 +223,7 @@ const EXTRA_GREEK = `
 βάλλω|ball bol blem|ballistic, ballistics, problem, symbol, emblem, hyperbole, parable, metabolism, diabolical
 γράφω|graph gram|graph, graphic, graphics, autograph, paragraph, photograph, geography, biography, calligraphy, telegraph, choreography, graphite, photography, grammar, programme, telegram, diagram, epigram
 θεραπεύω|therap|therapy, therapist, therapeutic, physiotherapy, psychotherapy
-λαμβάνω|lab lep lem|syllable, epilepsy, epileptic, dilemma, syllabus
+λαμβάνω|lab lep lem|syllable, epilepsy, epileptic, dilemma
 λύω|lys lyt|analysis, paralysis, catalyst, analyse, analytical, electrolysis, paralyse, dialysis, catalytic, analyst
 παύω|paus|pause, paused, pausing
 ἀγγέλλω|angel|angel, evangelist, angelic, archangel, evangelical, evangelism
@@ -296,7 +296,7 @@ const EXTRA_GREEK = `
 πόλις|pol|metropolis, acropolis, police, politics, cosmopolitan, necropolis, megalopolis, policy, political, politician, Minneapolis
 σῶμα|som|psychosomatic, chromosome, somatic, ribosome
 ὕδωρ|hydr|hydrogen, dehydrate, hydrant, hydraulic, hydroelectric, hydrate, hydrofoil, hydrophobia, dehydration, hydrotherapy, hydra
-ἄλλος|all|allergy, allegory, allergic, allotment, alias
+ἄλλος|all|allergy, allegory, allergic, allegorical
 δεύτερος|deuter|Deuteronomy, deuterium
 μέγιστος|meg|megaphone, megalith, megabyte, megalomaniac, megastar, megalopolis, omega, megawatt
 μόνος|mon|monologue, monopoly, monotonous, monk, monastery, monarch, monotone, monogamy, monolith, monochrome, monocle, monorail, monoplane, monopolise, monosyllable, monotheism
