@@ -72,7 +72,7 @@ const YEAR_LEVEL = { year5: 'y5', year6: 'y6', year7: 'ce1', year8: 'ce2' };
   } catch (e) {}
 })();
 /* grammar points that make subject-verb-object sentences, where the sentence setting matters */
-const SENSE_TOPIC = t => ['s_svo', 's_purp', 's_indcom', 's_indst', 's_cum'].includes(t.id);
+const SENSE_TOPIC = t => ['s_svo', 's_purp', 's_indcom', 's_indst', 's_cum', 's_indq', 's_result', 's_fear', 's_gerv'].includes(t.id);
 function getCfg() {
   const s = loadSettings();
   const topics = (s.topics[s.level] || LC.defaultTopics(s.level)).filter(t => LC.TOPIC[t]);
@@ -105,7 +105,8 @@ function settingsPanel(el, opts) {
   function render() {
     const s = loadSettings(), cfg = getCfg(), li = LC.lvIndex(cfg.level);
     const ext = LC.extensionTopics(cfg.level);
-    const usable = LC.TOPICS.filter(filter);
+    /* GCSE (teacher-only) grammar points and level appear only for a teacher, or once a teacher's link has chosen GCSE */
+    const usable = (LC.topicsFor ? LC.topicsFor(cfg.level) : LC.TOPICS).filter(filter);
     const now = usable.filter(t => LC.lvIndex(t.from) <= li || ext.includes(t.id));
     const later = usable.filter(t => !now.includes(t));
     const groups = [...new Set(usable.map(t => t.group))];
@@ -115,7 +116,7 @@ function settingsPanel(el, opts) {
     const block = list => `<div class="tgroups">${groups.map(g => { const ts = list.filter(t => t.group === g); return ts.length ? `<div class="tgroup"><h4>${esc(g)}</h4>${ts.map(row).join('')}</div>` : ''; }).join('')}</div>`;
     const n = cfg.topics.filter(id => usable.some(t => t.id === id)).length;
     el.innerHTML = `<h2>Level <span>choose a level, then switch grammar points on or off</span></h2>
-      <div class="chips" role="group" aria-label="Level">${LC.LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cfg.level}">${esc(l.name)}</button>`).join('')}</div>
+      <div class="chips" role="group" aria-label="Level">${(LC.levelsFor ? LC.levelsFor(cfg.level) : LC.LEVELS).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cfg.level}">${esc(l.name)}</button>`).join('')}</div>
       <p class="lv-about">${esc(LC.LEVEL[cfg.level].about)}</p>
       <div class="row"><span class="tsummary">${n} grammar point${n === 1 ? '' : 's'} switched on.</span><span class="spacer" style="flex:1"></span>
         <button class="btn sm" data-act="default">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button></div>

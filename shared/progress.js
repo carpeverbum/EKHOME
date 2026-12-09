@@ -157,7 +157,8 @@ const STANDARDS = GREEK ? ['Ἀθῆναι', 'Σπάρτη', 'Κόρινθος',
     'XII Fulminata', 'XIII Gemina', 'XV Apollinaris', 'XV Primigenia', 'XVI Flavia Firma', 'XVI Gallica', 'XXI Rapax', 'XXII Deiotariana', 'XXII Primigenia', 'XXX Ulpia Victrix', 'IV Italica', 'VI Hispana', 'I Macriana', 'XVII', 'XVIII', 'XIX'];
 function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const r = RANKS[i], nx = RANKS[i + 1]; return { i, name: r[1], en: r[2], kind: r[3], at: r[0], next: nx ? { name: nx[1], en: nx[2], at: nx[0] } : null }; }
 /* grammar points that can win a standard: every grammar point of the site's question maker */
-const standardTopics = () => (root.LC && root.LC.TOPICS) ? root.LC.TOPICS : [];
+/* (the teacher-only GCSE grammar points win no standards for now) */
+const standardTopics = () => (root.LC && root.LC.TOPICS) ? root.LC.TOPICS.filter(t => t.from !== 'gcse') : [];
 function standardFor(topicId) {
   const i = Math.max(0, standardTopics().findIndex(t => t.id === topicId));
   const name = STANDARDS[i % STANDARDS.length];
