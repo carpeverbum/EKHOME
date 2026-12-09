@@ -118,10 +118,10 @@ function draw(msg) {
   if (G.step === 'pic') {
     const choices = Feriae.shuffle([G.i].concat(Feriae.shuffle(STORY.map((x, k) => k).filter(k => k !== G.i && !G.placed.includes(k))).slice(0, 3)));
     app.innerHTML = `<div class="wrap"><section class="panel"><p class="muted" style="text-align:center">Part ${G.i + 1} of ${STORY.length}: which picture does this describe?</p>${verseHTML(s)}
-      <div class="pics" id="pc">${choices.map(k => `<button class="pic" data-k="${k}">${STORY[k][0]}<small>${E(STORY[k][1])}</small></button>`).join('')}</div><div class="feedback" id="fb2"></div></section><div>${cribHTML()}${msg || ''}</div></div>`;
+      <div class="pics" id="pc">${choices.map(k => `<button class="pic" data-k="${k}" aria-label="Picture ${k + 1}">${STORY[k][0]}<small hidden>${E(STORY[k][1])}</small></button>`).join('')}</div><div class="feedback" id="fb2"></div></section><div>${cribHTML()}${msg || ''}</div></div>`;
     $('pc').onclick = e => { const b = e.target.closest('.pic'); if (!b || b.disabled) return; const ok = +b.dataset.k === G.i;
       G.asked++; if (ok) G.right++;
-      app.querySelectorAll('.pic').forEach(x => { x.disabled = true; if (+x.dataset.k === G.i) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      app.querySelectorAll('.pic').forEach(x => { x.disabled = true; x.querySelector('small').hidden = false; if (+x.dataset.k === G.i) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
       if (window.Progress) try { Progress.record({ ok, ask: 'Which picture does this describe?', prompt: G.luke ? s[8] : s[2], answer: s[1], given: STORY[+b.dataset.k][1], lat: true, topic: 'feriae-christougenna', topicLabel: 'The Christmas story in Greek' }); } catch (er) {}
       UI.say($('fb2'), ok ? 'Recte!' : `Not quite: it is ${E(s[1])}.`, ok);
       setTimeout(() => { G.placed.push(G.i); G.step = 'q'; draw(); }, ok ? 900 : 2000); };

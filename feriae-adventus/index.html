@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advent Calendar · Calendarium Adventus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script src="../shared/adventus.js"></script>
+<script>
+/* ADVENT CALENDAR (Latin): see shared/adventus.js. [emoji, Latin, meaning, note]; the last word is for Christmas Eve. */
+Adventus.run({ id: 'adventus', title: 'Advent Calendar', sub: 'Calendarium Adventus · a door a day', heading: 'Calendarium Adventus',
+  intro: 'Advent (adventus, “arrival”) is the time of waiting for Christmas. Open one door each day: answer its question, and find a Latin word for the season.',
+  words: [
+    ['⭐', 'stella, stellae (f.)', 'star', 'English: stellar, constellation (a group of stars).'],
+    ['👼', 'angelus, angeli (m.)', 'angel', 'Borrowed from the Greek ἄγγελος, “messenger”. An angel is God’s messenger.'],
+    ['🐑', 'ovis, ovis (f.)', 'sheep', 'English: ovine (to do with sheep).'],
+    ['🧑‍🌾', 'pastor, pastoris (m.)', 'shepherd', 'English: pastor, pastoral, pasture.'],
+    ['🕯️', 'candela, candelae (f.)', 'candle', 'English: candle, chandelier. From candeo, “I shine white-hot”.'],
+    ['❄️', 'nix, nivis (f.)', 'snow', 'English: niveous (snowy). Snow in Rome was rare, but it did fall.'],
+    ['🎁', 'donum, doni (n.)', 'gift', 'English: donate, donation, donor.'],
+    ['👑', 'rex, regis (m.)', 'king', 'English: regal, regicide. The three kings are also called magi.'],
+    ['🐂', 'bos, bovis (m./f.)', 'ox, cow', 'English: bovine. Medieval carols put an ox and a donkey in the stable.'],
+    ['🫏', 'asinus, asini (m.)', 'donkey', 'English: asinine (as silly as a donkey).'],
+    ['🍞', 'panis, panis (m.)', 'bread', 'English: pantry, companion (someone you share bread with). Bethlehem means “house of bread” in Hebrew.'],
+    ['🌙', 'nox, noctis (f.)', 'night', 'English: nocturnal, equinox (when day and night are equal).'],
+    ['🎶', 'carmen, carminis (n.)', 'song', 'Carmina Natalicia are Christmas carols.'],
+    ['🏠', 'stabulum, stabuli (n.)', 'stable, stall', 'English: stable. From sto, “I stand”: where animals stand.'],
+    ['🌿', 'hedera, hederae (f.)', 'ivy', 'English: ivy, as in “The Holly and the Ivy”. The Roman ilex was the holm oak; botanists now use Ilex as the name for holly.'],
+    ['✨', 'lux, lucis (f.)', 'light', 'English: lucid, elucidate, translucent.'],
+    ['🧣', 'frigus, frigoris (n.)', 'cold', 'English: frigid, refrigerator.'],
+    ['🔥', 'focus, foci (m.)', 'hearth, fireplace', 'The hearth was the centre of the home, so English focus means the centre of attention.'],
+    ['📣', 'nuntius, nuntii (m.)', 'messenger, message', 'English: announce, pronounce, denounce.'],
+    ['🌍', 'mundus, mundi (m.)', 'world', 'English: mundane (ordinary, worldly).'],
+    ['😊', 'gaudium, gaudii (n.)', 'joy', 'Gaudete! means “Rejoice!”. English: joy, enjoy, via French.'],
+    ['🕊️', 'pax, pacis (f.)', 'peace', 'English: peace, pacify, Pacific (the peaceful ocean).'],
+    ['🌅', 'oriens, orientis (m.)', 'the east, the rising sun', 'The magi came from the East. English: orient, orientation.'],
+    ['🔔', 'campana, campanae (f.)', 'bell', 'A later Latin word, from Campania in Italy, famous for its bronze. English: campanology, campanile.'],
+    ['🌲', 'abies, abietis (f.)', 'fir tree', 'The Christmas tree came to Britain in the 19th century, but Romans decorated their homes with greenery at the Saturnalia.'],
+    ['🥧', 'placenta, placentae (f.)', 'flat cake', 'A Roman cake of cheese and honey. Cato wrote down the recipe.'],
+    ['🧭', 'iter, itineris (n.)', 'journey', 'English: itinerary. Mary and Joseph’s journey to Bethlehem.'],
+    ['👶', 'infans, infantis (m./f.)', 'baby, infant', 'Christmas Eve! Infans means “not speaking” (in + fari, “to speak”). English: infant, infantry.']
+  ] });
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

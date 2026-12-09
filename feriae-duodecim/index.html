@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Twelve Days of Christmas · Duodecim Dies Natalicii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script src="../shared/dodeca.js"></script>
+<script>
+/* THE TWELVE DAYS OF CHRISTMAS (Latin): see shared/dodeca.js. */
+const ORD = ['primo', 'secundo', 'tertio', 'quarto', 'quinto', 'sexto', 'septimo', 'octavo', 'nono', 'decimo', 'undecimo', 'duodecimo'];
+Dodeca.run({ id: 'duodecim', title: 'The Twelve Days of Christmas', sub: 'Duodecim Dies Natalicii · a verse a day',
+  intro: 'The twelve days of Christmas run from Christmas Day to 5 January, the night before the Epiphany, when the magi arrived. Here is the song in Latin: a new verse opens every day. Choose the right Latin for each new gift, then sing the whole verse.',
+  head: d => `Die ${ORD[d - 1]} Natalis amor meus mihi dedit:`,
+  first: 'perdicem in arbore piri.', and: 'et perdicem in arbore piri.',
+  numerals: ['duos', 'tres', 'quattuor', 'quinque', 'sex', 'septem', 'octo', 'novem', 'decem', 'undecim', 'duodecim'],
+  gifts: [
+    { num: "", e: "🐦", en: "a partridge in a pear tree", noun: ["perdicem", "perdix", "perdicis", "perdices"], adj: null, mean: "partridge", why: "perdicem: accusative singular of perdix, perdicis (f.), the object of dedit.", adjWhy: "" },
+    { num: "duos", e: "🕊️", en: "two turtle doves", noun: ["turtures", "turtur", "turturum", "turturibus"], adj: null, mean: "turtle doves", why: "turtures: accusative plural of turtur, turturis (m.).", adjWhy: "" },
+    { num: "tres", e: "🐔", en: "three French hens", noun: ["gallinas", "gallinae", "gallinarum", "gallinis"], adj: ["Gallicas", "Gallicae", "Gallicarum", "Gallicis"], mean: "hens", why: "gallinas: accusative plural of gallina.", adjWhy: "Gallicas: accusative plural feminine, like gallinas." },
+    { num: "quattuor", e: "🐦‍⬛", en: "four calling birds", noun: ["aves", "avis", "avium", "avibus"], adj: ["vocantes", "vocans", "vocantium", "vocantibus"], mean: "birds", why: "aves: accusative plural of avis, avis (f.).", adjWhy: "vocantes: present participle, accusative plural, agreeing with aves." },
+    { num: "quinque", e: "💍", en: "five gold rings", noun: ["anulos", "anuli", "anulorum", "anulis"], adj: ["aureos", "aurei", "aureorum", "aureis"], mean: "rings", why: "anulos: accusative plural of anulus.", adjWhy: "aureos: accusative plural masculine, agreeing with anulos." },
+    { num: "sex", e: "🪿", en: "six geese a-laying", noun: ["anseres", "anser", "anserum", "anseribus"], adj: ["ova parientes", "ova pariens", "ova parientium", "ova parientibus"], mean: "geese", why: "anseres: accusative plural of anser, anseris (m.).", adjWhy: "parientes: present participle of pario, accusative plural, agreeing with anseres." },
+    { num: "septem", e: "🦢", en: "seven swans a-swimming", noun: ["cygnos", "cygni", "cygnorum", "cygnis"], adj: ["natantes", "natans", "natantium", "natantibus"], mean: "swans", why: "cygnos: accusative plural of cygnus.", adjWhy: "natantes: present participle of nato, accusative plural." },
+    { num: "octo", e: "🥛", en: "eight maids a-milking", noun: ["ancillas", "ancillae", "ancillarum", "ancillis"], adj: ["mulgentes", "mulgens", "mulgentium", "mulgentibus"], mean: "maids", why: "ancillas: accusative plural of ancilla.", adjWhy: "mulgentes: present participle of mulgeo, accusative plural." },
+    { num: "novem", e: "💃", en: "nine ladies dancing", noun: ["dominas", "dominae", "dominarum", "dominis"], adj: ["saltantes", "saltans", "saltantium", "saltantibus"], mean: "ladies", why: "dominas: accusative plural of domina.", adjWhy: "saltantes: present participle of salto, accusative plural." },
+    { num: "decem", e: "🤸", en: "ten lords a-leaping", noun: ["dominos", "domini", "dominorum", "dominis"], adj: ["salientes", "saliens", "salientium", "salientibus"], mean: "lords", why: "dominos: accusative plural of dominus.", adjWhy: "salientes: present participle of salio, accusative plural." },
+    { num: "undecim", e: "🎶", en: "eleven pipers piping", noun: ["tibicines", "tibicen", "tibicinum", "tibicinibus"], adj: ["canentes", "canens", "canentium", "canentibus"], mean: "pipers", why: "tibicines: accusative plural of tibicen, tibicinis (m.).", adjWhy: "canentes: present participle of cano, accusative plural." },
+    { num: "duodecim", e: "🥁", en: "twelve drummers drumming", noun: ["tympanistas", "tympanistae", "tympanistarum", "tympanistis"], adj: ["pulsantes", "pulsans", "pulsantium", "pulsantibus"], mean: "drummers", why: "tympanistas: accusative plural of tympanista (m., 1st declension, like nauta).", adjWhy: "pulsantes: present participle of pulso, accusative plural." }
+  ] });
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

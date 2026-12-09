@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Twelve Days of Christmas · Τὸ Δωδεκαήμερον</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/feriae.js"></script>
+<script src="../../shared/dodeca.js"></script>
+<script>
+/* THE TWELVE DAYS OF CHRISTMAS (Greek): see shared/dodeca.js. */
+const ORD = ['πρώτῃ', 'δευτέρᾳ', 'τρίτῃ', 'τετάρτῃ', 'πέμπτῃ', 'ἕκτῃ', 'ἑβδόμῃ', 'ὀγδόῃ', 'ἐνάτῃ', 'δεκάτῃ', 'ἑνδεκάτῃ', 'δωδεκάτῃ'];
+Dodeca.run({ id: 'dodekaemeron', title: 'The Twelve Days of Christmas', sub: 'Τὸ Δωδεκαήμερον · a verse a day',
+  intro: 'In Greece the twelve days from Christmas to the Epiphany (Θεοφάνια, 6 January) are still called τὸ Δωδεκαήμερον. Here is the song in Greek: a new verse opens every day. Choose the right Greek for each new gift, then sing the whole verse.',
+  head: d => `Τῇ ${ORD[d - 1]} ἡμέρᾳ τῶν Χριστουγέννων ὁ φίλος μου ἔδωκέ μοι·`,
+  first: 'πέρδικα ἐν ἀπίῳ.', and: 'καὶ πέρδικα ἐν ἀπίῳ.',
+  numerals: ['δύο', 'τρεῖς', 'τέτταρας', 'πέντε', 'ἕξ', 'ἑπτά', 'ὀκτώ', 'ἐννέα', 'δέκα', 'ἕνδεκα', 'δώδεκα'],
+  gifts: [
+    { num: "", e: "🐦", en: "a partridge in a pear tree", noun: ["πέρδικα", "πέρδιξ", "πέρδικος", "πέρδικες"], adj: null, mean: "partridge", why: "πέρδικα: accusative singular of πέρδιξ, πέρδικος (ὁ/ἡ), the object of ἔδωκε.", adjWhy: "" },
+    { num: "δύο", e: "🕊️", en: "two turtle doves", noun: ["τρυγόνας", "τρυγόνες", "τρυγόνων", "τρυγόσι"], adj: null, mean: "turtle doves", why: "τρυγόνας: accusative plural of τρυγών, τρυγόνος (ἡ).", adjWhy: "" },
+    { num: "τρεῖς", e: "🐔", en: "three hens", noun: ["ὄρνιθας", "ὄρνιθες", "ὀρνίθων", "ὄρνισι"], adj: null, mean: "hens", why: "ὄρνιθας: accusative plural of ὄρνις, ὄρνιθος (ὁ/ἡ).", adjWhy: "" },
+    { num: "τέτταρας", e: "🐦‍⬛", en: "four blackbirds", noun: ["κοσσύφους", "κόσσυφοι", "κοσσύφων", "κοσσύφοις"], adj: null, mean: "blackbirds", why: "κοσσύφους: accusative plural of κόσσυφος. The old song had “colly birds”: blackbirds!", adjWhy: "" },
+    { num: "πέντε", e: "💍", en: "five gold rings", noun: ["δακτυλίους", "δακτύλιοι", "δακτυλίων", "δακτυλίοις"], adj: null, mean: "rings", why: "δακτυλίους: accusative plural of δακτύλιος (from δάκτυλος, finger).", adjWhy: "" },
+    { num: "ἕξ", e: "🪿", en: "six geese", noun: ["χῆνας", "χῆνες", "χηνῶν", "χησί"], adj: null, mean: "geese", why: "χῆνας: accusative plural of χήν, χηνός (ὁ/ἡ).", adjWhy: "" },
+    { num: "ἑπτά", e: "🦢", en: "seven swans", noun: ["κύκνους", "κύκνοι", "κύκνων", "κύκνοις"], adj: null, mean: "swans", why: "κύκνους: accusative plural of κύκνος.", adjWhy: "" },
+    { num: "ὀκτώ", e: "🥛", en: "eight maids", noun: ["θεραπαίνας", "θεράπαιναι", "θεραπαινῶν", "θεραπαίναις"], adj: null, mean: "maids", why: "θεραπαίνας: accusative plural of θεράπαινα.", adjWhy: "" },
+    { num: "ἐννέα", e: "💃", en: "nine dancing girls", noun: ["κόρας", "κόραι", "κορῶν", "κόραις"], adj: null, mean: "girls", why: "κόρας: accusative plural of κόρη.", adjWhy: "" },
+    { num: "δέκα", e: "🤸", en: "ten lords", noun: ["ἄρχοντας", "ἄρχοντες", "ἀρχόντων", "ἄρχουσι"], adj: null, mean: "lords, rulers", why: "ἄρχοντας: accusative plural of ἄρχων, ἄρχοντος (ὁ).", adjWhy: "" },
+    { num: "ἕνδεκα", e: "🎶", en: "eleven pipers", noun: ["αὐλητάς", "αὐληταί", "αὐλητῶν", "αὐληταῖς"], adj: null, mean: "pipers", why: "αὐλητάς: accusative plural of αὐλητής, a player of the αὐλός (pipe).", adjWhy: "" },
+    { num: "δώδεκα", e: "🥁", en: "twelve drummers", noun: ["τυμπανιστάς", "τυμπανισταί", "τυμπανιστῶν", "τυμπανισταῖς"], adj: null, mean: "drummers", why: "τυμπανιστάς: accusative plural of τυμπανιστής (from τύμπανον, drum).", adjWhy: "" }
+  ] });
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
