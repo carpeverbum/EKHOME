@@ -247,8 +247,8 @@ function setup() {
     </section>
     <section class="panel"><h2>Board</h2>
       <div class="label">How many tiles?</div>${chipRow('nt', [[16, '16 (A–P)'], [20, '20 (A–T)'], [25, '25 (A–Y)']], opt.tiles)}
-      <div class="label">Magpies</div>${chipRow('np', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.picae)}
-      <div class="label">Marcus in disguise</div>${chipRow('nd', [['few', 'A few'], ['some', 'Some'], ['lots', 'Lots']], opt.disguises)}
+      <div class="label">Magpies</div>${chipRow('np', [['few', 'A few'], ['some', 'Normal'], ['lots', 'Lots']], opt.picae)}
+      <div class="label">Marcus in disguise</div>${chipRow('nd', [['few', 'A few'], ['some', 'Normal'], ['lots', 'Lots']], opt.disguises)}
       <div class="label">Vesuvius (wipes out every team’s score, at most once a game)</div>${chipRow('fi', [['1', 'Include it'], ['0', 'Leave it out']], opt.fire ? '1' : '0')}
     </section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
@@ -260,23 +260,31 @@ function setup() {
     if (opt.source !== 'own' && !gram.dataset.done) {
       gram.innerHTML = `<div class="panel" id="lv" style="box-shadow:none;margin:6px 0 12px"></div>
         <div class="label">Answers</div>${chipRow('so', [['1', 'Show four options'], ['0', 'Teams answer out loud, then reveal']], opt.showOpts ? '1' : '0')}`;
-      UI.settingsPanel($('lv'));
+      UI.settingsPanel($('lv'), { onChange: autoBoard });
       chips('so', v => { opt.showOpts = v === '1'; });
       gram.dataset.done = '1';
     }
+  };
+  /* Magpies and disguises follow the board size: lots on the biggest board, normal on 20 tiles,
+     and on 16 tiles a few for the lower levels but normal from CE Level 1 up. The teacher can still change them. */
+  const LOWER = ['y5', 'y6'];
+  const autoBoard = () => {
+    const v = opt.tiles >= 24 ? 'lots' : opt.tiles >= 20 ? 'some' : LOWER.includes(UI.getCfg().level) ? 'few' : 'some';
+    opt.picae = opt.disguises = v; saveOpt();
+    ['np', 'nd'].forEach(id => $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)));
   };
   function chips(id, f) {
     $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; f(c.dataset.v); saveOpt(); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
   }
   chips('src', v => { opt.source = v; showSrc(); });
-  chips('nt', v => { opt.tiles = +v; });
+  chips('nt', v => { opt.tiles = +v; autoBoard(); });
   chips('np', v => { opt.picae = v; });
   chips('nd', v => { opt.disguises = v; });
   chips('fi', v => { opt.fire = v === '1'; });
   const count = () => { const n = parseOwn($('own').value).length; $('owncount').textContent = n ? `${n} question${n === 1 ? '' : 's'}` : ''; try { localStorage.setItem(OWN_KEY, $('own').value); } catch (e) {} };
   $('own').addEventListener('input', count);
   $('sample').onclick = () => { $('own').value = ($('own').value.trim() ? $('own').value.trim() + '\n' : '') + OWN_SAMPLE; count(); };
-  count(); showSrc();
+  count(); showSrc(); autoBoard();
   $('go').onclick = () => {
     const ownQs = parseOwn($('own').value);
     if (opt.source !== 'grammar' && !ownQs.length) { $('own').focus(); $('owncount').textContent = 'Type at least one question, or choose grammar questions.'; return; }

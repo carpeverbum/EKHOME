@@ -28,10 +28,19 @@
   background: radial-gradient(circle at 12% 14%, #4a2e12 0 4px, transparent 5px), radial-gradient(circle at 88% 14%, #4a2e12 0 4px, transparent 5px), radial-gradient(circle at 12% 86%, #4a2e12 0 4px, transparent 5px), radial-gradient(circle at 88% 86%, #4a2e12 0 4px, transparent 5px), linear-gradient(145deg, #fffdf4, #efe3c4);
   box-shadow: 3px 3px 0 #e2d3ac, 6px 6px 0 #d4c293, 9px 9px 0 #bfa978, 12px 16px 18px rgba(0,0,0,.45); }
 .die .t { color: #8a5a14; }
-.die.roll { animation: tumble .8s cubic-bezier(.25,.8,.35,1) both; }
-@keyframes tumble { 0% { transform: translate(-120px, -140px) rotateX(300deg) rotateZ(-160deg) scale(.6); opacity: 0; } 55% { transform: translate(8px, 10px) rotateX(-12deg) rotateZ(8deg) scale(1.03); opacity: 1; } 75% { transform: translate(0, -10px) rotateZ(-3deg); } 100% { transform: none; } }
 .big-reveal { text-shadow: 0 2px 0 #fff; }
-@media (prefers-reduced-motion: reduce) { .die.roll { animation: none; } }
+/* The roll: each die is thrown across the felt (.dwrap), tumbling over and
+   over as it goes (.rolling). The face changes each time the die is edge-on,
+   so it looks like a real die turning over, then it lands with a bump. */
+.dwrap { perspective: 600px; animation: toss 1s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes toss { 0% { transform: translate(-140px, -90px); opacity: 0; } 15% { opacity: 1; } 100% { transform: none; } }
+.die.rolling { animation: tumble .2s linear infinite; }
+.die.rolling > div { filter: blur(.4px); }
+@keyframes tumble { 0% { transform: translateY(-6px) rotateX(-90deg) rotateZ(-5deg); } 50% { transform: translateY(-18px) rotateX(0) rotateZ(4deg); } 100% { transform: translateY(-6px) rotateX(90deg) rotateZ(-5deg); } }
+.die.landed { animation: land .45s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes land { 0% { transform: translateY(-6px) rotateX(-90deg); } 55% { transform: translateY(4px) rotateX(10deg) scale(1.05, .95); } 100% { transform: none; } }
+.answerbox:empty { min-height: 60px; }
+@media (prefers-reduced-motion: reduce) { .dwrap, .die.rolling, .die.landed { animation: none; } }
 </style>
 <link rel="stylesheet" href="../shared/scenes/taberna.css">
 </head>
@@ -83,10 +92,34 @@ function roll() {
   const kind = t.kind === 'verb' ? ['verb', 'person', 'tense'] : ['noun', 'case', 'number'];
   app.innerHTML = `<div class="stats">${G.players.map((p, i) => `<span${i === G.turn && G.players.length > 1 ? ' style="color:var(--brass-2)"' : ''}>${UI.esc(p.name)}: <b>${p.score}</b></span>`).join('')}<span>Roll <b>${Math.floor(G.n / G.players.length) + 1}</b> of ${opt.rounds}</span>${G.players.length === 1 ? `<span>Streak <b>${G.streak}</b></span>` : ''}</div>
     <section class="panel">${G.players.length > 1 ? `<h2>${UI.esc(me.name)}’s roll</h2>` : ''}
-    <div class="dice">${cell.faces.map((f, i) => `<div class="die roll${i === 0 ? ' lat' : ''}" style="animation-delay:${i * .12}s"><div><span class="t">${kind[i]}</span>${UI.esc(f)}</div></div>`).join('')}</div>
+    <div class="dice">${cell.faces.map((f, i) => `<div class="dwrap" style="animation-delay:${i * .12}s"><div class="die rolling${i === 0 ? ' lat' : ''}" aria-hidden="true"><div><span class="t">${kind[i]}</span><span class="f"></span></div></div></div>`).join('')}</div>
+    <p id="rolled" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
     <div class="answerbox" id="ab"></div><div class="feedback" id="fb" style="text-align:center"></div></section>
     <div class="row end"><button class="btn" id="end">Finish</button></div>`;
   $('end').onclick = finish;
+  throwDice(t, cell, () => ask(t, cell));
+}
+/* Spin the dice: show random faces while they tumble, then stop them one by
+   one on the real faces. Only then does the question appear. */
+function throwDice(t, cell, done) {
+  const dice = [...app.querySelectorAll('.die')];
+  const pools = cell.faces.map((_, i) => LC.uniq(t.cells.flat().map(x => x.faces[i])));
+  for (let k = 0; k < 4; k++) { try { const x = LC.paradigm(G.cfg, { minCols: 1, kind: t.kind }); x.cells.flat().forEach(y => y.faces.forEach((f, i) => pools[i] && pools[i].push(f))); } catch (e) {} }
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let left = dice.length;
+  const land = (d, i) => { d.querySelector('.f').textContent = cell.faces[i]; d.classList.remove('rolling'); d.classList.add('landed'); d.removeAttribute('aria-hidden');
+    if (--left === 0) { $('rolled').textContent = cell.faces.join(', '); setTimeout(done, still ? 0 : 350); } };
+  dice.forEach((d, i) => {
+    const f = d.querySelector('.f'), pool = pools[i].length > 1 ? pools[i] : [cell.faces[i]];
+    f.textContent = LC.pick(pool);
+    if (still) return land(d, i);
+    let stopping = false;
+    d.addEventListener('animationiteration', () => { if (stopping) { stopping = 'done'; return land(d, i); } if (stopping !== 'done') f.textContent = LC.pick(pool); });
+    setTimeout(() => { stopping = true; }, 900 + i * 380);
+  });
+}
+function ask(t, cell) {
+  if (!G || G.cell !== cell || !$('ab')) return;
   if (opt.mode === 'class') {
     $('ab').innerHTML = `<p class="muted">Everyone writes the form on a whiteboard. Then reveal it.</p><button class="btn primary big" id="rev">Reveal</button>`;
     $('rev').onclick = () => { $('ab').innerHTML = `<div class="big-reveal">${UI.esc(cell.f)}</div><p class="muted">${UI.esc(cell.desc)}${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}</p><button class="btn primary big" id="nx">Roll again</button>`; $('nx').onclick = () => { G.n++; roll(); }; $('nx').focus(); };
@@ -96,7 +129,7 @@ function roll() {
     $('ab').innerHTML = `<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Latin"><div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="chk">Check</button></div><div class="kbdhint">Macrons are not needed.</div>`;
     $('ans').focus();
     const go = () => { const v = $('ans').value; if (!v.trim()) return; result(UI.norm(v) === UI.norm(cell.f), v); };
-    $('chk').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('chk').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
   } else {
     const flat = LC.uniq(t.cells.flat().map(x => x.f).filter(f => f !== cell.f));
     let extra = flat;
@@ -116,7 +149,7 @@ function result(ok, given) {
   UI.say($('fb'), ok ? `Right! <b class="lat">${UI.esc(cell.f)}</b>${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}` : `Not quite. It is <b class="lat">${UI.esc(cell.f)}</b> (${UI.esc(cell.desc)}${cell.en ? ': “' + UI.esc(cell.en) + '”' : ''}).`, ok);
   const b = document.createElement('div'); b.className = 'row'; b.style.cssText = 'justify-content:center;margin-top:10px';
   b.innerHTML = `<button class="btn primary big" id="nx">${G.players.length > 1 ? 'Next player' : 'Roll again'}</button>`;
-  $('fb').after(b); $('nx').focus();
+  $('fb').after(b); $('nx').disabled = true; setTimeout(() => { if (!$('nx')) return; $('nx').disabled = false; $('nx').focus(); }, 450);
   if ($('ans')) $('ans').disabled = true; if ($('chk')) $('chk').disabled = true;
   $('nx').onclick = () => { G.n++; G.turn = (G.turn + 1) % G.players.length; roll(); };
 }

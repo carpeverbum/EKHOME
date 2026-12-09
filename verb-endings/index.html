@@ -205,8 +205,8 @@ N2.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4]
 if (window.EK) WORDS.forEach(w => { if (!/^</.test(w.pic)) { const d = EK.pic(w.lat); if (d) w.pic = d; } });
 const W = Object.fromEntries(WORDS.map(w => [w.lat, w]));
 const DECKS = [
-  { id: 'v1', name: '1st conjugation verbs (-are)' },
-  { id: 'v2', name: '2nd conjugation verbs (-ere)' },
+  { id: 'v1', name: '1st conjugation verbs (-a- verbs)' },
+  { id: 'v2', name: '2nd conjugation verbs (-e- verbs)' },
   { id: 'sum', name: 'sum (I am)' },
   { id: 'n1', name: '1st declension nouns (-a)' },
   { id: 'n2', name: 'magister, puer, servus' },
@@ -451,7 +451,7 @@ function setup() {
     <div class="label">How many questions?</div><div class="chips" id="n"></div>
     <button class="btn primary big" id="go">Start</button>
     <details class="help"><summary>Show me the endings</summary>${refTables()}</details></div>`;
-  const gd = chipGroup(app.querySelector('#decks'), [['v1', '1st conjugation (-are)'], ['v2', '2nd conjugation (-ere)'], ['sum', 'sum']], { multi: true, initial: S.decks });
+  const gd = chipGroup(app.querySelector('#decks'), [['v1', '1st conjugation verbs (-a- verbs)'], ['v2', '2nd conjugation verbs (-e- verbs)'], ['sum', 'sum']], { multi: true, initial: S.decks });
   const gm = chipGroup(app.querySelector('#mode'), [['mean', 'What does it mean?'], ['make', 'Which is the Latin?'], ['build', 'Build the verb (choose the ending)']], { initial: [S.mode] });
   const gn = chipGroup(app.querySelector('#n'), [['10', '10'], ['20', '20']], { initial: [S.n] });
   app.querySelector('#go').onclick = () => { S = { decks: gd(), mode: gm(), n: gn() }; S.mode === 'build' ? build() : play(); };

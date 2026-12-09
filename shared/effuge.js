@@ -85,7 +85,12 @@ const ORDERS = [
 ];
 const OPTS_KEY = 'effuge-opts';
 const REC_KEY = 'effuge-records';
-function loadOpts() { const o = { pace: 'standard', hints: 3, order: 'free', name: '' }; try { Object.assign(o, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (e) {} return o; }
+/* Hint tokens: 5 by default at every CE and Scholarship level (and both Greek levels), 3 for Years 5 and 6.
+   A choice made on the opening screen is remembered for that level only. */
+const BIG_HINT_LEVELS = ['ce1', 'ce2', 'ce3', 'sch', 'l1', 'l2'];
+const defaultHints = level => BIG_HINT_LEVELS.includes(level) ? 5 : 3;
+const hintsFor = (o, level) => (o.hintsBy && o.hintsBy[level] != null) ? o.hintsBy[level] : defaultHints(level);
+function loadOpts() { const o = { pace: 'standard', hintsBy: {}, order: 'free', name: '' }; try { Object.assign(o, JSON.parse(localStorage.getItem(OPTS_KEY) || '{}')); } catch (e) {} return o; }
 function saveOpts(o) { try { localStorage.setItem(OPTS_KEY, JSON.stringify(o)); } catch (e) {} }
 function records() { try { return JSON.parse(localStorage.getItem(REC_KEY) || '{}'); } catch (e) { return {}; } }
 
@@ -255,7 +260,7 @@ function run(E) {
       <section class="panel"><h2>The rooms <span>and the clock</span></h2>
         <div class="label">Rooms</div><div class="chips" id="order">${ORDERS.map(p => `<button class="chip" data-v="${p.id}" aria-pressed="${p.id === opt.order}">${esc(p.name)}</button>`).join('')}</div>
         <div class="label">Timer</div><div class="chips" id="pace">${PACES.map(p => `<button class="chip" data-v="${p.id}" aria-pressed="${p.id === opt.pace}">${esc(p.name)}</button>`).join('')}</div>
-        <div class="label">${esc(cap(hintName))}s</div><div class="chips" id="hints">${[0, 1, 3, 5].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.hints}">${n ? hintIcon.repeat(Math.min(n, 5)) + ' ' + n : 'None'}</button>`).join('')}</div>
+        <div class="label">${esc(cap(hintName))}s</div><div class="chips" id="hints">${[0, 1, 3, 5].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === hintsFor(opt, cfg.level)}">${n ? hintIcon.repeat(Math.min(n, 5)) + ' ' + n : 'None'}</button>`).join('')}</div>
         <div class="label"><label for="pname">Your name, for the certificate</label></div>
         <input id="pname" class="eff-name" maxlength="40" autocomplete="off" placeholder="Your name" value="${esc(opt.name || '')}">
         <div id="sum"></div>
@@ -275,13 +280,15 @@ function run(E) {
     const summary = () => {
       const c = cfgNow(), g = setupGame(c, true), p = PACES.find(x => x.id === opt.pace);
       const secs = roundSecs(totalLocks(g) * secsPer(g) * p.mult);
-      $('sum').innerHTML = `<p class="muted small">${esc(LC.LEVEL[c.level].name)}: ${g.total} rooms of ${plural(g.rooms[0].locks, 'lock')} each${p.mult ? `, ${clock(secs)} on the clock` : ', no timer'}, ${plural(opt.hints, hintName)}.</p>
+      $('sum').innerHTML = `<p class="muted small">${esc(LC.LEVEL[c.level].name)}: ${g.total} rooms of ${plural(g.rooms[0].locks, 'lock')} each${p.mult ? `, ${clock(secs)} on the clock` : ', no timer'}, ${plural(hintsFor(opt, c.level), hintName)}.</p>
         <ol class="eff-roomlist">${g.rooms.map(r => `<li><span aria-hidden="true">${r.icon}</span> <b>${esc(r.name)}</b>: ${esc(r.task)}</li>`).join('')}</ol>`;
       const el = document.querySelector('.eff-preview'); if (el) el.innerHTML = E.scene(g);
+      const hv = hintsFor(opt, c.level);
+      $('hints').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', Number(x.dataset.v) === hv));
     };
     UI.settingsPanel($('lv'), { filter, onChange: summary });
     const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); saveOpts(opt); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); summary(); });
-    chips('pace', 'pace', String); chips('hints', 'hints', Number); chips('order', 'order', String);
+    chips('pace', 'pace', String); $('hints').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.hintsBy = Object.assign({}, opt.hintsBy, { [cfgNow().level]: Number(c.dataset.v) }); saveOpts(opt); summary(); }); chips('order', 'order', String);
     $('pname').oninput = () => { opt.name = $('pname').value.trim(); saveOpts(opt); };
     summary();
     $('go').onclick = start;
@@ -291,7 +298,7 @@ function run(E) {
   function start() {
     const cfg = cfgNow(), pace = PACES.find(p => p.id === opt.pace);
     G = setupGame(cfg, false);
-    Object.assign(G, { hints: opt.hints, timed: pace.mult > 0, order: opt.order, name: opt.name || '' });
+    Object.assign(G, { hints: hintsFor(opt, cfg.level), timed: pace.mult > 0, order: opt.order, name: opt.name || '' });
     G.penalty = () => G.pen;
     G.timeTotal = roundSecs(totalLocks(G) * secsPer(G) * (pace.mult || 1));
     G.timeLeft = G.timeTotal;

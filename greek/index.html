@@ -84,6 +84,17 @@ header { position: relative; }
 .domum svg { width: 22px; height: 22px; flex: none; }
 .door .latin, .tile .latin, header p .gk { font-family: var(--f-latin); }
 .ldate { font-style: normal !important; }
+/* Ἡ προκοπή μου: the pupil's rank badge, as big as the sun, top left */
+.pm-home { position: absolute; top: 12px; left: max(16px, env(safe-area-inset-left, 0px)); z-index: 3; display: flex; flex-direction: column; align-items: center; width: 150px; text-decoration: none; color: var(--brass-2); border-radius: 18px; padding: 4px 4px 6px; transition: transform .15s; }
+.pm-home:hover, .pm-home:focus-visible { transform: translateY(-3px) scale(1.04); outline: none; }
+.pm-home:focus-visible { box-shadow: 0 0 0 3px var(--brass); }
+.pm-home .medal { width: 124px; height: 124px; }
+.pm-home .pm-cap { font-family: var(--f-latin); font-weight: 700; font-size: 1.1rem; letter-spacing: .02em; line-height: 1.1; margin-top: 2px; text-shadow: 0 2px 0 #fff; }
+.pm-home .pm-rank { font-family: var(--f-latin); font-style: italic; font-size: .9rem; color: var(--muted); line-height: 1.2; }
+@media (prefers-reduced-motion: no-preference) { .pm-home:hover .medal-rays { animation: pm-spin 6s linear infinite; transform-origin: 60px 60px; } }
+@keyframes pm-spin { to { transform: rotate(45deg); } }
+html.ek-nox .pm-home .pm-cap { text-shadow: none; }
+@media (max-width: 1000px) { header { padding-top: 64px; } .pm-home { position: static; margin: 0 auto 4px; } .pm-home .medal { width: 100px; height: 100px; } }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
@@ -99,6 +110,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 </head>
 <body>
 <header>
+  <a class="pm-home" href="agora/" id="pmHome" title="Ἡ προκοπή μου: your rank, badges and progress, in the Agora of Athens"><span class="medal"></span><span class="pm-cap">Ἡ προκοπή μου</span><span class="pm-rank"></span></a>
   <nav class="sitenav"><span class="pg-slot"></span> <a class="domum" href="../" title="Go to the Latin activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Latin</a></nav>
   <svg class="scene" viewBox="0 0 560 150" aria-hidden="true">
     <g transform="translate(64 50)"><g stroke="#f7b733" stroke-width="5" stroke-linecap="round"><path d="M0-46v-12M0 46v12M-46 0h-12M46 0h12M-33-33l-8-8M33 33l8 8M-33 33l-8 8M33-33l8-8"/></g><circle r="34" fill="#ffd23f" stroke="#f0a830" stroke-width="4"/><circle cx="-11" cy="-6" r="4" fill="#5a3a10"/><circle cx="11" cy="-6" r="4" fill="#5a3a10"/><path d="M-13 9q13 13 26 0" fill="none" stroke="#5a3a10" stroke-width="4" stroke-linecap="round"/><circle cx="-21" cy="7" r="5" fill="#ff9e7a" opacity=".6"/><circle cx="21" cy="7" r="5" fill="#ff9e7a" opacity=".6"/></g>
@@ -299,5 +311,16 @@ ld.textContent = GK.greekDate(new Date());
 ld.title = `Today’s date the Greek way: year ${ol.yr} of Olympiad ${ol.ol} (the first Olympic Games were in 776 BC)`;
 </script>
 <script src="../shared/progress.js"></script>
+<script src="../shared/medal.js"></script>
+<script>
+/* the Ἡ προκοπή μου button shows the pupil's current rank badge */
+(function () {
+  var a = document.getElementById('pmHome'); if (!a || !window.Medal) return;
+  var r = Medal.rank();
+  a.querySelector('.medal').outerHTML = Medal.html(r);
+  a.querySelector('.pm-rank').textContent = r.name;
+  a.title = 'Ἡ προκοπή μου (my progress): you are ' + r.name + ' (' + r.en + '). See your rank, badges and progress in the Agora of Athens.';
+})();
+</script>
 </body>
 </html>

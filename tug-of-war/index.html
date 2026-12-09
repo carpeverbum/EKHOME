@@ -225,8 +225,8 @@ N2.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4]
 if (window.EK) WORDS.forEach(w => { if (!/^</.test(w.pic)) { const d = EK.pic(w.lat); if (d) w.pic = d; } });
 const W = Object.fromEntries(WORDS.map(w => [w.lat, w]));
 const DECKS = [
-  { id: 'v1', name: '1st conjugation verbs (-are)' },
-  { id: 'v2', name: '2nd conjugation verbs (-ere)' },
+  { id: 'v1', name: '1st conjugation verbs (-a- verbs)' },
+  { id: 'v2', name: '2nd conjugation verbs (-e- verbs)' },
   { id: 'sum', name: 'sum (I am)' },
   { id: 'n1', name: '1st declension nouns (-a)' },
   { id: 'n2', name: 'magister, puer, servus' },
@@ -488,7 +488,7 @@ function setup() {
     <div class="label">Sentences <span class="muted">(when Sentences is chosen)</span></div><div class="chips" id="sense"></div>
     <div class="label">Pulls needed to win</div><div class="chips" id="len"></div>
     <button class="btn primary big" id="go">Start pulling!</button> <span id="warn" style="color:var(--bad)"></span>
-    <p class="muted">Two players share one screen (or board). Both see the same question. The first to tap the right answer on <b>their own side</b> pulls the rope one step towards them. A wrong answer locks you out until the next question, so do not guess wildly! Keyboard: left team uses A S D F, right team uses J K L ;</p></div>`;
+    <p class="muted">Two teams share one screen (or board). Both see the same question. The first to tap the right answer on <b>their own side</b> pulls the rope one step towards them. A wrong answer locks you out until the next question, so do not guess wildly! Keyboard: left team uses A S D F, right team uses J K L ;</p></div>`;
   const gt = chipGroup(app.querySelector('#topics'), [['vocab', 'Vocabulary'], ['verbs', 'Verb endings and sum'], ['nouns', 'Noun endings'], ['sent', 'Sentences']], { multi: true, initial: S.topics });
   const sels = th => app.querySelector('#factions').innerHTML = [0, 1].map(p => `<select id="f${p}" aria-label="${p ? 'Right' : 'Left'} team">${th.teams.map((f, k) => `<option value="${k}"${S.f[p] === k ? ' selected' : ''}>${teamLabel(f)} (${f.en})</option>`).join('')}</select>`).join(' <b>contra</b> ');
   const gth = themeChips(app.querySelector('#theme'), S.theme, sels); sels(gth());
@@ -552,6 +552,6 @@ function play() {
 setup();
 </script>
 <script src="../shared/progress.js"></script>
-<script src="../shared/redi.js" data-default="year5"></script>
+<script src="../shared/redi.js" data-default="teacher"></script>
 </body>
 </html>
