@@ -128,6 +128,7 @@ function make(level) {
 
 let G = null;
 let level = UI.getCfg().level;
+if (!LC.LEVELS.some(l => l.id === level)) level = 'l2';   /* the teacher-only GCSE level is not offered here */
 function setup() {
   UI.topbar(TITLE, SUB);
   const nice = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

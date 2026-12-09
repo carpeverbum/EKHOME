@@ -235,6 +235,49 @@ const OTHER = [
   ['εἷς, μία, ἕν', 'one', 'num', 2], ['δύο', 'two', 'num', 2], ['τρεῖς, τρία', 'three', 'num', 2], ['οὐδείς, οὐδεμία, οὐδέν', 'no, no one, nothing', 'num', 2]
 ];
 
+/* ---------------- GCSE WORDS (teacher-only GCSE level) ----------------
+   Words from the OCR GCSE Classical Greek (J292) vocabulary that the CE lists
+   above do not have: [Greek, English, part of speech]. Vocabulary questions only. */
+const GCSE_WORDS = `
+ἄγγελος|messenger|noun; ἀγών|contest, struggle|noun; ἀλήθεια|truth|noun; ἀρετή|courage, excellence|noun; ἄστυ|city, town|noun; βοή|shout|noun;
+βουλή|council, plan|noun; γέφυρα|bridge|noun; γνώμη|opinion, mind|noun; δεῖπνον|dinner|noun; δίκη|justice, lawsuit|noun; δόξα|reputation, opinion|noun;
+δύναμις|power|noun; ἐκκλησία|assembly|noun; ἐλπίς|hope|noun; Ἕλλην|a Greek|noun; ἑορτή|festival|noun; ἔτος|year|noun; ἡσυχία|quiet, peace|noun;
+θόρυβος|uproar, din|noun; θύρα|door|noun; ἱερεύς|priest|noun; ἱερόν|temple|noun; ἱππεύς|horseman|noun; κεφαλή|head|noun; κώμη|village|noun;
+λιμήν|harbour|noun; λίθος|stone|noun; μισθός|pay, wage|noun; ναυμαχία|sea battle|noun; ναυτικόν|fleet|noun; νόμος|law, custom|noun; οἶνος|wine|noun;
+ὁπλίτης|hoplite|noun; ὄρος|mountain|noun; οὐρανός|sky, heaven|noun; ὀφθαλμός|eye|noun; πατρίς|fatherland|noun; πεδίον|plain|noun; πλῆθος|crowd, number|noun;
+πόνος|toil, hard work|noun; πούς|foot|noun; πρᾶγμα|matter, affair|noun; πύλη|gate|noun; ῥήτωρ|speaker, orator|noun; σῖτος|food, corn|noun;
+σωτηρία|safety|noun; τάφος|tomb|noun; τεῖχος|wall|noun; τέλος|end|noun; τέχνη|skill, art|noun; τύχη|luck, fortune|noun; ὕβρις|arrogance, violence|noun;
+φίλος|friend|noun; φύσις|nature|noun; χείρ|hand|noun; ψυχή|soul, life|noun;
+ἀδικέω|I wrong, I do wrong|verb; αἱρέω|I take, I capture|verb; αἰσθάνομαι|I perceive, I notice|verb; ἀναγκάζω|I compel|verb; ἀναχωρέω|I retreat|verb;
+ἀποκρίνομαι|I answer|verb; ἀφικνέομαι|I arrive|verb; βοάω|I shout|verb; βοηθέω|I help|verb; βούλομαι|I want, I wish|verb; γίγνομαι|I become, I happen|verb;
+γιγνώσκω|I get to know, I realise|verb; δεῖ|it is necessary|verb; δέχομαι|I receive|verb; δηλόω|I show|verb; διαφθείρω|I destroy, I corrupt|verb;
+διδάσκω|I teach|verb; δίδωμι|I give|verb; δοκέω|I seem, I think|verb; δύναμαι|I am able|verb; ἐάω|I allow|verb; ἐλαύνω|I drive, I march|verb;
+ἐλπίζω|I hope|verb; ἕπομαι|I follow|verb; ἔρχομαι|I come, I go|verb; ἐρωτάω|I ask|verb; ἐσθίω|I eat|verb; ζητέω|I seek|verb; ἡγέομαι|I lead, I think|verb;
+ἥκω|I have come|verb; θάπτω|I bury|verb; θαυμάζω|I wonder at, I admire|verb; ἵστημι|I set up, I make stand|verb; καλέω|I call|verb; κλέπτω|I steal|verb;
+κρίνω|I judge|verb; λανθάνω|I escape the notice of|verb; μανθάνω|I learn, I understand|verb; μάχομαι|I fight|verb; μέλλω|I intend, I am about to|verb;
+νικάω|I conquer, I win|verb; νομίζω|I think, I consider|verb; οἰκέω|I live, I inhabit|verb; οἶδα|I know|verb; ὁράω|I see|verb; πάσχω|I suffer|verb;
+πίνω|I drink|verb; πλέω|I sail|verb; ποιέω|I make, I do|verb; πορεύομαι|I march, I journey|verb; πράσσω|I do, I fare|verb; πυνθάνομαι|I learn, I find out|verb;
+σπεύδω|I hurry|verb; τίθημι|I put, I place|verb; τιμάω|I honour|verb; τρέπω|I turn|verb; τρέχω|I run|verb; τυγχάνω|I happen, I hit|verb;
+φαίνομαι|I appear|verb; φέρω|I carry, I bring|verb; φημί|I say|verb; φιλέω|I love|verb; φοβέομαι|I fear, I am afraid|verb; χαίρω|I rejoice|verb; χρή|it is necessary|verb;
+ἀληθής|true|adjective; ἄξιος|worthy|adjective; ἅπας|all, whole|adjective; ἄριστος|best, very good|adjective; βαρύς|heavy|adjective; βραχύς|short|adjective;
+δῆλος|clear, obvious|adjective; δυνατός|possible, powerful|adjective; ἐχθρός|hostile, enemy|adjective; ἔσχατος|last, furthest|adjective;
+εὐδαίμων|happy, fortunate|adjective; ἡδύς|sweet, pleasant|adjective; ἱερός|sacred|adjective; ἴσος|equal|adjective; ἰσχυρός|strong|adjective;
+κοινός|common, shared|adjective; λοιπός|remaining|adjective; μέγας|big, great|adjective; μέσος|middle|adjective; νέος|new, young|adjective;
+ὅμοιος|like, similar|adjective; παλαιός|old, ancient|adjective; πᾶς|all, every|adjective; πολύς|much, many|adjective; ῥᾴδιος|easy|adjective;
+σαφής|clear|adjective; ταχύς|quick, swift|adjective; ἀσθενής|weak|adjective; ἐμός|my|adjective; σός|your (sg.)|adjective; ἡμέτερος|our|adjective; ὑμέτερος|your (pl.)|adjective;
+ἀεί|always|adverb; ἅμα|at the same time|adverb; αὖθις|again|adverb; αὔριον|tomorrow|adverb; ἐκεῖ|there|adverb; ἐνθάδε|here|adverb; ἔπειτα|then, next|adverb;
+ἔτι|still, yet|adverb; ἤδη|already, now|adverb; μάλα|very|adverb; μάλιστα|most, especially|adverb; μᾶλλον|more, rather|adverb; μόλις|scarcely, with difficulty|adverb;
+ὅμως|nevertheless|adverb; οὔποτε|never|adverb; οὔπω|not yet|adverb; οὕτως|so, in this way|adverb; πάλιν|again, back|adverb; πάνυ|very, completely|adverb;
+πολλάκις|often|adverb; σφόδρα|very much|adverb; τότε|then, at that time|adverb; ὕστερον|later|adverb; χθές|yesterday|adverb; ναί|yes|adverb;
+εἰ|if|conjunction; ἐάν|if (+ subjunctive)|conjunction; ἐπειδή|when, since|conjunction; ἕως|until, while|conjunction; ἵνα|in order that|conjunction;
+καίπερ|although (+ participle)|conjunction; ὅτε|when|conjunction; ὥστε|so that, with the result that|conjunction; ὡς|as, that, how|conjunction;
+ὥσπερ|just as|conjunction; πρίν|before, until|conjunction; τε|and|conjunction; οὐδέ|and not, not even|conjunction; μηδέ|and not, not even|conjunction;
+ἄνευ|without (+ gen.)|preposition; ἀντί|instead of (+ gen.)|preposition; παρά|from, beside, to (+ gen., dat., acc.)|preposition; περί|about, around|preposition;
+πρό|before (+ gen.)|preposition; σύν|with (+ dat.)|preposition; ὑπέρ|on behalf of, above|preposition; ὑπό|by, under|preposition;
+οὗτος, αὕτη, τοῦτο|this|pronoun; ἐκεῖνος, -η, -ο|that|pronoun; ὅδε, ἥδε, τόδε|this (here)|pronoun; ὅς, ἥ, ὅ|who, which|pronoun; ἀλλήλους|each other|pronoun;
+ἑαυτόν|himself, herself, itself|pronoun; ὅστις|whoever, anyone who|pronoun; ἕκαστος|each|pronoun; μηδείς|no one, nothing|pronoun; πότε;|when?|pronoun; ποῖ;|where to?|pronoun
+`.split(/;(?=\s)/).map(x => x.trim()).filter(Boolean).map(x => x.split('|'));
+
 /* prepositions used in made-up phrases: [Greek, case, English, tier, kinds of noun] */
 const PREPS = [
   ['ἀπό', 'gen', 'from', 0, 'lp'], ['εἰς', 'acc', 'into', 0, 'l'], ['ἐκ', 'gen', 'out of', 0, 'l'], ['ἐν', 'dat', 'in', 0, 'l'],
@@ -417,5 +460,5 @@ const ADJ_FIT = {
 };
 ADJECTIVES.forEach(a => { a.fit = ADJ_FIT[a.lemma] || ''; });
 
-root.GREEK_DATA = { VERBS, IRREG, NOUNS, ADJECTIVES, OTHER, PREPS, PRONOUNS, NUMBERS, DERIVATIVES, NAMES, ENGLISH_NAMES };
+root.GREEK_DATA = { VERBS, IRREG, NOUNS, ADJECTIVES, OTHER, GCSE_WORDS, PREPS, PRONOUNS, NUMBERS, DERIVATIVES, NAMES, ENGLISH_NAMES };
 })(typeof window !== 'undefined' ? window : globalThis);

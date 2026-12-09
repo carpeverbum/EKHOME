@@ -11,7 +11,12 @@
      LC.paradigm(cfg)                 a table of forms (Dice, Battleships)
      LC.sentence(cfg)                 a sentence in chunks (Unseen Builder)
      LC.wordleWords(cfg), LC.dictionary(), LC.derivativeQuestion(cfg)
-   cfg = { level: 'l1' | 'l2', topics: [topic ids] }
+   cfg = { level: 'l1' | 'l2' | 'gcse', topics: [topic ids] }
+
+   GCSE (OCR J292 language) is a teacher-only level for now: it is in
+   LC.ALL_LEVELS but not in LC.LEVELS, which the pupils' level choosers show.
+   LC.levelsFor(current) adds it for a teacher (the password has been entered
+   in this tab) or when a teacher's link has already chosen it.
 
    Extra Greek helpers are on GK (accents, transliteration, the alphabet).
    ===================================================================== */
@@ -232,7 +237,12 @@ const LEVELS = [
   { id: 'l1', name: 'Level 1', short: 'L1', year: 7, tier: 1, about: 'CE Level 1 (Year 7): the alphabet, the present tense and present imperative, the future and imperfect for reading passages, all common forms of nouns and adjectives (1st and 2nd declensions), the article, and the dative of possession.' },
   { id: 'l2', name: 'Level 2', short: 'L2', year: 8, tier: 2, about: 'CE Level 2 (Year 8): adds the aorist, the present infinitive (including εἶναι), the 3rd declension, pronouns, regular comparison with the genitive and ἤ, and expressions of time.' }
 ];
-const LEVEL = Object.fromEntries(LEVELS.map(l => [l.id, l]));
+const GCSE = { id: 'gcse', name: 'GCSE', short: 'GCSE', year: '9–11', tier: 3, teacher: true, about: 'GCSE language (OCR J292): everything in Level 2, the rest of the GCSE vocabulary (as a word list), and the present and imperfect middle and passive. Teachers only for now.' };
+const ALL_LEVELS = LEVELS.concat([GCSE]);
+const LEVEL = Object.fromEntries(ALL_LEVELS.map(l => [l.id, l]));
+const teacherOn = () => { try { return root.sessionStorage && root.sessionStorage.getItem('latinGames-teacher') === '1'; } catch (e) { return false; } };
+const levelsFor = current => (teacherOn() || current === 'gcse') ? ALL_LEVELS : LEVELS;
+const topicsFor = current => levelsFor(current) === ALL_LEVELS ? TOPICS : TOPICS.filter(t => t.from !== 'gcse');
 const TOPICS = [
   { id: 'wl_a', group: 'Word lists', label: 'Level 1 words for Questions 1–6', from: 'l1' },
   { id: 'wl_b', group: 'Word lists', label: 'Level 1 words for the passage (Questions 7–8)', from: 'l1' },
@@ -271,19 +281,23 @@ const TOPICS = [
   { id: 's_dpos', group: 'Sentences', label: 'Dative of possession', from: 'l1' },
   { id: 's_inf', group: 'Sentences', label: 'Infinitives: ἐθέλω, κελεύω, οἷός τ’ εἰμί', from: 'l2' },
   { id: 's_comp', group: 'Sentences', label: 'Comparison: genitive of comparison and ἤ', from: 'l2' },
-  { id: 's_time', group: 'Sentences', label: 'Expressions of time', from: 'l2' }
+  { id: 's_time', group: 'Sentences', label: 'Expressions of time', from: 'l2' },
+
+  /* GCSE (teacher-only for now): kept at the end so the cities of the grammar points above keep their names */
+  { id: 'voc_gcse', group: 'Vocabulary', label: 'GCSE words (OCR J292)', from: 'gcse' },
+  { id: 'v_mid', group: 'Verbs', label: 'Present and imperfect middle and passive', from: 'gcse' }
 ];
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
-const LEVEL_ORDER = LEVELS.map(l => l.id);
+const LEVEL_ORDER = ALL_LEVELS.map(l => l.id);
 const lvIndex = id => LEVEL_ORDER.indexOf(id);
-function defaultTopics(level) { const li = lvIndex(level); return TOPICS.filter(t => lvIndex(t.from) <= li).map(t => t.id); }
+function defaultTopics(level) { if (level === 'gcse') return ['voc_noun', 'voc_verb', 'voc_adj', 'voc_other', 'voc_gcse', 'v_pres', 'v_impf', 'v_aor', 'v_mid', 'n3', 'pron']; const li = lvIndex(level); return TOPICS.filter(t => lvIndex(t.from) <= li).map(t => t.id); }
 function extensionTopics() { return []; }
 const on = (cfg, id) => cfg.topics.includes(id);
 /* which word lists are in use */
 function tiers(cfg) {
   const t = [];
   if (on(cfg, 'wl_a')) t.push(0); if (on(cfg, 'wl_b')) t.push(1); if (on(cfg, 'wl_c')) t.push(2);
-  if (!t.length) return lvIndex(cfg.level) >= 1 ? [0, 1, 2] : [0, 1];
+  if (!t.length) return lvIndex(cfg.level) >= 1 ? [0, 1, 2] : [0, 1];   /* GCSE: all the CE words, plus the GCSE word list */
   return t;
 }
 function pool(list, cfg, test) {
@@ -455,6 +469,7 @@ function vocabList(topic, cfg) {
   if (topic === 'voc_noun') return pool(NOUNS, cfg).map(n => ({ gk: n.nom, dict: nounDict(n), en: n.en, pos: 'noun' }));
   if (topic === 'voc_verb') return pool(VERBS, cfg).map(v => ({ gk: v.lemma, dict: v.lemma, en: iForm(v.en), pos: 'verb' }));
   if (topic === 'voc_adj') return pool(ADJ, cfg).map(a => ({ gk: a.lemma, dict: adjDict(a), en: a.en, pos: 'adjective' }));
+  if (topic === 'voc_gcse') return (lvIndex(cfg.level) >= lvIndex('gcse') ? D.GCSE_WORDS : []).map(r => ({ gk: r[0], dict: r[0], en: r[1], pos: r[2] }));
   if (topic === 'voc_other') return D.OTHER.filter(r => ts.includes(r[3]) && r[2] !== 'art').map(r => ({ gk: r[0], dict: r[0] + (r[4] ? ' (' + r[4] + ')' : ''), en: r[1], pos: { conj: 'conjunction', prep: 'preposition', adv: 'adverb', pron: 'pronoun', num: 'number', other: 'word' }[r[2]] }));
   return [];
 }
@@ -491,6 +506,20 @@ function verbPoolFor(cfg, topic) {
   if (topic === 'v_irr') return [VERB['πάρειμι'], VERB['οἷός τ’ εἰμί']];
   const t = TENSE_OF_TOPIC[topic];
   return pool(VERBS, cfg, v => !v.irr && (!t || tenseForms(v, t)));
+}
+/* GCSE: present and imperfect middle/passive of regular verbs. The 2nd person
+   singular present (-ει or -ῃ) is left out, as -ει looks like the active. */
+const MID = { pres: ['ομαι', null, 'εται', 'ομεθα', 'εσθε', 'ονται'], impf: ['ομην', 'ου', 'ετο', 'ομεθα', 'εσθε', 'οντο'] };
+function midCells(v) {
+  const out = [];
+  [['pres', v.p], ['impf', v.i]].forEach(([t, stem]) => { if (!stem) return; MID[t].forEach((e, p) => { if (e) out.push({ f: recessive(stem + e), p, tense: t, desc: `${PERS[p]}, ${TENSE_NAME[t]} middle/passive` }); }); });
+  return out;
+}
+function midQuestion(cfg, topic) {
+  const v = pick(pool(VERBS, cfg, x => !x.irr && x.p && x.i && !x.aorOnly && x.obj));   /* verbs that take an object, so the passive makes sense */
+  const cells = midCells(v), c = pick(cells);
+  const act = verbCells(v, ['pres', 'impf']).map(x => x.desc);
+  return mcq(topic, `What is this form? (${v.lemma})`, c.f, true, c.desc, cells.filter(x => x.f !== c.f).map(x => x.desc).concat(act), `${c.f} is ${c.desc} of ${v.lemma}.`);
 }
 function verbQuestion(cfg, topic, dir) {
   const verbs = verbPoolFor(cfg, topic);
@@ -863,7 +892,7 @@ function sentenceQuestion(cfg, topic) {
 
 /* ======================= DISPATCH ======================= */
 const GEN = {
-  voc_noun: vocabQuestion, voc_verb: vocabQuestion, voc_adj: vocabQuestion, voc_other: vocabQuestion, voc_pp: ppQuestion,
+  voc_noun: vocabQuestion, voc_verb: vocabQuestion, voc_adj: vocabQuestion, voc_other: vocabQuestion, voc_pp: ppQuestion, voc_gcse: vocabQuestion, v_mid: midQuestion,
   v_pres: verbQuestion, v_eimi: verbQuestion, v_fut: verbQuestion, v_impf: verbQuestion, v_aor: verbQuestion, v_irr: verbQuestion,
   v_imper: imperativeQuestion, v_inf: infinitiveQuestion,
   art: articleQuestion, n1f: nounQuestion, n1m: nounQuestion, n2: nounQuestion, n3: nounQuestion,
@@ -1089,7 +1118,7 @@ function derivativeQuestion(cfg) {
   return mcq('deriv', `Which Greek word does “${word}” come from?`, word, false, d.gk, wrongs, `${word} comes from ${d.gk}, “${d.meaning}”.`, { meaningOf: Object.fromEntries(P.map(x => [x.gk, x.meaning])) });
 }
 
-root.LC = { LEVELS, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
+root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, rnd, pick, shuffle, uniq, cap };
 root.GK = { recessive, persistent, accentOf, putAccent, accentAt, gravify, sentenceOf, noAccents, bare, bareH, ALPHABET, transliterate, latinish, greekNumeral, olympiad, greekDate,
   tenseForms, imperatives, presInf, decline, nounDict, adjForms, adjDict, ART, CASES, CASE_NAME, VERBS, NOUNS, ADJ, vocabList, tiers, enTense, timeQuestion };
