@@ -250,7 +250,7 @@ function vocSg(n) {
 D.NOUNS.forEach(n => {
   const g = n.gen;
   if (/(ae|arum)$/.test(g) && (n.nom.endsWith('a') || n.nom.endsWith('ae'))) n.decl = 1;
-  else if (/(i|orum)$/.test(g) && !/(is|ei)$/.test(g) && !g.endsWith('ium') || (g.endsWith('orum'))) n.decl = 2;
+  else if (/(i|orum)$/.test(g) && !/is$/.test(g) && !(/ei$/.test(g) && n.nom.endsWith('es')) && !g.endsWith('ium') || (g.endsWith('orum'))) n.decl = 2;
   else if (/ei$/.test(g) && n.nom.endsWith('es')) n.decl = 5;
   else if (/us$/.test(g) && (n.nom.endsWith('us') || n.nom.endsWith('u'))) n.decl = 4;
   else n.decl = 3;

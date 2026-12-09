@@ -56,7 +56,7 @@ const T = GREEK ? {
   noErr: 'Οὐδὲν ἁμάρτημα!', noErrEn: 'No errors in this game',
   timer: 'Ὁ χρόνος', timeUp: 'Ὁ χρόνος παρῆλθεν!', timeUpEn: 'Time is up.',
   revise: 'Ἀναθεώρησον', practise: 'Γύμναζε', skills: 'Ἡ γραμματική', overTime: 'Κατὰ ἡμέραν',
-  close: 'Χαῖρε', well: 'Εὖ γε!', again: 'Πάλιν'
+  close: 'Χαῖρε', well: 'Εὖ γε!', again: 'Πάλιν', patterns: 'Ἁμαρτήματα συχνά'
 } : {
   day: 'Dies', night: 'Nox', dnTitle: 'Dies / Nox: day or night. Night is a darker, lamplit look that is easier on the eyes in a dim room.',
   font: 'Litterae clarae', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
@@ -65,7 +65,7 @@ const T = GREEK ? {
   noErr: 'Nullum erratum!', noErrEn: 'No errors in this game',
   timer: 'Tempus', timeUp: 'Tempus fugit!', timeUpEn: 'Time is up.',
   revise: 'Recognosce', practise: 'Exerce', skills: 'Ars grammatica', overTime: 'Per dies',
-  close: 'Vale', well: 'Optime!', again: 'Iterum'
+  close: 'Vale', well: 'Optime!', again: 'Iterum', patterns: 'Errata crebra'
 };
 
 /* ---------------- helpers ---------------- */
@@ -102,6 +102,7 @@ function save(s) {
   }
   const cut = dayKey(new Date(Date.now() - 200 * 864e5));
   const prune = o => Object.keys(o).forEach(k => { if (k < cut) delete o[k]; });
+  if (s.pat) { const old = Date.now() - 150 * 864e5; const pk = Object.keys(s.pat).filter(k => (s.pat[k].ts || 0) > old).sort((a, b) => s.pat[b].ts - s.pat[a].ts); Object.keys(s.pat).forEach(k => { if (!pk.slice(0, 80).includes(k)) delete s.pat[k]; }); }
   prune(s.days); Object.values(s.topics).forEach(t => prune(t.d)); Object.values(s.terms).forEach(t => prune(t.d));
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
 }
@@ -261,6 +262,7 @@ function record(o) {
   if (ok) it.r++; else { it.w++; it.lw = Date.now(); }
   it.h = (it.h + (ok ? '1' : '0')).slice(-8); it.ts = Date.now();
   s.items[key] = it;
+  try { entry.keys = notePatterns(s, entry); } catch (e) { entry.keys = []; }
   const rankBefore = rankOf(s.xp || 0);
   s.xp = (s.xp || 0) + (ok ? XP_RIGHT : 0);
   if (isSecure(it) && !it.sec) { it.sec = 1; s.secured = (s.secured || 0) + 1; s.xp += XP_SECURE; }
@@ -285,6 +287,371 @@ function record(o) {
 function recordQ(q, ok, given) {
   if (!q) return;
   record({ ok, prompt: q.prompt, answer: q.answer, given, ask: q.ask, topic: q.topic, topicLabel: q.topicLabel, explain: q.explain, options: q.options, lat: q.lat });
+}
+
+
+/* =====================================================================
+   MISTAKE PATTERNS (Errata crebra / Ἁμαρτήματα συχνά).
+   Every wrong answer is compared with the right one to find WHAT was
+   confused: two cases, two tenses, singular and plural, the person,
+   active and passive, subject and object, a construction (ut, cum...),
+   or two words. A pattern shows in Progressus meus once the same kind of
+   slip has happened 3 times in its last 10 chances (2 for two words).
+   A "chance" is a question where the trap was there: a right answer
+   while the confusing option was on offer counts as one put right.
+   Four right in a row and the pattern is "sorted".
+   Saved in s.pat: { key: { h: '0101', n, lw, ts, t: {topic: n}, ex: [...] } }.
+   ===================================================================== */
+const CASE_LIST = ['nominative', 'vocative', 'accusative', 'genitive', 'dative', 'ablative'];
+const TENSE_LIST = ['present', 'imperfect', 'future', 'perfect', 'pluperfect', 'aorist'];
+const MOOD_LIST = ['indicative', 'subjunctive', 'imperative', 'infinitive', 'participle'];
+const KIT_TENSE = { pres: 'present', impf: 'imperfect', fut: 'future', perf: 'perfect', plup: 'pluperfect', aor: 'aorist' };
+const DIMS = ['case', 'num', 'person', 'tense', 'mood', 'voice'];
+const norm = s => strip(s).toLowerCase().replace(/[!?.]+$/, '').trim();
+const addF = (f, k, v) => { f[k] = f[k] || []; if (!f[k].includes(v)) f[k].push(v); };
+const isEmpty = f => !f || !Object.keys(f).length;
+
+/* a grammar label: "3rd person plural, imperfect indicative passive", "dative or ablative plural" */
+function labelFeatures(t) {
+  t = ' ' + t.replace(/\b(nom|voc|acc|gen|dat|abl|pres|impf|perf|fut|plup|subj|imp|inf|pass)\b\.?/g, m => ABBR[m.replace('.', '')]) + ' ';
+  const f = {};
+  CASE_LIST.forEach(c => { if (t.includes(c)) addF(f, 'case', c); });
+  if (/\bsingular\b/.test(t)) addF(f, 'num', 'sg');
+  if (/\bplural\b/.test(t)) addF(f, 'num', 'pl');
+  (t.match(/\b[123](st|nd|rd) person\b/g) || []).forEach(m => addF(f, 'person', m.slice(0, 3)));
+  ['present', 'imperfect', 'future', 'pluperfect', 'aorist'].forEach(x => { if (t.includes(x)) addF(f, 'tense', x); });
+  if (/(^|[^a-z])perfect/.test(t.replace(/pluperfect|imperfect/g, ' '))) addF(f, 'tense', 'perfect');
+  MOOD_LIST.forEach(m => { if (t.includes(m)) addF(f, 'mood', m); });
+  if (/\bpassive\b/.test(t)) addF(f, 'voice', 'passive');
+  if (/\bactive\b/.test(t)) addF(f, 'voice', 'active');
+  if (f.person && !f.voice) addF(f, 'voice', 'active');
+  if (f.person && !f.mood) addF(f, 'mood', 'indicative');
+  return f;
+}
+/* what a noun form means in English: "the farmer (subject)", "of the farmers", "to / for me" */
+function nounMeaningFeatures(t) {
+  const f = {};
+  t.split(/,\s*or\s+/).forEach(part => {
+    if (/subject\)/.test(part)) addF(f, 'case', 'nominative');
+    else if (/object\)/.test(part)) addF(f, 'case', 'accusative');
+    else if (/^of the\b/.test(part)) addF(f, 'case', 'genitive');
+    else if (/^to \/ for\b/.test(part)) addF(f, 'case', 'dative');
+    else if (/^by \/ with \/ from\b/.test(part)) addF(f, 'case', 'ablative');
+    else if (/^o [^!]*!$/.test(part)) addF(f, 'case', 'vocative');
+  });
+  return f;
+}
+/* an English verb, when the verb itself could not be found: "they were carrying", "Call!", "having been sent" */
+const PRONS = [[/^i\b/, '1st', 'sg'], [/^you \(sg\.\)/, '2nd', 'sg'], [/^he\/she\/it\b/, '3rd', 'sg'], [/^we\b/, '1st', 'pl'], [/^you \(pl\.\)/, '2nd', 'pl'], [/^they\b/, '3rd', 'pl']];
+function englishVerbFeatures(t) {
+  if (/^to be about to\b/.test(t)) return { mood: ['infinitive'], tense: ['future'], voice: ['active'] };
+  if (/^to have been\b/.test(t)) return { mood: ['infinitive'], tense: ['perfect'], voice: ['passive'] };
+  if (/^to have\b/.test(t)) return { mood: ['infinitive'], tense: ['perfect'], voice: ['active'] };
+  if (/^to be [a-z]+(ed|en|wn|t|ne|ght)$/.test(t)) return { mood: ['infinitive'], tense: ['present'], voice: ['passive'] };
+  if (/^to [a-z]/.test(t)) return { mood: ['infinitive'], tense: ['present'], voice: ['active'] };
+  if (/^about to\b/.test(t)) return { mood: ['participle'], tense: ['future'] };
+  if (/^having been\b/.test(t)) return { mood: ['participle'], tense: ['perfect'], voice: ['passive'] };
+  if (/^having\b/.test(t)) return { mood: ['participle'], tense: ['perfect'], voice: ['active'] };
+  if (/^[a-z]+ing$/.test(t)) return { mood: ['participle'], tense: ['present'], voice: ['active'] };
+  if (/!\s*\(/.test(t) || /\((singular|plural), to\b/.test(t)) {
+    const f = { mood: ['imperative'] }; if (/\(singular/.test(t)) f.num = ['sg']; if (/\(plural/.test(t)) f.num = ['pl']; return f;
+  }
+  for (const [re, p, n] of PRONS) {
+    const m = t.match(re); if (!m) continue;
+    const r = t.slice(m[0].length).trim(), f = { person: [p], num: [n], mood: ['indicative'] };
+    const tense = /\bwill\b/.test(r) ? 'future' : /\bhad\b/.test(r) ? 'pluperfect' : (/^(was|were)\b.*ing\b/.test(r) || /^used to\b/.test(r) || /^(was|were)$/.test(r)) ? 'imperfect'
+      : /^(have|has)\b/.test(r) ? 'perfect' : /^(am|is|are|can)\b/.test(r) ? 'present' : null;
+    if (tense) f.tense = [tense];
+    f.voice = [/^(am|is|are|was|were|will be|had been|have been|has been)( being)? [a-z]+(ed|en|wn|t|ne|ght)$/.test(r) && !/ing$/.test(r) ? 'passive' : 'active'];
+    return f;
+  }
+  return {};
+}
+
+/* the verb or noun a question is about, so its forms (and their English) can be named exactly */
+let cellCache = {};
+function verbOf(ask) {
+  const LC = root.LC; if (!LC || !LC.D) return null;
+  const m = String(ask || '').match(/form of (\S+?)\?/) || String(ask || '').match(/\(([^\s(),]+)/);
+  if (!m) return null;
+  const D = LC.D, lem = m[1];
+  const pool = [].concat(D.VERBS || [], D.DEPONENTS || [], LC.IRR ? Object.values(LC.IRR) : []);
+  return pool.find(v => v && v.lemma === lem) || null;
+}
+function verbCellsOf(v) {
+  if (cellCache[v.lemma]) return cellCache[v.lemma];
+  let cells = [];
+  try { cells = GREEK ? root.LC.verbCells(v, ['pres', 'impf', 'fut', 'aor']) : root.LC.verbCells(v, { tenses: ['pres', 'impf', 'fut', 'perf', 'plup'], pass: true }); } catch (e) {}
+  return (cellCache[v.lemma] = cells || []);
+}
+function nounCellsOf(prompt) {
+  const LC = root.LC; if (GREEK || !LC || !LC.D || !LC.decline || !LC.kit) return null;
+  const m = norm(prompt).match(/ of (\S+)$/); if (!m) return null;
+  const n = (LC.D.NOUNS || []).find(x => x.nom === m[1]); if (!n) return null;
+  const k = 'n:' + n.nom; if (cellCache[k]) return cellCache[k];
+  const t = LC.decline(n), out = [];
+  [['sg', t.sg], ['pl', t.pl]].forEach(([num, arr]) => (arr || []).forEach((f, i) => { const c = LC.kit.CASES[i]; if (c) out.push({ f, c: LC.kit.CASE_NAME[c], num }); }));
+  return (cellCache[k] = out);
+}
+function ctxOf(e) { return { cells: (() => { const v = verbOf(e.ask); return v ? verbCellsOf(v) : null; })(), ncells: nounCellsOf(e.prompt) }; }
+function featuresOf(text, ctx) {
+  const s = norm(text); if (!s) return {};
+  let f = {};
+  if (ctx.cells) ctx.cells.forEach(c => { if (norm(c.f) === s || norm(c.en) === s) {
+    addF(f, 'person', ['1st', '2nd', '3rd'][c.p % 3]); addF(f, 'num', c.p < 3 ? 'sg' : 'pl'); addF(f, 'tense', KIT_TENSE[c.tense]);
+    addF(f, 'mood', c.mood === 'subj' ? 'subjunctive' : 'indicative'); addF(f, 'voice', c.voice === 'pass' ? 'passive' : 'active'); } });
+  if (!isEmpty(f)) return f;
+  if (ctx.ncells) ctx.ncells.forEach(c => { if (norm(c.f) === s) { addF(f, 'case', c.c); addF(f, 'num', c.num); } });
+  if (!isEmpty(f)) return f;
+  if (/!\s*\(/.test(s)) return englishVerbFeatures(s);
+  f = labelFeatures(s); if (!isEmpty(f)) return f;
+  f = nounMeaningFeatures(s); if (!isEmpty(f)) { if (/\(sg\b/.test(s)) addF(f, 'num', 'sg'); if (/\(pl\b/.test(s)) addF(f, 'num', 'pl'); return f; }
+  return englishVerbFeatures(s);
+}
+const listOrder = d => d === 'case' ? CASE_LIST : d === 'tense' ? TENSE_LIST : MOOD_LIST;
+/* what differs between two forms: at most two things, or it was a guess rather than a slip */
+function diffKeys(A, G) {
+  const diff = DIMS.filter(d => A[d] && G[d] && !A[d].some(x => G[d].includes(x)));
+  if (!diff.length || diff.length > 2) return [];
+  /* a verb ending gives the person and the number together: one slip, not two */
+  if (diff.includes('person') && diff.includes('num')) diff.splice(diff.indexOf('num'), 1);
+  const out = [];
+  diff.forEach(d => {
+    if (d === 'case' || d === 'tense' || d === 'mood') {
+      if (A[d].length > 2 || G[d].length > 2) return;
+      const L = listOrder(d);
+      A[d].forEach(a => G[d].forEach(g => { const k = d + ':' + [a, g].sort((x, y) => L.indexOf(x) - L.indexOf(y)).join('~'); if (!out.includes(k)) out.push(k); }));
+    } else out.push(d);
+  });
+  return out;
+}
+
+/* sentences: subject and object swapped, singular and plural, or a construction misread */
+const SENT_STEM = w => ({ men: 'man', women: 'woman', children: 'child', are: 'is', were: 'was', have: 'has' }[w] || w.replace(/s$/, ''));
+const SENT_TOPICS = GREEK ? { s_dpos: 1, s_comp: 1, s_time: 1, s_inf: 1, s_imp: 1 } : {};
+function sentenceKeys(topic, a, g) {
+  const A = norm(a), G = norm(g), keys = [];
+  if (topic === 's_cum' && /^with\b/.test(G)) keys.push('cons:cum');
+  if ((topic === 's_purp' || topic === 's_indcom') && ['because', 'and', 'so that'].some(w => new RegExp('\\b' + w + '\\b').test(G) && !new RegExp('\\b' + w + '\\b').test(A))) keys.push('cons:ut');
+  else if (topic === 's_indcom' && /\bnot\b/.test(A) !== /\bnot\b/.test(G)) keys.push('cons:ne');
+  if (topic === 's_indst' && /\bthat\b/.test(A) && !/\bthat\b/.test(G)) keys.push('cons:indst');
+  if (topic === 's_ablabs') keys.push('cons:ablabs');
+  if (keys.length) return keys;
+  const wa = A.replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean), wg = G.replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+  if (wa.join(' ') === wg.join(' ')) return [];
+  if (wa.length === wg.length && wa.slice().sort().join(' ') === wg.slice().sort().join(' ')) return ['swap'];
+  if (wa.map(SENT_STEM).join(' ') === wg.map(SENT_STEM).join(' ')) return ['num'];
+  const has = (re, x) => re.test(x);
+  if ([/\bhad\b/, /\b(was|were) [a-z]+ing\b/, /\bwill\b/].some(re => has(re, A) !== has(re, G))) return ['sent:tense'];
+  if (SENT_TOPICS[topic]) return ['topic:' + topic];
+  return [];
+}
+const TOPIC_KEY = { voc_pp: 'pp', comp: 'comp', adj12: 'agree', adj3: 'agree', adj: 'agree', art: 'agree', prep: 'prep' };
+const isWordTopic = t => /^(voc_|wl_)/.test(t || '') && t !== 'voc_pp';
+const isGameTopic = t => /^game:/.test(t || '');
+/* the kinds of slip between the right answer and another one (the pupil's, or a trap on offer) */
+function keysBetween(e, other, ctx, AF) {
+  const tp = e.topic || '';
+  if (/^s_/.test(tp) || /best translation/i.test(e.ask || '')) return sentenceKeys(tp, e.answer, other);
+  if (TOPIC_KEY[tp]) return [TOPIC_KEY[tp]];
+  if (isWordTopic(tp)) return [];
+  return diffKeys(AF, featuresOf(other, ctx));
+}
+const wordKey = (e, given) => 'w:' + norm(e.prompt).slice(0, 50) + '|' + norm(given).slice(0, 50);
+function slipKeys(e, ctx, AF) {
+  if (!e.given || e.html) return [];
+  const keys = keysBetween(e, e.given, ctx, AF);
+  if (!keys.length && (isWordTopic(e.topic) || (isGameTopic(e.topic) && e.options && e.answer.length <= 40 && e.given.length <= 40))) keys.push(wordKey(e, e.given));
+  return keys;
+}
+function trapKeys(e, ctx, AF) {
+  const out = new Set();
+  (e.options || []).forEach(op => { if (norm(op) !== norm(e.answer)) keysBetween(e, op, ctx, AF).forEach(k => out.add(k)); });
+  if (!e.options && TOPIC_KEY[e.topic]) out.add(TOPIC_KEY[e.topic]);
+  return [...out];
+}
+/* called by record(): updates s.pat and returns the slips in this answer */
+function notePatterns(s, e) {
+  if (e.html) return [];
+  s.pat = s.pat || {};
+  const ctx = ctxOf(e), AF = featuresOf(e.answer, ctx);
+  if (!e.ok) {
+    const keys = slipKeys(e, ctx, AF);
+    keys.forEach(k => {
+      const p = s.pat[k] = s.pat[k] || { h: '', n: 0, t: {}, ex: [] };
+      p.h = (p.h + '0').slice(-10); p.n++; p.lw = p.ts = Date.now();
+      p.t[e.topic] = (p.t[e.topic] || 0) + 1;
+      const ex = { p: e.prompt.slice(0, 200), a: e.answer.slice(0, 200), g: e.given.slice(0, 200), k: e.ask.slice(0, 160), t: e.topic, tl: e.topicLabel, o: e.options, x: e.explain.slice(0, 240), lat: e.lat };
+      p.ex = [ex].concat(p.ex.filter(x => !(x.p === ex.p && x.a === ex.a))).slice(0, 4);
+    });
+    return keys;
+  }
+  const hit = new Set(trapKeys(e, ctx, AF));
+  const wk = 'w:' + norm(e.prompt).slice(0, 50) + '|';
+  Object.keys(s.pat).forEach(k => { if (k.startsWith(wk)) hit.add(k); });
+  hit.forEach(k => { const p = s.pat[k]; if (p) { p.h = (p.h + '1').slice(-10); p.ts = Date.now(); } });
+  return [];
+}
+const zeros = h => (String(h).match(/0/g) || []).length;
+const patNeed = k => k.startsWith('w:') ? 2 : 3;
+const patActive = (k, p) => zeros(p.h) >= patNeed(k) && !/1111$/.test(p.h) && Date.now() - (p.lw || 0) < 60 * 864e5;
+const patSorted = (k, p) => p.n >= patNeed(k) && /1111$/.test(p.h);
+function activePatterns(s) {
+  return Object.entries(s.pat || {}).filter(([k, p]) => patActive(k, p))
+    .sort((a, b) => (zeros(b[1].h) - zeros(a[1].h)) || ((b[1].lw || 0) - (a[1].lw || 0))).map(([k, p]) => Object.assign({ key: k, p }, describe(k, p)));
+}
+function sortedPatterns(s) { return Object.entries(s.pat || {}).filter(([k, p]) => patSorted(k, p)).sort((a, b) => b[1].ts - a[1].ts).map(([k, p]) => Object.assign({ key: k, p }, describe(k, p))); }
+
+/* ---------------- what each pattern is called, and a tip to put it right ---------------- */
+const CASE_JOB = GREEK ? { nominative: 'the subject, the person or thing doing the action', vocative: 'the person being spoken to', accusative: 'the object, the person or thing the action is done to', genitive: '“of” (and “from” after some prepositions)', dative: '“to”, “for”, “with” or “by”' }
+  : { nominative: 'the subject, the person or thing doing the action', vocative: 'the person being spoken to', accusative: 'the object, the person or thing the action is done to', genitive: '“of”', dative: '“to” or “for”', ablative: '“by”, “with” or “from”' };
+const PAIR_TIPS = GREEK ? {
+  'case:nominative~accusative': 'Neuter nouns look the same in both, so use the verb and the meaning to work out who is doing the action.',
+  'case:genitive~dative': 'Look closely at the endings: genitive -ου, -ης, -ας, -ων; dative -ῳ, -ῃ, -ᾳ, -οις, -αις. The little iota under the vowel is a sign of the dative singular.',
+  'tense:imperfect~aorist': 'Both have the augment (ἐ- at the front). The aorist is a single action (ἐπαίδευσα, “I trained”); the imperfect means “was …ing” (ἐπαίδευον, “I was training”).',
+  'tense:future~aorist': 'Both often have -σ-, but only the aorist has the augment (ἐ-) at the front: παιδεύσω “I will train”, ἐπαίδευσα “I trained”.',
+  'tense:present~future': 'The future usually adds -σ- to the stem: παιδεύω “I train”, παιδεύσω “I will train”.',
+  'tense:present~imperfect': 'The imperfect has the augment (ἐ- at the front) and its own endings: παιδεύει “he trains”, ἐπαίδευε “he was training”.',
+  'tense:present~aorist': 'The aorist has the augment (ἐ- at the front) and usually -σα: παιδεύω “I train”, ἐπαίδευσα “I trained”.',
+  'mood:indicative~imperative': 'An order: παίδευε (to one person), παιδεύετε (to more than one). Careful: παιδεύετε can also mean “you (pl.) train”, so let the sentence decide.',
+  'mood:indicative~infinitive': 'The present infinitive ends -ειν and means “to …”: παιδεύειν, “to train”.'
+} : {
+  'case:dative~ablative': 'In the plural they always look the same (-is or -ibus), so let the sentence decide. In the 2nd declension singular they are the same too (-o).',
+  'case:nominative~accusative': 'Neuter nouns look the same in both, so use the verb and the meaning to work out who is doing the action.',
+  'case:genitive~dative': 'In the 1st declension, -ae can be genitive singular, dative singular or nominative plural: see how it fits the sentence.',
+  'case:nominative~genitive': '-ae (1st declension) and -i (2nd declension) can be genitive singular or nominative plural: see how it fits the sentence.',
+  'case:nominative~vocative': 'They are usually the same, except for 2nd declension words in -us: Marce! domine!',
+  'case:accusative~ablative': 'After in and sub, the accusative means moving (“into”, “to under”); the ablative means staying put (“in”, “under”).',
+  'tense:imperfect~future': '-ba- (portabat) means “was …ing”. The future has -bo, -bi-, -bu- in the 1st and 2nd conjugations (portabit), but -am, -e- in the 3rd and 4th (reget, audiet).',
+  'tense:present~future': 'The future has -bo, -bi-, -bunt in the 1st and 2nd conjugations (portabit, “he will carry”), but -am, -e- in the 3rd and 4th: regit “he rules”, reget “he will rule”; audit “he hears”, audiet “he will hear”.',
+  'tense:imperfect~perfect': 'The imperfect (-ba-) means “was …ing” or “used to …”; the perfect is one finished action, “did” or “has done”. Look for the perfect stem (portav-, monu-, rex-).',
+  'tense:perfect~pluperfect': 'The pluperfect adds -era- to the perfect stem (portaverat) and means “had …”.',
+  'tense:present~perfect': 'The perfect uses the perfect stem from the principal parts, with the endings -i, -isti, -it, -imus, -istis, -erunt.',
+  'tense:imperfect~pluperfect': 'The pluperfect is built on the perfect stem with -era-: portabat “was carrying”, portaverat “had carried”.',
+  'tense:present~imperfect': 'The imperfect has -ba- before the ending: portat “he carries”, portabat “he was carrying”.',
+  'tense:future~perfect': 'The future is built on the present stem (portabit), the perfect on the perfect stem (portavit).',
+  'mood:indicative~subjunctive': 'The imperfect subjunctive is the infinitive plus an ending (portare + t = portaret). The pluperfect subjunctive has -isse- (portavisset).',
+  'mood:indicative~imperative': 'An order has no person ending: porta! (to one person), portate! (to more than one). portat means “he carries”.',
+  'mood:indicative~infinitive': 'The present infinitive ends -re (portare, monere, regere, audire) and means “to …”.'
+};
+const MOOD_NAME = { indicative: 'ordinary verbs', subjunctive: 'the subjunctive', imperative: 'orders (imperatives)', infinitive: 'infinitives (“to …”)', participle: 'participles' };
+const TIPS = GREEK ? {
+  num: 'Check the ending before you choose: one (singular) or more than one (plural)? Verbs ending -μεν or -τε are always plural.',
+  person: 'Use the ending. Present: -ω I, -εις you, -ει he/she/it, -ομεν we, -ετε you (pl.), -ουσι(ν) they. Aorist: -α, -ας, -ε(ν), -αμεν, -ατε, -αν.',
+  voice: 'Active: the subject does the action. Passive: the action is done to the subject.',
+  swap: 'Find the nominative first: that is the subject, who does the action. The accusative is the object. Word order does not tell you who does what.',
+  'sent:tense': 'Check the tense of each verb: the imperfect “was …ing”, the aorist “did”, the future (usually with -σ-) “will …”.',
+  pp: 'Learn the future and aorist of each verb: many change their stem (λείπω, ἔλιπον; φεύγω, ἔφυγον).',
+  comp: 'Comparatives usually end -τερος and superlatives -τατος (σοφώτερος, σοφώτατος). Learn the irregular ones: ἀγαθός, ἀμείνων, ἄριστος; μέγας, μείζων, μέγιστος.',
+  agree: 'The adjective and the article must match the noun in case, number and gender. The article shows you the noun’s case and gender.',
+  prep: 'Learn each preposition with its case: εἰς + accusative “into”, ἐν + dative “in”, ἐκ and ἀπό + genitive “out of”, “from”. Some, like παρά and ἐπί, change meaning with the case.',
+  'topic:s_dpos': 'A dative with ἐστί or εἰσί shows who has something: τῷ παιδὶ ἵππος ἐστίν, “the boy has a horse”.',
+  'topic:s_comp': 'With ἤ (“than”) both things are in the same case. Without ἤ, the thing compared goes in the genitive: σοφώτερος τοῦ πατρός, “wiser than his father”.',
+  'topic:s_time': 'How long: accusative. When: dative. Within what time: genitive.',
+  'topic:s_inf': 'ἐθέλω, κελεύω and οἷός τ’ εἰμί are followed by an infinitive (-ειν), which means “to …”.',
+  'topic:s_imp': 'ὦ with the vocative shows who is spoken to, and the verb is an order (-ε to one person, -ετε to more than one).'
+} : {
+  num: 'Check the ending before you choose: one (singular) or more than one (plural)? Verbs ending -mus, -tis or -nt are always plural.',
+  person: 'Use the ending: -o or -m I, -s you, -t he/she/it, -mus we, -tis you (pl.), -nt they. Perfect: -i, -isti, -it, -imus, -istis, -erunt. Passive: -r, -ris, -tur, -mur, -mini, -ntur.',
+  voice: 'Passive endings: -r, -ris, -tur, -mur, -mini, -ntur (and perfect forms like portatus est). Active: the subject does it. Passive: it is done to the subject. A perfect participle means “having been …”.',
+  swap: 'Find the nominative first: that is the subject, who does the action. The accusative is the object. Latin word order does not tell you who does what.',
+  'sent:tense': 'Check the tense of each verb: -ba- “was …ing”, the perfect “did” or “has done”, -era- and -isse- “had …”, the future “will …”.',
+  pp: 'Learn the principal parts by heart. Many verbs do not follow the pattern (curro, cucurri; rego, rexi; venio, veni).',
+  comp: 'Comparatives end -ior and superlatives -issimus (or -errimus, -illimus). Learn the irregular ones: bonus, melior, optimus; malus, peior, pessimus; magnus, maior, maximus; parvus, minor, minimus; multus, plus, plurimus.',
+  agree: 'An adjective matches its noun in case, number and gender, but the endings do not always look alike (agricola bonus, nauta magnus).',
+  prep: 'ad, per, trans, contra, prope, circum, inter, post and ante take the accusative. a/ab, e/ex, cum, sine, de and pro take the ablative. in and sub take the accusative for moving (“into”) and the ablative for staying (“in”).',
+  'cons:ut': 'After a verb of ordering or persuading, ut means “to” and ne means “not to”. In a purpose clause, ut means “to” or “in order to”. It is not “and” or “because”.',
+  'cons:ne': 'ne means “not to” in an indirect command, and “so that … not” in a purpose clause. Don’t lose the “not”!',
+  'cons:cum': 'When cum comes with a verb in the subjunctive, it means “when”, “since” or “although”, not “with”.',
+  'cons:indst': 'After verbs of saying, thinking and knowing, an accusative and an infinitive is translated with “that”: dixit puerum currere, “he said that the boy was running”.',
+  'cons:ablabs': 'A noun and a participle in the ablative, on their own: translate with “when …” or “after …”. A perfect participle means “had been …”; a present participle means “while … was …ing”.'
+};
+const TITLES = {
+  num: 'Mixing up singular and plural', person: GREEK ? 'Mixing up the person (I, you, he, we, they)' : 'Mixing up the person (I, you, he, we, they)', voice: 'Mixing up active and passive',
+  swap: 'Mixing up the subject and the object', pp: GREEK ? 'Future and aorist stems' : 'Perfect stems (principal parts)', comp: 'Comparatives and superlatives',
+  agree: GREEK ? 'Making adjectives and the article agree' : 'Making adjectives agree', prep: 'The case after a preposition',
+  'sent:tense': 'Tenses in sentences', 'cons:ut': 'Translating ut clauses', 'cons:ne': 'Missing the “not” in ne', 'cons:cum': 'Taking cum as “with”', 'cons:indst': 'Indirect statement: “that …”', 'cons:ablabs': 'Ablative absolutes'
+};
+function describe(k, p) {
+  const [kind, rest] = [k.slice(0, k.indexOf(':') < 0 ? k.length : k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
+  if (kind === 'case' || kind === 'tense' || kind === 'mood') {
+    const [a, b] = rest.split('~');
+    const title = kind === 'case' ? `Mixing up the ${a} and the ${b}` : kind === 'tense' ? `Mixing up the ${a} and the ${b} tenses` : `Mixing up ${MOOD_NAME[a]} and ${MOOD_NAME[b]}`;
+    let tip = PAIR_TIPS[k] || '';
+    if (kind === 'case') tip = `The ${a} is ${CASE_JOB[a] || a}; the ${b} is ${CASE_JOB[b] || b}.` + (tip ? ' ' + tip : '');
+    if (!tip) tip = kind === 'tense' ? 'Look at the tense sign, the letters between the stem and the ending, before you choose.' : 'Look at the ending carefully before you choose.';
+    return { title, tip };
+  }
+  if (kind === 'w') {
+    const ex = (p && p.ex && p.ex[0]) || {};
+    const P = showText(ex.p || ''), A = showText(ex.a || ''), G = showText(ex.g || '');
+    return { title: `${P}: “${A}”, not “${G}”`, tip: `${P} means “${A}”. You chose “${G}” instead more than once. Say them together a few times: ${P}, ${A}.`, word: true, plain: `${strip(ex.p)}: “${strip(ex.a)}”, not “${strip(ex.g)}”` };
+  }
+  if (kind === 'topic') {
+    const t = root.LC && root.LC.TOPIC && root.LC.TOPIC[rest];
+    return { title: t ? t.label : 'Sentences', tip: TIPS[k] || 'Look again at how this kind of sentence works, then practise.' };
+  }
+  return { title: TITLES[k] || k, tip: TIPS[k] || '' };
+}
+
+/* ---------------- practice for one pattern: fresh questions with the same trap ---------------- */
+function needLC(cb) {
+  if (root.LC && root.LC.question) return cb();
+  if (!ME || !ME.src) return cb();
+  const files = GREEK ? ['../greek/shared/greek-data.js', '../greek/shared/greek-core.js'] : ['latin-data.js', 'latin-core.js'];
+  let i = 0;
+  const next = () => {
+    if (root.LC && root.LC.question) return cb();
+    if (i >= files.length) return cb();
+    const sc = document.createElement('script'); sc.src = new URL(files[i++], ME.src).href;
+    sc.onload = next; sc.onerror = () => cb();
+    document.head.appendChild(sc);
+  };
+  next();
+}
+function freshFor(key, p, n) {
+  const LC = root.LC; if (!LC || !LC.question || !LC.TOPIC) return [];
+  const tops = Object.keys(p.t || {}).filter(t => LC.TOPIC[t]);
+  if (!tops.length) return [];
+  let mine = null, sense;
+  try { if (root.UI && root.UI.loadSettings) { const st = root.UI.loadSettings(); mine = st.level; sense = root.UI.senseNow ? root.UI.senseNow(st) : undefined; } } catch (e) {}
+  const lvl = t => { const from = LC.TOPIC[t].from; return mine && LC.lvIndex && LC.LEVEL[mine] && LC.lvIndex(mine) > LC.lvIndex(from) ? mine : from; };
+  const out = [], seen = new Set((p.ex || []).map(x => x.p));
+  const dirs = ['parse', 'toEn', 'toLat', undefined];
+  for (let i = 0; i < 320 && out.length < n; i++) {
+    const t = tops[i % tops.length], dir = dirs[Math.floor(i / tops.length) % dirs.length];
+    let q; try { q = LC.question({ level: lvl(t), topics: [t], sense }, { topic: t, dir }); } catch (e) { continue; }
+    if (!q || seen.has(q.prompt)) continue;
+    const e = { topic: q.topic || t, ask: q.ask || '', prompt: strip(q.prompt), answer: strip(q.answer), options: (q.options || []).map(String) };
+    const ctx = ctxOf(e);
+    if (!trapKeys(e, ctx, featuresOf(e.answer, ctx)).includes(key)) continue;
+    seen.add(q.prompt);
+    out.push({ p: q.prompt, a: q.answer, k: q.ask, o: q.options, t: q.topic || t, tl: q.topicLabel, x: q.explain, lat: q.lat });
+  }
+  return out;
+}
+function practisePattern(key) {
+  const s = load(), p = s.pat && s.pat[key]; if (!p) return;
+  const stored = (p.ex || []).map(e => ({ p: e.p, a: e.a, k: e.k, o: e.o, t: e.t, tl: e.tl, x: e.x, lat: e.lat }));
+  needLC(() => {
+    let fresh = [];
+    try { fresh = key.startsWith('w:') ? [] : freshFor(key, p, 8); } catch (e) {}
+    const items = fresh.concat(stored).slice(0, 10);
+    if (items.length) startPractise(items, 'pattern');
+  });
+}
+function patternCard(x, extra) {
+  const ex = (x.p.ex || []).slice(0, 2);
+  return `<div class="pg-pat"><div class="pg-pat-h"><b>${x.word ? x.title : esc(x.title)}</b>${extra || `<span class="pg-note">${x.p.n} time${x.p.n === 1 ? '' : 's'} so far · your last tries ${dots(x.p)}</span>`}</div>
+    <p class="pg-pat-tip"><span aria-hidden="true">💡</span> ${x.word ? x.tip : esc(x.tip)}</p>
+    ${ex.length && !x.word ? `<ul class="pg-list">${ex.map(e => itemHTML(e.p, e.a, e.k, e.g, '', false, e.tl)).join('')}</ul>` : ''}
+    <div class="pg-row" style="margin-top:6px"><button type="button" class="pg-go" data-act="pat-practise" data-key="${esc(x.key)}">${esc(T.practise)}: practise this</button></div></div>`;
+}
+function patternsHTML(s) {
+  const act0 = activePatterns(s), done = sortedPatterns(s);
+  return `<h3>${esc(T.patterns)} <small>mistakes you have made more than once, with a tip and some practice for each</small></h3>
+    ${act0.length ? act0.slice(0, 8).map(x => patternCard(x)).join('') : `<p class="pg-empty">No patterns at the moment. If you make the same kind of mistake three times (for example, mixing up two cases or two tenses), it will appear here with a tip and some practice to put it right.</p>`}
+    ${done.length ? `<h3>Sorted ✓ <small>patterns you have put right: four right in a row</small></h3><ul class="pg-sorted">${done.slice(0, 12).map(x => `<li>✓ ${x.word ? x.title : esc(x.title)}</li>`).join('')}</ul>` : ''}`;
 }
 
 /* ---------------- hook the shared answer markers ---------------- */
@@ -392,6 +759,16 @@ const CSS = `
 .pg-toast svg { width: 44px; height: 44px; flex: none; } .pg-toast b { display: block; color: #b35a00; } .pg-toast span { font-size: .85rem; color: #6b604c; }
 .pg-toast.out { opacity: 0; transform: translate(-50%, -20px); }
 @media (prefers-reduced-motion: reduce) { .pg-toast { transition: none; } }
+.pg-pat { border: 1px solid #ead9b4; border-left: 5px solid #f2a93b; border-radius: 12px; padding: 10px 14px; margin: 10px 0; background: #fffaf0; }
+.pg-pat-h { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
+.pg-pat-h b { font-size: 1.05rem; color: #2b2418; }
+.pg-pat-tip { margin: 6px 0; font-size: .95rem; }
+.pg-pat .pg-list li { padding: 5px 2px; }
+.pg-sorted { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; }
+.pg-sorted li { color: #2f9e44; font-weight: 700; padding: 4px 8px; border: 1px solid #cfe8d2; border-radius: 10px; background: #f4fbf4; }
+.pg-patnote { background: #fff1d2; border: 1px solid #f2a93b; border-radius: 12px; padding: 8px 12px; margin: 12px 0 4px; }
+html.ek-nox .pg-pat, html.ek-nox .pg-patnote, html.ek-nox .pg-sorted li { background: #2f251b !important; border-color: #6c5236 !important; color: #f1e4c8 !important; }
+html.ek-nox .pg-pat-h b { color: #ffc766 !important; }
 @media (max-width: 620px) { .pg-list li { grid-template-columns: 1fr; } .pg-skill { grid-template-columns: 1fr 70px 48px; } .pg-skill .pg-trend { display: none; } }
 
 /* clearer letters: a plain sans-serif, larger, with more space; no italics or capitals-only headings */
@@ -582,6 +959,7 @@ function act(what, el) {
   else if (what === 'show') practiseShow();
   else if (what === 'self') practiseSelf(el.dataset.ok === '1');
   else if (what === 'pnext') practiseNext();
+  else if (what === 'pat-practise') practisePattern(el.dataset.key);
 }
 
 /* ---------------- review errors (this game) ---------------- */
@@ -595,10 +973,14 @@ function openReview() {
   const errs = run.filter(r => !r.ok);
   const seen = new Set(), list = errs.filter(r => { const k = strip(r.prompt) + '|' + strip(r.answer); if (seen.has(k)) return false; seen.add(k); return true; });
   const right = run.filter(r => r.ok).length;
+  const inRun = {}; errs.forEach(r => (r.keys || []).forEach(k => { inRun[k] = (inRun[k] || 0) + 1; }));
+  const sNow = load(), pats = Object.keys(inRun).filter(k => sNow.pat && sNow.pat[k] && (inRun[k] >= 2 || patActive(k, sNow.pat[k])))
+    .sort((a, b) => inRun[b] - inRun[a]).slice(0, 3).map(k => Object.assign({ key: k, p: sNow.pat[k] }, describe(k, sNow.pat[k])));
+  const patBlock = pats.length ? `<h3>${esc(T.patterns)} <small>the same kind of mistake more than once</small></h3>${pats.map(x => patternCard(x, `<span class="pg-note">${inRun[x.key]} time${inRun[x.key] === 1 ? '' : 's'} in this game</span>`)).join('')}<h3>Every mistake in this game</h3>` : '';
   showDialog(`<header><h2>${esc(T.review)}<small>Review errors: the questions to look at again from this game</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
     <div class="pg-body">
     <p class="pg-note">${right} right and ${errs.length} wrong in this game. The crossed-out answer is the one you gave; the bold one is right.</p>
-    ${list.length ? `<ul class="pg-list">${list.map(r => itemHTML(r.prompt, r.answer, r.ask, r.given, r.explain, r.html, r.topicLabel)).join('')}</ul>
+    ${patBlock}${list.length ? `<ul class="pg-list">${list.map(r => itemHTML(r.prompt, r.answer, r.ask, r.given, r.explain, r.html, r.topicLabel)).join('')}</ul>
     <div class="pg-row"><button type="button" class="pg-go" data-act="practise-run">${esc(T.again)}: try these again</button><button type="button" class="pg-plain" data-act="tab" data-tab="revise">${esc(T.prog)}</button><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div>`
       : `<p class="pg-empty">${esc(T.noErr)} ${esc(T.noErrEn)}.</p><div class="pg-row"><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div>`}
     </div>`, T.review);
@@ -621,10 +1003,10 @@ function drawPractise() {
       : `<div id="pg-reveal"><button type="button" class="pg-go" data-act="show">Show the answer</button></div>`}
     <div class="pg-fb" id="pg-fb" role="status"></div><div class="pg-row" style="justify-content:center" id="pg-after"></div></div>`, T.practise);
 }
-function practiseDone(ok) {
+function practiseDone(ok, given) {
   const st = practiseState, it = st.items[st.i];
   if (ok) st.right++;
-  record({ ok, prompt: it.p, answer: it.a, ask: it.k, topic: it.t, topicLabel: it.tl, options: it.o, html: it.html, lat: it.lat, explain: it.x, given: '' });
+  record({ ok, prompt: it.p, answer: it.a, ask: it.k, topic: it.t, topicLabel: it.tl, options: it.o, html: it.html, lat: it.lat, explain: it.x, given: given || '' });
   /* practice answers should not appear as errors of the game that has just ended */
   run.pop();
   const fb = ov.querySelector('#pg-fb');
@@ -637,7 +1019,7 @@ function practiseDone(ok) {
 function practisePick(i) {
   const st = practiseState, it = st.items[st.i], pick = st.opts[i], ok = strip(pick) === strip(it.a);
   ov.querySelectorAll('.pg-opt').forEach((b, k) => { b.disabled = true; if (strip(st.opts[k]) === strip(it.a)) b.classList.add('ok'); else if (k === i) b.classList.add('no'); });
-  practiseDone(ok);
+  practiseDone(ok, ok ? '' : pick);
 }
 function practiseShow() {
   const it = practiseState.items[practiseState.i];
@@ -650,7 +1032,7 @@ function practiseNext() {
   if (st.i < st.items.length - 1) { st.i++; return drawPractise(); }
   showDialog(`<header><h2>${esc(T.well)}<small>Practice finished</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
     <div class="pg-body pg-card"><div class="pg-big">${st.right} / ${st.items.length}</div>
-    <div class="pg-row" style="justify-content:center"><button type="button" class="pg-plain" data-act="tab" data-tab="revise">${esc(T.prog)}</button><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div></div>`);
+    <div class="pg-row" style="justify-content:center"><button type="button" class="pg-plain" data-act="tab" data-tab="${st.from === 'pattern' ? 'patterns' : 'revise'}">${esc(T.prog)}</button><button type="button" class="pg-plain" data-close>${esc(T.close)}</button></div></div>`);
 }
 
 /* ---------------- progress dialog ---------------- */
@@ -687,15 +1069,17 @@ function openProgress(tab) {
   const wk = dayKey(new Date(Date.now() - 6 * 864e5));
   const [, nWeek] = sumDays(s.days, wk);
   let streak = 0; for (let i = 0; i < 400; i++) { const k = dayKey(new Date(Date.now() - i * 864e5)); if (s.days[k]) streak++; else if (i > 0) break; }
-  const tabs = [['badges', GREEK ? 'Τιμαί' : 'Insignia', 'Badges'], ['revise', T.revise, 'Words and forms to revise'], ['skills', T.skills, 'Grammar points and terms'], ['time', T.overTime, 'Day by day']];
+  const tabs = [['badges', GREEK ? 'Τιμαί' : 'Insignia', 'Badges'], ['revise', T.revise, 'Words and forms to revise'], ['patterns', T.patterns, 'Mistakes I keep making'], ['skills', T.skills, 'Grammar points and terms'], ['time', T.overTime, 'Day by day']];
   let body = '';
   if (tab === 'badges') body = badgesHTML(s);
   else if (!nAll) body = `<p class="pg-empty">Nothing yet. Play any game and your answers will be kept here, on this computer only.</p>`;
+  else if (tab === 'patterns') body = patternsHTML(s);
   else if (tab === 'revise') {
-    body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right three times in a row.</small></h3>
+    const ap = activePatterns(s);
+    body = (ap.length ? `<div class="pg-patnote"><b>${esc(T.patterns)}:</b> you keep ${ap.slice(0, 2).map(x => x.word ? 'mixing up two words' : esc(x.title.charAt(0).toLowerCase() + x.title.slice(1))).join(', and ')}. <button type="button" class="pg-plain" data-act="tab" data-tab="patterns">See tips and practise</button></div>` : '') + (rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right three times in a row.</small></h3>
       <ul class="pg-list">${rev.slice(0, 60).map(it => itemHTML(it.p, it.a, it.k, '', it.x, it.html, it.tl, dots(it))).join('')}</ul>
       <div class="pg-row"><button type="button" class="pg-go" data-act="practise-store">${esc(T.practise)}: practise ${Math.min(12, rev.length)} now</button><button type="button" class="pg-plain" data-act="print">Print this list</button></div>`
-      : `<p class="pg-empty">${esc(T.well)} Nothing to revise at the moment.</p>`;
+      : `<p class="pg-empty">${esc(T.well)} Nothing to revise at the moment.</p>`);
   } else if (tab === 'skills') {
     const tps = Object.entries(s.topics).map(([k, v]) => ({ k, v, n: sumDays(v.d, '0')[1] })).filter(x => x.n).sort((a, b) => sumDays(a.v.d, '0')[0] / a.n - sumDays(b.v.d, '0')[0] / b.n);
     const tms = TERMS.map(([, l]) => l).filter(l => s.terms[l]).map(l => ({ l, d: s.terms[l].d }));
@@ -722,7 +1106,7 @@ function openProgress(tab) {
     </div>`, T.prog);
 }
 function printList() {
-  const s = load(), rev = reviewList(s);
+  const s = load(), rev = reviewList(s), ap = activePatterns(s);
   const w = window.open('', '_blank');
   if (!w) return;
   w.document.write(`<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>${esc(T.prog)}</title><style>
@@ -731,6 +1115,7 @@ function printList() {
     .s { font-size: 10pt; color: #444; } svg { width: 1.6em; height: 1.6em; vertical-align: middle; }</style></head><body>
     <h1>${esc(T.prog)}: words and forms to revise</h1><p class="s">Name: ______________________ &nbsp; Date: ${new Date().toLocaleDateString('en-GB')}</p>
     <table><tr><th>Word or form</th><th>Answer</th><th>Grammar point</th></tr>${rev.map(it => `<tr><td>${it.html ? it.p : showText(it.p)}<div class="s">${showText(it.k || '')}</div></td><td>${it.html ? it.a : showText(it.a)}</td><td class="s">${esc(it.tl || '')}</td></tr>`).join('')}</table>
+    ${ap.length ? `<h1 style="margin-top:8mm">Mistakes I keep making</h1><table>${ap.map(x => `<tr><td><b>${x.word ? x.title : esc(x.title)}</b><div class="s">${x.word ? x.tip : esc(x.tip)}</div></td></tr>`).join('')}</table>` : ''}
     <script>print()<\/script></body></html>`);
   w.document.close();
 }
@@ -780,5 +1165,6 @@ function start() {
 }
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
-root.Progress = { BADGES: { RANKS, STANDARDS, standardFor, standardTopics, rankSVG, stdSVG, XP_RIGHT, XP_SECURE, XP_STANDARD }, record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn, noxOn, rankNames: () => RANKS.map(r => r[1]) };
+root.Progress = { BADGES: { RANKS, STANDARDS, standardFor, standardTopics, rankSVG, stdSVG, XP_RIGHT, XP_SECURE, XP_STANDARD }, record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn, noxOn, rankNames: () => RANKS.map(r => r[1]),
+  patterns: () => activePatterns(load()).map(x => ({ key: x.key, title: x.word ? x.plain : x.title, tip: x.word ? strip(x.tip) : x.tip, n: x.p.n })), practisePattern, _diag: { featuresOf, ctxOf, slipKeys, trapKeys, describe } };
 })(window);
