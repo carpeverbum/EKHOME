@@ -304,6 +304,9 @@ function pool(list, cfg, test) {
   const ts = tiers(cfg);
   let p = list.filter(w => ts.includes(w.tier) && (!test || test(w)));
   if (p.length < 4) { const max = Math.max(...ts); p = list.filter(w => w.tier <= Math.max(max, 1) && (!test || test(w))); }
+  /* a grammar point beyond the chosen word lists (e.g. Level 1 words + 3rd declension): use the words that grammar point needs */
+  if (p.length < 4) { const lv = lvIndex(cfg.level) >= 1 ? 2 : 1; p = list.filter(w => w.tier <= lv && (!test || test(w))); }
+  if (!p.length) p = list.filter(w => !test || test(w));
   return p;
 }
 
@@ -370,7 +373,8 @@ function personDecoys(same, tenses) {
 }
 /* Verbs are listed in the "I" form (λύω), so their meanings read "I loose", not "loose". */
 const iForm = en => en.split(/,\s*/).map(m => /^I /.test(m) ? m : 'I ' + m.replace(/^be\b/, 'am')).join(', ');
-const verbDesc = v => v.irr ? v.lemma : `${v.lemma} (${head(iForm(v.en))})`;
+/* the meaning shown is the one the answers use (θεραπεύω has five meanings; the answers say "look after") */
+const verbDesc = v => v.irr ? v.lemma : `${v.lemma}, ${v.e ? 'I ' + v.e : head(iForm(v.en))}`;
 
 /* ======================= NOUNS ======================= */
 const CASES = ['nom', 'voc', 'acc', 'gen', 'dat'];
@@ -483,7 +487,9 @@ function mcq(topic, ask, prompt, lat, answer, wrongs, explain, extra) {
 }
 function vocabQuestion(cfg, topic, dir) {
   const list = vocabList(topic, cfg); const w = pick(list);
-  const sameMeaning = x => x.en === w.en;
+  /* overlapping meanings ("but" and "but, and") would give two right answers, so they are never wrong options */
+  const senses = en => en.split(/[,;/]/).map(x => x.replace(/\(.*?\)/g, '').replace(/^\s*(I|am) /, '').trim()).filter(Boolean);
+  const sameMeaning = x => x.en === w.en || senses(x.en).some(m => senses(w.en).includes(m));
   dir = dir === 'toLat' ? 'toGk' : dir === 'toEn' ? 'toEn' : dir || pick(['toEn', 'toEn', 'toGk']);
   if (dir === 'toGk') return mcq(topic, 'Which Greek word means this?', w.en, false, w.gk, list.filter(x => !sameMeaning(x)).map(x => x.gk), `${w.dict}: ${w.en}`);
   return mcq(topic, 'What does this mean?', w.gk, true, w.en, list.filter(x => !sameMeaning(x)).map(x => x.en), `${w.dict}: ${w.en}`);
@@ -620,9 +626,12 @@ function adjQuestion(cfg) {
 function compQuestion(cfg) {
   const a = pick(pool(ADJ, cfg, x => x.cmp).concat(ADJ.filter(x => x.cmp && x.tier < 2)));
   const which = rnd(3), f = which === 0 ? a.lemma : a.cmp[which - 1], en = which === 0 ? head(a.en) : a.en2[which - 1];
-  const opts = [head(a.en), a.en2[0], a.en2[1], which === 2 ? 'very ' + head(a.en) : 'too ' + head(a.en)];
-  const right = which === 2 ? `${a.en2[1]}, very ${head(a.en)}` : en;
-  if (rnd(2)) return mcq('comp', 'What does this mean?', f, true, right, opts.filter(o => o !== en).concat([which === 2 ? a.en2[0] : a.en2[1]]), `${a.lemma}, ${a.cmp[0]}, ${a.cmp[1]}: ${head(a.en)}, ${a.en2[0]}, ${a.en2[1]}.`);
+  /* a Greek comparative can also mean "rather / too …" and a superlative "very …", so those are part of the right answer, never wrong options */
+  const P = x => x.enC || head(x.en);   /* the meaning the comparison English is built on (δεινός: terrible) */
+  const forms = x => [head(x.en), `${x.en2[0]}, rather ${P(x)}`, `${x.en2[1]}, very ${P(x)}`];
+  const right = forms(a)[which];
+  const others = shuffle(ADJ.filter(x => x.cmp && x !== a)).slice(0, 3).map(x => forms(x)[which]);
+  if (rnd(2)) return mcq('comp', 'What does this mean?', f, true, right, forms(a).filter(o => o !== right).concat(others), `${a.lemma}, ${a.cmp[0]}, ${a.cmp[1]}: ${head(a.en)}, ${a.en2[0]}, ${a.en2[1]}.`);
   const deg = ['positive', 'comparative', 'superlative'][which];
   return mcq('comp', `Is this the positive, comparative or superlative of ${a.lemma}?`, f, true, deg, ['positive', 'comparative', 'superlative'].filter(d => d !== deg), `${f} is the ${deg}: “${right}”.`);
 }
@@ -633,10 +642,10 @@ function pronQuestion(cfg) {
   else ['m', 'f', 'n'].forEach(g => ['sg', 'pl'].forEach(num => P[g][num].forEach((f, i) => { if (f) out.push({ f, c: CASES[i], num, g }); })));
   const c = pick(out), same = out.filter(x => x.f === c.f);
   if (key === 'autos') {
-    const lab = x => `${parseLabel(x.c, x.num)}, ${G_NAME[x.g]}`;
-    const ok = uniq(same.map(lab));
-    const wrong = uniq(out.map(lab)).filter(l => !ok.includes(l));
-    return mcq('pron', 'What case, number and gender is this form of αὐτός?', c.f, true, ok.join(' or '), wrong, `${c.f}: ${ok.join(' or ')}.`);
+    const label = f => joinParses(out.filter(x => x.f === f).map(x => [parseLabel(x.c, x.num), x.g]));
+    const ans = label(c.f);
+    const wrong = uniq(out.filter(x => x.f !== c.f).map(x => label(x.f))).filter(l => l !== ans);
+    return mcq('pron', 'What case, number and gender is this form of αὐτός?', c.f, true, ans, wrong, `${c.f}: ${ans}.`);
   }
   return mcq('pron', 'What does this pronoun mean?', c.f, true, c.en, uniq(out.map(x => x.en)).filter(e => e !== c.en).concat(D.PRONOUNS[key === 'ego' ? 'su' : 'ego'].en.sg.filter(Boolean)), `${c.f} is ${parseLabel(c.c, c.num)} of ${P.label}.`);
 }
@@ -646,13 +655,22 @@ function tisQuestion() {
   const [f, en] = pick(Q);
   return mcq('tis', 'What does this mean?', f, true, en, Q.filter(q => q[1] !== en).map(q => q[1]), `${f}: ${en}. With an accent, τίς asks a question; without one, τις is the enclitic “someone, a certain”.`);
 }
+/* "genitive singular, masculine or neuter"; "nominative or accusative, any gender": one short label for several parses */
+function joinParses(list) {   /* list of [caseLabel, gender] */
+  const byCase = new Map(); list.forEach(([c, g]) => { if (!byCase.has(c)) byCase.set(c, []); if (!byCase.get(c).includes(g)) byCase.get(c).push(g); });
+  const byG = new Map(); byCase.forEach((gs, c) => { const k = ['m', 'f', 'n'].filter(g => gs.includes(g)).join(''); if (!byG.has(k)) byG.set(k, []); byG.get(k).push(c); });
+  return [...byG].map(([k, cs]) => `${orList(cs)}, ${k.length === 3 ? 'any gender' : orList([...k].map(g => G_NAME[g]))}`).join('; or ');
+}
 function numQuestion() {
   const k = pick(Object.keys(D.NUMBERS)), N = D.NUMBERS[k], g = pick(['m', 'f', 'n']), ci = rnd(4), f = N[g][ci];
   const CN = ['nominative', 'accusative', 'genitive', 'dative'];
   if (rnd(2)) return mcq('num', 'What does this number mean?', f, true, N.en, Object.values(D.NUMBERS).map(x => x.en).filter(e => e !== N.en).concat(['four', 'first']), `${f} is a form of ${N.m[0]} (${N.en}).`);
-  const ok = uniq(['m', 'f', 'n'].flatMap(G => N[G].map((x, i) => x === f ? `${CN[i]} ${G_NAME[G]}` : null)).filter(Boolean));
-  const wrong = ['m', 'f', 'n'].flatMap(G => CN.map(c => `${c} ${G_NAME[G]}`)).filter(l => !ok.includes(l));
-  return mcq('num', `Which form of ${N.m[0]} is this?`, f, true, ok.join(' or '), wrong, `${f}: ${ok.join(' or ')}.`);
+  const okP = ['m', 'f', 'n'].flatMap(G => N[G].map((x, i) => x === f ? [CN[i], G] : null)).filter(Boolean);
+  const ans = joinParses(okP);
+  const parsesOf = x => ['m', 'f', 'n'].flatMap(H => N[H].map((y, j) => y === x ? [CN[j], H] : null)).filter(Boolean);
+  let wrong = uniq(['m', 'f', 'n'].flatMap(G => N[G]).filter(x => x !== f).map(x => joinParses(parsesOf(x)))).filter(l => l !== ans);
+  if (wrong.length < 3) wrong = wrong.concat(['nominative, masculine', 'genitive, feminine', 'dative, neuter', 'accusative, feminine'].filter(l => !okP.some(([c, g]) => l === `${c}, ${G_NAME[g]}`)));
+  return mcq('num', `Which form of ${N.m[0]} is this?`, f, true, ans, wrong, `${f}: ${ans}.`);
 }
 /* --- prepositions --- */
 function prepPhrase(cfg) {

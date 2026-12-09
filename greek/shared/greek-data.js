@@ -192,7 +192,7 @@ const NOUNS = [
    en2: English comparative and superlative                                              */
 const ADJECTIVES = [
   { lemma: 'ἀγαθός', f: 'h', en: 'good', tier: 0 },
-  { lemma: 'δεινός', f: 'h', en: 'strange, terrible, horrible', tier: 0, cmp: ['δεινότερος', 'δεινότατος'], en2: ['more terrible', 'most terrible'] },
+  { lemma: 'δεινός', f: 'h', en: 'strange, terrible, horrible', tier: 0, cmp: ['δεινότερος', 'δεινότατος'], en2: ['more terrible', 'most terrible'], enC: 'terrible' },
   { lemma: 'κακός', f: 'h', en: 'bad, wicked', tier: 0 },
   { lemma: 'καλός', f: 'h', en: 'beautiful, fine', tier: 0 },
   { lemma: 'μικρός', f: 'a', en: 'small', tier: 0, m: 'μῑκρ', cmp: ['μικρότερος', 'μικρότατος'], en2: ['smaller', 'smallest'] },
@@ -207,7 +207,7 @@ const ADJECTIVES = [
   { lemma: 'ἄλλος', f: 'h', en: 'other, another', tier: 2, neut: 'ἄλλο' },
   { lemma: 'δεύτερος', f: 'a', en: 'second', tier: 2 },
   { lemma: 'ἐλεύθερος', f: 'a', en: 'free', tier: 2, cmp: ['ἐλευθερώτερος', 'ἐλευθερώτατος'], en2: ['freer', 'freest'] },
-  { lemma: 'ἑτοῖμος', f: 'h', en: 'ready', tier: 2 },
+  { lemma: 'ἕτοιμος', f: 'h', en: 'ready', tier: 2 },
   { lemma: 'μέγιστος', f: 'h', en: 'very great, greatest', tier: 2 },
   { lemma: 'μόνος', f: 'h', en: 'alone, only', tier: 2 },
   { lemma: 'ὀλίγος', f: 'h', en: 'little, small', tier: 2 },
@@ -456,7 +456,7 @@ VERBS.forEach(v => { const x = VERB_SENSE[v.lemma]; if (!x) return; const [o, m]
 const ADJ_FIT = {
   'ἀγαθός': 'patlw', 'δεινός': 'pa', 'κακός': 'pa', 'καλός': 'patlw', 'μικρός': 'patl', 'μῶρος': 'p', 'σοφός': 'p', 'φίλιος': 'p',
   'ἀνδρεῖος': 'p', 'δίκαιος': 'p', 'μακρός': '=ὁδός,ἐπιστολή,λόγος,ποταμός,βίβλος', 'χαλεπός': '=ὁδός,ἐπιστολή,βίβλος,λόγος',
-  'αἰσχρός': 'pw', 'ἐλεύθερος': 'p', 'ἑτοῖμος': 'p', 'πλούσιος': 'p', 'χρήσιμος': 'atw'
+  'αἰσχρός': 'pw', 'ἐλεύθερος': 'p', 'ἕτοιμος': 'p', 'πλούσιος': 'p', 'χρήσιμος': 'atw'
 };
 ADJECTIVES.forEach(a => { a.fit = ADJ_FIT[a.lemma] || ''; });
 

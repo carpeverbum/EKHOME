@@ -85,7 +85,7 @@ celo celare celavi celatum|1|hide|6|t; cogito cogitare cogitavi cogitatum|1|thin
 oro orare oravi oratum|1|beg|6|t; puto putare putavi putatum|1|think, consider|6; spero sperare speravi speratum|1|hope|6;
 debeo debere debui debitum|2|owe, ought|6|t; doceo docere docui doctum|2|teach|6|t; faveo favere favi fautum|2|favour|6; iaceo iacere iacui -|2|lie|6;
 sedeo sedere sedi sessum|2|sit|6; taceo tacere tacui tacitum|2|be silent|6;
-accido accidere accidi -|3|happen|6; adduco adducere adduxi adductum|3|lead to|6|t; ago agere egi actum|3|do, drive|6|t; ascendo ascendere ascendi ascensum|3|climb|6|t;
+accido accidere accidi -|3|happen|6; adduco adducere adduxi adductum|3|bring, lead to|6|t; ago agere egi actum|3|do, drive|6|t; ascendo ascendere ascendi ascensum|3|climb|6|t;
 cado cadere cecidi casum|3|fall|6; descendo descendere descendi descensum|3|go down|6; emo emere emi emptum|3|buy|6|t; gero gerere gessi gestum|3|wear, wage|6|t;
 incendo incendere incendi incensum|3|set fire to, burn|6|t; intellego intellegere intellexi intellectum|3|understand|6|t; opprimo opprimere oppressi oppressum|3|crush|6|t;
 procedo procedere processi processum|3|advance|6; reddo reddere reddidi redditum|3|give back|6|t; resisto resistere restiti -|3|resist|6; surgo surgere surrexi -|3|rise, get up|6;
@@ -126,8 +126,8 @@ fidelis fidele|faithful, loyal|6|3; gravis grave|heavy, serious|6|3; infelix inf
 const COMPARISON = rows(`
 altus|altior|altissimus|high|higher|highest; laetus|laetior|laetissimus|happy|happier|happiest; clarus|clarior|clarissimus|famous|more famous|most famous;
 fortis|fortior|fortissimus|brave|braver|bravest; tristis|tristior|tristissimus|sad|sadder|saddest; saevus|saevior|saevissimus|savage|more savage|most savage;
-validus|validior|validissimus|strong|stronger|strongest; fessus|fessior|fessissimus|tired|more tired|very tired; crudelis|crudelior|crudelissimus|cruel|crueller|cruellest;
-nobilis|nobilior|nobilissimus|noble|nobler|noblest; ingens|ingentior|ingentissimus|huge|huger|hugest; sapiens|sapientior|sapientissimus|wise|wiser|wisest;
+validus|validior|validissimus|strong|stronger|strongest; fessus|fessior|fessissimus|tired|more tired|most tired; crudelis|crudelior|crudelissimus|cruel|crueller|cruellest;
+nobilis|nobilior|nobilissimus|noble|nobler|noblest; sapiens|sapientior|sapientissimus|wise|wiser|wisest;
 miser|miserior|miserrimus|miserable|more miserable|most miserable; pulcher|pulchrior|pulcherrimus|beautiful|more beautiful|most beautiful;
 facilis|facilior|facillimus|easy|easier|easiest; difficilis|difficilior|difficillimus|difficult|more difficult|most difficult;
 bonus|melior|optimus|good|better|best; malus|peior|pessimus|bad|worse|worst; magnus|maior|maximus|big|bigger|biggest;
@@ -204,12 +204,12 @@ const DERIVATIVES = rows(`
 aqua|aquarium, aquatic, aqueduct; amo|amorous, amiable, amateur; porto|porter, portable, transport; voco|vocal, vocation, invoke;
 laudo|laudable, applaud; specto|spectator, spectacle, inspect; paro|prepare, repair; navigo|navigate, navigation; pugno|pugnacious, repugnant;
 habito|inhabit, habitat; clamo|exclaim, clamour, proclaim; laboro|laboratory, laborious, labour; ambulo|ambulance, perambulate; canto|chant, incantation;
-do|donate, donor; sto|stationary, station, statue; supero|superior, insuperable; rogo|interrogate, interrogation; aedifico|edifice, edify;
+do|data, date; sto|stationary, station, statue; supero|superior, insuperable; rogo|interrogate, interrogation; aedifico|edifice, edify;
 video|video, vision, visible; audio|audio, audience, audible; dormio|dormitory, dormant; venio|convene, convention, advent; capio|capture, captive, capable;
 facio|factory, manufacture, fact; iacio|eject, project, inject; cupio|cupidity, covet; dico|dictate, dictionary, predict; duco|conduct, aqueduct, induce;
 mitto|mission, missile, transmit; scribo|scribe, script, inscription; lego|legible, lecture, legend; rego|regal, regulate, regime; pono|position, postpone, component;
 curro|current, courier, recurring; ludo|ludicrous, prelude, collusion; bibo|imbibe, bib; consumo|consume, consumption; timeo|timid, timorous; teneo|tenacious, tenant, retain;
-moveo|move, motion, mobile; deleo|delete, indelible; terreo|terrify, terror, terrible; moneo|monitor, admonish; habeo|habit, inhabit; maneo|remain, permanent, mansion;
+moveo|move, motion, mobile; deleo|delete, indelible; terreo|terrify, terror, terrible; moneo|monitor, admonish; habeo|habit, exhibit, prohibit; maneo|remain, permanent, mansion;
 respondeo|respond, response; rideo|ridiculous, deride; iubeo|jussive;
 femina|feminine, female; filia|filial, affiliate; regina|regal, reign; nauta|nautical, astronaut; agricola|agriculture, agricultural;
 terra|terrain, territory, terrestrial; via|viaduct, deviate, via; villa|village, villa; silva|sylvan, Pennsylvania; insula|insulate, peninsula, insular;
@@ -217,8 +217,8 @@ epistula|epistle; servus|servant, serve, servile; dominus|dominate, domineer, do
 puer|puerile; magister|magistrate, master; vir|virile, virtue; equus|equine, equestrian; ager|agriculture; deus|deity, deify; gladius|gladiator, gladiolus;
 murus|mural; bellum|belligerent, rebel; templum|temple; verbum|verb, verbal, verbose; donum|donation, donor; vinum|vine, vinegar, vineyard;
 patria|patriot, patriotic; pecunia|pecuniary, impecunious; poeta|poet, poetry; ira|irate, ire; liber|library, libretto; locus|location, local, locomotive;
-caelum|celestial, ceiling; periculum|peril, perilous; scutum|escutcheon; aurum|aureate, auriferous; ventus|ventilate, vent; captivus|captive, captivity;
-nuntius|announce, pronounce, nuncio; socius|social, society, associate; consilium|counsel, council;
+caelum|celestial; periculum|peril, perilous; scutum|escutcheon; aurum|aureate, auriferous; ventus|ventilate, vent; captivus|captive, captivity;
+nuntius|announce, pronounce, nuncio; socius|social, society, associate; consilium|counsel, counsellor;
 rex|regal; miles|military, militia, militant; pater|paternal, patriarch; mater|maternal, maternity; frater|fraternal, fraternity; soror|sorority;
 homo|homicide, human; uxor|uxorious; senex|senile, senior; iuvenis|juvenile; civis|civil, civic, civilian; navis|naval, navy, navigate;
 urbs|urban, suburb; mons|mountain, mount; pars|part, particle, partial; corpus|corpse, corporal, corpulent; nomen|nominate, noun, nominal; flumen|flume;
