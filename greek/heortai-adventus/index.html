@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Advent Calendar · Ἡμερολόγιον</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/feriae.js"></script>
+<script src="../../shared/adventus.js"></script>
+<script>
+/* ADVENT CALENDAR (Greek): see shared/adventus.js. [emoji, Greek, meaning, note]; the last word is for Christmas Eve. */
+Adventus.run({ id: 'adventus_gk', title: 'Advent Calendar', sub: 'Ἡμερολόγιον · a door a day', heading: 'Ἡμερολόγιον',
+  intro: 'Advent is the time of waiting for Christmas. Open one door each day: answer its question, and find a Greek word for the season.',
+  words: [
+    ['⭐', 'ἀστήρ, ἀστέρος (ὁ)', 'star', 'English: asteroid, asterisk (a little star *), astronomy.'],
+    ['👼', 'ἄγγελος, ἀγγέλου (ὁ)', 'messenger, angel', 'English: angel, evangelist. The name Angela.'],
+    ['🐑', 'πρόβατον, προβάτου (τό)', 'sheep', 'The shepherds in Luke 2 were guarding their flocks by night.'],
+    ['🧑‍🌾', 'ποιμήν, ποιμένος (ὁ)', 'shepherd', 'The shepherds were the first to visit the baby.'],
+    ['🪔', 'λύχνος, λύχνου (ὁ)', 'lamp', 'A little clay oil lamp: the light of every Greek home at night.'],
+    ['❄️', 'χιών, χιόνος (ἡ)', 'snow', 'Snow falls on the mountains of Greece every winter, and on Bethlehem sometimes too.'],
+    ['🎁', 'δῶρον, δώρου (τό)', 'gift', 'The names Theodore and Dorothy both mean “gift of God”.'],
+    ['👑', 'βασιλεύς, βασιλέως (ὁ)', 'king', 'English: basil (the royal herb), basilica (a royal hall).'],
+    ['🌾', 'φάτνη, φάτνης (ἡ)', 'manger', 'An animals’ feeding trough, where the baby was laid.'],
+    ['🐂', 'βοῦς, βοός (ὁ/ἡ)', 'ox, cow', 'English: bucolic (to do with herdsmen and the countryside), from βουκόλος, cowherd.'],
+    ['🫏', 'ὄνος, ὄνου (ὁ/ἡ)', 'donkey', 'Medieval carols put an ox and a donkey in the stable.'],
+    ['🍞', 'ἄρτος, ἄρτου (ὁ)', 'bread', 'Bethlehem means “house of bread” in Hebrew.'],
+    ['🌙', 'νύξ, νυκτός (ἡ)', 'night', 'English: nyctophobia (fear of the dark).'],
+    ['🎶', 'ᾠδή, ᾠδῆς (ἡ)', 'song', 'English: ode, melody, parody, rhapsody.'],
+    ['🏠', 'οἶκος, οἴκου (ὁ)', 'house, home', 'English: economy (running a household), ecology.'],
+    ['✨', 'φῶς, φωτός (τό)', 'light', 'English: photograph (light-writing), photosynthesis.'],
+    ['🧣', 'ψῦχος, ψύχους (τό)', 'cold', 'The modern Greek word for a fridge is ψυγεῖο.'],
+    ['🔥', 'πῦρ, πυρός (τό)', 'fire', 'English: pyre, pyromaniac, pyrotechnics (fireworks).'],
+    ['📣', 'εὐαγγέλιον, εὐαγγελίου (τό)', 'good news, gospel', 'εὖ (well) + ἄγγελος (messenger). English: evangelist.'],
+    ['🌍', 'κόσμος, κόσμου (ὁ)', 'order, world', 'English: cosmos, cosmic, cosmetic (putting in order).'],
+    ['😊', 'χαρά, χαρᾶς (ἡ)', 'joy', '“I bring you good news of great joy” (Luke 2:10): χαρὰν μεγάλην.'],
+    ['🕊️', 'εἰρήνη, εἰρήνης (ἡ)', 'peace', 'The name Irene. “On earth peace”: ἐπὶ γῆς εἰρήνη.'],
+    ['🌅', 'ἀνατολή, ἀνατολῆς (ἡ)', 'rising (of the sun), the east', 'The magi came from the East. Anatolia (Turkey) is “the land of the sunrise”.'],
+    ['🔮', 'μάγος, μάγου (ὁ)', 'wise man, magus', 'The magi were Persian wise men. English: magic, magician.'],
+    ['🪙', 'χρυσός, χρυσοῦ (ὁ)', 'gold', 'The magi’s first gift. English: chrysanthemum (golden flower), chrysalis.'],
+    ['🌫️', 'λίβανος, λιβάνου (ὁ)', 'frankincense', 'The magi’s second gift: a sweet-smelling resin burned in temples.'],
+    ['🏺', 'σμύρνα, σμύρνης (ἡ)', 'myrrh', 'The magi’s third gift: a bitter, perfumed resin.'],
+    ['👶', 'βρέφος, βρέφους (τό)', 'baby', 'Christmas Eve! The shepherds found “the baby lying in the manger”: τὸ βρέφος κείμενον ἐν τῇ φάτνῃ.']
+  ] });
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

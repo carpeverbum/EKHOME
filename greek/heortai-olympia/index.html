@@ -87,8 +87,12 @@ function q(kind) {
   return LC.question(G.cfg, { seen: G.seen });
 }
 function letterQ() {
-  const L = Feriae.pick(GK.ALPHABET), up = Math.random() < .3, others = Feriae.shuffle(GK.ALPHABET.filter(x => x !== L)).slice(0, 3);
-  return { ask: 'Which letter is this?', prompt: up ? L[0] : L[1], options: Feriae.shuffle([L].concat(others)).map(x => `${x[2]} (${x[3]})`), answer: `${L[2]} (${L[3]})`, lat: true, topic: 'alphabet', topicLabel: 'The Greek alphabet' };
+  /* GK.ALPHABET entries are { C, c, name, tr }: capital, small letter, name, English letters.
+     Half the time name the letter you see; half the time find the letter that is named. */
+  const L = Feriae.pick(GK.ALPHABET), up = Math.random() < .3, four = Feriae.shuffle([L].concat(Feriae.shuffle(GK.ALPHABET.filter(x => x !== L)).slice(0, 3)));
+  const T = { topic: 'alphabet', topicLabel: 'The Greek alphabet' }, show = x => up ? x.C : x.c;
+  if (Math.random() < .5) return Object.assign({ ask: 'Which letter is this?', prompt: show(L), options: four.map(x => `${x.name} (${x.tr})`), answer: `${L.name} (${L.tr})`, lat: true }, T);
+  return Object.assign({ ask: `Which is the ${up ? 'capital' : 'small'} letter ${L.name}?`, prompt: `${L.name} (${L.tr})`, options: four.map(show), answer: show(L), lat: false }, T);
 }
 function evBar() { return `<div class="events">${EVENTS.map((e, i) => `<span class="ev${i === G.e ? ' cur' : i < G.e ? ' done' : ''}">${e.ic} ${E(e.gk)}</span>`).join('')}</div>`; }
 function intro() {

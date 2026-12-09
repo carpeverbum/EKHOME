@@ -106,7 +106,7 @@ function draw() {
   app.innerHTML = `<section class="panel">${yearHTML()}
     ${players === 2 ? `<div class="players">${[0, 1].map(k => `<div class="pl p${k}${k === p ? ' cur' : ''}">Player ${k + 1}<br><b>${G.score[k]}</b><div class="strenae">${G.strenae[k].join('')}</div></div>`).join('')}</div>` : ''}
     <div class="janus"><div class="coin${G.face ? ' flip' : ''}" aria-hidden="true"><span>🚪</span></div><div class="face">${MONTHS[G.m]}: ${G.face ? 'the second face' : 'the first face'}<small>${G.face ? 'Janus looks back: English into Latin' : 'Janus looks forward: Latin into English'}</small></div></div>
-    ${G.face ? `<p class="prev">You have just translated <span class="lat">${E(G.cur[0].prompt)}</span>. Now go back the other way.</p>` : ''}
+    ${G.face ? '<p class="prev">You have just translated this from Latin. Now go back the other way, from English into Latin.</p>' : ''}
     <div id="qa"></div></section>`;
   Feriae.ask($('qa'), q, ok => {
     G.ok.push(ok); if (ok) G.score[p]++;

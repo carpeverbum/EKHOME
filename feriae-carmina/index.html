@@ -187,7 +187,7 @@ function drawSolo() {
     ask = 'Which word is missing?';
   } else { options = Feriae.shuffle([w].concat(wrongForms)); ask = 'Which form of the word fits the gap?'; }
   const q = { ask, prompt: l.la.replace(new RegExp('\\b' + w + '\\b'), '…'), options, answer: w, lat: false, topic: 'feriae-carmina', topicLabel: 'Carol Builder: missing words', explain: `${w}: ${form}. It means “${mean}”.` };
-  qp.innerHTML = head + `<div class="qline">${gapped}</div>${G.band < 2 ? `<div class="qen">${E(l.en)}</div>` : ''}${G.band === 0 ? `<div class="hint">The missing word means “${E(mean)}”.</div>` : ''}<div id="qa"></div>`;
+  qp.innerHTML = head + `<div class="qline">${gapped}</div>${G.band < 2 ? `<div class="qen">${E(l.en)}</div>` : ''}<div id="qa"></div>`;
   Feriae.ask($('qa'), q, ok => {
     G.tried++; if (ok) G.right++;
     if (G.band === 2) { G.phase = 'tr'; return drawSolo(); }
