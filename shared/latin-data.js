@@ -201,5 +201,60 @@ imperator|emperor, imperial; princeps|prince, principal; gens|gentle, genteel; o
 patior|patient, passion; morior|moribund; egredior|egress; ingredior|ingredient; progredior|progress
 `).map(r => ({ lat: r[0], words: r[1].split(',').map(s => s.trim()) }));
 
+/* ---------- SENSE: which words make sense together in made-up sentences ----------
+   Used by the "Serious / Silly / Both" sentence setting. Each noun gets one or
+   more kinds; each transitive verb lists the kinds of object it can sensibly
+   take; each adjective lists the kinds of noun it can sensibly describe.
+   A serious sentence uses only sensible pairs ("the master announces the
+   delay"); a silly one deliberately breaks them ("the master announces the
+   house") while staying grammatically correct.
+   Kinds:  p person   a animal   f food   d drink   m weapon   w writing (letter, book)
+           y story    v money, gifts, rewards   o object you can hold or move
+           b building or wall   c country, city, island   l land, place   r road
+           s ship   g group (army, crowd)   e wild weather or water (storm, waves)
+           z sound   n news (something that can be announced)   h time
+           q quality (courage, loyalty)   k armed forces (copiae, exercitus)
+   A noun with no kind is never used as a sensible object or described by an adjective. */
+const NOUN_KIND = {
+  aqua: 'd', cena: 'f', insula: 'lc', terra: 'lc', via: 'r', villa: 'b', silva: 'l', hasta: 'm', epistula: 'w', mensa: 'o', fabula: 'y',
+  equus: 'a', ager: 'l', gladius: 'm', murus: 'b', cibus: 'f', bellum: 'n', templum: 'b', oppidum: 'bc', donum: 'v', vinum: 'd', verbum: 'w',
+  patria: 'c', pecunia: 'v', sagitta: 'm', turba: 'g', unda: 'e', hortus: 'l', liber: 'w', locus: 'l', ventus: 'z', aurum: 'v',
+  consilium: 'n', periculum: 'n', proelium: 'n', scutum: 'm', copiae: 'gk', arma: 'm', mora: 'n', clamor: 'z', vox: 'zq',
+  mors: 'n', virtus: 'q', navis: 's', urbs: 'bc', mons: 'l', flumen: 'l', mare: 'l', hora: 'h', bestia: 'a', annus: 'h', praemium: 'v',
+  telum: 'm', leo: 'a', tempestas: 'en', nox: 'h', gens: 'g', animal: 'a', dies: 'h', fides: 'q', exercitus: 'gk', impetus: 'n',
+  senatus: 'g', domus: 'b', cornu: 'o'
+};
+NOUNS.forEach(n => { n.k = (n.flags.includes('p') ? 'p' : '') + (NOUN_KIND[n.nom] || ''); });
+const CONCRETE = 'pafdmwovblcsgr';
+/* verb: 'kinds that make sense | kinds that are borderline'. A silly sentence uses
+   an object of neither sort, so it is plainly nonsense ("the girls eat the island").
+   '*' as the borderline part: the verb suits too much to be made silly ("love", "see"). */
+const VERB_OBJ = {
+  amo: 'pafdlcbwvqy|*', porto: 'fdmwvo|pas', voco: 'pa|g', laudo: 'pawbcqfy|*', specto: 'pages|lbcrmwfvdoy', paro: 'fmsk|wgbdop',
+  oppugno: 'bcpgas|lrk', neco: 'pa|g', supero: 'pagekn|sbcql', rogo: 'p|ga', aedifico: 'bsr|clmo', video: CONCRETE + 'e|*',
+  habeo: 'afdmwovsb|*', moneo: 'pg|a', teneo: 'mwovaf|pdsy', terreo: 'pag|k', deleo: 'bsmwgr|clofvpk', iubeo: 'pg|ak',
+  moveo: 'omasvk|pfdwbg', dico: '|wyzn', duco: 'pag|k', mitto: 'pwmvask|fdog', scribo: 'wy|', lego: 'wy|', rego: 'gc|pklr',
+  pono: 'omwfv|mad', consumo: 'f|d', audio: 'pazy|gew', capio: 'pamvbcsfw|lrgkdo', facio: 'fmos|bvrwsky', iacio: 'm|ofv',
+  cupio: 'fdvmsowcbla|*', ostendo: 'wmvoasrf|pbcldyq', exspecto: 'pgsfwhe|kndy', libero: 'pac|gk', narro: 'y|wn', nuntio: 'n|ywz',
+  occupo: 'cblsmvr|fdok', saluto: 'pg|a', servo: 'pacbsg|kmvlrwfo', vulnero: 'pa|gk', colligo: 'mfvwo|d', defendo: 'pcbslr|gkamvq',
+  occido: 'pa|gk', reduco: 'pag|k', trado: 'pmvwfocs|abkgd', vinco: 'pgc|ka', invenio: CONCRETE + '|*', punio: 'p|ga',
+  accipio: 'wvmfdo|ps', conspicio: 'pasgbcle|rmwfdovk', iuvo: 'pg|ak', relinquo: 'pacblsgmr|*', peto: 'pcblvfa|rmwsdok',
+  cogo: '|pgka', pello: 'a|pgk', custodio: 'pcbsmvlra|fdwokg', interficio: 'pa|gk', cognosco: '|n', promitto: 'vf|dmows',
+  quaero: CONCRETE + '|*'
+  /* dico, cogo and cognosco have no sensible object among the nouns in the lists, so serious sentences leave them out */
+};
+VERBS.forEach(v => { const [o, m] = (VERB_OBJ[v.lemma] || '|*').split('|'); v.obj = o; v.meh = m || ''; });
+/* adjectives: kinds of noun they suit, or a list of particular nouns ('=' first) */
+const ADJ_FIT = {
+  bonus: 'pafdmwoblcsgry', malus: 'pafdmwoblcsgry', magnus: 'pamwoblcsgre', parvus: 'pamwoblcsg', multus: 'pamwoblcsg',
+  laetus: 'p', iratus: 'pa', fessus: 'pa', novus: 'mwovbsr', pulcher: 'pamoblcsrwy', miser: 'pa', clarus: 'pbcy',
+  altus: '=murus,mons,unda', notus: 'pbclry', saevus: 'pae', tutus: 'pbclrs', validus: 'pabs', sacer: '=silva,mons,aqua,via,insula',
+  fortis: 'p', tristis: 'p', crudelis: 'p', facilis: '=via,fabula,liber,epistula', difficilis: '=via,fabula,liber,epistula', nobilis: 'p',
+  ingens: 'pamoblcsge', audax: 'p', felix: 'p', sapiens: 'p', longus: '=via,hasta,murus,epistula,fabula,nox,hora,annus,dies,flumen',
+  primus: 'pamwoblcsgrhy', celer: 'pas'
+  /* omnis ("all") and ceteri ("the rest") do not go between "the" and a noun in English, so they are not used in sentences */
+};
+ADJECTIVES.forEach(a => { a.fit = ADJ_FIT[a.lemma] || ''; });
+
 root.LATIN_DATA = { NOUNS, VERBS, DEPONENTS, ADJECTIVES, COMPARISON, ADVERBS, CONJUNCTIONS, PREPOSITIONS, OTHERS, NUMBERS, ORDINALS, ABL_ABS, DERIVATIVES };
 })(typeof window !== 'undefined' ? window : globalThis);

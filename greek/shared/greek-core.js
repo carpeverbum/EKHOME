@@ -217,7 +217,7 @@ function enTense(base, tense, p, subj) {
   return sp + e.past;
 }
 const TENSE_NAME = { pres: 'present', impf: 'imperfect', fut: 'future', aor: 'aorist' };
-const IRREG_PL = { man: 'men', woman: 'women', child: 'children', 'young man': 'young men', 'old man': 'old men', enemy: 'enemy' };
+const IRREG_PL = { man: 'men', woman: 'women', child: 'children', life: 'lives', 'young man': 'young men', 'old man': 'old men', enemy: 'enemy' };
 function enNoun(n, num) {
   const sg = n.enS || head(n.en);
   if (num !== 'pl') return sg;
@@ -630,7 +630,7 @@ function prepPhrase(cfg) {
   const preps = D.PREPS.filter(p => tiers(cfg).includes(p[3]) || p[3] < 2 && tiers(cfg).some(t => t >= p[3]));
   for (let i = 0; i < 30; i++) {
     const [pr, cs, en, , kinds] = pick(preps);
-    const ns = pool(NOUNS, cfg, n => !n.proper && (kinds === 'x' ? !n.p : kinds.includes(n.k)));
+    const ns = pool(NOUNS, cfg, n => !n.proper && (kinds === 'x' ? !n.p : !n.k || [...n.k].some(k => kinds.includes(k))));
     if (!ns.length) continue;
     const n = pick(ns), num = n.pl ? 'pl' : n.sg ? 'sg' : pick(['sg', 'sg', 'pl']);
     const f = decline(n)[num][CASES.indexOf(cs)].replace('(ν)', '');
@@ -654,7 +654,29 @@ const personNouns = cfg => pool(NOUNS, cfg, n => n.p && n.g !== 'n' && !n.proper
 const numFor = n => n.pl ? 'pl' : n.sg ? 'sg' : pick(['sg', 'sg', 'pl']);
 const nf = (n, c, num) => decline(n)[num][CASES.indexOf(c)];
 const vf = (v, t, p) => tenseForms(v, t)[p];
-function pickAdj(cfg) { return pick(pool(ADJ, cfg, a => !['ἄλλος', 'μόνος', 'δεύτερος', 'πρῶτος', 'μέγιστος', 'ὀλίγος'].includes(a.lemma))); }
+/* ---------- serious or silly sentences ----------
+   cfg.sense: 'serious' (the default: every sentence makes sense), 'silly'
+   (grammatically correct, but the object, and sometimes the subject, make
+   nonsense, so pupils must read the endings rather than guess from sense)
+   or 'both' (each sentence is one or the other at random).
+   The kinds of noun each verb and adjective suits are in greek-data.js. */
+const SENSES = [['serious', 'Serious', 'grammatically correct and sensible, such as “the herald announces the victory”'],
+  ['silly', 'Silly', 'grammatically correct but nonsense, such as “the herald announces the house”: good for practising endings, because sense cannot help'],
+  ['both', 'Both', 'a mixture of serious and silly sentences']];
+const senseOf = cfg => cfg && (cfg.sense === 'silly' || cfg.sense === 'both') ? cfg.sense : 'serious';
+const sillyNow = cfg => { const s = senseOf(cfg); return s === 'silly' || (s === 'both' && rnd(2) === 0); };
+const fits = (V, O) => !!(V.obj && O.k && [...O.k].some(k => V.obj.includes(k)) && !(V.no || []).includes(O.nom));
+const clashes = (V, O) => !fits(V, O) && V.meh !== '*' && !(O.k && [...O.k].some(k => (V.meh || '').includes(k)));
+const adjFits = (a, n) => !!a.fit && (a.fit[0] === '=' ? a.fit.slice(1).split(',').includes(n.nom) : !!(n.k && [...n.k].some(k => a.fit.includes(k))));
+/* a verb and an object that make sense together, or (silly) that do not */
+function verbAndObject(verbs, objs, silly) {
+  for (const V of shuffle(verbs)) { const ok = objs.filter(o => silly ? clashes(V, o) : fits(V, o)); if (ok.length) return { V, O: pick(ok) }; }
+  return { V: pick(verbs), O: pick(objs) };
+}
+function pickAdj(cfg, n, silly) {
+  const p = pool(ADJ, cfg, a => a.fit && !['ἄλλος', 'μόνος', 'δεύτερος', 'πρῶτος', 'μέγιστος', 'ὀλίγος'].includes(a.lemma) && (silly || !n || adjFits(a, n)));
+  return p.length ? pick(p) : null;
+}
 /* noun phrase with the article and perhaps an adjective in between: ὁ σοφὸς δοῦλος */
 function np(n, c, num, a) {
   const words = [artOf(n, c, num)];
@@ -676,14 +698,17 @@ function verbAlts(V, tense, p, cfg) {
 }
 function svoParams(cfg) {
   const tenses = enabledTenses(cfg);
+  const silly = sillyNow(cfg);
   const verbs = pool(VERBS, cfg, v => !v.irr && v.obj && v.p);
-  const V = pick(verbs);
+  /* a silly sentence sometimes has a thing as its subject; never a neuter one, whose nominative and accusative look the same */
+  const things = pool(NOUNS, cfg, n => !n.p && !n.proper && gOf(n) !== 'n' && !(n.k || '').includes('a'));
+  const S = silly && things.length && rnd(3) === 0 ? pick(things) : pick(personNouns(cfg));
+  const { V, O } = verbAndObject(verbs, pool(NOUNS, cfg, n => n !== S && !n.proper), silly);
   const tense = pick(tenses.filter(t => tenseForms(V, t)));
-  const S = pick(personNouns(cfg));
-  const objs = pool(NOUNS, cfg, n => n !== S && n.k && V.obj.includes(n.k) && !n.proper);
-  const O = pick(objs.length ? objs : personNouns(cfg).filter(n => n !== S));
-  const withAdj = on(cfg, 'adj') && rnd(2);
-  return { S, O, V, sn: numFor(S), on: numFor(O), tense, order: rnd(3), adj: withAdj ? (rnd(2) ? 'S' : 'O') : null, adjA: withAdj ? pickAdj(cfg) : null };
+  const sn = numFor(S), on2 = numFor(O);
+  let adj = null, adjA = null;
+  if (on(cfg, 'adj') && rnd(2)) { adj = rnd(2) ? 'S' : 'O'; adjA = pickAdj(cfg, adj === 'S' ? S : O, silly); if (!adjA) adj = null; }
+  return { S, O, V, sn, on: on2, tense, order: rnd(3), adj, adjA, silly };
 }
 function svoRender(cfg, P) {
   const { S, O, V } = P;
@@ -719,21 +744,21 @@ function svoSentence(cfg) {
   /* a swapped meaning in English, even when the object cannot be a subject */
   variants.push(cap(`${r.chunks.find(c => c.role === 'object').en} ${enTense(P.V.e, P.tense, P.on === 'pl' ? 5 : 2, '').trim()} ${r.chunks.find(c => c.role === 'subject').en}.`));
   r.wrong = uniq(variants).filter(w => w !== r.english);
+  r.silly = P.silly;
   return r;
 }
 /* commands: ὦ δοῦλε, λῦε τὸν ἵππον. */
 function impSentence(cfg) {
-  const V = pick(pool(VERBS, cfg, v => !v.irr && v.obj && v.p));
+  const silly = sillyNow(cfg);
   const S = pick(personNouns(cfg).filter(n => decline(n).sg || decline(n).pl));
   const num = S.pl ? 'pl' : S.sg ? 'sg' : pick(['sg', 'pl']);
-  const objs = pool(NOUNS, cfg, n => n !== S && n.k && V.obj.includes(n.k) && !n.proper);
-  const O = pick(objs.length ? objs : personNouns(cfg).filter(n => n !== S)), on2 = numFor(O);
+  const { V, O } = verbAndObject(pool(VERBS, cfg, v => !v.irr && v.obj && v.p), pool(NOUNS, cfg, n => n !== S && !n.proper), silly), on2 = numFor(O);
   const voc = nf(S, 'voc', num), imp = imperatives(V)[num === 'pl' ? 1 : 0];
   const o = np(O, 'acc', on2);
   const greek = `ὦ ${voc}, ${sentenceOf([imp].concat(o.words))}.`;
   const sEn = cap(enNoun(S, num)), english = `${sEn}, ${V.e} ${o.en}!`;
   const wrong = [`The ${enNoun(S, num)} ${enTense(V.e, 'pres', num === 'pl' ? 5 : 2, '')} ${o.en}.`, `${sEn}, ${V.e} ${nounAlts(O, on2)[0]}!`, `${cap(o.en)}, ${V.e} the ${enNoun(S, num)}!`, `${sEn}, you ${enForms(V.e).past} ${o.en}.`];
-  return { greek, latin: greek, english, wrong: uniq(wrong.filter(w => w !== english)),
+  return { greek, latin: greek, english, wrong: uniq(wrong.filter(w => w !== english)), silly,
     chunks: [{ lat: `ὦ ${voc},`, gk: `ὦ ${voc},`, en: `${sEn},`, role: 'vocative', hint: `ὦ + vocative ${NUM_NAME[num]}: someone is being spoken to`, alts: [`the ${enNoun(S, num)}`, `of the ${enNoun(S, num)}`, `${cap(enNoun(S, num === 'sg' ? 'pl' : 'sg'))},`] },
       { lat: imp, gk: imp, en: `${V.e}!`, role: 'verb', hint: `${imp}: present imperative ${NUM_NAME[num]} of ${V.lemma}`, alts: [enTense(V.e, 'pres', 2, 'he'), enTense(V.e, 'pres', 5, 'they'), `to ${V.e}`] },
       { lat: sentenceOf(o.words), gk: sentenceOf(o.words), en: o.en, role: 'object', hint: `accusative ${NUM_NAME[on2]}: the object`, alts: nounAlts(O, on2) }] };
@@ -762,9 +787,8 @@ function dposSentence(cfg) {
 function infSentence(cfg) {
   const kind = pick(['ethelo', 'keleuo', 'hoios']);
   const S = pick(personNouns(cfg)), sn = numFor(S), p = sn === 'pl' ? 5 : 2;
-  const V = pick(pool(VERBS, cfg, v => !v.irr && v.obj && v.p));
-  const objs = pool(NOUNS, cfg, n => n !== S && n.k && V.obj.includes(n.k) && !n.proper);
-  const O = pick(objs.length ? objs : personNouns(cfg).filter(n => n !== S)), on2 = numFor(O);
+  const silly = sillyNow(cfg);
+  const { V, O } = verbAndObject(pool(VERBS, cfg, v => !v.irr && v.obj && v.p), pool(NOUNS, cfg, n => n !== S && !n.proper), silly), on2 = numFor(O);
   const s = np(S, 'nom', sn), o = np(O, 'acc', on2), inf = presInf(V);
   const tense = pick(enabledTenses(cfg).filter(t => t !== 'fut'));
   let main, mainEn, extra = [], extraEn = '', who = null;
@@ -785,7 +809,7 @@ function infSentence(cfg) {
   if (extra.length) chunks.push({ lat: sentenceOf(extra), gk: '', en: extraEn, role: 'object', hint: 'accusative: the person given the order', alts: nounAlts(who, numFor(who)) });
   chunks.push({ lat: inf, gk: '', en: `to ${V.e}`, role: 'infinitive', hint: `${inf}: present infinitive of ${V.lemma}`, alts: [enTense(V.e, 'pres', 2, 'he').trim(), enTense(V.e, 'pres', 5, 'they').trim(), V.e + '!'] },
     { lat: sentenceOf(o.words), gk: '', en: o.en, role: 'object', hint: `accusative ${NUM_NAME[on2]}: the object of ${inf}`, alts: nounAlts(O, on2) });
-  return { greek, latin: greek, english, wrong: uniq(wrong.filter(w => w !== english)), chunks };
+  return { greek, latin: greek, english, wrong: uniq(wrong.filter(w => w !== english)), chunks, silly };
 }
 /* comparison: ὁ δοῦλος σοφώτερός ἐστι τοῦ δεσπότου. / … σοφώτερός ἐστιν ἢ ὁ δεσπότης. */
 function compSentence(cfg) {
@@ -1070,4 +1094,6 @@ root.LC = { LEVELS, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvInde
 root.GK = { recessive, persistent, accentOf, putAccent, accentAt, gravify, sentenceOf, noAccents, bare, bareH, ALPHABET, transliterate, latinish, greekNumeral, olympiad, greekDate,
   tenseForms, imperatives, presInf, decline, nounDict, adjForms, adjDict, ART, CASES, CASE_NAME, VERBS, NOUNS, ADJ, vocabList, tiers, enTense, timeQuestion };
 root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
+/* the sentence setting: [value, label, description] */
+root.LC.SENSES = SENSES; root.LC.senseOf = senseOf; root.LC.fits = fits; root.LC.clashes = clashes; root.LC.adjFits = adjFits;
 })(typeof window !== 'undefined' ? window : globalThis);

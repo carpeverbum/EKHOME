@@ -37,7 +37,7 @@ function topbar(title, sub, cfg) {
 const KEY = 'latinActivities-settings-v1';
 function loadSettings() {
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (!s || !LC.LEVEL[s.level]) s = { level: 'y5', topics: {} };
+  if (!s || !LC.LEVEL[s.level]) s = { level: 'y5', topics: {}, sense: s && s.sense };
   return s;
 }
 function saveSettings(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
@@ -71,10 +71,31 @@ const YEAR_LEVEL = { year5: 'y5', year6: 'y6', year7: 'ce1', year8: 'ce2' };
     saveSettings(s);
   } catch (e) {}
 })();
+/* grammar points that make subject-verb-object sentences, where the sentence setting matters */
+const SENSE_TOPIC = t => ['s_svo', 's_purp', 's_indcom', 's_indst', 's_cum'].includes(t.id);
 function getCfg() {
   const s = loadSettings();
   const topics = (s.topics[s.level] || LC.defaultTopics(s.level)).filter(t => LC.TOPIC[t]);
-  return { level: s.level, topics: topics.length ? topics : LC.defaultTopics(s.level) };
+  return { level: s.level, topics: topics.length ? topics : LC.defaultTopics(s.level), sense: senseNow(s) };
+}
+/* Serious, silly or both kinds of made-up sentence (see LC.SENSES) */
+function senseNow(s) { s = s || loadSettings(); return LC.SENSES.some(x => x[0] === s.sense) ? s.sense : 'serious'; }
+/* A link can set it too: ?sense=silly (the teacher's desk adds it). */
+(function () {
+  try {
+    const v = new URLSearchParams(location.search).get('sense');
+    if (!v || !LC.SENSES.some(x => x[0] === v)) return;
+    const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && (nav.type === 'reload' || nav.type === 'back_forward')) return;
+    const s = loadSettings(); s.sense = v; saveSettings(s);
+  } catch (e) {}
+})();
+/* the chips for the sentence setting, shown when an activity uses sentences */
+function senseRow(e) {
+  const cur = senseNow(), about = LC.SENSES.find(x => x[0] === cur)[2];
+  return `<div class="accrow senserow"><span class="label" style="margin:0">Serious or silly sentences?</span><div class="chips" style="margin:0" role="group" aria-label="Serious or silly sentences">
+    ${LC.SENSES.map(([v, l]) => `<button class="chip" data-sense="${v}" aria-pressed="${cur === v}" title="${e(LC.SENSES.find(x => x[0] === v)[2])}">${l}</button>`).join('')}</div>
+    <span class="muted small">${e(cur === 'both' ? 'A mixture of serious sentences (grammatically correct and sensible) and silly ones (grammatically correct but nonsense).' : cur[0].toUpperCase() + cur.slice(1) + ' sentences are ' + about + '.')}</span></div>`;
 }
 /* Render the chooser into el. opts.filter(topic) hides topics an activity cannot use.
    opts.onChange(cfg) runs after every change. */
@@ -99,7 +120,8 @@ function settingsPanel(el, opts) {
       <div class="row"><span class="tsummary">${n} grammar point${n === 1 ? '' : 's'} switched on.</span><span class="spacer" style="flex:1"></span>
         <button class="btn sm" data-act="default">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button></div>
       ${block(now)}
-      ${later.length ? `<details class="more"${later.some(t => cfg.topics.includes(t.id)) ? ' open' : ''}><summary>Add grammar points from later levels</summary>${block(later)}</details>` : ''}`;
+      ${later.length ? `<details class="more"${later.some(t => cfg.topics.includes(t.id)) ? ' open' : ''}><summary>Add grammar points from later levels</summary>${block(later)}</details>` : ''}
+      ${usable.some(t => SENSE_TOPIC(t)) ? senseRow(esc) : ''}`;
   }
   function setTopics(list) {
     const s = loadSettings(); s.topics[s.level] = list; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg());
@@ -107,6 +129,8 @@ function settingsPanel(el, opts) {
   el.addEventListener('click', e => {
     const lv = e.target.closest('[data-lv]'), only = e.target.closest('[data-only]'), act = e.target.closest('[data-act]');
     if (lv) { const s = loadSettings(); s.level = lv.dataset.lv; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
+    const sn = e.target.closest('[data-sense]');
+    if (sn) { const s = loadSettings(); s.sense = sn.dataset.sense; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
     if (only) setTopics([only.dataset.only]);
     if (act) {
       const cfg = getCfg(), li = LC.lvIndex(cfg.level), ext = LC.extensionTopics(cfg.level);
@@ -129,7 +153,7 @@ function cfgFor(filter) {
   const c = getCfg();
   if (!filter) return c;
   const t = c.topics.filter(id => filter(LC.TOPIC[id]));
-  return { level: c.level, topics: t.length ? t : LC.defaultTopics(c.level).filter(id => filter(LC.TOPIC[id])) };
+  return { level: c.level, topics: t.length ? t : LC.defaultTopics(c.level).filter(id => filter(LC.TOPIC[id])), sense: c.sense };
 }
 
 /* ---------- team themes (shared with Quiz Show) ---------- */
@@ -214,6 +238,6 @@ function confetti() { /* a small celebration, no libraries */
   document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
 }
 
-root.UI = { esc, latinDate, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
+root.UI = { senseNow, senseRow, esc, latinDate, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
   questionHTML, markOptions, tryOption, norm, say, confetti };
 })(window);

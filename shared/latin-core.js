@@ -733,7 +733,33 @@ function sentenceNouns(cfg, opts) {
 }
 function nounNum(n) { return has(n, 'pl') ? 'pl' : has(n, 'sg') ? 'sg' : pick(['sg', 'pl']); }
 function nForm(n, c, num) { const t = decline(n); return t[num][CASES.indexOf(c)]; }
-function pickAdj(cfg) { return pick(pool(ADJ, tierOf(cfg), x => x.lemma !== 'ceteri' && !['meus', 'tuus', 'noster', 'Romanus', 'medius'].includes(x.lemma) && (x.type === 12 || on(cfg, 'adj3')))); }
+/* ---------- serious or silly sentences ----------
+   cfg.sense: 'serious' (the default: every sentence makes sense), 'silly'
+   (grammatically correct, but the object, and sometimes the subject, make
+   nonsense, so pupils must read the endings rather than guess from sense)
+   or 'both' (each sentence is one or the other at random).
+   The kinds of noun each verb and adjective suits are in latin-data.js. */
+const SENSES = [['serious', 'Serious', 'grammatically correct and sensible, such as “the master announces the delay”'],
+  ['silly', 'Silly', 'grammatically correct but nonsense, such as “the master announces the house”: good for practising endings, because sense cannot help'],
+  ['both', 'Both', 'a mixture of serious and silly sentences']];
+const senseOf = cfg => cfg && (cfg.sense === 'silly' || cfg.sense === 'both') ? cfg.sense : 'serious';
+const sillyNow = cfg => { const s = senseOf(cfg); return s === 'silly' || (s === 'both' && rnd(2) === 0); };
+const fits = (V, O) => !!(V.obj && O.k && [...O.k].some(k => V.obj.includes(k)));
+/* plainly nonsense: the object is neither sensible nor borderline for the verb */
+const clashes = (V, O) => !fits(V, O) && V.meh !== '*' && !(O.k && [...O.k].some(k => (V.meh || '').includes(k)));
+const adjFits = (a, n) => !!a.fit && (a.fit[0] === '=' ? a.fit.slice(1).split(',').includes(n.nom) : !!(n.k && [...n.k].some(k => a.fit.includes(k))));
+/* a verb and an object that make sense together, or (silly) that do not */
+function verbAndObject(verbs, objs, silly, avoid) {
+  const os = objs.filter(o => !(avoid || []).includes(o));
+  for (const V of shuffle(verbs)) { const ok = os.filter(o => silly ? clashes(V, o) : fits(V, o)); if (ok.length) return { V, O: pick(ok) }; }
+  return { V: pick(verbs), O: pick(os.length ? os : objs) };
+}
+/* an adjective that suits the noun (any adjective, for a silly sentence); null if none */
+function pickAdj(cfg, n, num, silly) {
+  const p = pool(ADJ, tierOf(cfg), x => x.fit && !['meus', 'tuus', 'noster', 'Romanus', 'medius'].includes(x.lemma) && (x.type === 12 || on(cfg, 'adj3'))
+    && (x.lemma !== 'multus' || num === 'pl') && (silly || adjFits(x, n)));
+  return p.length ? pick(p) : null;
+}
 function adjFor(a, n, c, num) {
   const en = a.lemma === 'multus' ? (num === 'pl' ? 'many' : 'much') : head(a.en);
   return { a, f: adjForms(a)[n.g][num][CASES.indexOf(c)], en };
@@ -741,13 +767,20 @@ function adjFor(a, n, c, num) {
 /* a simple S-O-V sentence as parameters, so that distractors can be made by changing them */
 function svoParams(cfg) {
   const tenses = enabledTenses(cfg);
-  const pass = on(cfg, 'v_pass') && rnd(3) === 0;
-  const S = pick(sentenceNouns(cfg, { person: true }));
-  let O = pick(sentenceNouns(cfg, {})); for (let i = 0; i < 10 && O === S; i++) O = pick(sentenceNouns(cfg, {}));
+  const pass = on(cfg, 'v_pass') && rnd(3) === 0, silly = sillyNow(cfg), tense = pick(tenses);
+  const people = sentenceNouns(cfg, { person: true }), all = sentenceNouns(cfg, {});
   const verbs = pool(D.VERBS, tierOf(cfg), v => v.t && v.lemma !== 'do' && v.lemma !== 'intro');
-  const V = pick(verbs);
-  const withAdj = (on(cfg, 'adj12') || on(cfg, 'adj3')) && rnd(2);
-  return { S, O, V, sn: nounNum(S), on: nounNum(O), tense: pick(tenses), pass, adj: withAdj ? (rnd(2) ? 'S' : 'O') : null, adjA: withAdj ? pickAdj(cfg) : null };
+  /* passive: the subject is the thing acted on, and the agent (a/ab + ablative) is a person */
+  if (pass) { const A = pick(people), r = verbAndObject(verbs, all, silly, [A]);
+    return { S: r.O, O: A, V: r.V, sn: nounNum(r.O), on: nounNum(A), tense, pass, adj: null, adjA: null, silly }; }
+  /* a silly sentence sometimes has a thing as its subject ("the table praises the farmer") */
+  const things = all.filter(n => !has(n, 'p') && !n.k.includes('a'));
+  const S = silly && things.length && rnd(3) === 0 ? pick(things) : pick(people);
+  const { V, O } = verbAndObject(verbs, all, silly, [S]);
+  const sn = nounNum(S), on2 = nounNum(O);
+  let adj = null, adjA = null;
+  if ((on(cfg, 'adj12') || on(cfg, 'adj3')) && rnd(2)) { adj = rnd(2) ? 'S' : 'O'; adjA = adj === 'S' ? pickAdj(cfg, S, sn, silly) : pickAdj(cfg, O, on2, silly); if (!adjA) adj = null; }
+  return { S, O, V, sn, on: on2, tense, pass, adj, adjA, silly };
 }
 const the = (w) => `the ${w}`;
 function nounAlts(n, num, adjEn) {
@@ -794,7 +827,6 @@ function svoRender(cfg, P) {
 }
 function svoSentence(cfg) {
   const P = svoParams(cfg);
-  if (P.pass) { P.O = pick(sentenceNouns(cfg, { person: true })); P.S = pick(sentenceNouns(cfg, {}).filter(n => n !== P.O)); P.adj = null; P.sn = nounNum(P.S); P.on = nounNum(P.O); }
   const r = svoRender(cfg, P);
   const variants = [];
   const tenses = enabledTenses(cfg);
@@ -806,6 +838,7 @@ function svoSentence(cfg) {
   tenses.filter(t => t !== P.tense).forEach(t => tweak(Q => { Q.tense = t; }));
   if (on(cfg, 'v_pass')) tweak(Q => { Q.pass = !Q.pass; });
   r.wrong = uniq(variants);
+  r.silly = P.silly;
   return r;
 }
 /* constructions: each returns {latin, english, wrong:[...], chunks} */
@@ -814,12 +847,13 @@ function constructionSentence(cfg, topic) {
   const tier = tierOf(cfg);
   const people = personPool(cfg);
   const trans = pool(D.VERBS, tier, v => v.t && !['do', 'intro', 'iubeo'].includes(v.lemma));
-  const objs = sentenceNouns(cfg, {});
+  const objs = sentenceNouns(cfg, {}), silly = sillyNow(cfg);
+  const VO = (...avoid) => verbAndObject(trans, objs, silly, avoid);
   const subjF = (v, p) => v.inf + ACT[p === 2 ? 2 : 5];
   const N = (n, c, num) => nForm(n, c, num);
   const E = (n, num) => the(enNoun(n, num));
   if (topic === 's_purp') {
-    const S = pick(people), sn = nounNum(S), O = pick(objs), on2 = nounNum(O), V = pick(trans);
+    const S = pick(people), sn = nounNum(S), { V, O } = VO(S), on2 = nounNum(O);
     const motion = pick([['venio', 'came', ['veni', 'venit', 'venerunt']], ['festino', 'hurried', ['festinavi', 'festinavit', 'festinaverunt']], ['advenio', 'arrived', ['adveni', 'advenit', 'advenerunt']], ['curro', 'ran', ['cucurri', 'cucurrit', 'cucurrerunt']]]);
     const p = sn === 'pl' ? 5 : 2, mv = sn === 'pl' ? motion[2][2] : motion[2][1];
     const sub = V.inf + (p === 5 ? 'nt' : 't');
@@ -827,13 +861,13 @@ function constructionSentence(cfg, topic) {
     const english = cap(`${E(S, sn)} ${motion[1]} to ${V.e.base} ${E(O, on2)}.`);
     const wrong = [cap(`${E(S, sn)} ${motion[1]} and ${V.e.past} ${E(O, on2)}.`), cap(`${E(S, sn)} ${motion[1]} because ${E(O, on2)} ${sn === 'pl' ? 'were' : 'was'} ${V.e.ing}.`),
       cap(`${E(O, on2)} ${motion[1]} to ${V.e.base} ${E(S, sn)}.`), cap(`${E(S, sn)} ${motion[1]} so that ${E(O, on2)} ${V.e.past} them.`)];
-    return { latin, english, wrong, chunks: [
+    return { latin, english, wrong, silly, chunks: [
       { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: mv, en: motion[1], role: 'verb', hint: `perfect tense of ${motion[0]}` },
       { lat: 'ut', en: 'in order to', role: 'conjunction', hint: 'ut + subjunctive: a purpose clause' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
       { lat: sub, en: V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.gl})` }] };
   }
   if (topic === 's_indcom') {
-    const A = pick(people), an = 'sg', B = pick(people.filter(x => x !== A)), bn = nounNum(B), O = pick(objs), on2 = nounNum(O), V = pick(trans);
+    const A = pick(people), an = 'sg', B = pick(people.filter(x => x !== A)), bn = nounNum(B), { V, O } = VO(A, B), on2 = nounNum(O);
     const cmd = pick([['imperavit', 'ordered', 'dat'], ['persuasit', 'persuaded', 'dat'], ['monuit', 'warned', 'acc'], ['rogavit', 'asked', 'acc']]);
     const neg = tier >= 4 && rnd(3) === 0;
     const sub = V.inf + (bn === 'pl' ? 'nt' : 't');
@@ -841,7 +875,7 @@ function constructionSentence(cfg, topic) {
     const english = cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} ${neg ? 'not ' : ''}to ${V.e.base} ${E(O, on2)}.`);
     const wrong = [cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} ${neg ? '' : 'not '}to ${V.e.base} ${E(O, on2)}.`), cap(`${E(B, bn)} ${cmd[1]} ${E(A, an)} ${neg ? 'not ' : ''}to ${V.e.base} ${E(O, on2)}.`),
       cap(`${E(A, an)} ${cmd[1]} ${E(B, bn)} because ${E(O, on2)} ${on2 === 'pl' ? 'were' : 'was'} ${V.e.ing}.`), cap(`${E(A, an)} ${V.e.past} ${E(O, on2)} and ${cmd[1]} ${E(B, bn)}.`)];
-    return { latin, english, wrong, chunks: [
+    return { latin, english, wrong, silly, chunks: [
       { lat: N(A, 'nom', an), en: E(A, an), role: 'subject', hint: 'nominative: the subject' }, { lat: N(B, cmd[2], bn), en: E(B, bn), role: cmd[2] === 'dat' ? 'indirect object' : 'object', hint: `${CASE_NAME[cmd[2]]}: the person being told` },
       { lat: cmd[0], en: cmd[1], role: 'verb', hint: 'perfect tense' }, { lat: neg ? 'ne' : 'ut', en: neg ? 'not to' : 'to', role: 'conjunction', hint: `${neg ? 'ne' : 'ut'} + subjunctive after a verb of commanding: an indirect command` },
       { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: V.e.base, role: 'verb', hint: `imperfect subjunctive of ${V.lemma} (${V.gl})` }] };
@@ -859,7 +893,7 @@ function constructionSentence(cfg, topic) {
       { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' }, { lat: sn === 'pl' ? iv[0] : iv[1], en: iv[2], role: 'verb', hint: 'perfect tense' }] };
   }
   if (topic === 's_indst') {
-    const A = pick(people), B = pick(people.filter(x => x !== A)), bn = nounNum(B), O = pick(objs), on2 = nounNum(O), V = pick(trans);
+    const A = pick(people), B = pick(people.filter(x => x !== A)), bn = nounNum(B), { V, O } = VO(A, B), on2 = nounNum(O);
     const intro = pick([['dixit', 'said'], ['audivit', 'heard'], ['credidit', 'believed'], ['nuntiavit', 'announced']]);
     const perfInf = rnd(2);
     const inf = perfInf ? V.perf + 'isse' : V.inf;
@@ -868,13 +902,13 @@ function constructionSentence(cfg, topic) {
     const english = cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing} ${E(O, on2)}.`);
     const wrong = [cap(`${E(A, 'sg')} ${intro[1]} that ${E(B, bn)} ${perfInf ? was + ' ' + V.e.ing : 'had ' + V.e.pp} ${E(O, on2)}.`),
       cap(`${E(A, 'sg')} ${intro[1]} ${E(B, bn)} to ${V.e.base} ${E(O, on2)}.`), cap(`${E(A, 'sg')} ${intro[1]} that ${E(O, on2)} ${perfInf ? 'had ' + V.e.pp : (on2 === 'pl' ? 'were' : 'was') + ' ' + V.e.ing} ${E(B, bn)}.`)];
-    return { latin, english, wrong, chunks: [
+    return { latin, english, wrong, silly, chunks: [
       { lat: N(A, 'nom', 'sg'), en: E(A, 'sg'), role: 'subject', hint: 'nominative: the subject' }, { lat: intro[0], en: intro[1] + ' that', role: 'verb', hint: 'a verb of saying or knowing: look for an accusative and infinitive' },
       { lat: N(B, 'acc', bn), en: E(B, bn), role: 'subject of the infinitive', hint: 'accusative: subject of the infinitive in indirect statement' }, { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' },
       { lat: inf, en: perfInf ? 'had ' + V.e.pp : was + ' ' + V.e.ing, role: 'infinitive', hint: `${perfInf ? 'perfect' : 'present'} infinitive of ${V.lemma} (${V.gl})` }] };
   }
   /* s_cum */
-  const S = pick(people), sn = nounNum(S), O = pick(objs), on2 = nounNum(O), V = pick(trans), M = pick(people.filter(x => x !== S)), iv = pick(intrans);
+  const S = pick(people), sn = nounNum(S), { V, O } = VO(S), on2 = nounNum(O), M = pick(people.filter(x => x !== S)), iv = pick(intrans);
   const plup = rnd(2), p = sn === 'pl' ? 5 : 2;
   const sub = plup ? V.perf + 'isse' + (p === 5 ? 'nt' : 't') : V.inf + (p === 5 ? 'nt' : 't');
   const latin = `cum ${N(S, 'nom', sn)} ${N(O, 'acc', on2)} ${sub}, ${N(M, 'nom', 'sg')} ${iv[1]}.`;
@@ -882,7 +916,7 @@ function constructionSentence(cfg, topic) {
   const english = cap(`when ${E(S, sn)} ${sv} ${E(O, on2)}, ${E(M, 'sg')} ${iv[2]}.`);
   const wrong = [cap(`when ${E(S, sn)} ${plup ? (sn === 'pl' ? 'were ' : 'was ') + V.e.ing : 'had ' + V.e.pp} ${E(O, on2)}, ${E(M, 'sg')} ${iv[2]}.`),
     cap(`when ${E(O, on2)} ${sv} ${E(S, sn)}, ${E(M, 'sg')} ${iv[2]}.`), cap(`with ${E(S, sn)} and ${E(O, on2)}, ${E(M, 'sg')} ${iv[2]}.`)];
-  return { latin, english, wrong, chunks: [
+  return { latin, english, wrong, silly, chunks: [
     { lat: 'cum', en: 'when', role: 'conjunction', hint: 'cum + subjunctive: “when” or “since”' }, { lat: N(S, 'nom', sn), en: E(S, sn), role: 'subject', hint: 'nominative: the subject' },
     { lat: N(O, 'acc', on2), en: E(O, on2), role: 'object', hint: 'accusative: the object' }, { lat: sub, en: sv, role: 'verb', hint: `${plup ? 'pluperfect' : 'imperfect'} subjunctive of ${V.lemma} (${V.gl})` },
     { lat: N(M, 'nom', 'sg'), en: E(M, 'sg'), role: 'subject', hint: 'nominative: subject of the main verb' }, { lat: iv[1], en: iv[2], role: 'verb', hint: 'perfect tense' }] };
@@ -1148,4 +1182,6 @@ function derivativeQuestion(cfg) {
 root.LC = { LEVELS, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, IRR, rnd, pick, shuffle, uniq, cap, _enVerb: enVerb };
 root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
+/* the sentence setting: [value, label, description] */
+root.LC.SENSES = SENSES; root.LC.senseOf = senseOf; root.LC.fits = fits; root.LC.clashes = clashes; root.LC.adjFits = adjFits;
 })(typeof window !== 'undefined' ? window : globalThis);
