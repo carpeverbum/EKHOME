@@ -24,7 +24,7 @@
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../../shared/visuals.js"></script>
-<script src="../../shared/effuge.js?v=6"></script>
+<script src="../../shared/effuge.js?v=7"></script>
 <script>
 /* THE PASS AT THERMOPYLAE (αἱ Θερμοπύλαι): 480 BC. The Persians have found the
    mountain path round the pass. Leonidas sends you to warn the Greek army, but
@@ -124,7 +124,7 @@ function scene(G) {
     ${wall}
     ${SVG.label(400, 26, 14, 'ΘΕΡΜΟΠΥΛΑΙ', '#5a3a10')}
     <g transform="translate(${pX.toFixed(1)} 216)">${SVG.emo(0, 0, 26, '🏹')}${SVG.emo(-26, 4, 22, '🏹')}${SVG.label(-12, 26, 9, 'ΑΘΑΝΑΤΟΙ', '#7a1d10')}</g>
-    <g data-mover="me">${(G.caught || G.escaped ? SVG.emo(meX, 214, 30, G.caught ? '😱' : '🙌', G.over ? '' : 'class="bob"') : SVG.who(meX, 214, 30, 'runner', '🏃', G.over ? '' : 'class="bob"'))}</g>
+    <g data-mover="me">${SVG.me(meX, 214, 30, 'runner', '🏃', G.over ? '' : 'class="bob"', G.caught ? '😱' : G.escaped ? '🙌' : '')}</g>
     ${SVG.emo(760, 200, 30, '🛡️')}${SVG.label(760, 230, 10, 'ΕΛΛΗΝΕΣ', '#1f5a12')}
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".4"/>' + SVG.label(400, 120, 26, 'The Immortals have caught you!', '#ffd56f') : ''}
   </svg>`;

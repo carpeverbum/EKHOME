@@ -779,6 +779,14 @@ const SVG = {
   who: (x, y, s, name, e, extra) => (window.EK && EK.ART[name])
     ? `<g ${extra || ''}>${EK.place(name, x, y - s * 0.05, s * 1.45)}</g>`
     : SVG.emo(x, y, s, e, extra),
+  /* the player: the pupil's own avatar (chosen in My Progress) if they have one,
+     with mood (an emoji such as 😱 or 🙌) beside it when caught or escaped;
+     otherwise the drawn person, or the mood emoji on its own, as before */
+  me: (x, y, s, name, e, extra, mood) => {
+    const av = window.EK && EK.placeMe ? EK.placeMe(x, y - s * 0.1, s * 1.5) : '';
+    if (!av) return mood ? SVG.emo(x, y, s, mood, extra) : SVG.who(x, y, s, name, e, extra);
+    return `<g ${extra || ''}><ellipse cx="${x}" cy="${(y + s * 0.72).toFixed(1)}" rx="${(s * 0.45).toFixed(1)}" ry="${(s * 0.1).toFixed(1)}" fill="#000" opacity=".25"/>${av}${mood ? SVG.emo(x + s * 0.65, y - s * 0.65, s * 0.65, mood) : ''}</g>`;
+  },
   /* a small door for a scene: a planked leaf in its doorway, swung open (light showing) when open is true */
   door: (x, y, w, h, open, style) => {
     ensureDefs();
