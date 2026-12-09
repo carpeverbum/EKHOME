@@ -82,6 +82,17 @@ header { position: relative; }
 .domum { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 10px; border: 1px solid var(--brass); border-radius: 999px; color: var(--brass-2); text-decoration: none; font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: .85rem; background: #fff; transition: background .15s, color .15s; }
 .domum:hover, .domum:focus-visible { background: var(--brass); color: #1b1408; outline: none; }
 .domum svg { width: 22px; height: 22px; flex: none; }
+/* Progressus meus: the pupil's rank badge, as big as the sun, top left */
+.pm-home { position: absolute; top: 12px; left: max(16px, env(safe-area-inset-left, 0px)); z-index: 3; display: flex; flex-direction: column; align-items: center; width: 150px; text-decoration: none; color: var(--brass-2); border-radius: 18px; padding: 4px 4px 6px; transition: transform .15s; }
+.pm-home:hover, .pm-home:focus-visible { transform: translateY(-3px) scale(1.04); outline: none; }
+.pm-home:focus-visible { box-shadow: 0 0 0 3px var(--brass); }
+.pm-home .medal { width: 124px; height: 124px; }
+.pm-home .pm-cap { font-family: var(--f-display); font-weight: 700; font-size: 1rem; letter-spacing: .06em; line-height: 1.1; margin-top: 2px; text-shadow: 0 2px 0 #fff; }
+.pm-home .pm-rank { font-family: var(--f-latin); font-style: italic; font-size: .9rem; color: var(--muted); line-height: 1.2; }
+@media (prefers-reduced-motion: no-preference) { .pm-home:hover .medal-rays { animation: pm-spin 6s linear infinite; transform-origin: 60px 60px; } }
+@keyframes pm-spin { to { transform: rotate(45deg); } }
+html.ek-nox .pm-home .pm-cap { text-shadow: none; }
+@media (max-width: 1000px) { header { padding-top: 64px; } .pm-home { position: static; margin: 0 auto 4px; } .pm-home .medal { width: 100px; height: 100px; } }
 footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 20px 32px; }
 </style>
 <link rel="stylesheet" href="shared/theme.css">
@@ -95,6 +106,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 </head>
 <body>
 <header>
+  <a class="pm-home" href="forum/" id="pmHome" title="Progressus meus: your rank, badges and progress, in the Roman Forum"><span class="medal"></span><span class="pm-cap">Progressus meus</span><span class="pm-rank"></span></a>
   <nav class="sitenav"><span class="pg-slot"></span> <a class="domum" href="greek/" title="Go to the Greek activities (Years 7 and 8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v3c-3 1-4.5 4-4.5 7 0 3.5 2.5 6.5 6.5 7.5 4-1 6.5-4 6.5-7.5 0-3-1.5-6-4.5-7V3" fill="currentColor" fill-opacity=".2"/><path d="M8 7.5C5 7 4 9 5.5 11M16 7.5c3-.5 4 1.5 2.5 3.5"/><path d="M6.5 12.5h11M7 15.5h10" stroke-width="1.2"/><path d="M10 20.5h4v1.5h-4z"/></svg>Graecē</a></nav>
   <svg class="scene" viewBox="0 0 560 150" aria-hidden="true">
     <g transform="translate(70 52)"><g stroke="#f7b733" stroke-width="5" stroke-linecap="round"><path d="M0-48v-12M0 48v12M-48 0h-12M48 0h12M-34-34l-8-8M34 34l8 8M-34 34l-8 8M34-34l8-8"/></g><circle r="36" fill="#ffd23f" stroke="#f0a830" stroke-width="4"/><circle cx="-12" cy="-6" r="4" fill="#5a3a10"/><circle cx="12" cy="-6" r="4" fill="#5a3a10"/><path d="M-14 10q14 14 28 0" fill="none" stroke="#5a3a10" stroke-width="4" stroke-linecap="round"/><circle cx="-22" cy="8" r="5" fill="#ff9e7a" opacity=".6"/><circle cx="22" cy="8" r="5" fill="#ff9e7a" opacity=".6"/></g>
@@ -334,5 +346,16 @@ function latinDate(dt){
 document.getElementById('ldate').textContent = latinDate(new Date());
 </script>
 <script src="shared/progress.js"></script>
+<script src="shared/medal.js"></script>
+<script>
+/* the Progressus meus button shows the pupil's current rank badge */
+(function () {
+  var a = document.getElementById('pmHome'); if (!a || !window.Medal) return;
+  var r = Medal.rank();
+  a.querySelector('.medal').outerHTML = Medal.html(r);
+  a.querySelector('.pm-rank').textContent = r.name;
+  a.title = 'Progressus meus: you are ' + r.name + ' (' + r.en + '). See your rank, badges and progress in the Roman Forum.';
+})();
+</script>
 </body>
 </html>
