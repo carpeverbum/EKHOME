@@ -498,6 +498,26 @@ html.ek-nox .fx-coll b { color: #ffb48a; } html.ek-nox .fx-coll small { color: #
 .fx-tip i { display: block; color: #8a6a3a; font-size: .8rem; margin-top: 4px; font-style: normal; }
 [data-ff] { cursor: help; }
 [data-ff].won, .won [data-ff], [data-ff][data-won] { cursor: pointer; }
+
+/* in the homepage header: the famous person beside Progressus meus, and "res diei" on the right */
+header .pm-home.fx-famous { left: calc(max(16px, env(safe-area-inset-left, 0px)) + 162px); background: none; border: 0; font: inherit; cursor: pointer; }
+.pm-home.fx-famous .ek-bust { width: 112px; height: 124px; display: block; }
+.pm-home.fx-famous .fx-star { position: absolute; top: 6px; right: 14px; font-size: 1.1rem; line-height: 1; color: #f2a93b; text-shadow: 0 1px 0 #fff; }
+.pm-home.fx-famous.got .fx-star { color: #2f9e44; }
+.fx-diei { position: absolute; top: 62px; right: max(16px, env(safe-area-inset-right, 0px)); width: min(300px, calc(50vw - 330px)); z-index: 2; text-align: left; background: #fffdf7; border: 2px solid #f0dcae; border-radius: 14px; padding: 9px 13px 10px; box-shadow: 0 3px 0 #f0dcae; }
+.fx-diei h3 { margin: 0 0 3px; font-family: var(--f-display, Georgia, serif); color: var(--brass-2, #b35a00); font-size: .95rem; letter-spacing: .05em; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+.fx-diei h3 small { font-family: var(--f-body, system-ui, sans-serif); font-weight: 400; color: #6b604c; letter-spacing: 0; font-size: .8rem; }
+.fx-diei p { margin: 0; font-size: .9rem; line-height: 1.4; color: #3a3020; font-style: normal; font-family: var(--f-body, system-ui, sans-serif); }
+html.ek-nox .fx-diei { background: #2a2418; border-color: #5a4a2a; box-shadow: 0 3px 0 #5a4a2a; }
+html.ek-nox .fx-diei p { color: #ece6d6; } html.ek-nox .fx-diei h3 small { color: #c8bca4; }
+@media (max-width: 1260px) { .fx-diei { top: 58px; width: 250px; } }
+@media (max-width: 1180px) {
+  header { padding-top: 64px; }
+  header .pm-home { position: static; display: inline-flex; vertical-align: top; margin: 0 6px 4px; }
+  header .pm-home.fx-famous { position: relative; left: auto; }
+  .pm-home.fx-famous .ek-bust { width: 92px; height: 100px; }
+  .fx-diei { position: static; width: auto; max-width: 560px; margin: 4px auto 14px; }
+}
 @media print { .fx-ov { position: static; background: none; } }
 `;
 function addCSS() {
@@ -557,6 +577,7 @@ function afterCollect(p) {
   if (href && document.getElementById('pmHome')) btns.insertAdjacentHTML('afterbegin', `<a class="fx-btn go" href="${href}">See your collection</a>`);
   /* refresh the homepage panel and the Forum/Agora */
   document.querySelectorAll('[data-fx-person="' + p.id + '"]').forEach(el => { const cta = el.querySelector('.fx-cta'); if (cta) { cta.classList.add('got'); cta.textContent = '✓ In your collection: read again'; } const ct = el.querySelector('.fx-count'); if (ct) ct.textContent = `${Object.keys(load()).filter(i => BY_ID[i]).length} of ${PEOPLE.length} famous ${WORD.many} collected · a new one every day`; });
+  if (document.getElementById('fxFamous')) mountHeader();
   try { document.dispatchEvent(new CustomEvent('fx-collected', { detail: p.id })); } catch (e) {}
 }
 
@@ -572,6 +593,44 @@ function collectionHTML() {
     <ul class="fx-coll">${all}</ul>`;
 }
 
+
+/* ---------------- the homepage header ----------------
+   The famous person of the day sits beside Progressus meus (mouse over for
+   a few facts, click for the scroll), and the fact of the day ("res diei")
+   sits on the right, under the buttons. */
+const HEAD = GREEK ? { m: 'Ἕλλην ἔνδοξος', f: 'Ἑλληνὶς ἔνδοξος', fact: 'Τὸ τῆς ἡμέρας' } : { m: 'Romanus clarus hodie', f: 'Romana clara hodie', fact: 'Res diei' };
+function mountHeader() {
+  addCSS();
+  const pm = document.getElementById('pmHome'); if (!pm) return;
+  const p = personOfDay(), got = has(p.id);
+  let b = document.getElementById('fxFamous');
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'fxFamous'; pm.insertAdjacentElement('afterend', b); }
+  b.className = 'pm-home fx-famous' + (got ? ' got' : '');
+  b.setAttribute('data-fx-person', p.id);
+  b.setAttribute('aria-label', `${isF(p) ? HEAD.f : HEAD.m}: ${p.n}, ${p.d}, ${p.r}. Click to read about ${isF(p) ? 'her' : 'him'}${got ? '' : ' and collect ' + (isF(p) ? 'her' : 'him')}.`);
+  b.innerHTML = `${portrait(p)}<span class="fx-star" aria-hidden="true">${got ? '✓' : '★'}</span><span class="pm-cap">${esc(isF(p) ? HEAD.f : HEAD.m)}</span><span class="pm-rank">${esc(p.n)}</span>`;
+  if (!document.querySelector('.fx-diei')) {
+    const d = document.createElement('aside'); d.className = 'fx-diei'; d.setAttribute('aria-label', 'Fact of the day');
+    d.innerHTML = `<h3>${esc(HEAD.fact)} <small>a fact for today</small></h3><p>${esc(factOfDay())}</p>`;
+    const nav = pm.parentNode.querySelector('.sitenav');
+    (nav || pm).insertAdjacentElement('afterend', d);
+  }
+}
+/* the small note when the mouse is over the famous person */
+let tipEl = null;
+function hideTip() { if (tipEl) { tipEl.remove(); tipEl = null; } }
+function showTip(el) {
+  const p = BY_ID[el.getAttribute('data-fx-person')]; if (!p) return;
+  if (!tipEl) { tipEl = document.createElement('div'); tipEl.className = 'fx-tip'; tipEl.setAttribute('role', 'tooltip'); document.body.appendChild(tipEl); }
+  const got = has(p.id), n = Object.keys(load()).filter(id => BY_ID[id]).length;
+  tipEl.innerHTML = `<b>${esc(p.n)}</b><span style="font-style:italic">${esc(p.l)}</span><br>${esc(p.d)} · ${esc(p.r)}<br>From ${esc(p.from)}<i>${got ? '✓ In your collection: click to read again' : `Click to read about ${isF(p) ? 'her' : 'him'} and collect ${isF(p) ? 'her' : 'him'}`} · ${n} of ${PEOPLE.length} collected</i>`;
+  const r = el.getBoundingClientRect();
+  tipEl.style.left = Math.min(window.innerWidth - tipEl.offsetWidth - 8, Math.max(8, r.left + 10)) + 'px';
+  tipEl.style.top = Math.min(window.innerHeight - tipEl.offsetHeight - 8, r.bottom + 6) + 'px';
+}
+document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest('.fx-famous'); if (el) showTip(el); else hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('.fx-famous'); if (el) showTip(el); else hideTip(); });
+document.addEventListener('scroll', hideTip, true);
 /* ---------------- clicks ---------------- */
 document.addEventListener('click', e => {
   const t = e.target;
@@ -579,12 +638,12 @@ document.addEventListener('click', e => {
   const col = t.closest('[data-fx-collect]');
   if (col && ov) { const id = col.getAttribute('data-fx-collect'); if (collect(id)) afterCollect(BY_ID[id]); return; }
   const per = t.closest('[data-fx-person]');
-  if (per) { openPerson(per.getAttribute('data-fx-person'), { today: true }); return; }
+  if (per) { hideTip(); openPerson(per.getAttribute('data-fx-person'), { today: true }); return; }
   const op = t.closest('[data-fx-open]');
   if (op) { const id = op.getAttribute('data-fx-open'); openPerson(id, { today: personOfDay().id === id }); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov) { closeOv(); e.stopImmediatePropagation(); } });
 
 root.Famous = { GREEK, FACTS, PEOPLE, ROMANS, GREEKS, ROMAN_FACTS, GREEK_FACTS, factOfDay, personOfDay, has, collect, load,
-  homeHTML, collectionHTML, openPerson, openScroll: openOv, closeScroll: closeOv, addCSS, portrait, label: fixLabel, WORD };
+  homeHTML, mountHeader, collectionHTML, openPerson, openScroll: openOv, closeScroll: closeOv, addCSS, portrait, label: fixLabel, WORD };
 })(typeof window !== 'undefined' ? window : this);

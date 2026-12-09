@@ -101,6 +101,18 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .doors .door.effuge { background: linear-gradient(180deg, #fff, #ffe2c4); border-color: #f2a93b; }
 .doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
+
+/* the Daily Challenge and Derivations buttons, either side of the motto and date */
+.hrow { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 4px; }
+.hrow .hmid { min-width: 0; }
+.qbtn { display: flex; align-items: center; gap: 10px; width: 230px; flex: none; padding: 9px 14px; text-decoration: none; color: inherit; text-align: left; background: linear-gradient(180deg, #fffdf7, #fff1d2); border: 2px solid #f2c46b; border-radius: 14px; transition: transform .15s, border-color .15s; }
+.qbtn:hover, .qbtn:focus-visible { transform: translateY(-2px); border-color: var(--brass); outline: none; }
+.qbtn .qi { font-size: 1.6rem; line-height: 1; }
+.qbtn b { display: block; font-family: var(--f-display); letter-spacing: .04em; font-size: .98rem; line-height: 1.15; }
+.qbtn span.l { display: block; font-family: var(--f-latin); font-style: italic; color: var(--muted); font-size: .85rem; line-height: 1.2; }
+.qbtn small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.25; }
+@media (max-width: 760px) { .hrow { flex-wrap: wrap; gap: 10px; } .hrow .hmid { order: -1; flex-basis: 100%; } .qbtn { width: auto; flex: 1 1 200px; max-width: 280px; } }
+html.ek-nox .qbtn { background: #2a2418; border-color: #5a4a2a; }
 </style>
 <script src="shared/visuals.js"></script>
 <script src="shared/famous.js"></script>
@@ -116,8 +128,14 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
     <g transform="translate(430 96)"><ellipse cx="0" cy="18" rx="26" ry="30" fill="#a87a4a" stroke="#6b4a26" stroke-width="3"/><ellipse cx="0" cy="26" rx="15" ry="18" fill="#f3dcb4"/><circle cx="-10" cy="4" r="10" fill="#fff" stroke="#6b4a26" stroke-width="2.5"/><circle cx="10" cy="4" r="10" fill="#fff" stroke="#6b4a26" stroke-width="2.5"/><circle cx="-8" cy="5" r="4.5" fill="#2b2418"/><circle cx="12" cy="5" r="4.5" fill="#2b2418"/><path d="M-4 14 L0 20 L4 14Z" fill="#f2a93b"/><path d="M-22-10 l6 10M22-10 l-6 10" stroke="#6b4a26" stroke-width="4" stroke-linecap="round"/><path d="M-26 -14q26-12 52 0" fill="none" stroke="#5c9b3a" stroke-width="5" stroke-linecap="round"/><g fill="#7fc35b"><ellipse cx="-18" cy="-14" rx="6" ry="3.5"/><ellipse cx="-6" cy="-19" rx="6" ry="3.5"/><ellipse cx="6" cy="-19" rx="6" ry="3.5"/><ellipse cx="18" cy="-14" rx="6" ry="3.5"/></g></g>
   </svg>
   <h1><a href="#">Latin Activities</a></h1>
-  <p>Lūdite et discite: play and learn</p>
-  <div class="ldate" id="ldate" title="Today’s date in Latin"></div>
+  <div class="hrow">
+    <a class="qbtn" href="daily/"><span class="qi" aria-hidden="true">☀️</span><span><b>Daily Challenge</b><span class="l">Certamen Hodiernum</span><small>Five questions, new every day</small></span></a>
+    <div class="hmid">
+        <p>Lūdite et discite: play and learn</p>
+        <div class="ldate" id="ldate" title="Today’s date in Latin"></div>
+    </div>
+    <a class="qbtn" href="derivatives/"><span class="qi" aria-hidden="true">🌳</span><span><b>Derivations</b><span class="l">Origines</span><small>English words from Latin roots</small></span></a>
+  </div>
 </header>
 <main id="app"></main>
 <footer>More activities will appear here as they are made.</footer>
@@ -273,12 +291,7 @@ function viewHome() {
   return `<div class="doors">${doors}
     <a class="door effuge" href="#effuge"><span class="icon">${ICONS.effuge}</span><span class="name">Effuge!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
-  </div>
-    <div class="quick" aria-label="Quick practice">
-      <a href="daily/"><span class="qi" aria-hidden="true">☀️</span><span><b>Daily Challenge</b><span class="l">Certamen Hodiernum</span><small>Five questions, new every day</small></span></a>
-      <a href="derivatives/"><span class="qi" aria-hidden="true">🌳</span><span><b>Derivations</b><span class="l">Origines</span><small>English words from Latin roots</small></span></a>
-    </div>
-    ${window.Famous ? Famous.homeHTML() : ''}`;
+  </div>`;
 }
 
 function viewYear(n) {
@@ -330,6 +343,7 @@ function route() {
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 route();
+if (window.Famous) Famous.mountHeader();
 
 /* Today's date in Latin (Kalends/Nones/Ides): standard across all games */
 function romanNumeral(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
