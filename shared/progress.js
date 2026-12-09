@@ -120,7 +120,7 @@ function termsIn(text) {
 }
 
 const isSecure = it => !!it && it.h.slice(-4) === '1111'; /* secure: right four times in a row */
-const needsReview = it => !!it && it.w > 0 && !(it.h.slice(-2) === '11');
+const needsReview = it => !!it && it.w > 0 && it.h.slice(-3) !== '111'; /* leaves the list after three right in a row */
 
 
 /* =====================================================================
@@ -679,7 +679,7 @@ function openProgress(tab) {
   if (tab === 'badges') body = badgesHTML(s);
   else if (!nAll) body = `<p class="pg-empty">Nothing yet. Play any game and your answers will be kept here, on this computer only.</p>`;
   else if (tab === 'revise') {
-    body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right twice in a row.</small></h3>
+    body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right three times in a row.</small></h3>
       <ul class="pg-list">${rev.slice(0, 60).map(it => itemHTML(it.p, it.a, it.k, '', it.x, it.html, it.tl, dots(it))).join('')}</ul>
       <div class="pg-row"><button type="button" class="pg-go" data-act="practise-store">${esc(T.practise)}: practise ${Math.min(12, rev.length)} now</button><button type="button" class="pg-plain" data-act="print">Print this list</button></div>`
       : `<p class="pg-empty">${esc(T.well)} Nothing to revise at the moment.</p>`;

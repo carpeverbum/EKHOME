@@ -359,7 +359,7 @@ const INSIDE = {
     const UIgk = s => esc(window.UI && UI.gk ? UI.gk(s) : s);
     const list = f.revise.slice(0, 20).map(it => `<li><span class="q">${it.html ? it.p : UIgk(it.p)}<span class="k">${esc(it.k || '')}</span></span><span>${it.html ? it.a : UIgk(it.a)}<span class="tl">${esc(it.tl || '')}</span></span><span class="dots" title="Your last answers, oldest first">${it.h.split('').map(c => `<i class="${c === '1' ? 'ok' : ''}"></i>`).join('')}</span></li>`).join('');
     return `<div class="tiles">${stat(f.revise.length, 'words and forms to revise', f.revise.length ? 'bad' : 'good')}${stat(f.secure, 'words and forms secure', 'good')}${stat(f.items.length, 'different words and forms met')}</div>
-      <h3>To revise <small>each one leaves the list when you get it right twice in a row</small></h3>
+      <h3>To revise <small>each one leaves the list when you get it right three times in a row</small></h3>
       ${list ? `<ul class="wlist">${list}</ul>${f.revise.length > 20 ? `<p class="empty">and ${f.revise.length - 20} more.</p>` : ''}<button type="button" class="go" data-act="practise">Γύμναζε: practise them now</button>` : '<p class="empty">Εὖ γε! Nothing to revise at the moment.</p>'}`;
   },
   vesta(f) {
