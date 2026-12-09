@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nonsense Words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.qmeta { display: flex; justify-content: space-between; color: var(--muted); font-size: .95rem; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
+.qbar { height: 8px; background: var(--ink-3); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+.qbar > div { height: 100%; background: var(--brass); transition: width .3s; }
+.intro { font-size: 1.05rem; }
+.intro .lat { font-weight: 700; }
+.lex { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 18px; margin: 8px 0 4px; padding: 0; list-style: none; }
+.lex li { padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.lex .lat { font-weight: 700; }
+.lex .ty { display: block; color: var(--muted); font-size: .85rem; }
+.lex .en { font-style: italic; }
+.lexhead { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-top: 10px; }
+details.words { margin-top: 14px; }
+details.words summary { cursor: pointer; color: var(--brass); font-weight: 700; }
+.opt .pos { display: block; font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; opacity: .7; }
+.why { margin-top: 6px; font-size: 1rem; color: var(--text); }
+.review li { margin-bottom: 6px; }
+.stars { font-size: 2.2rem; letter-spacing: .1em; }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+<style id="art">
+/* ---- art: the prompt on a parchment scroll ---- */
+.qprompt { display: table; margin: 8px auto 22px; padding: 8px 40px; position: relative; background: linear-gradient(180deg, #fffaf0, #f6e8c8); border-top: 2px solid #e5cf9f; border-bottom: 2px solid #e5cf9f; min-width: min(320px, 80%); }
+.qprompt::before, .qprompt::after { content: ''; position: absolute; top: -8px; bottom: -8px; width: 20px; border-radius: 10px; background: linear-gradient(90deg, #c99a52, #f3d79a 45%, #b07c35); box-shadow: 0 2px 3px rgba(90,60,20,.3); }
+.qprompt::before { left: -10px; } .qprompt::after { right: -10px; }
+</style>
+<link rel="stylesheet" href="../shared/scenes/library-roman.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script>
+/* =====================================================================
+   NONSENSE WORDS (Nugae): a parsing trainer. Thirteen made-up Latin
+   words (a "baker's dozen") with real Latin endings. The words mean
+   nothing, so the endings are the only clue: pupils parse them, build
+   them, and work out who does what in nonsense sentences.
+
+   The endings are made by the shared Latin core (LC.decline,
+   LC.verbCells, LC.adjForms), the same code as every other activity.
+   Where a form could be more than one thing (frumpis: dative OR ablative
+   plural), the right answer lists every possibility among the grammar
+   points switched on.
+
+   TO CHANGE A WORD: edit NOUNS, VERBS or ADJS below. Keep each stem
+   different from every other one, so a stem only ever belongs to one word.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const app = $('app');
+const esc = UI.esc, pick = LC.pick, shuffle = LC.shuffle, rnd = LC.rnd;
+const CASES = ['nom', 'acc', 'gen', 'dat', 'abl', 'voc'];               /* order of LC.decline */
+const CASE_ORDER = ['nom', 'voc', 'acc', 'gen', 'dat', 'abl'];          /* UK order for answers */
+const CASE_NAME = { nom: 'nominative', voc: 'vocative', acc: 'accusative', gen: 'genitive', dat: 'dative', abl: 'ablative' };
+const NUM_NAME = { sg: 'singular', pl: 'plural' };
+const G_NAME = { m: 'masculine', f: 'feminine', n: 'neuter' };
+const PERS = ['1st person singular', '2nd person singular', '3rd person singular', '1st person plural', '2nd person plural', '3rd person plural'];
+const TENSE_NAME = { pres: 'present', impf: 'imperfect', fut: 'future', perf: 'perfect', plup: 'pluperfect' };
+const TENSES = ['pres', 'impf', 'fut', 'perf', 'plup'];
+const orList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
+
+/* ---------------- the words ----------------
+   en / enpl: the made-up English used in the sentences ("the snork glorbs the frumps").
+   topics: which grammar point brings the word in. */
+const NOUNS = [
+  { nom: 'frumpa', gen: 'frumpae', g: 'f', decl: 1, en: 'frump', enpl: 'frumps', na: 'n1_na', all: 'n1_all', type: '1st declension noun' },
+  { nom: 'snorcus', gen: 'snorci', g: 'm', decl: 2, en: 'snork', enpl: 'snorks', na: 'n2_na', all: 'n2_all', type: '2nd declension noun' },
+  { nom: 'plimbum', gen: 'plimbi', g: 'n', decl: 2, en: 'plimb', enpl: 'plimbs', all: 'n2_all', type: '2nd declension neuter noun' },
+  { nom: 'grox', gen: 'grocis', g: 'm', decl: 3, en: 'grox', enpl: 'groxes', all: 'n3', type: '3rd declension noun' },
+  { nom: 'blories', gen: 'bloriei', g: 'f', decl: 5, en: 'blore', enpl: 'blores', all: 'n5', type: '5th declension noun' },
+  { nom: 'slumptus', gen: 'slumptus', g: 'm', decl: 4, en: 'slumpt', enpl: 'slumpts', all: 'n4', type: '4th declension noun' }
+].map(n => Object.assign(n, { pos: 'noun', flags: [], lemma: n.nom, dict: `${n.nom}, ${n.gen}, ${n.g}.` }));
+
+const VERBS = [
+  ['glorbo glorbare glorbavi glorbatum', 1, 'glorb'],
+  ['snibbeo snibbere snibbui snibbitum', 2, 'snibble'],
+  ['plongo plongere plonxi plonctum', 3, 'plong'],
+  ['grumpio grumpire grumpivi grumpitum', 4, 'grump'],
+  ['brascio brascere braxi bractum', 5, 'brask']
+].map(([pp, conj, en]) => {
+  const p = pp.split(' ');
+  const v = { lemma: p[0], inf: p[1], perf: p[2].slice(0, -1), sup: p[3], conj, en, t: true, pos: 'verb' };
+  v.stem = (conj === 3 || conj === 5) ? v.inf.slice(0, -3) : v.inf.slice(0, -2);
+  v.ppp = v.sup.slice(0, -2) + 'us';
+  v.e = LC._enVerb(en);
+  v.dict = `${p[0]}, ${p[1]}, ${p[2]}, ${p[3]}`;
+  v.type = conj === 5 ? 'mixed conjugation verb' : `${['', '1st', '2nd', '3rd', '4th'][conj]} conjugation verb`;
+  v.presTopic = conj <= 2 ? 'v_pres12' : 'v_pres345';
+  return v;
+});
+
+const ADJS = [
+  { dict: 'squindus squinda squindum', type: 12, en: 'squindy', topic: 'adj12', kind: '-us, -a, -um adjective' },
+  { dict: 'trimbilis trimbile', type: 3, en: 'trimbly', topic: 'adj3', kind: '3rd declension adjective' }
+].map(a => Object.assign(a, { pos: 'adj', lemma: a.dict.split(' ')[0], dictShow: a.dict.split(' ').join(', '), F: LC.adjForms(a) }));
+
+/* grammar points this activity can use */
+const USED = ['v_pres12', 'v_pres345', 'v_imper', 'v_inf', 'v_impf', 'v_perf', 'v_fut', 'v_plup', 'v_pass', 'v_subj1', 'v_subj2', 'v_infall',
+  'n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n5', 'n4', 'adj12', 'adj3', 's_svo'];
+const topicOK = t => USED.includes(t.id);
+
+/* ---------------- every form in play, with what it is ----------------
+   A cell is { w, f, topic, pos, ... } plus the grammar of that form. */
+function scope(cfg) {
+  const on = id => cfg.topics.includes(id);
+  const S = { cfg, on };
+  /* nouns, and which cases each is practised in */
+  S.nouns = NOUNS.filter(n => (n.na && on(n.na)) || on(n.all)).map(n => ({ n, cases: on(n.all) ? CASES : ['nom', 'acc'] }));
+  /* verbs: the conjugations whose present tense is on (all five if neither is) */
+  const p12 = on('v_pres12'), p345 = on('v_pres345');
+  S.verbs = VERBS.filter(v => (!p12 && !p345) || (v.conj <= 2 ? p12 : p345));
+  S.tenses = TENSES.filter(t => t === 'pres' ? (p12 || p345) : on('v_' + t));
+  S.pass = on('v_pass');
+  S.adjs = ADJS.filter(a => on(a.topic));
+  return S;
+}
+function nounCells(S) {
+  const out = [];
+  S.nouns.forEach(({ n, cases }) => {
+    const t = LC.decline(n);
+    ['sg', 'pl'].forEach(num => t[num] && t[num].forEach((f, i) => {
+      const c = CASES[i]; if (!cases.includes(c)) return;
+      const topic = (c === 'nom' || c === 'acc') && n.na && S.on(n.na) ? n.na : n.all;
+      out.push({ w: n, pos: 'noun', f, c, num, topic });
+    }));
+  });
+  return out;
+}
+function verbCells(S) {
+  const out = [];
+  const anyVerbTopic = ['v_pres12', 'v_pres345', 'v_impf', 'v_perf', 'v_fut', 'v_plup', 'v_pass', 'v_subj1', 'v_subj2', 'v_imper', 'v_inf', 'v_infall'].some(S.on);
+  if (!anyVerbTopic) return out;
+  /* passive or subjunctives on their own: use every tense */
+  const tenses = S.tenses.length ? S.tenses : (S.pass ? TENSES : []);
+  S.verbs.forEach(v => {
+    if (tenses.length) LC.verbCells(v, { tenses, pass: S.pass }).forEach(x => {
+      const topic = x.voice === 'pass' ? 'v_pass' : x.tense === 'pres' ? v.presTopic : 'v_' + x.tense;
+      out.push({ w: v, pos: 'verb', f: x.f, kind: 'fin', tense: x.tense, voice: x.voice, mood: 'ind', p: x.p, topic });
+    });
+    const s = v.stem, c = v.conj;
+    if (S.on('v_imper')) {
+      const sg = (c === 3 || c === 5) ? s + 'e' : s, pl = (c === 3 || c === 5) ? s + 'ite' : s + 'te';
+      out.push({ w: v, pos: 'verb', f: sg, kind: 'imp', num: 'sg', topic: 'v_imper' }, { w: v, pos: 'verb', f: pl, kind: 'imp', num: 'pl', topic: 'v_imper' });
+    }
+    if (S.on('v_inf')) out.push({ w: v, pos: 'verb', f: v.inf, kind: 'inf', it: 'present', topic: 'v_inf' });
+    if (S.on('v_infall')) {
+      out.push({ w: v, pos: 'verb', f: v.perf + 'isse', kind: 'inf', it: 'perfect', topic: 'v_infall' });
+      out.push({ w: v, pos: 'verb', f: (c === 3 || c === 5) ? s + 'i' : s + 'ri', kind: 'inf', it: 'present passive', topic: 'v_infall' });
+      out.push({ w: v, pos: 'verb', f: v.ppp + ' esse', kind: 'inf', it: 'perfect passive', topic: 'v_infall' });
+      out.push({ w: v, pos: 'verb', f: v.sup.slice(0, -2) + 'urus esse', kind: 'inf', it: 'future', topic: 'v_infall' });
+    }
+    const ACT = ['m', 's', 't', 'mus', 'tis', 'nt'], PAS = ['r', 'ris', 'tur', 'mur', 'mini', 'ntur'];
+    if (S.on('v_subj1')) {
+      ACT.forEach((e, p) => out.push({ w: v, pos: 'verb', f: v.inf + e, kind: 'fin', tense: 'impf', voice: 'act', mood: 'subj', p, topic: 'v_subj1' }));
+      if (S.pass) PAS.forEach((e, p) => out.push({ w: v, pos: 'verb', f: v.inf + e, kind: 'fin', tense: 'impf', voice: 'pass', mood: 'subj', p, topic: 'v_subj1' }));
+    }
+    if (S.on('v_subj2')) {
+      ACT.forEach((e, p) => out.push({ w: v, pos: 'verb', f: v.perf + 'isse' + e, kind: 'fin', tense: 'plup', voice: 'act', mood: 'subj', p, topic: 'v_subj2' }));
+      if (S.pass) ['essem', 'esses', 'esset', 'essemus', 'essetis', 'essent'].forEach((a, p) => out.push({ w: v, pos: 'verb', f: (p < 3 ? v.ppp : v.ppp.slice(0, -2) + 'i') + ' ' + a, kind: 'fin', tense: 'plup', voice: 'pass', mood: 'subj', p, topic: 'v_subj2' }));
+    }
+  });
+  return out;
+}
+function adjCells(S) {
+  const out = [];
+  S.adjs.forEach(a => ['m', 'f', 'n'].forEach(g => ['sg', 'pl'].forEach(num => (a.F[g][num] || []).forEach((f, i) => out.push({ w: a, pos: 'adj', f, g, c: CASES[i], num, topic: a.topic })))));
+  return out;
+}
+const allCells = S => nounCells(S).concat(verbCells(S), adjCells(S));
+
+/* ---------------- describing a form: every parse it could have ---------------- */
+const POS_NAME = { noun: 'Noun', verb: 'Verb', adj: 'Adjective' };
+function nounDesc(cells) {
+  return ['sg', 'pl'].map(num => { const cs = CASE_ORDER.filter(c => cells.some(x => x.num === num && x.c === c)); return cs.length ? `${orList(cs.map(c => CASE_NAME[c]))} ${NUM_NAME[num]}` : ''; }).filter(Boolean).join(', or ');
+}
+function adjDesc(cells) {
+  const parts = [];
+  ['sg', 'pl'].forEach(num => {
+    const byG = {};  /* gender set -> cases */
+    CASE_ORDER.forEach(c => { const gs = ['m', 'f', 'n'].filter(g => cells.some(x => x.num === num && x.c === c && x.g === g)); if (gs.length) (byG[gs.join('')] = byG[gs.join('')] || []).push(c); });
+    Object.entries(byG).forEach(([gs, cs]) => parts.push(`${orList(gs.split('').map(g => G_NAME[g]))} ${orList(cs.map(c => CASE_NAME[c]))} ${NUM_NAME[num]}`));
+  });
+  return parts.join('; or ');
+}
+function verbDesc(cells, S) {
+  const showVoice = S.pass, showMood = S.on('v_subj1') || S.on('v_subj2');
+  const parts = [];
+  const fin = cells.filter(x => x.kind === 'fin'), groups = {};
+  fin.forEach(x => { const k = x.p + '|' + x.voice + '|' + x.mood; (groups[k] = groups[k] || []).push(x.tense); });
+  Object.entries(groups).forEach(([k, ts]) => {
+    const [p, voice, mood] = k.split('|');
+    parts.push(`${PERS[p]}, ${orList(TENSES.filter(t => ts.includes(t)).map(t => TENSE_NAME[t]))}${mood === 'subj' ? ' subjunctive' : showMood ? ' indicative' : ''}${voice === 'pass' ? ' passive' : showVoice ? ' active' : ''}`);
+  });
+  cells.filter(x => x.kind === 'imp').forEach(x => parts.push(`imperative, ${NUM_NAME[x.num]}`));
+  cells.filter(x => x.kind === 'inf').forEach(x => parts.push(`${x.it} infinitive`));
+  return parts.join('; or ');
+}
+function describe(cells, S) {
+  const pos = cells[0].pos;
+  return `${POS_NAME[pos]}: ${pos === 'noun' ? nounDesc(cells) : pos === 'adj' ? adjDesc(cells) : verbDesc(cells, S)}`;
+}
+const dictOf = w => w.pos === 'adj' ? w.dictShow : w.dict;
+const typeOf = w => w.pos === 'adj' ? w.kind : w.type;
+const cellKey = x => JSON.stringify([x.c, x.num, x.g, x.kind, x.tense, x.voice, x.mood, x.p, x.it]);
+
+/* ---------------- question makers ----------------
+   Each returns a question for UI.questionHTML / UI.markOptions:
+   { topic, ask, prompt, lat, answer, options, explain } */
+function qParse(S, cells, cell) {
+  const w = cell.w, mine = cells.filter(x => x.w === w);
+  const same = mine.filter(x => x.f === cell.f);
+  const right = describe(same, S);
+  /* wrong answers: (1) what other forms of the same word are; (2) part of the answer only, when the form is ambiguous;
+     (3) what a word of another kind with the same ending would be (-is on a verb, a noun or an adjective) */
+  const others = [...new Set(mine.filter(x => x.f !== cell.f).map(x => x.f))].map(f => describe(mine.filter(x => x.f === f), S));
+  const partial = same.length > 1 ? same.map(x => describe([x], S)) : [];
+  const end = cell.f.replace(/ .*/, '').slice(-2);
+  const traps = [...new Set(cells.filter(x => x.w !== w && x.f.replace(/ .*/, '').endsWith(end)).map(x => x.w.lemma + '|' + x.f))]
+    .map(k => { const [lem, f] = k.split('|'); return describe(cells.filter(x => x.w.lemma === lem && x.f === f), S); });
+  const wrong = [];
+  const add = list => shuffle(list).forEach(d => { if (wrong.length < 3 && d !== right && !wrong.includes(d)) wrong.push(d); });
+  add(shuffle(partial).slice(0, 1)); add(shuffle(traps).slice(0, 1)); add(others); add(traps); add(partial);
+  const options = shuffle([right].concat(wrong));
+  return { topic: cell.topic, ask: 'Parse it: what could this form be? (If it could be more than one thing, choose the answer that gives them all.)', prompt: cell.f, lat: true,
+    answer: right, options, explain: `${cell.f} comes from ${dictOf(w)} (${typeOf(w)}). It is: ${right.replace(/^[A-Za-z]+: /, '')}.`, long: true };
+}
+function qBuild(S, cells, cell) {
+  const w = cell.w, mine = cells.filter(x => x.w === w);
+  const want = describe([cell], S).replace(/^[A-Za-z]+: /, '');
+  const wrong = shuffle([...new Set(mine.map(x => x.f))].filter(f => f !== cell.f)).slice(0, 3);
+  const options = shuffle([cell.f].concat(wrong));
+  const also = mine.filter(x => x.f === cell.f && cellKey(x) !== cellKey(cell));
+  return { topic: cell.topic, ask: `Build it: which form is the ${want} of…`, prompt: `${dictOf(w)}`, lat: false, answer: cell.f, options,
+    explain: `${want} of ${w.lemma}: ${cell.f}.${also.length ? ` (${cell.f} can also be ${describe(also, S).replace(/^[A-Za-z]+: /, '')}.)` : ''}` };
+}
+
+/* ---------------- nonsense sentences: who does what? ---------------- */
+const BE_PAST = { sg: 'was', pl: 'were' };
+function enVerbPhrase(v, tense, num) {
+  const e = v.e;
+  return { pres: num === 'sg' ? e.s : e.base, impf: `${BE_PAST[num]} ${e.ing}`, fut: `will ${e.base}`, perf: e.past, plup: `had ${e.pp}` }[tense];
+}
+const enNP = (n, num, adj) => `the ${adj ? adj.en + ' ' : ''}${num === 'pl' ? n.enpl : n.en}`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function enSentence(r) { return cap(`${enNP(r.s, r.sn, r.adjOn === 's' ? r.adj : null)} ${enVerbPhrase(r.v, r.tense, r.sn)} ${enNP(r.o, r.on, r.adjOn === 'o' ? r.adj : null)}.`); }
+/* every way the Latin words could be read; a fair sentence has exactly one */
+function readings(words, v, tense, vnum, adj, adjForm) {
+  const out = new Set();
+  const nomNums = (n, f) => ['sg', 'pl'].filter(num => { const t = LC.decline(n)[num]; return t && t[0] === f; });
+  const accNums = (n, f) => ['sg', 'pl'].filter(num => { const t = LC.decline(n)[num]; return t && t[1] === f; });
+  const agrees = (n, num, ci) => adj && adj.F[n.g][num] && adj.F[n.g][num][ci] === adjForm;
+  for (const [a, b] of [[0, 1], [1, 0]]) {
+    const S = words[a], O = words[b];
+    if (!nomNums(S.n, S.f).includes(vnum)) continue;
+    accNums(O.n, O.f).forEach(on => {
+      const r = { s: S.n, sn: vnum, o: O.n, on, v, tense, adj };
+      if (!adj) out.add(enSentence(r));
+      else { if (agrees(S.n, vnum, 0)) out.add(enSentence(Object.assign({}, r, { adjOn: 's' }))); if (agrees(O.n, on, 1)) out.add(enSentence(Object.assign({}, r, { adjOn: 'o' }))); }
+    });
+  }
+  return [...out];
+}
+function qSentence(S) {
+  const subjects = S.nouns.map(x => x.n).filter(n => n.g !== 'n');
+  const nouns = S.nouns.map(x => x.n);
+  const verbs = S.verbs.length ? S.verbs : VERBS;
+  const tenses = S.tenses.length ? S.tenses : ['pres'];
+  const subjPool = subjects.length ? subjects : [NOUNS[0], NOUNS[1]];
+  const objPool = nouns.length > 1 ? nouns : [NOUNS[0], NOUNS[1]];
+  for (let tries = 0; tries < 200; tries++) {
+    const s = pick(subjPool), o = pick(objPool.filter(n => n !== s)); if (!o) continue;
+    const sn = pick(['sg', 'pl']), on = pick(['sg', 'pl']), v = pick(verbs), tense = pick(tenses);
+    const sf = LC.decline(s)[sn][0], of = LC.decline(o)[on][1];
+    const vf = LC.verbCells(v, { tenses: [tense] })[sn === 'sg' ? 2 : 5].f;
+    let adj = null, adjOn = null, adjForm = null;
+    if (S.adjs.length && Math.random() < 0.6) { adj = pick(S.adjs); adjOn = pick(['s', 'o']); adjForm = adjOn === 's' ? adj.F[s.g][sn][0] : adj.F[o.g][on][1]; }
+    const rs = readings([{ n: s, f: sf }, { n: o, f: of }], v, tense, sn, adj, adjForm);
+    const r = { s, sn, o, on, v, tense, adj, adjOn };
+    const right = enSentence(r);
+    if (rs.length !== 1 || rs[0] !== right) continue;   /* ambiguous: try again */
+    /* Latin: subject and object in either order, verb last, adjective after its noun */
+    const sp = sf + (adjOn === 's' ? ' ' + adjForm : ''), op = of + (adjOn === 'o' ? ' ' + adjForm : '');
+    const lat = cap((Math.random() < 0.5 ? [sp, op] : [op, sp]).join(' ') + ' ' + vf) + '.';
+    const wrongs = [];
+    const w = x => { const t = enSentence(Object.assign({}, r, x)); if (t !== right && !wrongs.includes(t)) wrongs.push(t); };
+    w({ s: o, sn: on, o: s, on: sn, adjOn: adjOn === 's' ? 'o' : adjOn === 'o' ? 's' : null });   /* who does what, swapped */
+    if (adj) w({ adjOn: adjOn === 's' ? 'o' : 's' });                                              /* adjective on the wrong noun */
+    w({ on: on === 'sg' ? 'pl' : 'sg' });                                                          /* object number */
+    w({ sn: sn === 'sg' ? 'pl' : 'sg' });                                                          /* subject number */
+    if (tenses.length > 1) w({ tense: pick(tenses.filter(t => t !== tense)) });
+    w({ s: o, sn: on === 'sg' ? 'pl' : 'sg', o: s, on: sn });
+    const options = shuffle([right].concat(shuffle(wrongs.slice(0, 4)).slice(0, 3)));
+    const verbParse = `${PERS[sn === 'sg' ? 2 : 5]}, ${TENSE_NAME[tense]}`;
+    const explain = `Here ${sf} is nominative ${NUM_NAME[sn]} (the subject), ${of} is accusative ${NUM_NAME[on]} (the object)${adj ? `, ${adjForm} agrees with ${adjOn === 's' ? sf : of}` : ''}, and ${vf} is ${verbParse}.`;
+    return { topic: 's_svo', ask: 'Who does what? Choose the right translation of this nonsense sentence.', prompt: lat, lat: true, answer: right, options, explain, long: true };
+  }
+  return null;
+}
+
+/* ---------------- the word list ---------------- */
+function wordList(S) {
+  const nouns = S.nouns.map(x => x.n), adjs = S.adjs, verbs = (S.tenses.length || verbCells(S).length) ? S.verbs : [];
+  const li = (w, en) => `<li><span class="lat">${esc(dictOf(w))}</span> <span class="en">${esc(en)}</span><span class="ty">${esc(typeOf(w))}</span></li>`;
+  const block = (title, list, en) => list.length ? `<div class="lexhead">${title}</div><ul class="lex">${list.map(w => li(w, en(w))).join('')}</ul>` : '';
+  return block('Nouns', nouns, n => `a ${n.en}`) + block('Verbs', verbs, v => `I ${v.en}`) + block('Adjectives', adjs, a => a.en);
+}
+
+/* ---------------- game flow ---------------- */
+let opt = { mode: 'mix', n: 10 };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('nugae-opts') || '{}')); } catch (e) {}
+const MODES = [['parse', 'Parse it'], ['build', 'Build it'], ['sent', 'Who does what?'], ['mix', 'A mixture']];
+let G = null;
+
+function setup() {
+  document.onkeydown = null;
+  UI.topbar('Nonsense Words', 'Nugae · made-up words, real Latin endings');
+  app.innerHTML = `<section class="panel intro"><h2>How it works</h2>
+      <p>None of these words is real Latin. <span class="lat">frumpa</span>, <span class="lat">snorcus</span> and <span class="lat">glorbo</span> mean nothing at all, but their <b>endings</b> are real. So the ending is the only clue you have: is it a noun, a verb or an adjective, and which case, person or tense is it?</p>
+      <p class="muted small">Look the word up in the word list to see what type of word it is, just as you would in an exam. If an ending could be more than one thing (like <span class="lat">frumpis</span>, which can be dative or ablative plural), the right answer lists every possibility.</p></section>
+    <section class="panel" id="lv"></section>
+    <section class="panel"><h2>Activity</h2>
+      <div class="chips" id="md">${MODES.map(([id, nm]) => `<button class="chip" data-v="${id}" aria-pressed="${id === opt.mode}">${nm}</button>`).join('')}</div>
+      <p class="muted small" id="mdabout"></p>
+      <div class="label">How many questions?</div>
+      <div class="chips" id="nq">${[10, 20, 30].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div>
+      <details class="words" open><summary>Your word list at this level</summary><div id="wl"></div></details></section>
+    <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
+  const about = { parse: 'You see a form, such as frumpis. Say what it is: every case, person or tense it could be.', build: 'You are told the form you need, such as the genitive plural of frumpa. Choose the right Latin.',
+    sent: 'Translate a nonsense sentence such as snorcum frumpae glorbant. Only the endings tell you who glorbs whom.', mix: 'All three kinds of question, mixed up.' };
+  const refresh = () => { $('mdabout').textContent = about[opt.mode]; $('wl').innerHTML = wordList(scope(UI.cfgFor(topicOK))); };
+  UI.settingsPanel($('lv'), { filter: topicOK, onChange: refresh });
+  const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('nugae-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); refresh(); });
+  chips('md', 'mode', String); chips('nq', 'n', Number);
+  refresh();
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.cfgFor(topicOK), S = scope(cfg), cells = allCells(S);
+  G = { cfg, S, cells, i: 0, score: 0, streak: 0, best: 0, missed: [], seen: new Set() };
+  next();
+}
+function makeQ() {
+  const { S, cells } = G;
+  const sentOK = S.on('s_svo') && S.nouns.length >= 1;
+  let mode = opt.mode === 'mix' ? pick(['parse', 'parse', 'build'].concat(sentOK ? ['sent'] : [])) : opt.mode;
+  if (mode === 'sent') { const q = qSentence(S); if (q) return q; mode = 'parse'; }
+  if (!cells.length) return qSentence(S);
+  /* pick a grammar point first, so each one switched on gets a fair share, then a form */
+  const topics = [...new Set(cells.map(x => x.topic))];
+  for (let k = 0; k < 30; k++) {
+    const t = pick(topics), cell = pick(cells.filter(x => x.topic === t));
+    if (k < 29 && (G.seen.has(mode + cell.f) || (mode === 'build' && dictOf(cell.w).split(/[ ,]+/).includes(cell.f)))) continue;   /* a Build question whose answer is in the dictionary entry is no question */
+    G.seen.add(mode + cell.f);
+    return mode === 'build' ? qBuild(S, cells, cell) : qParse(S, cells, cell);
+  }
+}
+function next() {
+  if (G.i >= opt.n) return finish();
+  UI.topbar('Nonsense Words', 'Nugae · made-up words, real Latin endings', G.cfg);
+  const q = G.q = makeQ();
+  app.innerHTML = `<section class="panel"><div class="qmeta"><span>Question ${G.i + 1} of ${opt.n}</span><span>Score: ${G.score}${G.streak > 1 ? ` · 🔥 ${G.streak} in a row` : ''}</span></div>
+      <div class="qbar"><div style="width:${100 * G.i / opt.n}%"></div></div>
+      <div id="q">${UI.questionHTML(q, { })}</div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="nx" hidden>Next ➜</button></div>
+      <details class="words"><summary>Word list</summary>${wordList(G.S)}</details></section>`;
+  /* show the part of speech on its own line in parse options */
+  app.querySelectorAll('.opt').forEach(b => { const k = b.querySelector('.k'); const txt = b.lastChild; const m = /^(Noun|Verb|Adjective): (.*)$/.exec(txt.textContent); if (m) { txt.textContent = m[2]; b.insertBefore(Object.assign(document.createElement('span'), { className: 'pos', textContent: m[1] }), k.nextSibling); } });
+  let done = false;
+  const answer = i => {
+    if (done) return; done = true;
+    const ok = UI.markOptions($('q'), q, i);
+    if (ok) { G.score++; G.streak++; G.best = Math.max(G.best, G.streak); }
+    else { G.streak = 0; G.missed.push(`${q.prompt}: ${q.answer}`); }
+    UI.say($('fb'), `${ok ? pick(['Optime! ', 'Bene! ', 'Euge! ', 'Recte! ']) + '✔' : '✘ The answer is: <b>' + esc(q.answer) + '</b>'}<div class="why">${esc(q.explain)}</div>`, ok);
+    G.i++; $('nx').hidden = false; $('nx').focus();
+  };
+  app.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  $('nx').onclick = next;
+  document.onkeydown = e => { const n = +e.key; if (!done && n >= 1 && n <= q.options.length) answer(n - 1); else if (done && e.key === 'Enter' && document.activeElement !== $('nx')) { e.preventDefault(); next(); } };
+}
+function finish() {
+  document.onkeydown = null;
+  const pct = G.score / opt.n, stars = pct === 1 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
+  app.innerHTML = `<section class="panel result"><h2>${pct === 1 ? 'Perfectum! Full marks!' : pct >= .7 ? 'Optime! Well done!' : pct >= .4 ? 'Bene! Keep practising.' : 'Try again: you will get there!'}</h2>
+    <div class="score">${G.score} / ${opt.n}</div><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><p class="muted">Best streak: ${G.best}</p>
+    ${G.missed.length ? `<div class="review"><h3>Ones to look at again</h3><ul>${G.missed.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn primary big" id="again">Play again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  if (pct === 1) UI.confetti();
+  $('again').onclick = start; $('set').onclick = setup;
+}
+setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
