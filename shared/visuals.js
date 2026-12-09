@@ -11,7 +11,7 @@
    4. EK.rank / EK.std  badge artwork: rank insignia, legion standards, city coins
    5. EK.map(...)       the "My Progress" map: the Roman Empire / the Greek world
    6. EK.avatar(id, t)  the pupil avatars, whose kit gets finer as rank rises
-   7. EK.guide          the guide: Sophron the paedagogus (Latin), Glaux the owl (Greek)
+   7. EK.guide          the guide: Sphaerus the paedagogus (Latin), Glaux the owl (Greek)
    8. Lamplight mode    "Dies / Nox" and "Ἡμέρα / Νύξ" (the switch itself is in progress.js)
    9. Vocabulary pictures shown beside the answer once a question is answered.
    Everything respects "reduce motion" on the pupil's computer.
@@ -778,12 +778,13 @@ function bust(L, opts) {
 }
 
 /* =====================================================================
-   7. THE GUIDE. Latin: Sophron (Σώφρων, “sensible”), a Greek paedagogus (the slave who walked
+   7. THE GUIDE. Latin: Sphaerus (Σφαῖρος), the real paedagogus of the young Augustus. Cassius Dio
+   (48.33) says that when he died in 40 BC, Augustus gave him a public funeral. He was a Greek paedagogus (the slave who walked
    Roman children to school and helped with their lessons).
    Greek: Glaux (γλαύξ), Athena's little owl.
    The faces are in groups so that flair.js can change the expression.
    ===================================================================== */
-var SOPHRON = '<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false">' +
+var SPHAERUS = '<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false">' +
   '<path d="M16 112q0-32 34-32t34 32z" fill="#9a6a3a" stroke="#4a2e14" stroke-width="2"/><path d="M38 82q12 8 24 0" fill="none" stroke="#e0c08a" stroke-width="3"/><path d="M22 100q18-12 30-6" fill="none" stroke="#7a4f22" stroke-width="5" stroke-linecap="round"/>' +
   '<path d="M43 70h14v12q-7 4-14 0z" fill="#e8b48a"/><circle cx="50" cy="50" r="24" fill="#e8b48a" stroke="#4a2e14" stroke-width="2"/>' +
   '<path d="M26 50q-2-14 6-18M74 50q2-14-6-18" fill="none" stroke="#d8d4cc" stroke-width="7" stroke-linecap="round"/><path d="M30 60q2 18 20 20t20-20q-4 6-10 6-4-3-10-3t-10 3q-6 0-10-6z" fill="#d8d4cc" stroke="#9a948c" stroke-width="1"/>' +
@@ -813,7 +814,7 @@ var GLAUX = '<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false">' +
   '</g></svg>';
 var GUIDE = GREEK
   ? { name: 'Γλαύξ', en: 'Glaux, Athena’s owl', hello: 'Χαῖρε! I am Glaux, Athena’s owl.', svg: GLAUX }
-  : { name: 'Sophron', en: 'Sophron the paedagogus', hello: 'Salvē! I am Sophron, your paedagogus.', svg: SOPHRON };
+  : { name: 'Sphaerus', en: 'Sphaerus the paedagogus', hello: 'Salvē! I am Sphaerus, your paedagogus.', svg: SPHAERUS };
 /* hints the guide gives when tapped, or after two wrong answers in a row */
 var TIPS = GREEK ? [
   'Look at the article first: ὁ, ἡ, τό tell you the gender, case and number.',
