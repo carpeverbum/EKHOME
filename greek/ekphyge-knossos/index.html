@@ -18,7 +18,8 @@
 <script src="../shared/greek-data.js"></script>
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../../shared/effuge.js?v=5"></script>
+<script src="../../shared/visuals.js"></script>
+<script src="../../shared/effuge.js?v=6"></script>
 <script>
 /* ESCAPE FROM KNOSSOS (ὁ λαβύρινθος): you are Theseus, and you have just
    defeated the Minotaur. The way out is a maze of parsing questions. At every junction
@@ -56,21 +57,21 @@ function scene(G) {
     ${SVG.emo(P[0].x - 34, P[0].y, 24, '🐂')}${SVG.label(P[0].x - 30, P[0].y + 26, 9, 'ΜΙΝΩΤΑΥΡΟΣ', '#5a3a10')}
     ${P.slice(0, n).map((p, i) => i >= at ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="${i === at ? '#ffcf4a' : '#5a4632'}" ${i === at && !G.over ? 'class="pulse"' : ''}/>` : '').join('')}
     ${G.state.flash ? SVG.label(me.x, me.y - 34, 16, 'Dead end!', '#c0341d') : ''}
-    ${SVG.emo(gx, gy, 30, '💂', G.over ? '' : 'class="bob"')}
-    <g data-mover="me">${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🦸', G.over ? '' : 'class="bob"')}</g>
+    ${SVG.who(gx, gy, 30, 'guard', '💂', G.over ? '' : 'class="bob"')}
+    <g data-mover="me">${(G.caught ? SVG.emo(me.x, me.y, 30, '😱', G.over ? '' : 'class="bob"') : SVG.who(me.x, me.y, 30, 'hero', '🦸', G.over ? '' : 'class="bob"'))}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".45"/>' + SVG.label(400, 130, 28, 'Minos’ guards have found you!', '#ff6b5b') : ''}
   </svg>`;
 }
 
 const PALACE = [
   ['The throne room (ὁ θρόνος)', '🪑', 'Minos’ gypsum throne, guarded by painted griffins.'],
-  ['The bull-leapers’ hall (οἱ ταῦροι)', '🤸', 'Acrobats somersault over charging bulls in the paintings.'],
+  ['The bull-leapers’ hall (οἱ ταῦροι)', (window.EK ? EK.art('leaper') : '🐂'), 'Acrobats somersault over charging bulls in the paintings.'],
   ['The dolphin room (οἱ δελφῖνες)', '🐬', 'The queen’s rooms, painted with blue dolphins.'],
   ['The storerooms (αἱ ἀποθῆκαι)', '🏺', 'Giant jars of oil and grain, taller than you.'],
   ['Daedalus’ workshop (τὸ ἐργαστήριον)', '🪶', 'Wax and feathers: Daedalus is planning something.'],
   ['The shrine of the double axe (ὁ λάβρυς)', '🪓', 'The labrys hangs above a bloodstained altar.'],
   ['The grand staircase (ἡ κλῖμαξ)', '🪜', 'Five flights, lit by a shaft of sunlight. Freedom is up there somewhere.'],
-  ['The guards’ room (οἱ φύλακες)', '💂', 'Their spears lean by the door. Tiptoe!'],
+  ['The guards’ room (οἱ φύλακες)', (window.EK ? EK.art('guard') : '🛡️'), 'Their spears lean by the door. Tiptoe!'],
   ['The dark well (τὸ φρέαρ)', '🕳️', 'Drip… drip… drip…'],
   ['The Minotaur’s lair (τὸ ἄντρον)', '🐂', 'The beast lies still where you left it. Do not look.']
 ];
@@ -78,7 +79,7 @@ const parseTopics = G => G.cfg.topics.filter(t => PARSE.includes(t));
 Effuge.run({
   doorStyle: 'bars',
   id: 'gk-labyrinth', title: 'Escape from Knossos', sub: 'ὁ λαβύρινθος · Theseus’ escape from the Labyrinth', icon: '🐂',
-  hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: '💂',
+  hintIcon: '🧶', hintName: 'thread', lockIcon: '✅', clockIcon: (window.EK ? EK.art('guard') : '⏳'),
   story: `<h2>Escape from Knossos</h2><p>You are <b>Theseus</b>. Deep in the Labyrinth that Daedalus built for King Minos, you have just defeated the Minotaur. Now you must find your way out, and Minos’ guards have heard the noise.</p>
     <p>Ariadne has hidden the letters of the password for the palace’s sea-gate in the halls of Knossos. Find them all and escape to the ships.</p>`,
   intro: [

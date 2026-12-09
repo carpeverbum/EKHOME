@@ -6,7 +6,8 @@
    What is in here:
    1. EK.art(name)      small drawings (64 x 64): a sword, a horse, a temple...
    2. EK.tile(href)     the little scene at the top of each game's tile
-   3. EK.pic(word)      a drawing for a concrete noun (gladius, ἵππος...), or ''
+   3. EK.pic(word)      a drawing for a concrete noun or a person (gladius, ἵππος, femina...)
+                        or an action verb (porto, oppugno...), or ''
    4. EK.rank / EK.std  badge artwork: rank insignia, legion standards, city coins
    5. EK.map(...)       the "My Progress" map: the Roman Empire / the Greek world
    6. EK.avatar(id, t)  the pupil avatars, whose kit gets finer as rank rises
@@ -149,6 +150,166 @@ var ART = {
   thunder: '<path d="M36 4 14 36h14l-6 24 26-34H34z" fill="#ffd23f" ' + O + '/>',
   key: '<circle cx="18" cy="22" r="10" fill="none" stroke="#c8902e" stroke-width="5"/><path d="M26 28l28 22M44 42l6-6M50 46l6-6" stroke="#c8902e" stroke-width="5" stroke-linecap="round"/>'
 };
+var GOLD = '#f2c14e', GOLDD = '#a8741a';
+/* ---------------------------------------------------------------------
+   1b. PEOPLE. Every person on both sites is dressed as a Roman or a Greek:
+   tunics, togas, stolas, chitons, cloaks and armour (never modern clothes).
+   Anyone moving faces the way they are going (they all face right; flip a
+   figure with fig({ dir: -1 }) if one ever has to go left).
+   fig() draws one person; the scenes below use it for the vocabulary
+   pictures (intro, oppugno, paro, porto...) and the game pieces.
+   --------------------------------------------------------------------- */
+var SKIN = '#e8b48a', SKIN2 = '#c98e62', HAIRC = '#5a3a1e', SAND = '#7a4a22';
+function fig(c) {
+  /* c: pose ('stand' | 'walk' | 'run' | 'carry'), x, y (feet), s (size), dir (1 right, -1 left),
+     dress ('tunic' | 'long' | 'toga' | 'cloak'), cloth, trim, belt, skin, hair ('short' | 'long' | 'bun' | 'none'), hc,
+     beard, bulla, head (extra drawn over the head), back (drawn behind), front (drawn in front, e.g. what is held), drape */
+  c = c || {};
+  var pose = c.pose || 'stand', sk = c.skin || SKIN, hc = c.hc || HAIRC, cl = c.cloth || '#c8693a';
+  var x = c.x == null ? 32 : c.x, y = c.y == null ? 60 : c.y, s = c.s || 1, d = c.dir || 1;
+  var L = 'stroke="' + sk + '" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  var Ls = 'stroke="' + SAND + '" stroke-width="3" stroke-linecap="round"';
+  var long = c.dress === 'long' || c.dress === 'toga';
+  var out = c.back || '';
+  if (pose === 'stand') {
+    var hem = long ? 56 : 44;
+    if (!long) out += '<path d="M28.5 44v12M35.5 44v12" ' + L + '/><path d="M26.5 55l3 1.6M33.5 55l3 1.6" stroke="' + SAND + '" stroke-width="1.2"/>';
+    out += '<path d="M25.5 58.5h5M33.5 58.5h5" ' + Ls + '/>';
+    if (c.hold !== 'both') out += '<path d="M23.5 25.5 20.5 41" ' + L + '/>';
+    if (!c.hold) out += '<path d="M40.5 25.5 43.5 41" ' + L + '/>';
+    out += '<path d="M23 21.5q9-3.5 18 0l5 8.5-4 2.4-1.6-2.4 ' + (long ? '3.6 26.5H19l3.6-26.5' : '2.6 14.5H21l2.6-14.5') + '-1.6 2.4-4-2.4z" fill="' + cl + '" ' + O + '/>';
+    if (c.trim) out += '<path d="M' + (long ? '20 ' + (hem - 1.5) + 'h24' : '22 ' + (hem - 1.5) + 'h20') + '" stroke="' + c.trim + '" stroke-width="2"/>';
+    if (c.dress === 'toga') out += '<path d="M24 22.5q10 10 17 33" fill="none" stroke="#e2d6bc" stroke-width="5"/><path d="M24 22.5q10 10 17 33" fill="none" stroke="#4a2e14" stroke-width=".8" opacity=".5"/><path d="M27 40q4 8 5 15M22.5 46q1 5 1 9" stroke="#4a2e14" stroke-width=".8" opacity=".45" fill="none"/>';
+    else if (c.drape) out += '<path d="M23 23q8 8 19 6" fill="none" stroke="' + c.drape + '" stroke-width="5" stroke-linecap="round"/>';
+    else out += '<path d="M23.4 32h17.2" stroke="' + (c.belt || SAND) + '" stroke-width="2"/>';
+    if (c.bulla) out += '<path d="M29 23q3 3 6 0" fill="none" stroke="' + GOLDD + '" stroke-width="1"/><circle cx="32" cy="27" r="2.4" fill="' + GOLD + '" stroke="' + GOLDD + '" stroke-width="1"/>';
+    out += figHead(32, 13, sk, hc, c, 0);
+  } else {
+    /* side view, facing right */
+    var run = pose === 'run', carry = pose === 'carry';
+    var lean = run ? 14 : carry ? 4 : 3;
+    var legs = run
+      ? '<path d="M30 42 22 49l-7-1" ' + L + '/><path d="M33 42l9 3-1 10" ' + L + '/><path d="M12 46.5l3 3.5" ' + Ls + '/><path d="M40 56.5h5" ' + Ls + '/>'
+      : '<path d="M30 42l-5 15" ' + L + '/><path d="M34 42l5 15" ' + L + '/><path d="M23 58.5h5M37.5 58.5h5" ' + Ls + '/><path d="M24.5 53l3 1.5M37 53l3 1.5" stroke="' + SAND + '" stroke-width="1.1"/>';
+    if (long) legs = '<path d="M22.5 58.5h5M37.5 58.5h5" ' + Ls + '/>';
+    out += legs;
+    var body = '<g transform="rotate(' + lean + ' 32 42)">';
+    var backArm = carry ? '<path d="M30 24l-5 4-2-9" ' + L + '/>' : run ? '<path d="M30 24l-7 6 -3 -4" ' + L + '/>' : '<path d="M30 24l-4 13" ' + L + '/>';
+    var frontArm = carry ? '<path d="M33 24l7 4 1-10" ' + L + '/>' : run ? '<path d="M33 24l8 4 4-7" ' + L + '/>' : (c.hold ? '' : '<path d="M33 24l5 12" ' + L + '/>');
+    body += backArm;
+    body += '<path d="M27 21.5q5-2.5 10 0l1.5 4 ' + (long ? '3.5 30.5H22.5l3-30.5' : '1.5 17H25.5l1.5-17') + 'z" fill="' + cl + '" ' + O + '/>';
+    if (c.trim) body += '<path d="M' + (long ? '23 54.5h19' : '26 41h13') + '" stroke="' + c.trim + '" stroke-width="2"/>';
+    if (c.dress === 'toga') body += '<path d="M28 22q8 12 12 32" fill="none" stroke="#e2d6bc" stroke-width="4"/>';
+    else body += '<path d="M26.6 32.5h11.4" stroke="' + (c.belt || SAND) + '" stroke-width="2"/>';
+    if (c.cape) body += '<path d="M27 22q-6 10-9 20l6 1q2-12 5-19z" fill="' + c.cape + '" ' + o + '/>';
+    body += frontArm + figHead(33, 13, sk, hc, c, 1) + (c.front || '') + '</g>';
+    out += body;
+  }
+  if (pose === 'stand' && c.front) out += c.front;
+  var t = '';
+  if (x !== 32 || y !== 60 || s !== 1 || d !== 1) t = ' transform="translate(' + x + ' ' + y + ') scale(' + (s * d) + ' ' + s + ') translate(-32 -60)"';
+  return '<g' + t + '>' + out + '</g>';
+}
+function figHead(cx, cy, sk, hc, c, side) {
+  var h = '', st = c.hair || 'short';
+  if (st === 'long') h += '<path d="M' + (cx - 8) + ' ' + (cy) + 'q-1 10 3 12h10q4-2 3-12" fill="' + hc + '"/>';
+  if (st === 'bun') h += side ? '<circle cx="' + (cx - 7) + '" cy="' + (cy - 3) + '" r="3.6" fill="' + hc + '" ' + o + '/>' : '<circle cx="' + cx + '" cy="' + (cy - 8.5) + '" r="3.4" fill="' + hc + '" ' + o + '/>';
+  h += '<path d="M' + (cx - 1.5) + ' ' + (cy + 6) + 'h3v3h-3z" fill="' + sk + '"/>';
+  h += '<circle cx="' + cx + '" cy="' + cy + '" r="7.5" fill="' + sk + '" ' + O + '/>';
+  if (side) {
+    h += '<circle cx="' + (cx + 3.4) + '" cy="' + (cy - .6) + '" r="1.1" fill="#2a1a10"/><path d="M' + (cx + 7.3) + ' ' + (cy + .5) + 'l1.6 1.8-1.5.6" fill="' + sk + '" stroke="#4a2e14" stroke-width="1"/><path d="M' + (cx + 2.5) + ' ' + (cy + 4) + 'q2 1 3.5 0" fill="none" stroke="#7a3a20" stroke-width="1"/>';
+    if (st !== 'none') h += '<path d="M' + (cx - 7.6) + ' ' + (cy + 1) + 'q-1-9 7.6-9t7.4 6q-5-3-8-1-1 4-4 2-1 3-3 2z" fill="' + hc + '"/>';
+  } else {
+    h += '<circle cx="' + (cx - 2.6) + '" cy="' + cy + '" r="1.1" fill="#2a1a10"/><circle cx="' + (cx + 2.6) + '" cy="' + cy + '" r="1.1" fill="#2a1a10"/><path d="M' + (cx - 2) + ' ' + (cy + 3.4) + 'q2 1.6 4 0" fill="none" stroke="#7a3a20" stroke-width="1"/>';
+    if (st !== 'none') h += '<path d="M' + (cx - 7.6) + ' ' + (cy + 1) + 'q0-9 7.6-9t7.6 9q-2-5-7.6-5.4-5.6.4-7.6 5.4z" fill="' + hc + '"/>';
+  }
+  if (c.beard) h += side
+    ? '<path d="M' + (cx - 3) + ' ' + (cy + 3) + 'q2 6 6 5t5-6q-3 2-6 1z" fill="' + hc + '"/>'
+    : '<path d="M' + (cx - 6.5) + ' ' + (cy + 2) + 'q1 7 6.5 7.5t6.5-7.5q-2 3-4 3-1-1.4-2.5-1.4t-2.5 1.4q-2 0-4-3z" fill="' + hc + '"/>';
+  return h + (c.head || '');
+}
+/* bits worn or held */
+function hatPetasus(cx, cy) { return '<path d="M' + (cx - 12) + ' ' + (cy - 3) + 'q12-4 24 0q-2 2-6 1.6-1-7-6-7t-6 7q-4 .4-6-1.6z" fill="#d8b46a" ' + o + '/>'; }
+function diadem(cx, cy) { return '<path d="M' + (cx - 7) + ' ' + (cy - 5) + 'l2-5 3 3 2-5 2 5 3-3 2 5q-7-2-14 0z" fill="' + GOLD + '" stroke="' + GOLDD + '" stroke-width="1"/>'; }
+function laurel(cx, cy) { return '<path d="M' + (cx - 7.5) + ' ' + (cy - 1) + 'q7.5-7 15 0" fill="none" stroke="#5f8a2e" stroke-width="2.4" stroke-dasharray="2.4 1.2"/>'; }
+function veilHead(cx, cy, col) { return '<path d="M' + (cx - 9) + ' ' + (cy + 12) + 'q-3-21 9-21t9 21l-3 0q1-15-6-15t-6 15z" fill="' + col + '" ' + o + '/>'; }
+function hood(cx, cy, col) { return '<path d="M' + (cx - 9) + ' ' + (cy + 8) + 'q-2-18 9-18t9 18q-3-2-3-8-1-5-6-5t-6 5q0 6-3 8z" fill="' + col + '" ' + o + '/>'; }
+function romanHelm(cx, cy) { return '<path d="M' + (cx - 8) + ' ' + (cy - 1) + 'q0-9 8-9t8 9h-2.5v6h-2v-6h-7v6h-2v-6z" fill="#cfd6de" stroke="#6c7480" stroke-width="1.2"/><path d="M' + (cx - 3.5) + ' ' + (cy - 9) + 'q3.5-6 7 0" fill="none" stroke="#c8352b" stroke-width="3" stroke-linecap="round"/>'; }
+function greekHelm(cx, cy) { return '<path d="M' + (cx - 8) + ' ' + (cy + 4) + 'q-1-14 8-14t8 14h-3v-5h-10v5z" fill="#d9a441" stroke="#7a5410" stroke-width="1.2"/><path d="M' + (cx - 8) + ' ' + (cy - 9) + 'q8-7 16 0q-8-3-16 0z" fill="#b8352b" stroke="#7a1a12" stroke-width="1"/>'; }
+var SCUTUM_S = '<rect x="38" y="22" width="10" height="17" rx="2" fill="#b8352b" ' + o + '/><circle cx="43" cy="30.5" r="1.8" fill="' + GOLD + '"/>';
+var GLADIUS_S = '<path d="M38 26l13-9" stroke="#dfe4ea" stroke-width="2.4" stroke-linecap="round"/><path d="M37 24.5l3 3.5" stroke="' + GOLDD + '" stroke-width="2"/>';
+var people = {
+  /* the Year 5 people words */
+  vir: fig({ cloth: '#c8693a' }),
+  femina: fig({ dress: 'long', cloth: '#3f8f8a', trim: GOLD, hair: 'bun', drape: '#e8c8d8' }),
+  puella: fig({ dress: 'long', cloth: '#e8d4f0', hair: 'long', hc: '#8a5a2a', y: 60, s: .82, drape: '#c86a8a' }),
+  puer: fig({ cloth: '#fbf6ea', trim: '#7a3fb0', bulla: true, hc: '#3a2414', s: .82 }),
+  regina: fig({ dress: 'long', cloth: '#7a3fb0', trim: GOLD, hair: 'bun', head: diadem(32, 13), drape: GOLD, hold: 1, front: '<path d="M43 20v30" stroke="' + GOLDD + '" stroke-width="2.4" stroke-linecap="round"/><circle cx="43" cy="19" r="2.6" fill="' + GOLD + '" stroke="' + GOLDD + '"/><path d="M40.5 25.5 43 33" ' + 'stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/>' }),
+  agricola: fig({ cloth: '#9a6a3a', belt: '#5a3a1e', hc: '#5a3a1e', beard: true, head: hatPetasus(32, 9), hold: 1, front: '<path d="M47 8v50" stroke="#8a5a2a" stroke-width="2.6" stroke-linecap="round"/><path d="M41 10h12M43 10v-3M47 10v-3M51 10v-3" stroke="#7a828a" stroke-width="2" stroke-linecap="round"/><path d="M40.5 25.5 46 31" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/>' }),
+  magister: fig({ dress: 'toga', cloth: '#f6f0e2', hc: '#8a8a8a', beard: true, hold: 1, front: '<path d="M40.5 25.5 44 33" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/><rect x="42" y="30" width="7" height="11" rx="1" fill="#f4e2b8" ' + o + '/><path d="M42 31h7M42 40h7" stroke="#a0703a" stroke-width="2"/>' }),
+  filia: fig({ dress: 'toga', cloth: '#f6f0e2', x: 24, y: 60, s: .95, hc: '#3a2414', hold: 1, front: '<path d="M40.5 25.5 45 38" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/>' }) +
+    fig({ dress: 'long', cloth: '#f2c4d4', hair: 'long', hc: '#5a3a1e', x: 45, y: 60, s: .62, hold: 'both', drape: '#c86a8a', back: '<path d="M23.5 25.5 17 31" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/>' }),
+  nautafig: fig({ cloth: '#2f6fb0', head: '<path d="M25 8l7-10 7 10z" fill="#a8743e" ' + o + '/>' })
+};
+/* moving people (side view, facing right) */
+people.walker = fig({ pose: 'walk', cloth: '#c8693a' });
+people.runner2 = fig({ pose: 'run', cloth: '#fbf6ea', trim: '#b8352b' }) + '<path d="M2 26h9M0 33h9M3 40h7" stroke="#e8c070" stroke-width="2" stroke-linecap="round"/>';
+people.stander = fig({ dress: 'toga', cloth: '#f6f0e2' });
+ART.vir = people.vir; ART.femina = people.femina; ART.puella = people.puella; ART.puer = people.puer; ART.regina = people.regina;
+ART.agricola = people.agricola; ART.magister = people.magister; ART.filia = people.filia;
+ART.ambulo = people.walker + '<path d="M4 58.5h56" stroke="#b08a5a" stroke-width="1.6" stroke-dasharray="4 3"/>';
+ART.festino = people.runner2;
+ART.sto = people.stander;
+/* replace the old stick figures */
+ART.runner = fig({ pose: 'run', cloth: '#fbf6ea', trim: '#2f6fb0', head: '<path d="M26 9q7-4 14 0" fill="none" stroke="#2f6fb0" stroke-width="2"/>' }) + '<path d="M2 26h9M0 33h9M3 40h7" stroke="#e8c070" stroke-width="2" stroke-linecap="round"/>';
+ART.athlete = fig({ pose: 'walk', cloth: '#fbf6ea', head: laurel(33, 13), hold: 1, front: '<path d="M33 24l7 2" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/><path d="M28 34 58 4" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/><path d="M55 3l5-2-2 5z" fill="#aab3bd"/>' }) + '<path d="M4 58.5h56" stroke="#4a2e14" stroke-width="2"/>';
+/* the four verbs that needed clearer pictures */
+ART.intro =
+  /* a house door, open, with a person stepping in through it */
+  '<path d="M34 60V18q0-12 13-12t13 12v42z" fill="#e8d4a8" ' + O + '/><path d="M38 60V20q0-9 9-9t9 9v40z" fill="#3a2a20"/>' +
+  '<path d="M56 20 62 16v44l-6 -2z" fill="#a0703a" ' + o + '/><circle cx="59.5" cy="38" r="1" fill="' + GOLD + '"/>' +
+  fig({ pose: 'walk', cloth: '#c8693a', x: 36, y: 60, s: .85 }) +
+  '<path d="M4 50h12" stroke="#3f8f46" stroke-width="3" stroke-linecap="round"/><path d="M14 45l5 5-5 5" fill="none" stroke="#3f8f46" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+ART.oppugno =
+  /* a legionary charging at a town wall with sword and shield */
+  '<path d="M46 60V22h4v-5h4v5h3v-5h4v5h3v38z" fill="#d8c9a8" ' + O + '/><path d="M46 32h18M46 42h18M46 52h18M52 22v10M58 32v10M52 42v10M58 52v8" stroke="#a68a5a" stroke-width="1"/>' +
+  '<path d="M57 13l-2-7 4 2 2-5 1 6" fill="#ff8a2f" stroke="#c8352b" stroke-width="1"/>' +
+  fig({ pose: 'run', cloth: '#b8352b', head: romanHelm(33, 13), x: 24, y: 60, s: .92, front: SCUTUM_S + GLADIUS_S }) +
+  '<path d="M2 24h7M1 31h7M3 38h6" stroke="#e8c070" stroke-width="2" stroke-linecap="round"/>';
+ART.paro =
+  /* getting dinner ready: a cook stirring a bowl, with bread, grapes and wine set out */
+  fig({ cloth: '#3f8f46', hair: 'bun', hc: '#5a3a1e', hold: 'both', x: 32, y: 60, s: .95, drape: '#fbf6ea',
+    front: '<path d="M23.5 25.5 27 35M40.5 25.5 36 35" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/>' }) + '<path d="M37 36l5-6" stroke="#8a5a2a" stroke-width="2.2" stroke-linecap="round"/>' +
+  '<path d="M22 32q0 8 10 8t10-8z" fill="#c8693a" ' + O + '/><path d="M22 32h20" stroke="#4a2e14" stroke-width="2"/>' +
+  '<path d="M18 30q2-4 0-7M46 30q2-4 0-7" fill="none" stroke="#b8b0a4" stroke-width="1.6" stroke-linecap="round"/>' +
+  '<rect x="2" y="41" width="60" height="6" rx="1.5" fill="#b07a42" ' + O + '/><path d="M8 47v12M56 47v12" stroke="#6b4422" stroke-width="4" stroke-linecap="round"/>' +
+  '<ellipse cx="11" cy="37.5" rx="7" ry="4" fill="#d9a05a" ' + o + '/><path d="M8 36l1.5 2M11 35.5l1.5 2M14 36l1 2" stroke="#8a5a2a" stroke-width="1"/>' +
+  '<g fill="#7a3fb0" ' + o + '><circle cx="50" cy="38" r="2.2"/><circle cx="54" cy="38" r="2.2"/><circle cx="52" cy="35" r="2.2"/><circle cx="52" cy="41" r="2"/></g>' +
+  '<path d="M58 41q-3-4-1-9l1-4h3l1 4q2 5-1 9z" fill="#c8693a" ' + o + '/>';
+ART.porto =
+  /* carrying a heavy amphora on the shoulder */
+  fig({ pose: 'carry', cloth: '#6a8a3a', hc: '#3a2414', x: 32, y: 60,
+    back: '<g transform="rotate(-28 27 17)"><path d="M10 17q0-8 15-8t17 8q-3 8-17 8t-15-8z" fill="#c8693a" ' + O + '/><path d="M42 14h5v6h-5z" fill="#c8693a" ' + o + '/><path d="M47 13v8" stroke="#4a2e14" stroke-width="2.4"/><path d="M37 11q4-4 6 2M37 23q4 4 6-2" fill="none" stroke="#4a2e14" stroke-width="1.6"/><path d="M10 17l-5-2v4z" fill="#c8693a" ' + o + '/><path d="M18 11v12" stroke="#2a1e18" stroke-width="1.6"/></g>' }) +
+  '<path d="M48 30q2 3 0 4q-2-1 0-4zM52 36q2 3 0 4q-2-1 0-4z" fill="#7fc0e8"/><path d="M4 58.5h56" stroke="#b08a5a" stroke-width="1.6" stroke-dasharray="4 3"/>';
+ART.vito =
+  /* stepping round a snake in the road */
+  '<path d="M4 58.5h56" stroke="#b08a5a" stroke-width="1.6"/><path d="M16 58q4-6 10-2t10 0q3-3 6-1" fill="none" stroke="#5f8a2e" stroke-width="3.4" stroke-linecap="round"/><circle cx="43" cy="54.5" r="2.4" fill="#5f8a2e"/><path d="M45 55l3 1" stroke="#b8352b" stroke-width="1"/>' +
+  '<path d="M6 50q24-34 50-6" fill="none" stroke="#3f8f46" stroke-width="2.4" stroke-dasharray="3.5 3" stroke-linecap="round"/><path d="M52 40l5 5-6 2" fill="none" stroke="#3f8f46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+  fig({ pose: 'walk', cloth: '#c8693a', x: 32, y: 36, s: .62 });
+ART.nauta = people.nautafig;
+/* people for the game pieces */
+ART.thief = fig({ pose: 'walk', dress: 'tunic', cloth: '#4a4038', hc: '#2a1e18', head: hood(33, 13, '#3a3028'), front: '<path d="M36 26q8 2 10 10q-6 4-12 0z" fill="#a0703a" ' + o + '/><path d="M38 28q4 0 6 4" stroke="' + GOLD + '" stroke-width="1.4" fill="none"/>' });
+ART.sneak = fig({ pose: 'walk', cloth: '#3a3e4a', hc: '#2a1e18', head: hood(33, 13, '#2a2e38') });
+ART.miles = fig({ cloth: '#b8352b', head: romanHelm(32, 13), hold: 1, front: '<rect x="38" y="25" width="11" height="20" rx="2.4" fill="#b8352b" ' + O + '/><circle cx="43.5" cy="35" r="2.2" fill="' + GOLD + '" stroke="' + GOLDD + '"/><path d="M18 6v50" stroke="#8a5a2a" stroke-width="2"/><path d="M16 8l2-6 2 6z" fill="#aab3bd" ' + o + '/>' });
+ART.guard = fig({ cloth: '#c8782a', trim: '#2a1e18', head: greekHelm(32, 13), hold: 1, front: '<circle cx="43" cy="34" r="8" fill="#d9a441" ' + O + '/><circle cx="43" cy="34" r="3" fill="#b8352b"/><path d="M19 4v52" stroke="#8a5a2a" stroke-width="2"/><path d="M17 7l2-6 2 6z" fill="#aab3bd" ' + o + '/>' });
+ART.hero = fig({ cloth: '#fbf6ea', trim: '#2f6fb0', cape: '#b8352b', hc: '#8a5a2a', hold: 1, back: '<path d="M23 22q-6 16-4 30l8-6z" fill="#b8352b" ' + o + '/>', front: '<path d="M40.5 25.5 44 34" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/><path d="M44 33l5-14" stroke="#dfe4ea" stroke-width="2.6" stroke-linecap="round"/><path d="M42 33.5l4 1.5" stroke="' + GOLDD + '" stroke-width="2"/>' });
+ART.heroine = fig({ dress: 'long', cloth: '#f6efe0', trim: '#b8352b', hair: 'long', hc: '#8a5a2a', drape: '#b8352b', hold: 1, front: '<path d="M40.5 25.5 44 33" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/><circle cx="46" cy="36" r="4.4" fill="#d83a3a" ' + o + '/><path d="M44 37q3 4 8 14" fill="none" stroke="#d83a3a" stroke-width="1.4"/>' });
+ART.sibyl = fig({ dress: 'long', cloth: '#5a4a6a', trim: GOLD, hair: 'long', hc: '#d8d4cc', head: veilHead(32, 13, '#3a2e48'), hold: 1, front: '<path d="M40.5 25.5 45 31" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/><g fill="#6f9a3a" ' + o + '><ellipse cx="48" cy="28" rx="2" ry="3.6" transform="rotate(30 48 28)"/><ellipse cx="51" cy="31" rx="2" ry="3.6" transform="rotate(70 51 31)"/></g>' });
+ART.pythia = fig({ dress: 'long', cloth: '#fbf6ea', trim: '#c8902e', hair: 'long', hc: '#3a2414', head: veilHead(32, 13, '#f6efe0') + laurel(32, 13), hold: 1, front: '<path d="M40.5 25.5 45 30" stroke="' + SKIN + '" stroke-width="4.4" stroke-linecap="round"/><path d="M45 31l6-8" stroke="#5f8a2e" stroke-width="2"/><g fill="#6f9a3a"><ellipse cx="50" cy="24" rx="1.6" ry="3" transform="rotate(30 50 24)"/><ellipse cx="47" cy="27" rx="1.6" ry="3" transform="rotate(-30 47 27)"/></g>' });
+ART.leaper = '<path d="M6 54q2-14 16-16h22q10 0 14 8l4-2-2 8h-4l-2 10h-4l-2-8H24l-2 8h-4l-2-8q-6 0-10 0z" fill="#8a5a3a" ' + O + '/><path d="M54 40q4-8 2-12M58 44q6-4 4-10" fill="none" stroke="#e8dcc0" stroke-width="2.4" stroke-linecap="round"/>' +
+  '<g transform="rotate(180 32 22)">' + fig({ pose: 'stand', cloth: '#d9a441', trim: '#2f6fb0', x: 32, y: 36, s: .55, hair: 'long', hc: '#2a1e18' }) + '</g>';
+ART.legionarywalk = fig({ pose: 'walk', cloth: '#b8352b', head: romanHelm(33, 13), front: SCUTUM_S });
+
 function art(name, extra) {
   var a = ART[name]; if (!a) return '';
   return '<svg viewBox="0 0 64 64" class="ek-art' + (extra ? ' ' + extra : '') + '" aria-hidden="true" focusable="false">' + a + '</svg>';
@@ -248,16 +409,22 @@ var WORDPIC = {
   liber: 'book', epistula: 'letter', fabula: 'scroll', tabula: 'tablet', navis: 'ship', unda: 'wave', mare: 'wave', sol: 'sun', luna: 'moon', stella: 'star',
   silva: 'tree', arbor: 'tree', ager: 'field', murus: 'wall', oppidum: 'town', urbs: 'town', porta: 'gate', donum: 'gift', praemium: 'gift',
   vinum: 'amphora', cibus: 'bread', panis: 'bread', cena: 'bowl', pecunia: 'coins', aurum: 'gold', hortus: 'flower', flos: 'flower', ventus: 'wind',
-  caelum: 'cloud', tempestas: 'thunder', rex: 'crown', regina: 'crown', corona: 'wreath', leo: 'lion', taurus: 'bull', canis: 'dog', avis: 'bird',
+  caelum: 'cloud', tempestas: 'thunder', rex: 'crown', regina: 'regina', corona: 'wreath', leo: 'lion', taurus: 'bull', canis: 'dog', avis: 'bird',
   ignis: 'fire', lux: 'lamp', mons: 'mountain', flumen: 'river', nox: 'moon', dies: 'sun', castra: 'camp', signum: 'standard', aquila: 'eagle',
   bestia: 'lion', animal: 'dog', hora: 'hourglass', tempus: 'hourglass', templa: 'temple', clipeus: 'aspis', terra: 'mountain', 'liber_book': 'book',
+  /* people (drawn in tunics, togas and stolas) and the Year 5 action verbs */
+  femina: 'femina', mulier: 'femina', matrona: 'femina', puella: 'puella', puer: 'puer', vir: 'vir', homo: 'vir', agricola: 'agricola',
+  magister: 'magister', filia: 'filia', nauta: 'nauta', miles: 'miles', dominus: 'magister', domina: 'femina',
+  ambulo: 'ambulo', festino: 'festino', curro: 'festino', sto: 'sto', intro: 'intro', oppugno: 'oppugno', paro: 'paro', porto: 'porto', vito: 'vito',
   /* Greek (written without accents and breathings) */
   'ιππος': 'horse', 'οικια': 'house', 'θαλασσα': 'wave', 'επιστολη': 'letter', 'αγρος': 'field', 'οδος': 'road', 'ποταμος': 'river',
   'χρυσος': 'gold', 'δενδρον': 'tree', 'δωρον': 'gift', 'αθλον': 'wreath', 'οπλα': 'aspis', 'πλοιον': 'ship', 'ναυς': 'trireme', 'ηλιος': 'sun',
   'βιβλος': 'book', 'νησος': 'island', 'στρατοπεδον': 'camp', 'νυξ': 'moon', 'ημερα': 'sun', 'υδωρ': 'water', 'χρηματα': 'coins', 'πολις': 'town',
   'ζωον': 'dog', 'βασιλευς': 'crown', 'ασπις': 'aspis', 'ξιφος': 'sword', 'δορυ': 'spear', 'τοξον': 'bow', 'λεων': 'lion', 'κυων': 'dog', 'ταυρος': 'bull',
   'ορνις': 'bird', 'πυρ': 'fire', 'ορος': 'mountain', 'τειχος': 'wall', 'πυλη': 'gate', 'ιερον': 'temple', 'στεφανος': 'wreath', 'οινος': 'amphora',
-  'αρτος': 'bread', 'σιτος': 'bread', 'γη': 'mountain', 'ανεμος': 'wind', 'σεληνη': 'moon', 'αστηρ': 'star', 'γλαυξ': 'owl', 'λυρα': 'lyre'
+  'αρτος': 'bread', 'σιτος': 'bread', 'γη': 'mountain', 'ανεμος': 'wind', 'σεληνη': 'moon', 'αστηρ': 'star', 'γλαυξ': 'owl', 'λυρα': 'lyre',
+  'γυνη': 'femina', 'κορη': 'puella', 'παις': 'puer', 'ανηρ': 'vir', 'ανθρωπος': 'vir', 'ναυτης': 'nauta', 'στρατιωτης': 'guard', 'οπλιτης': 'guard',
+  'γεωργος': 'agricola', 'διδασκαλος': 'magister', 'θυγατηρ': 'filia', 'βασιλεια': 'regina'
 };
 function plain(s) {
   return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/[^a-zα-ω ]/g, '').trim();
@@ -416,7 +583,7 @@ var AVATARS = GREEK ? [
   { id: 'gladiatrix', name: 'Gladiatrix', en: 'gladiatrix', f: 1 },
   { id: 'amazon', name: 'Amazon', en: 'Amazon warrior', f: 1 }
 ];
-var GOLD = '#f2c14e', GOLDD = '#a8741a';
+GOLD = '#f2c14e'; GOLDD = '#a8741a';
 function hairSVG(style, c) {
   switch (style) {
     case 'long': return { back: '<path d="M27 52q-2-32 23-32t23 32v24q-6 5-11 1V56H38v21q-5 4-11-1z" fill="' + c + '"/>', front: '<path d="M28 48q0-24 22-24t22 24q-8-12-22-14-14 2-22 14z" fill="' + c + '"/>' };
@@ -832,7 +999,7 @@ function start() {
   try { root.dispatchEvent(new Event('ek-ready')); } catch (e) {}
 }
 root.EK = {
-  GREEK: GREEK, ART: ART, art: art, tile: tileArt, pic: pic, picName: picName,
+  GREEK: GREEK, ART: ART, art: art, place: g, fig: fig, tile: tileArt, pic: pic, picName: picName,
   rank: rankArt, std: stdArt, map: mapSVG, PLACES: PLACES,
   AVATARS: AVATARS, avatar: avatar, tierOf: tierOf, myAvatar: myAvatar, avatarPanelHTML: avatarPanelHTML,
   guide: GUIDE, nextTip: nextTip, tips: TIPS,

@@ -18,7 +18,8 @@
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../shared/derivations.js"></script>
-<script src="../shared/effuge.js?v=5"></script>
+<script src="../shared/visuals.js"></script>
+<script src="../shared/effuge.js?v=6"></script>
 <script>
 /* THE SIBYL'S CAVE (Antrum Sibyllae): the Sibyl of Cumae writes her prophecies
    on oak leaves, and the wind scatters them through the hundred tunnels of her
@@ -158,7 +159,7 @@ function scene(G) {
       <ellipse cx="0" cy="6" rx="26" ry="8" fill="#c99a44" stroke="#8a6a2a" stroke-width="2"/>
       <g class="drift" opacity=".6"><path d="M-6 0 q-10-20 4-34 q12-14 0-30" stroke="#e8e0d4" stroke-width="6" fill="none" stroke-linecap="round"/></g>
     </g>
-    ${SVG.emo(470, 178, 52, '🧙‍♀️', G.over ? '' : 'class="bob"')}
+    ${SVG.who(470, 178, 52, 'sibyl', '🧙‍♀️', G.over ? '' : 'class="bob"')}
     <g transform="translate(320 224)"><path d="M-18 6 Q0 16 18 6 L12-2 H-12Z" fill="#c9733a" stroke="#7a3f1c" stroke-width="2"/>
       <g id="flame" transform="translate(16 -6) scale(${Math.max(.15, 1 - t).toFixed(2)})"><path d="M0 0 Q-8-12 0-26 Q8-12 0 0Z" fill="#ffb02e" class="flicker"/></g></g>
     <rect width="800" height="260" fill="#0d0805" opacity="${(t * .5).toFixed(3)}" id="dark"/>

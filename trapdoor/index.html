@@ -66,6 +66,7 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="../shared/visuals.js"></script>
 <script>
 /* TRAPDOOR (Fovea) — climb the tower. Each floor has three doors but only one
    is safe. Choose a door and translate what is written on it. Get the Latin
@@ -75,7 +76,8 @@ const app = $('app');
 let G = null;
 const opt = { mode: 'solo', floors: 6 };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('trap-opts') || '{}')); } catch (e) {}
-const TOKENS = ['🧑‍🦱', '👧'];
+/* the players' pieces: a Roman or Greek boy and girl (or Theseus and Ariadne), drawn in shared/visuals.js */
+const TOKENS = window.EK ? [EK.art('puer'), EK.art('puella')] : ['🧑‍🦱', '👧'];
 
 function setup() {
   UI.topbar('Trapdoor', 'Fovea · find the safe path to the top');

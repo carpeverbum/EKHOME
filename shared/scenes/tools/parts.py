@@ -457,12 +457,27 @@ def chest(x, y, s=1):
 def torch(x, y, h=60):
     return R(x - 3, y - h, 6, h, '#7a4f22') + P(f'M{x - 8} {y - h} q8 -30 8 -36 q2 14 10 18 q2 12 -10 18Z', '#ff8a2f') + P(f'M{x - 3} {y - h} q3 -14 4 -18 q4 10 3 18Z', '#ffd24d') + C(x, y - h - 12, 34, '#ffd27a', op=.25)
 
-def runner(x, y, s=1, col='#8a4a24'):
-    return C(x, y - 50*s, 6*s, col) + P(f'M{x} {y - 44*s} l{-4*s} {22*s} l{-12*s} {12*s} M{x - 4*s} {y - 22*s} l{10*s} {10*s} l{-2*s} {12*s} M{x - 1*s} {y - 38*s} l{-14*s} {6*s} M{x - 1*s} {y - 38*s} l{12*s} {-8*s}', 'none', col, 4*s)
+def runner(x, y, s=1, col='#fbf6ea'):
+    # a runner in a short Greek tunic, bare legs, running to the right
+    sk = '#e8b98a'
+    out = P(f'M{x - 4*s} {y - 22*s} l{-12*s} {12*s} l{-3*s} {-1*s} M{x - 4*s} {y - 22*s} l{10*s} {10*s} l{-2*s} {12*s}', 'none', sk, 4*s)
+    out += P(f'M{x - 1*s} {y - 38*s} l{-14*s} {6*s} M{x - 1*s} {y - 38*s} l{12*s} {-8*s}', 'none', sk, 4*s)
+    out += P(f'M{x - 4*s} {y - 45*s} L{x + 4*s} {y - 43*s} L{x + 2*s} {y - 15*s} L{x - 13*s} {y - 18*s}Z', col, '#8a6a42', 1.4)
+    out += P(f'M{x - 7*s} {y - 27*s} L{x + 3*s} {y - 25*s}', 'none', '#b8352b', 2*s)
+    out += C(x, y - 50*s, 6*s, sk) + P(f'M{x - 6*s} {y - 50*s} q0 {-7*s} {6*s} {-7*s} q{5*s} 0 {6*s} {4*s} q{-6*s} {-2*s} {-12*s} {3*s}Z', '#5a3a1e')
+    return out
 
 def figure_pull(x, y, s=1, col='#c8352b', face=1):
-    return C(x, y - 50*s, 7*s, '#e8b98a') + P(f'M{x} {y - 43*s} l{-6*face*s} {22*s} l{-8*face*s} {20*s} M{x - 6*face*s} {y - 21*s} l{8*face*s} {20*s}', 'none', '#e8b98a', 4*s) \
-        + P(f'M{x - 7*s} {y - 42*s} h{14*s} l{-4*face*s} {22*s} h{-14*s}Z', col) + P(f'M{x} {y - 36*s} l{20*face*s} {4*s}', 'none', '#e8b98a', 4*s)
+    # a puller in a knee-length Roman tunic (team colour), bare legs and sandals
+    sk = '#e8b98a'; hx = x - 6*face*s
+    out = P(f'M{x} {y - 43*s} l{-6*face*s} {22*s} l{-8*face*s} {20*s} M{hx} {y - 21*s} l{8*face*s} {20*s}', 'none', sk, 4*s)
+    out += P(f'M{x - 14*face*s - 3*s} {y} h{6*s} M{x + 2*face*s - 3*s} {y} h{6*s}', 'none', '#6b4a22', 3*s)
+    out += P(f'M{x - 7*s} {y - 42*s} h{14*s} l{-4*face*s} {22*s} h{-14*s}Z', col)
+    out += P(f'M{hx - 8*s} {y - 24*s} h{16*s} l{2*s} {11*s} h{-20*s}Z', col, '#6b4a22', 1)
+    out += P(f'M{hx - 7*s} {y - 24*s} h{14*s}', 'none', '#6b4a22', 2*s)
+    out += C(x, y - 50*s, 7*s, sk) + P(f'M{x - 7*s} {y - 51*s} q0 {-7*s} {7*s} {-7*s} q{7*s} 0 {7*s} {7*s} q{-7*s} {-4*s} {-14*s} 0Z', '#5a3a1e')
+    out += P(f'M{x} {y - 36*s} l{20*face*s} {4*s}', 'none', sk, 4*s)
+    return out
 
 def rope(x1, y1, x2, y2):
     return P(f'M{x1} {y1} Q{(x1+x2)/2} {max(y1,y2)+8} {x2} {y2}', 'none', '#b08a4a', 4)

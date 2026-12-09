@@ -50,6 +50,7 @@ details.help summary { cursor: pointer; color: var(--brass-2); }
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="../shared/visuals.js"></script>
 <script>
 /* PICTURES: a Year 5 category kept from the old Quiz Show (Certamen).
    It is picked at random only at Year 5, but can be chosen at any level.
@@ -83,6 +84,8 @@ details.help summary { cursor: pointer; color: var(--brass-2); }
     ['rideo', 'I laugh, I smile', 'laugh', 2, '😂'], ['sedeo', 'I sit', 'sit', 2, '🪑'], ['teneo', 'I hold', 'hold', 2, '✊'],
     ['timeo', 'I fear, I am afraid of', 'fear', 2, '😨'], ['terreo', 'I frighten', 'frighten', 2, '👻'], ['video', 'I see', 'see', 2, '👁️']
   ].map(w => ({ lat: w[0], en: w[1], base: w[2], conj: w[3], pic: w[4] }));
+  /* drawn pictures (shared/visuals.js): Roman people in tunics and togas instead of modern emoji, and clearer action verbs */
+  if (window.EK) NOUNS.concat(VERBS).forEach(w => { const d = EK.pic(w.lat); if (d) w.pic = d; });
   const they = v => v.conj === 1 ? v.lat.slice(0, -1) + 'ant' : v.lat.slice(0, -1) + 'nt';  // amo → amant, video → vident
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const wrongs = (right, pool) => LC.shuffle(pool.filter(x => x !== right)).slice(0, 3);
@@ -99,7 +102,7 @@ details.help summary { cursor: pointer; color: var(--brass-2); }
         const near = n.lat.endsWith('a') ? [n.lat, st + 'as', st + 'i', st + 'arum'] : [n.lat, st + 'os', st + 'ae', st + 'orum'];
         q = mc({ ask: 'Which is the Latin for lots of these?', prompt: '', picPrompt: n.pic + n.pic + n.pic, lat: false, explain: `${n.nompl} = ${n.pl} (nominative plural of ${n.lat})` }, n.nompl, near); }
       else { const v = pick(VERBS), f = they(v), st = v.lat.slice(0, -1);
-        q = mc({ ask: 'Which is the Latin for “they…”?', prompt: '', picPrompt: '👥 ' + v.pic, lat: false, explain: `${f} = they ${v.base}` },
+        q = mc({ ask: 'Which is the Latin for “they…”?', prompt: '', picPrompt: (window.EK ? EK.art('people') : '👥') + ' ' + v.pic, lat: false, explain: `${f} = they ${v.base}` },
           f, [v.lat, v.conj === 1 ? st + 'at' : st + 't', v.conj === 1 ? st + 'amus' : st + 'mus', v.conj === 1 ? st + 'unt' : st.slice(0, -1) + 'ant', v.conj === 1 ? st + 'atis' : st + 'tis']); }
     } while (q.explain === last && ++guard < 10);
     last = q.explain;
@@ -196,7 +199,11 @@ function ask(ci, vi) {
     const show = opt.showOpts || peek;
     $('qcard').innerHTML = UI.questionHTML(q, { hideOptions: !show });
     if (q.picPrompt) $('qcard').querySelector('.qprompt').innerHTML = `<span class="pic">${q.picPrompt}</span>`;
-    if (q.picOpts && show) $('qcard').querySelector('.opts').classList.add('pics');
+    if (q.picOpts && show) {
+      const os = $('qcard').querySelector('.opts'); os.classList.add('pics'); os.classList.remove('long');
+      /* the options are drawings, so put them in as pictures rather than as text */
+      os.querySelectorAll('.opt').forEach((b, i) => { const k = b.querySelector('.k'); b.classList.remove('lat'); b.innerHTML = (k ? k.outerHTML : '') + q.options[i]; });
+    }
     if (opt.showOpts) app.querySelectorAll('.opt').forEach(b => b.onclick = () => chosen(+b.dataset.i));
     else app.querySelectorAll('.opt').forEach(b => { b.disabled = true; b.classList.add('peek'); });
   };

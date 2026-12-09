@@ -23,7 +23,8 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/effuge.js?v=5"></script>
+<script src="../shared/visuals.js"></script>
+<script src="../shared/effuge.js?v=6"></script>
 <script>
 /* HEIST AT THE TEMPLE OF SATURN (Aerarium Saturni): the treasury of Rome was
    kept under the Temple of Saturn in the Forum. A crooked official has hidden
@@ -157,7 +158,7 @@ function scene(G) {
     <rect x="0" y="236" width="800" height="24" fill="#bfa77a"/>
     ${G.escaped ? '' : `<ellipse cx="${gx.toFixed(1)}" cy="226" rx="70" ry="30" fill="url(#torch)"/>
     <g transform="translate(${gx.toFixed(1)} 200)">${GUARD}</g>${SVG.emo(gx + 22, 186, 16, '🔥', 'class="flicker"')}`}
-    <g data-mover="me">${SVG.emo(G.escaped ? 700 : 110 + (G.done / Math.max(1, n)) * 540, 216, 30, G.caught ? '😱' : '🥷', G.over ? '' : 'class="bob"')}</g>
+    <g data-mover="me">${(G.caught ? SVG.emo : (x, y, s, e, c) => SVG.who(x, y, s, 'sneak', e, c))(G.escaped ? 700 : 110 + (G.done / Math.max(1, n)) * 540, 216, 30, G.caught ? '😱' : '🥷', G.over ? '' : 'class="bob"')}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".35"/>' + SVG.label(400, 120, 28, 'Caught by the guard!', '#ff6b5b') : ''}
   </svg>`;
 }
@@ -178,7 +179,7 @@ const verbsOn = G => G.cfg.topics.some(t => ['v_pres12', 'v_pres345', 'v_impf', 
 Effuge.run({
   doorStyle: 'bronze',
   id: 'saturn', title: 'Heist at the Temple of Saturn', sub: 'Aerarium Saturni · win back the grain money by night', icon: '💰',
-  hintIcon: '🕯️', hintName: 'candle', lockIcon: '🔢', clockIcon: '💂',
+  hintIcon: '🕯️', hintName: 'candle', lockIcon: '🔢', clockIcon: (window.EK ? EK.art('miles') : '⏳'),
   story: `<h2>Heist at the Temple of Saturn</h2><p>Rome’s treasury, the <b>aerarium</b>, is hidden in the podium of the Temple of Saturn in the Forum. A crooked official has locked away the money meant to buy grain for the poor.</p>
     <p>Creep round the Forum by night, crack the codes, find the letters of the password, and open the treasury door before the guard’s torch finds you.</p>`,
   intro: [

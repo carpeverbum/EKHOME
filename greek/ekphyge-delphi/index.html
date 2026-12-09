@@ -18,7 +18,8 @@
 <script src="../shared/greek-data.js"></script>
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../../shared/effuge.js?v=5"></script>
+<script src="../../shared/visuals.js"></script>
+<script src="../../shared/effuge.js?v=6"></script>
 <script>
 /* THE ORACLE AT DELPHI (τὸ μαντεῖον): the Pythia speaks Apollo's answer in
    riddles. Solve her riddles and the questions about English words that come
@@ -111,7 +112,7 @@ function scene(G) {
     <rect x="90" y="210" width="620" height="12" fill="#e9dcc0" stroke="#b08a4a" stroke-width="2"/><rect x="80" y="222" width="640" height="12" fill="#e9dcc0" stroke="#b08a4a" stroke-width="2"/>
     ${SVG.label(400, 76, 12, 'ΓΝΩΘΙ ΣΕΑΥΤΟΝ', '#7a4a10')}
     <g transform="translate(400 196)"><path d="M-16 12 L0-6 L16 12" stroke="#b08a4a" stroke-width="4" fill="none"/><ellipse cx="0" cy="-6" rx="18" ry="5" fill="#c99a44"/></g>
-    ${SVG.emo(452, 186, 40, '🧝‍♀️', G.over ? '' : 'class="bob"')}
+    ${SVG.who(452, 186, 40, 'pythia', '🧝‍♀️', G.over ? '' : 'class="bob"')}
     <g transform="translate(340 200)"><ellipse cx="0" cy="0" rx="${(50 - t * 40).toFixed(0)}" ry="${(30 - t * 24).toFixed(0)}" fill="url(#fl)"/>
       <g id="flame" transform="scale(${Math.max(.15, 1 - t).toFixed(2)})"><path d="M0 0 Q-10-14 0-32 Q10-14 0 0Z" fill="#ff8a2a" class="flicker"/></g></g>
     <rect width="800" height="260" fill="#120c08" opacity="${(t * .45).toFixed(3)}" id="dark"/>
@@ -126,11 +127,11 @@ const PRECINCT = [
   ['The Castalian Spring (ἡ Κασταλία)', '💧', 'Every visitor must wash here before they may ask the god anything.'],
   ['The Omphalos (ὁ ὀμφαλός)', '🥚', 'The navel of the world: Zeus’ two eagles met exactly here.'],
   ['The theatre (τὸ θέατρον)', '🎭', 'Rows of stone seats look out over the valley.'],
-  ['The stadium (τὸ στάδιον)', '🏃', 'The Pythian Games are held here every four years.'],
+  ['The stadium (τὸ στάδιον)', (window.EK ? EK.art('runner') : '🏟️'), 'The Pythian Games are held here every four years.'],
   ['The altar of the Chians (ὁ βωμός)', '🔥', 'A great altar of black and white marble. Smoke drifts up from it.'],
   ['The Sphinx of the Naxians (ἡ Σφίγξ)', '🦁', 'She sits high on her column and watches everyone who passes.'],
   ['The Rock of the Sibyl (ἡ πέτρα)', '🪨', 'Before the temple was built, a prophetess sang from this rock.'],
-  ['The gymnasium (τὸ γυμνάσιον)', '🤸', 'Young athletes train here for the Games.']
+  ['The gymnasium (τὸ γυμνάσιον)', (window.EK ? EK.art('athlete') : '🏺'), 'Young athletes train here for the Games.']
 ];
 Effuge.run({
   doorStyle: 'bronze',

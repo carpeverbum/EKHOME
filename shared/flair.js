@@ -108,9 +108,9 @@
       var helmet = greek
         ? '<path d="M22 10q0-9 9-9t9 9v6h-4v-5h-10v5h-4z" fill="#d9a441" stroke="#8a6010" stroke-width="1.2"/><path d="M20 4q11-10 22 0q-11-4-22 0z" fill="#2f7fc1"/>'
         : '<path d="M22 10q0-9 9-9t9 9v4h-18z" fill="#cfd4dc" stroke="#6c7480" stroke-width="1.2"/><path d="M25 2q6-8 12 0" fill="none" stroke="#c8352b" stroke-width="4" stroke-linecap="round"/>';
-      return '<svg viewBox="0 0 56 72"><g class="legs"><path d="M27 50v18h5" stroke="#8a5a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M34 50v18h5" stroke="#7a4f22" stroke-width="4" fill="none" stroke-linecap="round"/></g><g class="bob">' +
+      return '<svg viewBox="0 0 56 72"><g class="legs"><path d="M27 50v18h5" stroke="#e8b98a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 50v18h5" stroke="#d9a070" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g class="bob">' +
         '<path d="M50 4v60" stroke="#7a4f22" stroke-width="2.4"/><path d="M47 6l3-8 3 8z" fill="#cfd4dc"/>' +
-        '<rect x="23" y="22" width="18" height="30" rx="4" fill="' + (greek ? '#f3e6c8' : '#b8352b') + '" stroke="#5a2414" stroke-width="1.2"/><rect x="23" y="34" width="18" height="4" fill="#8a5a2a"/>' +
+        '<rect x="23" y="22" width="18" height="30" rx="4" fill="' + (greek ? '#f3e6c8' : '#b8352b') + '" stroke="#5a2414" stroke-width="1.2"/><path d="M23 46h18l2 8H21z" fill="' + (greek ? '#f3e6c8' : '#b8352b') + '" stroke="#5a2414" stroke-width="1.2"/>' + '<rect x="23" y="34" width="18" height="4" fill="#8a5a2a"/>' +
         '<circle cx="31" cy="12" r="8" fill="#f1c9a0"/><circle cx="35" cy="12" r="1.3" fill="#2a1e18"/>' + helmet + '<path d="M41 30l9 0" stroke="#f1c9a0" stroke-width="4" stroke-linecap="round"/>' + shield + '</g></svg>';
     },
     ship: function () {
@@ -119,14 +119,14 @@
         '<g class="oars"><path d="M30 60l-6 10" stroke="#5a2414" stroke-width="1.6"/><path d="M44 62l-6 10" stroke="#5a2414" stroke-width="1.6"/><path d="M58 62l-6 10" stroke="#5a2414" stroke-width="1.6"/><path d="M72 62l-6 10" stroke="#5a2414" stroke-width="1.6"/><path d="M86 60l-6 10" stroke="#5a2414" stroke-width="1.6"/></g></g></svg>';
     },
     chariot: function () {
-      return '<svg viewBox="0 0 120 72"><g class="bob"><path d="M8 34q14-16 34-12l10 8q2 10-6 12H22q-8 0-14-8z" fill="#f4efe6" stroke="#8a7a62" stroke-width="1.4"/><path d="M10 34q-6-10 0-18l6 6" fill="#f4efe6" stroke="#8a7a62" stroke-width="1.4"/><circle cx="12" cy="22" r="1.4" fill="#2a1e18"/><path d="M18 18q8-6 14 2" fill="none" stroke="#c8352b" stroke-width="3"/>' +
+      return '<svg viewBox="0 0 120 72"><g transform="translate(120 0) scale(-1 1)"><g class="bob"><path d="M8 34q14-16 34-12l10 8q2 10-6 12H22q-8 0-14-8z" fill="#f4efe6" stroke="#8a7a62" stroke-width="1.4"/><path d="M10 34q-6-10 0-18l6 6" fill="#f4efe6" stroke="#8a7a62" stroke-width="1.4"/><circle cx="12" cy="22" r="1.4" fill="#2a1e18"/><path d="M18 18q8-6 14 2" fill="none" stroke="#c8352b" stroke-width="3"/>' +
         '<path d="M50 40h26" stroke="#7a4f22" stroke-width="2.4"/><path d="M74 26h22v20H74z" fill="#c8352b" stroke="#7a1a12" stroke-width="1.4"/><circle cx="86" cy="12" r="6" fill="#f1c9a0"/><path d="M82 18h8v10h-8z" fill="#2f7fc1"/><path d="M80 22l-30 14" stroke="#7a4f22" stroke-width="1.2"/></g>' +
         '<g class="legs"><path d="M20 42l-4 18" stroke="#8a7a62" stroke-width="3" stroke-linecap="round"/><path d="M28 42l4 18" stroke="#8a7a62" stroke-width="3" stroke-linecap="round"/><path d="M38 42l-4 18" stroke="#8a7a62" stroke-width="3" stroke-linecap="round"/><path d="M44 42l4 18" stroke="#8a7a62" stroke-width="3" stroke-linecap="round"/></g>' +
-        '<circle cx="86" cy="54" r="12" fill="none" stroke="#7a4f22" stroke-width="3"/><path d="M86 42v24M74 54h24" stroke="#7a4f22" stroke-width="1.6"/></svg>';
+        '<circle cx="86" cy="54" r="12" fill="none" stroke="#7a4f22" stroke-width="3"/><path d="M86 42v24M74 54h24" stroke="#7a4f22" stroke-width="1.6"/></g></svg>';
     },
     camel: function () {
-      return '<svg viewBox="0 0 110 72"><g class="bob"><path d="M14 22q-4-10 6-12l6 4q0 8 6 12q8-20 20-10q10-14 22 0q8 6 10 18q2 8-6 8H30q-10 0-14-10z" fill="#d8a85e" stroke="#8a6230" stroke-width="1.6"/><circle cx="17" cy="15" r="1.4" fill="#2a1e18"/><path d="M84 30q10 0 12 8" fill="none" stroke="#8a6230" stroke-width="2"/></g>' +
-        '<g class="legs"><path d="M34 44v24" stroke="#8a6230" stroke-width="4" stroke-linecap="round"/><path d="M42 44v24" stroke="#a07a40" stroke-width="4" stroke-linecap="round"/><path d="M70 44v24" stroke="#8a6230" stroke-width="4" stroke-linecap="round"/><path d="M78 44v24" stroke="#a07a40" stroke-width="4" stroke-linecap="round"/></g></svg>';
+      return '<svg viewBox="0 0 110 72"><g transform="translate(110 0) scale(-1 1)"><g class="bob"><path d="M14 22q-4-10 6-12l6 4q0 8 6 12q8-20 20-10q10-14 22 0q8 6 10 18q2 8-6 8H30q-10 0-14-10z" fill="#d8a85e" stroke="#8a6230" stroke-width="1.6"/><circle cx="17" cy="15" r="1.4" fill="#2a1e18"/><path d="M84 30q10 0 12 8" fill="none" stroke="#8a6230" stroke-width="2"/></g>' +
+        '<g class="legs"><path d="M34 44v24" stroke="#8a6230" stroke-width="4" stroke-linecap="round"/><path d="M42 44v24" stroke="#a07a40" stroke-width="4" stroke-linecap="round"/><path d="M70 44v24" stroke="#8a6230" stroke-width="4" stroke-linecap="round"/><path d="M78 44v24" stroke="#a07a40" stroke-width="4" stroke-linecap="round"/></g></g></svg>';
     }
   };
   var walker = null;

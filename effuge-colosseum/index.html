@@ -17,7 +17,8 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/effuge.js?v=5"></script>
+<script src="../shared/visuals.js"></script>
+<script src="../shared/effuge.js?v=6"></script>
 <script>
 /* LOCKED IN THE COLOSSEUM (Carceres Amphitheatri): you are a prisoner in
    the cells under the arena. Each cell holds a fellow prisoner and tests one
@@ -73,7 +74,7 @@ function scene(G) {
     </g>
     <g transform="translate(${lionX.toFixed(1)} 214)">${SVG.emo(0, 0, 36, '🦁', G.over ? '' : 'class="bob"')}</g>
     <g transform="translate(14 150)"><rect x="-14" y="-40" width="40" height="70" fill="#2a1d12"/><g transform="translate(0 ${(-cageUp * 60).toFixed(1)})" stroke="#4b4038" stroke-width="4"><path d="M-8-40v70M4-40v70M16-40v70"/></g></g>
-    <g data-mover="me">${SVG.emo(meX, 222, 30, G.caught ? '😱' : G.escaped ? '🙌' : '🧑', G.over ? '' : 'class="bob"')}</g>
+    <g data-mover="me">${(G.caught || G.escaped ? SVG.emo(meX, 222, 30, G.caught ? '😱' : '🙌', G.over ? '' : 'class="bob"') : SVG.who(meX, 222, 30, 'runner', '🧑', G.over ? '' : 'class="bob"'))}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".4"/>' + SVG.label(400, 120, 28, 'The lions are loose!', '#ff6b5b') : ''}
   </svg>`;
 }
