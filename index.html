@@ -115,6 +115,14 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .qbtn small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.25; }
 @media (max-width: 760px) { .hrow { flex-wrap: wrap; gap: 10px; } .hrow .hmid { order: -1; flex-basis: 100%; } .qbtn { width: auto; flex: 1 1 200px; max-width: 280px; } }
 html.ek-nox .qbtn { background: #2a2418; border-color: #5a4a2a; }
+
+/* the two header buttons match the Word Lookup box: Derivations sits under it, Daily Challenge mirrors it on the left */
+header { --side-w: min(300px, calc(50vw - 330px)); }
+@media (max-width: 1260px) { header { --side-w: 250px; } }
+@media (min-width: 1181px) {
+  .hrow { justify-content: space-between; margin-left: -4px; margin-right: -4px; }
+  .hrow .qbtn { width: var(--side-w); }
+}
 </style>
 <script src="shared/visuals.js"></script>
 <script src="shared/famous.js"></script>
@@ -294,6 +302,7 @@ function viewHome() {
     <a class="door effuge" href="#effuge"><span class="icon">${ICONS.effuge}</span><span class="name">Effuge!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
     ${window.Famous ? Famous.stoneHTML() : ''}
+    ${window.Famous ? Famous.seasonHTML() : ''}
   </div>`;
 }
 

@@ -504,13 +504,13 @@ header .pm-home.fx-famous { left: calc(max(16px, env(safe-area-inset-left, 0px))
 .pm-home.fx-famous .ek-bust { width: 112px; height: 124px; display: block; }
 .pm-home.fx-famous .fx-star { position: absolute; top: 6px; right: 14px; font-size: 1.1rem; line-height: 1; color: #f2a93b; text-shadow: 0 1px 0 #fff; }
 .pm-home.fx-famous.got .fx-star { color: #2f9e44; }
-.fx-diei { position: absolute; top: 62px; right: max(16px, env(safe-area-inset-right, 0px)); width: min(300px, calc(50vw - 330px)); z-index: 2; text-align: left; background: #fffdf7; border: 2px solid #f0dcae; border-radius: 14px; padding: 9px 13px 10px; box-shadow: 0 3px 0 #f0dcae; }
+.fx-diei { position: absolute; top: 62px; right: max(16px, env(safe-area-inset-right, 0px)); width: var(--side-w, min(300px, calc(50vw - 330px))); z-index: 2; text-align: left; background: #fffdf7; border: 2px solid #f0dcae; border-radius: 14px; padding: 9px 13px 10px; box-shadow: 0 3px 0 #f0dcae; }
 .fx-diei h3 { margin: 0 0 3px; font-family: var(--f-display, Georgia, serif); color: var(--brass-2, #b35a00); font-size: .95rem; letter-spacing: .05em; display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
 .fx-diei h3 small { font-family: var(--f-body, system-ui, sans-serif); font-weight: 400; color: #6b604c; letter-spacing: 0; font-size: .8rem; }
 .fx-diei p { margin: 0; font-size: .9rem; line-height: 1.4; color: #3a3020; font-style: normal; font-family: var(--f-body, system-ui, sans-serif); }
 html.ek-nox .fx-diei { background: #2a2418; border-color: #5a4a2a; box-shadow: 0 3px 0 #5a4a2a; }
 html.ek-nox .fx-diei p { color: #ece6d6; } html.ek-nox .fx-diei h3 small { color: #c8bca4; }
-@media (max-width: 1260px) { .fx-diei { width: 250px; } }
+
 .fx-look { top: 104px; }
 .fx-look h3 a { color: inherit; text-decoration: none; } .fx-look h3 a:hover { text-decoration: underline; }
 .fx-lrow { display: flex; gap: 6px; margin: 4px 0 5px; }
@@ -530,6 +530,13 @@ html.ek-nox .fx-lrow input { background: #1e1a12; color: #ece6d6; border-color: 
 .fx-gkb .fx-gnote { grid-column: 1 / -1; font-size: .72rem; color: #6b604c; margin: 2px 0 0; }
 html.ek-nox .fx-gkb { background: #2a2418; border-color: #5a4a2a; } html.ek-nox .fx-gkb button { background: #1e1a12; color: #ece6d6; border-color: #5a4a2a; }
 
+
+/* the Seasonal tile: translucent until its festival is in season */
+.door.fx-season { background: linear-gradient(180deg, #fff, #e8f6e4); border-style: dashed; cursor: default; }
+.door.fx-season.off { opacity: .55; filter: saturate(.55); }
+.door.fx-season.off:hover { transform: none; }
+.door.fx-season .count { font-size: .85rem; color: var(--muted, #6b604c); }
+html.ek-nox .door.fx-season { background: #24301f; }
 /* Res diei: a marble stone that turns over */
 .fx-stone { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; perspective: 900px; min-height: 250px; display: block; width: 100%; text-align: center; border-radius: 16px; }
 .fx-stone:focus-visible { outline: 3px solid var(--brass, #d8a84a); outline-offset: 3px; }
@@ -639,6 +646,50 @@ function collectionHTML() {
 }
 
 
+
+/* ---------------- Seasonal tile ----------------
+   Festivals and seasons of the year. Each has the dates (month-day) when its
+   games unlock. The tile is bright when a festival is in season AND it has
+   games; otherwise it is translucent and says what comes next.
+   TO ADD A GAME: put its folder in that festival's games list, e.g. games: ['saturnalia/']. */
+const SEASONS = GREEK ? [
+  { name: 'Lenaia', en: 'Dionysus’ winter festival of comedy', from: '01-12', to: '01-26', games: [] },
+  { name: 'Anthesteria', en: 'the festival of flowers and new wine, when ghosts walked', from: '02-20', to: '03-04', games: [] },
+  { name: 'Great Dionysia', en: 'the great drama festival of Athens', from: '03-12', to: '03-28', games: [] },
+  { name: 'Olympic Games', en: 'the Games at Olympia, in honour of Zeus', from: '06-20', to: '07-12', games: [] },
+  { name: 'Panathenaia', en: 'Athena’s birthday festival', from: '07-13', to: '07-24', games: [] },
+  { name: 'Thesmophoria', en: 'the women’s festival of Demeter', from: '10-15', to: '10-28', games: [] },
+  { name: 'Christmas in Greek', en: 'carols and the Christmas story in Greek', from: '12-01', to: '12-24', games: [] }
+] : [
+  { name: 'Kalendae Ianuariae', en: 'the New Year, and two-faced Janus', from: '01-01', to: '01-14', games: [] },
+  { name: 'Lupercalia', en: 'the festival of the she-wolf’s cave', from: '02-08', to: '02-17', games: [] },
+  { name: 'Idus Martiae', en: 'the Ides of March: the murder of Caesar', from: '03-08', to: '03-17', games: [] },
+  { name: 'Parilia', en: 'Rome’s birthday, 21 April', from: '04-14', to: '04-27', games: [] },
+  { name: 'Floralia', en: 'the festival of flowers', from: '04-28', to: '05-05', games: [] },
+  { name: 'Lemuria', en: 'when ghosts were chased out of the house', from: '05-06', to: '05-15', games: [] },
+  { name: 'Carmina Natalicia', en: 'Christmas carols in Latin', from: '12-01', to: '12-24', games: [] },
+  { name: 'Saturnalia', en: 'the best of days, from 17 December', from: '12-10', to: '12-23', games: [] }
+];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const md = d => pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const mdText = k => (+k.slice(3)) + ' ' + MONTHS[+k.slice(0, 2) - 1];
+function seasonNow(d) {
+  d = d || new Date(); const k = md(d);
+  const now = SEASONS.filter(x => k >= x.from && k <= x.to);
+  const later = SEASONS.slice().sort((a, b) => a.from < b.from ? -1 : 1);
+  const next = later.find(x => x.from > k) || later[0];
+  return { now, next };
+}
+function seasonHTML() {
+  addCSS();
+  const { now, next } = seasonNow(), live = now.filter(x => x.games.length);
+  const ICON = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="14" width="48" height="42" rx="5" fill="currentColor" fill-opacity=".12"/><path d="M8 26h48M20 8v12M44 8v12"/><path d="M32 33l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#f2c14e" stroke-width="1.6"/></svg>';
+  const line = now.length ? `In season: ${now.map(x => x.name).join(' · ')}` : `Next: ${next.name}, from ${mdText(next.from)}`;
+  const tip = SEASONS.map(x => `${x.name} (${mdText(x.from)} – ${mdText(x.to)}): ${x.en}`).join('\n');
+  return `<div class="door fx-season${live.length ? '' : ' off'}" title="${esc('Seasonal games unlock at festival times:\n' + tip)}">
+    <span class="icon">${ICON}</span><span class="name">${GREEK ? 'Ἑορταί' : 'Feriae'}</span><span class="latin">festivals and seasons</span>
+    <span class="year">Seasonal</span><span class="count">${live.length ? '' : '<span class="lockmark" aria-hidden="true">🔒</span> '}${esc(line)}${live.length ? '' : ' · games coming soon'}</span></div>`;
+}
 /* ---------------- the homepage header ----------------
    The famous person of the day sits beside Progressus meus (mouse over for
    a few facts, click for the scroll), and the Word Lookup box sits on the
@@ -739,5 +790,5 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov) { closeOv(); e.stopImmediatePropagation(); } });
 
 root.Famous = { GREEK, FACTS, PEOPLE, ROMANS, GREEKS, ROMAN_FACTS, GREEK_FACTS, factOfDay, personOfDay, has, collect, load,
-  homeHTML, mountHeader, stoneHTML, collectionHTML, openPerson, openScroll: openOv, closeScroll: closeOv, addCSS, portrait, label: fixLabel, WORD };
+  homeHTML, mountHeader, stoneHTML, seasonHTML, SEASONS, seasonNow, collectionHTML, openPerson, openScroll: openOv, closeScroll: closeOv, addCSS, portrait, label: fixLabel, WORD };
 })(typeof window !== 'undefined' ? window : this);
