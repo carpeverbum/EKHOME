@@ -64,6 +64,7 @@ const PASSAGES = UNSEEN_PASSAGES[SITE];
 const STORE = 'classicsUnseen-v1';
 const TITLE = 'Μετάφρασις', SUB = 'Translation Practice';
 let level = UI.getCfg().level, P = null, answers = [], ticks = [];
+if (!LC.LEVELS.some(l => l.id === level)) level = 'l2';   /* the teacher-only GCSE level is not offered here */
 
 const loadStore = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } };
 const best = id => loadStore()[id];

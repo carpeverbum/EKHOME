@@ -101,7 +101,8 @@ function settingsPanel(el, opts) {
   const filter = t => ALWAYS(t) || (opts.filter || (() => true))(t);
   function render() {
     const s = loadSettings(), cfg = getCfg(), li = LC.lvIndex(cfg.level);
-    const usable = LC.TOPICS.filter(filter);
+    /* the teacher-only GCSE level and grammar points appear only for a teacher, or once a teacher's link has chosen GCSE */
+    const usable = (LC.topicsFor ? LC.topicsFor(cfg.level) : LC.TOPICS).filter(filter);
     const now = usable.filter(t => LC.lvIndex(t.from) <= li);
     const later = usable.filter(t => !now.includes(t));
     const groups = [...new Set(usable.map(t => t.group))];
@@ -111,7 +112,7 @@ function settingsPanel(el, opts) {
     const block = list => `<div class="tgroups">${groups.map(g => { const ts = list.filter(t => t.group === g); return ts.length ? `<div class="tgroup"><h4>${esc0(g)}</h4>${ts.map(row).join('')}</div>` : ''; }).join('')}</div>`;
     const n = cfg.topics.filter(id => usable.some(t => t.id === id && !ALWAYS(t))).length;
     el.innerHTML = `<h2>Level <span>choose a level, then switch grammar points on or off</span></h2>
-      <div class="chips" role="group" aria-label="Level">${LC.LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cfg.level}">${esc0(l.name)} (Year ${l.year})</button>`).join('')}</div>
+      <div class="chips" role="group" aria-label="Level">${(LC.levelsFor ? LC.levelsFor(cfg.level) : LC.LEVELS).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cfg.level}">${esc0(l.name)} (Year ${l.year})</button>`).join('')}</div>
       <p class="lv-about">${esc0(LC.LEVEL[cfg.level].about)}</p>
       <div class="row"><span class="tsummary">${n} grammar point${n === 1 ? '' : 's'} switched on.</span><span class="spacer" style="flex:1"></span>
         <button class="btn sm" data-act="default">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button></div>
