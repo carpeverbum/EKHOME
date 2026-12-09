@@ -188,6 +188,7 @@ var TILES = {
   'roman-roads': ['day', [['road', 150, 62, 84]]],
   'parse-first': ['fresco', [['scroll', 140, 58, 64], ['quill', 196, 56, 44]]],
   'dice': ['fresco', [['dice', 124, 60, 56], ['dice', 184, 62, 46, 18]]],
+  'nonsense-words': ['fresco', [['question', 116, 58, 56], ['puzzle', 190, 60, 48, 14]]],
   'whack-a-mole': ['meadow', [['mole', 140, 72, 58], ['mallet', 196, 42, 44]]],
   'quinque': ['fresco', [['letters', 150, 56, 96]]],
   'derivatives': ['day', [['tree2', 150, 58, 76]]],
