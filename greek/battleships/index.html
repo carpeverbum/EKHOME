@@ -186,6 +186,9 @@ function turnScreen() {
   const me = G.p[G.turn];
   battleScreen(G.turn, { clickable: true, consoleHTML: `<div><b>${UI.esc(me.name)}’s turn.</b> Click a square on the enemy sea, then give the Greek form for it.</div>` });
 }
+/* Focus the next button only after the key that fired has finished, so a
+   held or repeated Enter cannot skip straight past the result. */
+function armNext() { const b = $('nx'); b.disabled = true; setTimeout(() => { b.disabled = false; b.focus(); }, 450); }
 const markLost = () => { const q = app.querySelector('.sq.sel'); if (q) q.innerHTML = '<span class="em">❌</span>no shot'; };
 function verdictHTML(ok, outcome, say) {
   const st1 = ok ? `<div class="stamp right"><span class="big">✅</span>Correct!</div>` : `<div class="stamp wrong"><span class="big">❌</span>Not correct</div>`;
@@ -207,16 +210,18 @@ function aim(r, c) {
       outcome = ship >= 0 ? (sunk(them, ship) ? 'sunk' : 'hit') : 'miss';
       say = `<b class="lat">${UI.esc(cell.f)}</b> is right, so you fire… ${outcome === 'miss' ? 'splash! Nothing there.' : outcome === 'sunk' ? 'and a whole ship goes down!' : 'and you hit a ship!'}`; }
     const over = allSunk(them);
-    battleScreen(G.turn, { clickable: false, sel: [r, c], consoleHTML: `<div>${verdictHTML(ok, outcome, say)}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="nx">${over ? 'See who won' : G.cpu ? 'Computer’s turn' : 'Next player'}</button></div></div>` });
+    /* The pupil sees their own result first, in the same format as the
+       enemy's shot. Only when they click "Hostes" does the enemy fire. */
+    battleScreen(G.turn, { clickable: false, sel: [r, c], consoleHTML: `<div><div class="muted" style="margin-bottom:6px">⚓️ ${G.cpu ? 'Your' : UI.esc(me.name) + '’s'} shot</div>${verdictHTML(ok, outcome, say)}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="nx">${over ? 'See who won' : 'Hostes ➜'}</button></div>${over ? '' : `<div class="muted small" style="margin-top:4px">Click <b>Hostes</b> when you are ready for ${G.cpu ? 'the computer' : UI.esc(them.name)} to take their turn.</div>`}</div>` });
     if (!ok) markLost();
-    $('nx').focus();
+    armNext();
     $('nx').onclick = () => { if (over) return win(G.turn); G.turn = 1 - G.turn; passScreen(); };
   };
   if (opt.input === 'type') {
     $('fire').innerHTML = `<div>${target}<input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type the Greek"> <button class="btn primary" id="shoot">Fire!</button><div class="kbdhint">Accents are not needed. Changed your mind? Click another square.</div></div>`;
     UI.greekInput($('ans'), { after: $('fire').querySelector('.kbdhint') }); $('ans').focus();
     const go = () => { const v = $('ans').value; if (!v.trim()) return; shoot(UI.matches(v, cell.f), v); };
-    $('shoot').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('shoot').onclick = go; $('ans').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
   } else {
     const flat = G.table.cells.flat().map(x => x.f).filter(f => f !== cell.f);
     const options = LC.shuffle([cell.f, ...LC.shuffle(LC.uniq(flat)).slice(0, 3)]);
@@ -240,7 +245,7 @@ function cpuTurn() {
   const over = allSunk(them);
   battleScreen(1, { clickable: false, sel: [r, c], consoleHTML: `<div><div class="muted" style="margin-bottom:6px">🤖 The computer’s shot</div>${verdictHTML(ok, outcome, say)}<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary big" id="nx">${over ? 'See who won' : 'Your turn'}</button></div></div>` });
   if (!ok) markLost();
-  $('nx').focus(); $('nx').onclick = () => { if (over) return win(1); G.turn = 0; turnScreen(); };
+  armNext(); $('nx').onclick = () => { if (over) return win(1); G.turn = 0; turnScreen(); };
 }
 function win(i) {
   main.classList.remove('wide');
