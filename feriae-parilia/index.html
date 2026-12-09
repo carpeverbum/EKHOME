@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Build Rome · Roma Condita</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+main { max-width: 1300px; }
+.city { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .city { grid-template-columns: 1fr; } }
+.map { width: 100%; height: auto; display: block; border-radius: 14px; border: 2px solid #d8c39a; background: #e9f3d6; }
+.map .hill { fill: #cfe3a8; stroke: #a9c47a; stroke-width: 2; }
+.map .hn { font: italic 13px 'Alegreya', Georgia, serif; fill: #5f7a35; text-anchor: middle; }
+.map .bld { font-size: 30px; text-anchor: middle; dominant-baseline: central; }
+.map .bl { font: 700 11px 'Alegreya Sans', sans-serif; text-anchor: middle; fill: #3a2a10; paint-order: stroke; stroke: #fffbe9; stroke-width: 3px; }
+.map .ring { fill: none; stroke-width: 4; }
+.map .new { animation: pop .6s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.b { text-align: left; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: #fff; cursor: pointer; font-size: .85rem; }
+.b:disabled { opacity: .45; cursor: not-allowed; }
+.b.built { background: #eef7e6; border-color: #7fc35b; opacity: 1; cursor: default; }
+.b .e { font-size: 1.4rem; float: right; }
+.b b { display: block; font-family: var(--f-latin); font-size: 1rem; color: #6a3d10; }
+.b .c { color: #8a6a2a; font-weight: 700; }
+.purse { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.stones { font-family: var(--f-display); font-size: 1.3rem; color: #6a3d10; }
+.fire { text-align: center; font-weight: 700; color: #c2410c; }
+.fire .t { font-family: var(--f-display); font-size: 1.6rem; }
+.fact { border-left: 5px solid #d8a84a; background: #fffaf0; padding: 8px 12px; border-radius: 8px; margin: 8px 0; font-size: .95rem; }
+.teams .team { min-width: 130px; }
+@media (prefers-reduced-motion: reduce) { .map .new { animation: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* BUILD ROME (Roma Condita), for the Parilia, Rome’s birthday on 21 April.
+   Right answers earn building stones (lapides); spend them on fourteen buildings of ancient Rome,
+   from Romulus’ hut to the Colosseum, each placed on its spot on a map of the seven hills.
+   Every fifth question is the Parilia bonfire: answer within ten seconds to leap it and double your stones.
+   Teams (2–4) take turns and build one shared Rome; each building is ringed in its builder’s colour. */
+const TITLE = 'Build Rome', SUB = 'Roma Condita · for the Parilia, Rome’s birthday';
+/* [Latin, English, emoji, cost, x, y, fact] */
+const BUILDINGS = [
+  ['casa Romuli', 'Romulus’ hut', '🛖', 2, 300, 232, 'The Romans said that Romulus founded Rome on the Palatine hill on 21 April 753 BC, the day of the Parilia. A little thatched hut there was shown to visitors as his house.'],
+  ['murus', 'the first wall', '🧱', 3, 340, 262, 'Romulus ploughed a furrow round the Palatine to mark his wall. When Remus jumped over it to mock him, Romulus killed him.'],
+  ['Cloaca Maxima', 'the Great Drain', '🚰', 3, 245, 214, 'The kings of Rome built the Great Drain to dry out the marshy valley where the Forum would be. Parts of it still carry water today.'],
+  ['Forum Romanum', 'the Forum', '🏛️', 4, 285, 182, 'The Forum was the heart of the city: markets, law courts, speeches, temples and triumphal processions.'],
+  ['Curia', 'the Senate House', '⚖️', 4, 318, 150, 'The Senate met in the Curia. The one you can visit today was finished by Augustus and rebuilt after a fire.'],
+  ['Circus Maximus', 'the great racetrack', '🏇', 5, 275, 300, 'Chariots raced in the Circus Maximus, between the Palatine and the Aventine. In the end it could hold about 150,000 people.'],
+  ['templum Iovis', 'the Temple of Jupiter', '⚡', 5, 215, 165, 'The great Temple of Jupiter Best and Greatest stood on the Capitol. Triumphal processions ended there.'],
+  ['Pons Sublicius', 'the wooden bridge', '🌉', 4, 142, 262, 'Rome’s oldest bridge was made of wood. Horatius held it alone against the Etruscan army while the Romans chopped it down behind him.'],
+  ['Aqua Appia', 'the first aqueduct', '💧', 5, 400, 320, 'Appius Claudius built Rome’s first aqueduct in 312 BC. By the time of the emperors, eleven aqueducts brought water to the city.'],
+  ['Theatrum Pompei', 'the Theatre of Pompey', '🎭', 6, 150, 112, 'Pompey built Rome’s first stone theatre in 55 BC. Caesar was murdered in a hall beside it, on the Ides of March.'],
+  ['Pantheon', 'the Pantheon', '⭕', 6, 205, 88, 'The Pantheon, a temple to all the gods, still has the largest dome of unreinforced concrete in the world, with a round hole at the top.'],
+  ['Ara Pacis', 'the Altar of Peace', '🕊️', 5, 215, 42, 'Augustus’ Altar of Peace is carved with his family in a procession. It was dedicated in 9 BC.'],
+  ['thermae', 'the public baths', '♨️', 6, 445, 178, 'Huge public baths had hot, warm and cold rooms, exercise yards and even libraries. Entry cost very little.'],
+  ['Amphitheatrum Flavium', 'the Colosseum', '🏟️', 8, 385, 232, 'The Colosseum opened in AD 80 with a hundred days of games. It held about 50,000 people.']
+];
+const HILLS = [['Palatinus', 310, 245, 58, 38], ['Capitolinus', 215, 175, 34, 28], ['Aventinus', 230, 335, 52, 36], ['Caelius', 420, 300, 50, 30], ['Esquilinus', 450, 165, 62, 38], ['Viminalis', 400, 100, 44, 24], ['Quirinalis', 330, 70, 60, 26]];
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let opt = { teams: 1, n: 25 };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('feriae-parilia') || '{}')); } catch (e) {}
+let G = null, getTeams = null, fireT = null;
+
+function setup() {
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<section class="panel"><h2>Roma non uno die aedificata est</h2><p>Rome was not built in a day! The Romans celebrated their city’s birthday on 21 April, at the Parilia, a shepherds’ festival when people leapt over bonfires to purify themselves. Answer questions to earn building stones, then spend them on the great buildings of Rome, each in its place on the seven hills. Every fifth question is the bonfire: answer within ten seconds to leap it and double your stones.</p>
+      <div class="label">Players</div><div class="chips" id="tm"><button class="chip" data-v="1" aria-pressed="${opt.teams === 1}">1 player</button><button class="chip" data-v="2" aria-pressed="${opt.teams === 2}">Teams: build one Rome together</button></div>
+      <div id="teamset"></div>
+      <div class="label">Questions</div><div class="chips" id="nq">${[15, 25, 40].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Found the city</button></div>`;
+  const teamsOn = () => { $('teamset').innerHTML = ''; getTeams = null; if (opt.teams > 1) { const s = document.createElement('div'); $('teamset').appendChild(s); getTeams = UI.teamSetup(s, { min: 2, max: 4 }); } };
+  const chips = (id, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; f(+c.dataset.v); localStorage.setItem('feriae-parilia', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('tm', v => { opt.teams = v; teamsOn(); }); chips('nq', v => opt.n = v);
+  teamsOn();
+  UI.settingsPanel($('lv'));
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.getCfg();
+  const teams = getTeams ? getTeams() : [{ name: 'You', icon: '🏗️', colour: '#d8a84a', score: 0 }];
+  teams.forEach(t => { t.stones = 0; t.score = 0; });
+  G = { cfg, teams, cur: 0, q: 0, built: {}, seen: new Set(), streak: teams.map(() => 0), last: null, msg: '' };
+  UI.topbar(TITLE, SUB, cfg);
+  turn();
+}
+function mapSVG() {
+  const hills = HILLS.map(([n, x, y, rx, ry]) => `<ellipse class="hill" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><text class="hn" x="${x}" y="${y + ry + 13}">${n}</text>`).join('');
+  const blds = BUILDINGS.map((b, i) => { const by = G.built[i]; if (by == null) return ''; const t = G.teams[by];
+    return `<g class="${G.last === i ? 'new' : ''}">${G.teams.length > 1 ? `<circle class="ring" cx="${b[4]}" cy="${b[5]}" r="21" stroke="${t.colour}"/>` : ''}<text class="bld" x="${b[4]}" y="${b[5]}">${b[2]}</text><text class="bl" x="${b[4]}" y="${b[5] + 28}">${E(b[0])}</text></g>`; }).join('');
+  return `<svg class="map" viewBox="0 0 560 400" role="img" aria-label="A map of Rome on its seven hills, with ${Object.keys(G.built).length} buildings built">
+    <rect width="560" height="400" fill="#e9f3d6"/><path d="M85 0 C 55 60, 75 120, 130 158 S 160 240, 125 290 S 90 360, 115 400" fill="none" stroke="#7fb2e0" stroke-width="26" stroke-linecap="round"/><text x="62" y="230" class="hn" fill="#2f6aa0" style="fill:#2f6aa0">Tiberis</text>
+    <text x="150" y="20" class="hn">Campus Martius</text>${hills}${blds}</svg>`;
+}
+function shopHTML(t) {
+  return `<div class="shop" id="shop">${BUILDINGS.map((b, i) => G.built[i] != null ? `<button class="b built" disabled><span class="e">${b[2]}</span><b>${E(b[0])}</b>${E(b[1])}<br>✓ built${G.teams.length > 1 ? ' by ' + G.teams[G.built[i]].icon : ''}</button>`
+    : `<button class="b" data-b="${i}"${t.stones >= b[3] ? '' : ' disabled'}><span class="e">${b[2]}</span><b>${E(b[0])}</b>${E(b[1])}<br><span class="c">🪨 ${b[3]}</span></button>`).join('')}</div>`;
+}
+function turn() {
+  const allBuilt = Object.keys(G.built).length === BUILDINGS.length;
+  if (G.q >= opt.n || allBuilt) return finish();
+  const t = G.teams[G.cur], fire = (G.q + 1) % 5 === 0;
+  app.innerHTML = `<div class="city"><div>${mapSVG()}${G.msg}</div><section class="panel">
+    ${G.teams.length > 1 ? UI.teamsBar(G.teams, G.cur, x => `🪨 ${x.stones} · 🏛️ ${x.score}`) : ''}
+    <div class="purse"><span class="stones">🪨 ${t.stones} stone${t.stones === 1 ? '' : 's'}</span><span class="muted">Question ${G.q + 1} of ${opt.n}</span></div>
+    ${fire ? '<div class="fire">🔥 The Parilia bonfire! Answer in <span class="t" id="ft">10</span> seconds to leap it and double your stones.</div>' : ''}
+    <div id="qa"></div><div id="build"></div></section></div>`;
+  G.msg = '';
+  const q = LC.question(G.cfg, { seen: G.seen });
+  let left = 10, fast = fire;
+  clearInterval(fireT);
+  if (fire) fireT = setInterval(() => { left--; const f = $('ft'); if (f) f.textContent = Math.max(0, left); if (left <= 0) { fast = false; clearInterval(fireT); const f2 = document.querySelector('.fire'); if (f2) f2.textContent = '🔥 Too slow to leap the bonfire, but you can still answer.'; } }, 1000);
+  Feriae.ask($('qa'), q, ok => after(ok), {
+    onAnswer: ok => { clearInterval(fireT); if (!ok) { G.streak[G.cur] = 0; return; } G.streak[G.cur]++; let s = 2 + (G.streak[G.cur] % 3 === 0 ? 1 : 0); if (fire && fast) s *= 2; t.stones += s; G.gain = s; },
+    next: 'Build ▶', good: 'Recte!'
+  });
+}
+function after(ok) {
+  const t = G.teams[G.cur];
+  if (!ok) return endTurn();
+  $('qa').innerHTML = `<p class="feedback good">+${G.gain} stones! You have 🪨 ${t.stones}. Choose a building, or save your stones.</p>`;
+  $('build').innerHTML = shopHTML(t) + '<div class="row end" style="margin-top:10px"><button class="btn" id="save">Save my stones ▶</button></div>';
+  $('shop').onclick = e => { const b = e.target.closest('[data-b]'); if (!b || b.disabled) return; const i = +b.dataset.b, B = BUILDINGS[i];
+    t.stones -= B[3]; t.score += B[3]; G.built[i] = G.cur; G.last = i;
+    G.msg = `<div class="fact"><b>${B[2]} ${E(B[0])}</b> (${E(B[1])}): ${E(B[6])}</div>`;
+    endTurn(); };
+  $('save').onclick = endTurn;
+}
+function endTurn() { G.q++; G.cur = (G.cur + 1) % G.teams.length; turn(); }
+function finish() {
+  clearInterval(fireT);
+  const n = Object.keys(G.built).length;
+  G.teams.forEach(t => t.score = t.score);
+  app.innerHTML = `<div class="city"><div>${mapSVG()}</div><section class="panel result"><h2>${n === BUILDINGS.length ? 'Rome is complete!' : 'Rome is growing!'}</h2>
+    <div class="score">${n} / ${BUILDINGS.length}</div><p>buildings stand on the seven hills.</p>
+    ${G.teams.length > 1 ? UI.teamsBar(G.teams, -1, x => `🏛️ ${x.score}`) + `<p><b>${UI.winnerLine(G.teams, 'stone')}</b> (stones spent on buildings)</p>` : ''}
+    <p class="muted">Felix dies natalis, Roma! Happy birthday, Rome!</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">Build again</button><button class="btn" id="set">Change the settings</button></div></section></div>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  if (n >= 7) UI.confetti();
+  if (window.Progress) try { Progress.gameOver(); } catch (e) {}
+}
+if (Feriae.gate('parilia', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

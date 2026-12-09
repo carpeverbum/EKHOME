@@ -125,6 +125,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 }
 </style>
 <script src="shared/visuals.js"></script>
+<script src="shared/feriae.js"></script>
 <script src="shared/famous.js"></script>
 </head>
 <body>
@@ -333,6 +334,7 @@ function viewTeacher() {
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
+    ${window.Feriae ? `<h3 class="section-title">Feriae: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
     <h3 class="section-title">Effuge! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>`;
 }
 
@@ -340,8 +342,8 @@ function route() {
   const h = location.hash.slice(1);
   const app = document.getElementById('app');
   const m = h.match(/^year([5-8])$/);
-  if (m || h === 'teacher' || h === 'effuge') { try { sessionStorage.setItem('latinGames-from', h); } catch (e) {} }
-  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'effuge' ? viewEffuge() : viewHome();
+  if (m || h === 'teacher' || h === 'effuge' || h === 'feriae') { try { sessionStorage.setItem('latinGames-from', h); } catch (e) {} }
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'effuge' ? viewEffuge() : h === 'feriae' && window.Feriae ? Feriae.hubHTML() : viewHome();
   const f = document.getElementById('tform');
   if (f) {
     document.getElementById('tpw').focus();

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Janus Looks Both Ways · Ianus Bifrons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.year { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-bottom: 14px; }
+@media (max-width: 640px) { .year { grid-template-columns: repeat(4, 1fr); } }
+.mon { border-radius: 10px; padding: 6px 4px; text-align: center; font-size: .8rem; border: 1px solid var(--line); background: var(--ink-2); color: var(--muted); }
+.mon b { display: block; font-family: var(--f-display); font-size: .85rem; color: var(--text); }
+.mon.cur { border: 2px solid #2f7fc1; box-shadow: 0 0 0 3px rgba(47,127,193,.15); }
+.mon.p0 { background: #e8f2fb; } .mon.p1 { background: #fdeee6; }
+.mon .s { font-size: 1.2rem; display: block; min-height: 1.4em; }
+.janus { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 6px; }
+.coin { width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; font-size: 2.6rem; background: radial-gradient(circle at 35% 30%, #fff3c4, #e0b354 60%, #a8771f); box-shadow: inset 0 0 0 5px #c9962d, 0 4px 8px rgba(0,0,0,.2); transition: transform .6s; }
+.coin.flip { transform: rotateY(180deg); }
+.coin span { display: inline-block; }
+.coin.flip span { transform: scaleX(-1); }
+.face { font-family: var(--f-display); color: var(--brass-2); font-size: 1.05rem; }
+.face small { display: block; font-family: var(--f-body); color: var(--muted); font-size: .85rem; }
+.players { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.pl { padding: 6px 14px; border-radius: 12px; border: 2px solid var(--line); background: var(--ink-2); min-width: 150px; text-align: center; }
+.pl.cur { border-color: #2f7fc1; }
+.pl.p1.cur { border-color: #cf5f25; }
+.pl b { font-family: var(--f-display); font-size: 1.4rem; color: var(--brass-2); }
+.strenae { font-size: 1.4rem; min-height: 1.6em; letter-spacing: 2px; }
+.prev { text-align: center; color: var(--muted); font-size: .95rem; margin: -4px 0 10px; }
+.prev .lat { color: var(--brass-2); }
+@media (prefers-reduced-motion: reduce) { .coin { transition: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* JANUS LOOKS BOTH WAYS (Ianus Bifrons). Janus, the god of doorways and beginnings, has two
+   faces: one looks back at the old year and one forward to the new. Every month of the year
+   is one question with two faces: first Latin into English, then Janus turns his head and
+   the same thing goes back from English into Latin. Get both faces right to win a strena,
+   a New Year present. 1 player, or 2 taking months in turn. Levels and grammar from the settings.
+   The same question is made twice by running the question maker with the same random seed. */
+const TITLE = 'Janus Looks Both Ways', SUB = 'Ianus Bifrons · two-way translation';
+const MONTHS = ['Ianuarius', 'Februarius', 'Martius', 'Aprilis', 'Maius', 'Iunius', 'Iulius', 'Augustus', 'September', 'October', 'November', 'December'];
+const STRENAE = [['🌴', 'dates'], ['🍯', 'honey'], ['🫒', 'figs'], ['🪙', 'a coin with Janus on it'], ['🌿', 'a lucky sprig of laurel'], ['🪔', 'a lamp']];
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let players = 1, G = null;
+try { players = +localStorage.getItem('feriae-ianus-players') || 1; } catch (e) {}
+const bare = s => String(s).toLowerCase().replace(/[^a-zͰ-Ͽἀ-῿ ]/g, '').replace(/\s+/g, ' ').trim();
+
+/* one item, both ways: [Latin → English, English → Latin] */
+function pair(cfg) {
+  for (let t = 0; t < 60; t++) {
+    const seed = Math.floor(Math.random() * 1e9);
+    const a = Feriae.withSeed(seed, () => LC.question(cfg, { dir: 'toEn' }));
+    if (!a.lat || LC.kindOf(a) !== 'meaning' || G.seen.has(a.prompt)) continue;
+    let b = Feriae.withSeed(seed, () => LC.question(cfg, { dir: 'toLat' }));
+    if (!(b.lat === false && bare(b.answer) === bare(a.prompt))) {
+      /* the question maker cannot go the other way: turn it round by hand, with other Latin of the same kind as the wrong answers */
+      const others = [];
+      for (let k = 0; k < 40 && others.length < 3; k++) { const o = LC.question(cfg, { topic: a.topic, dir: 'toEn' }); if (o.lat && bare(o.prompt) !== bare(a.prompt) && !others.some(x => bare(x) === bare(o.prompt)) && LC.kindOf(o) === 'meaning') others.push(o.prompt); }
+      if (others.length < 2) continue;
+      b = { ask: 'How do you say this in Latin?', prompt: a.answer, answer: a.prompt, options: Feriae.shuffle([a.prompt].concat(others)), lat: false, long: a.long, topic: a.topic, explain: a.explain };
+    }
+    G.seen.add(a.prompt);
+    return [a, b];
+  }
+  return [LC.question(cfg, { topic: 'voc_noun', dir: 'toEn' }), LC.question(cfg, { topic: 'voc_noun', dir: 'toLat' })];
+}
+
+function setup() {
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<section class="panel"><h2>Janus, god of doorways</h2><p>January is named after Janus, the god of doors, gates and beginnings. He has two faces, so he can look back at the old year and forward to the new one at the same time. On the Kalends of January the Romans wished each other luck and gave <i>strenae</i>, small presents such as dates, figs, honey and coins, so that the new year would be sweet.</p>
+      <p>Every month of the year is one question with two faces. First translate it from <b>Latin into English</b>. Then Janus turns his head and you translate the same thing back <b>from English into Latin</b>. Get both faces right to win a strena.</p>
+      <div class="label">Players</div><div class="chips" id="pl"><button class="chip" data-p="1" aria-pressed="${players === 1}">1 player</button><button class="chip" data-p="2" aria-pressed="${players === 2}">2 players, taking months in turn</button></div></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Open the year</button></div>`;
+  $('pl').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; players = +b.dataset.p; try { localStorage.setItem('feriae-ianus-players', players); } catch (er) {} $('pl').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  UI.settingsPanel($('lv'));
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.getCfg();
+  G = { cfg, m: 0, face: 0, seen: new Set(), months: [], score: [0, 0], strenae: [[], []] };
+  UI.topbar(TITLE, SUB, cfg);
+  nextMonth();
+}
+function nextMonth() {
+  if (G.m >= 12) return finish();
+  G.cur = pair(G.cfg); G.face = 0; G.ok = [];
+  draw();
+}
+function yearHTML() {
+  return `<div class="year">${MONTHS.map((n, i) => { const r = G.months[i]; return `<div class="mon${i === G.m ? ' cur' : ''}${players === 2 ? ' p' + (i % 2) : ''}"><b>${n.slice(0, 3)}</b><span class="s">${r ? (r.both ? r.s[0] : r.n ? '½' : '✗') : ''}</span></div>`; }).join('')}</div>`;
+}
+function draw() {
+  const p = players === 2 ? G.m % 2 : 0, q = G.cur[G.face];
+  app.innerHTML = `<section class="panel">${yearHTML()}
+    ${players === 2 ? `<div class="players">${[0, 1].map(k => `<div class="pl p${k}${k === p ? ' cur' : ''}">Player ${k + 1}<br><b>${G.score[k]}</b><div class="strenae">${G.strenae[k].join('')}</div></div>`).join('')}</div>` : ''}
+    <div class="janus"><div class="coin${G.face ? ' flip' : ''}" aria-hidden="true"><span>🚪</span></div><div class="face">${MONTHS[G.m]}: ${G.face ? 'the second face' : 'the first face'}<small>${G.face ? 'Janus looks back: English into Latin' : 'Janus looks forward: Latin into English'}</small></div></div>
+    ${G.face ? `<p class="prev">You have just translated <span class="lat">${E(G.cur[0].prompt)}</span>. Now go back the other way.</p>` : ''}
+    <div id="qa"></div></section>`;
+  Feriae.ask($('qa'), q, ok => {
+    G.ok.push(ok); if (ok) G.score[p]++;
+    if (G.face === 0) { G.face = 1; return draw(); }
+    const both = G.ok[0] && G.ok[1], s = both ? Feriae.pick(STRENAE) : null;
+    G.months[G.m] = { both, n: G.ok.filter(Boolean).length, s };
+    if (both) G.strenae[p].push(s[0]);
+    G.m++; nextMonth();
+  }, { next: G.face ? 'Next month ▶' : 'Turn Janus round ↺', good: G.face ? 'Recte! Both faces right.' : 'Recte!' });
+}
+function finish() {
+  const both = G.months.filter(m => m.both).length;
+  const win = players === 2 ? (G.score[0] === G.score[1] ? 'A draw! Janus smiles on you both.' : `Player ${G.score[0] > G.score[1] ? 1 : 2} wins the year!`) : '';
+  app.innerHTML = `<section class="panel result"><h2>Felix sit annus novus!</h2><p>May the new year be lucky!</p>${yearHTML()}
+    ${players === 2 ? `<div class="players">${[0, 1].map(k => `<div class="pl">Player ${k + 1}<br><b>${G.score[k]} / 12</b><div class="strenae">${G.strenae[k].join('')}</div></div>`).join('')}</div><p><b>${win}</b></p>`
+      : `<div class="score">${both} / 12</div><p>months with both faces right. Your strenae: <span class="strenae">${G.months.filter(m => m.both).map(m => m.s[0]).join('') || 'none this time'}</span></p>`}
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">Another year</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  if (both >= 8) UI.confetti();
+  if (window.Progress) try { Progress.gameOver(); } catch (e) {}
+}
+if (Feriae.gate('kalendae', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

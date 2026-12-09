@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beware the Ides · Cave Idus Martias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .case { grid-template-columns: 1fr; } }
+.suspects { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.sus { position: relative; text-align: center; padding: 10px 8px; border-radius: 12px; border: 2px solid var(--line); background: linear-gradient(180deg, #fff, #f6f0e2); cursor: pointer; font-size: .9rem; }
+.sus .pic { font-size: 2.2rem; line-height: 1.1; }
+.sus b { display: block; font-family: var(--f-display); font-size: .95rem; color: #6a1b1b; }
+.sus .tr { color: var(--muted); font-size: .8rem; }
+.sus.x { opacity: .4; filter: grayscale(1); }
+.sus.x::after { content: '✗'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 4rem; color: #b3261e; opacity: .8; }
+.sus.acc { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179,38,30,.2); }
+.clues { list-style: none; padding: 0; margin: 0; }
+.clue { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; background: #fffaf0; border-left: 5px solid #6a1b1b; }
+.clue .who { font-size: .8rem; color: var(--muted); }
+.clue .la { font-family: var(--f-latin); font-size: 1.2rem; }
+.clue .en { font-size: .9rem; color: #1f6a2a; }
+.clue.lock { border-left-color: var(--line); color: var(--muted); font-style: italic; }
+.dial { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.dial span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .75rem; background: #f2c14e; color: #5a3a00; font-weight: 700; }
+.dial span.gone { background: #ddd; color: #999; }
+.gloss { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+.gloss b { font-family: var(--f-latin); color: var(--text); }
+.story { font-family: var(--f-latin); font-size: 1.1rem; }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* BEWARE THE IDES (Cave Idus Martias). 15 March 44 BC. Artemidorus handed Caesar a scroll
+   warning him of the plot, but someone snatched it from his hand. Eight senators; each is old or
+   young, bearded or not, carrying a book or a stilus, with or without a gold ring. Answer a
+   question to win each witness’s evidence, written in Latin. Read it, cross off the senators it
+   rules out, and accuse the right one before the sun sets. A new culprit every case.
+   The evidence is written at four levels: present tense (Year 5–6), past tenses (CE 1–2),
+   relative clauses and the passive (CE 3), and indirect statement (Scholarship). */
+const TITLE = 'Beware the Ides', SUB = 'Cave Idus Martias · a mystery in the Senate';
+const NAMES = ['Brutus', 'Cassius', 'Casca', 'Trebonius', 'Decimus', 'Cimber', 'Ligarius', 'Basilus'];
+/* the evidence: for each trait, [true, false] statements at each band */
+const EVIDENCE = {
+  old: [
+    ['fur senex est.', 'The thief is an old man.', 'fur iuvenis est.', 'The thief is a young man.'],
+    ['fur senex erat.', 'The thief was an old man.', 'fur iuvenis erat.', 'The thief was a young man.'],
+    ['epistula a sene rapta est.', 'The letter was snatched by an old man.', 'epistula a iuvene rapta est.', 'The letter was snatched by a young man.'],
+    ['Artemidorus credit epistulam a sene raptam esse.', 'Artemidorus believes that the letter was snatched by an old man.', 'Artemidorus credit epistulam a iuvene raptam esse.', 'Artemidorus believes that the letter was snatched by a young man.']],
+  beard: [
+    ['fur barbam habet.', 'The thief has a beard.', 'fur barbam non habet.', 'The thief does not have a beard.'],
+    ['fur barbam habebat.', 'The thief had a beard.', 'fur barbam non habebat.', 'The thief did not have a beard.'],
+    ['senator qui epistulam rapuit barbam habebat.', 'The senator who snatched the letter had a beard.', 'senator qui epistulam rapuit barbam non habebat.', 'The senator who snatched the letter did not have a beard.'],
+    ['testis dicit furem barbam habuisse.', 'A witness says that the thief had a beard.', 'testis negat furem barbam habuisse.', 'A witness says that the thief did not have a beard.']],
+  book: [
+    ['fur librum portat.', 'The thief is carrying a book.', 'fur stilum portat.', 'The thief is carrying a stilus.'],
+    ['fur librum portabat.', 'The thief was carrying a book.', 'fur stilum portabat.', 'The thief was carrying a stilus.'],
+    ['liber a fure portabatur.', 'A book was being carried by the thief.', 'stilus a fure portabatur.', 'A stilus was being carried by the thief.'],
+    ['servus affirmat furem librum portavisse.', 'A slave declares that the thief carried a book.', 'servus affirmat furem stilum portavisse.', 'A slave declares that the thief carried a stilus.']],
+  ring: [
+    ['fur anulum aureum habet.', 'The thief has a gold ring.', 'fur anulum non habet.', 'The thief does not have a ring.'],
+    ['fur anulum aureum gerebat.', 'The thief was wearing a gold ring.', 'fur nullum anulum gerebat.', 'The thief was wearing no ring.'],
+    ['anulus aureus in manu furis videbatur.', 'A gold ring was seen on the thief’s hand.', 'nullus anulus in manu furis videbatur.', 'No ring was seen on the thief’s hand.'],
+    ['ancilla dicit se anulum aureum in manu furis vidisse.', 'A slave-girl says that she saw a gold ring on the thief’s hand.', 'ancilla negat se ullum anulum in manu furis vidisse.', 'A slave-girl says that she did not see any ring on the thief’s hand.']]
+};
+const WITNESSES = ['Artemidorus of Cnidus, who wrote the warning', 'a slave holding Caesar’s cloak', 'a scribe in the Theatre of Pompey', 'a slave-girl who sells figs on the steps', 'an augur watching the birds'];
+const GLOSS = '<b>fur, furis</b> thief · <b>senex, senis</b> old man · <b>iuvenis</b> young man · <b>barba</b> beard · <b>liber, libri</b> book · <b>stilus</b> stilus (a pen for writing on wax) · <b>anulus</b> ring · <b>aureus</b> golden · <b>epistula</b> letter · <b>rapio, rapere, rapui, raptum</b> I snatch · <b>testis</b> witness · <b>nego</b> I say that … not';
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let G = null;
+const band = () => { const t = Feriae.tier(UI.loadSettings().level); return t <= 1 ? 0 : t <= 3 ? 1 : t === 4 ? 2 : 3; };
+
+function setup() {
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<section class="panel"><h2>Idus Martiae, 44 BC</h2><p class="story">On the Ides of March, Julius Caesar walked to a meeting of the Senate in the Theatre of Pompey. On the way, a Greek teacher called Artemidorus pushed a little scroll into his hand. It warned him of the plot against his life. Caesar never read it.</p>
+      <p>In our mystery, one of the eight conspirators snatched the warning from Caesar’s hand. Win each witness’s evidence by answering a question. The evidence is in Latin: read it, then click the senators it rules out to cross them off. When only one is left, accuse him. A wrong answer costs an hour of daylight, and at sunset you must accuse someone, whatever you know.</p>
+      <p class="muted small">The real Artemidorus and his warning come from Plutarch’s Life of Caesar. Who snatched it is made up, and changes every case.</p></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Open the case</button></div>`;
+  UI.settingsPanel($('lv'));
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.getCfg(), b = band();
+  /* eight senators: every mix of old / beard / book, and a ring at random */
+  const traits = Feriae.shuffle([0, 1, 2, 3, 4, 5, 6, 7]).map(n => ({ old: !!(n & 1), beard: !!(n & 2), book: !!(n & 4), ring: Math.random() < .5 }));
+  const sus = Feriae.shuffle(NAMES).map((n, i) => Object.assign({ n, x: false }, traits[i]));
+  const culprit = Feriae.pick(sus);
+  const keys = Feriae.shuffle(['old', 'beard', 'book']).concat(['ring']);
+  const wit = Feriae.shuffle(WITNESSES);
+  const clues = keys.map((k, i) => { const e = EVIDENCE[k][b], yes = culprit[k]; return { k, la: yes ? e[0] : e[2], en: yes ? e[1] : e[3], who: wit[i], got: false }; });
+  G = { cfg, b, sus, culprit, clues, hours: 6, seen: new Set(), accused: null, asking: false };
+  UI.topbar(TITLE, SUB, cfg);
+  draw();
+}
+const traitText = s => [s.old ? 'old' : 'young', s.beard ? 'bearded' : 'no beard', s.book ? 'book' : 'stilus', s.ring ? 'gold ring' : 'no ring'].join(' · ');
+const pic = s => `${s.old ? '👴' : '🧑'}${s.beard ? '🧔' : ''}<br><span style="font-size:1.4rem">${s.book ? '📕' : '🖋️'}${s.ring ? '💍' : ''}</span>`;
+function draw(msg) {
+  const left = G.sus.filter(s => !s.x).length, next = G.clues.find(c => !c.got);
+  app.innerHTML = `<div class="case"><section class="panel"><h2>The senators <span>click to cross off or put back</span></h2>
+      <div class="suspects" id="ss">${G.sus.map((s, i) => `<button class="sus${s.x ? ' x' : ''}${G.accused === i ? ' acc' : ''}" data-i="${i}" aria-pressed="${s.x}" aria-label="${E(s.n)}: ${traitText(s)}${s.x ? ', crossed off' : ''}"><div class="pic" aria-hidden="true">${pic(s)}</div><b>${E(s.n)}</b><span class="tr">${traitText(s)}</span></button>`).join('')}</div>
+      <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted">${left} senator${left === 1 ? '' : 's'} left</span><button class="btn primary" id="acc"${left === 1 ? '' : ' disabled'}>Accuse ${left === 1 ? E(G.sus.find(s => !s.x).n) : '…'}</button></div></section>
+    <section class="panel"><h2>The evidence</h2><div class="row" style="margin-bottom:10px"><span class="muted small">Daylight left:</span><div class="dial">${Array.from({ length: 6 }, (_, i) => `<span class="${i < G.hours ? '' : 'gone'}">${['VII', 'VIII', 'IX', 'X', 'XI', 'XII'][i]}</span>`).join('')}</div></div>
+      <ul class="clues">${G.clues.map(c => c.got ? `<li class="clue"><div class="who">${E(c.who)}:</div><div class="la">${E(c.la)}</div>${c.en && G.over ? `<div class="en">${E(c.en)}</div>` : ''}</li>` : `<li class="clue lock">A witness is waiting to be questioned…</li>`).join('')}</ul>
+      <div class="gloss">${GLOSS}</div>
+      <div id="qa" style="margin-top:12px">${msg || ''}${next && G.hours > 0 ? `<button class="btn primary" id="ask">Question ${E(next.who.split(',')[0])}</button>` : !next ? '<p>You have all the evidence. Cross off the senators it rules out, then accuse the one who is left.</p>' : '<p><b>The sun has set.</b> You must accuse someone now: cross off the others.</p>'}</div></section></div>`;
+  $('ss').onclick = e => { const b = e.target.closest('.sus'); if (!b) return; const s = G.sus[+b.dataset.i]; s.x = !s.x; draw(); };
+  $('acc').onclick = accuse;
+  if ($('ask')) $('ask').onclick = () => {
+    const q = LC.question(G.cfg, { seen: G.seen });
+    $('qa').innerHTML = '<div id="qq"></div>';
+    Feriae.ask($('qq'), q, ok => {
+      if (ok) { next.got = true; draw(`<p class="feedback good">The witness talks. Read the new evidence above.</p>`); }
+      else { G.hours--; draw(`<p class="feedback bad">The witness will not talk, and an hour of daylight passes.</p>`); }
+    }, { next: 'Back to the case' });
+  };
+}
+function accuse() {
+  const s = G.sus.find(x => !x.x), ok = s === G.culprit;
+  G.over = true;
+  app.innerHTML = `<section class="panel result"><h2>${ok ? 'Case solved!' : 'The wrong man!'}</h2><div style="font-size:3rem" aria-hidden="true">${ok ? '🏛️' : '🗡️'}</div>
+    <p>${ok ? `Recte! It was <b>${E(s.n)}</b> who snatched Artemidorus’ warning from Caesar’s hand.` : `${E(s.n)} is innocent. It was <b>${E(G.culprit.n)}</b> (${traitText(G.culprit)}) who snatched the warning.`}</p>
+    <h3>The evidence, in English</h3><ul class="clues" style="text-align:left">${G.clues.filter(c => c.got).map(c => `<li class="clue"><div class="la">${E(c.la)}</div><div class="en">${E(c.en)}</div></li>`).join('') || '<li class="clue lock">You had no evidence this time.</li>'}</ul>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">A new case</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  if (ok) UI.confetti();
+  if (window.Progress) { try { Progress.record({ ok, ask: 'Beware the Ides: who snatched the warning?', prompt: G.clues.filter(c => c.got).map(c => c.la).join(' ') || 'no evidence', answer: G.culprit.n, given: s.n, topic: 'feriae-idus', topicLabel: 'Beware the Ides: reading the evidence' }); Progress.gameOver(); } catch (e) {} }
+}
+if (Feriae.gate('idus', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

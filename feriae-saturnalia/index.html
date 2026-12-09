@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Io Saturnalia! · Rex Saturnalicius</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.io { text-align: center; font-family: var(--f-display); font-size: clamp(1.6rem, 5vw, 2.6rem); letter-spacing: .1em; color: #8a1c1c; margin: 0 0 6px; text-shadow: 0 2px 0 #f2c14e; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.mode { text-align: left; padding: 16px; border-radius: 14px; border: 2px solid var(--line); background: var(--ink-2); cursor: pointer; }
+.mode[aria-pressed="true"] { border-color: #8a1c1c; box-shadow: 0 0 0 3px rgba(138,28,28,.15); }
+.mode b { display: block; font-family: var(--f-display); color: #8a1c1c; font-size: 1.15rem; }
+.mode .e { font-size: 2.2rem; float: right; }
+textarea { width: 100%; min-height: 70px; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--line); }
+/* the cake with the bean */
+.cake { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 420px; margin: 10px auto; }
+.slice { aspect-ratio: 1; border-radius: 14px; border: 0; cursor: pointer; font-size: 2.2rem; background: radial-gradient(circle at 30% 30%, #ffe6a8, #e0a85a 70%, #b8742e); box-shadow: 0 4px 0 #8a5420; transition: transform .2s; }
+.slice:hover:not(:disabled) { transform: translateY(-3px) rotate(-3deg); }
+.slice:disabled { opacity: .35; cursor: default; }
+.slice.bean { opacity: 1; background: radial-gradient(circle, #fff3c4, #f2c14e); box-shadow: 0 0 0 4px #8a1c1c; }
+.king { text-align: center; }
+.king .crown { font-size: 3.4rem; }
+.king .nm { font-family: var(--f-display); font-size: 2rem; color: #8a1c1c; }
+.order { text-align: center; padding: 26px 16px; border-radius: 16px; background: linear-gradient(180deg, #fffdf5, #fbe9c4); border: 3px double #8a1c1c; margin: 12px 0; }
+.order .la { font-family: var(--f-latin); font-size: clamp(1.8rem, 5vw, 3rem); color: #5a1010; line-height: 1.2; }
+.order .en { font-size: 1.4rem; margin-top: 12px; color: #1f6a2a; min-height: 1.5em; }
+.order .gr { font-size: .95rem; color: var(--muted); margin-top: 6px; }
+/* the presents */
+.gifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+.gift { position: relative; aspect-ratio: 1; border-radius: 12px; border: 0; cursor: pointer; font-size: 1rem; color: #fff; display: grid; place-items: center; box-shadow: 0 5px 0 rgba(0,0,0,.2); transition: transform .15s; overflow: hidden; }
+.gift:hover:not(:disabled) { transform: translateY(-3px) rotate(2deg); }
+.gift::before { content: ''; position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: rgba(255,255,255,.75); }
+.gift::after { content: ''; position: absolute; top: 44%; height: 12%; left: 0; right: 0; background: rgba(255,255,255,.75); }
+.gift .bow { position: relative; z-index: 1; font-size: 2rem; }
+.gift.tied::before, .gift.tied::after { background: #222; }
+.gift.open { background: #fffdf5 !important; color: var(--text); border: 2px solid #f2c14e; cursor: pointer; }
+.gift.open::before, .gift.open::after { display: none; }
+.gift.open .bow { font-size: 2.6rem; }
+.gift.open small { position: absolute; bottom: 6px; left: 0; right: 0; text-align: center; font-size: .75rem; font-family: var(--f-latin); font-style: italic; z-index: 1; }
+.factcard { border-left: 5px solid #f2c14e; background: #fffaf0; padding: 10px 14px; border-radius: 8px; margin-top: 12px; }
+.factcard b { font-family: var(--f-display); color: #8a1c1c; }
+.stat { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; color: var(--muted); margin-bottom: 10px; }
+.stat b { color: var(--brass-2); }
+@media (prefers-reduced-motion: reduce) { .gift, .slice { transition: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* IO SATURNALIA! Two ways to play.
+   Rex Saturnalicius (the whole class): find the bean in the cake to choose the King of the
+   Saturnalia, who reads out orders in Latin. The class works out what they mean and obeys.
+   Orders are levelled from simple imperatives (Year 5) to deponents and indirect commands (Scholarship).
+   Sigillaria (alone): twelve wrapped presents. Answer a question to unwrap one and read a
+   Saturnalia fact. Some questions are the King’s orders. A wrong answer ties the present up tighter.
+   ORDERS: [Latin, English, level from 0 = Year 5 to 5 = Scholarship, the grammar]. */
+const TITLE = 'Io Saturnalia!', SUB = 'Rex Saturnalicius · the King of the Saturnalia';
+const ORDERS = [
+  ['surgite!', 'Stand up! (all of you)', 0, 'surgite: plural imperative of surgo'],
+  ['sedete!', 'Sit down! (all of you)', 0, 'sedete: plural imperative of sedeo'],
+  ['ridete!', 'Laugh! (all of you)', 0, 'ridete: plural imperative of rideo'],
+  ['cantate!', 'Sing! (all of you)', 0, 'cantate: plural imperative of canto'],
+  ['plaudite!', 'Clap! (all of you)', 0, 'plaudite: plural imperative of plaudo'],
+  ['tacete!', 'Be quiet! (all of you)', 0, 'tacete: plural imperative of taceo'],
+  ['clamate “Io Saturnalia!”', 'Shout “Io Saturnalia!” (all of you)', 0, 'clamate: plural imperative of clamo'],
+  ['dormite!', 'Sleep! (all of you: pretend!)', 0, 'dormite: plural imperative of dormio'],
+  ['salta!', 'Dance! (to one person: the King points)', 0, 'salta: singular imperative of salto'],
+  ['canta!', 'Sing! (to one person)', 0, 'canta: singular imperative of canto'],
+  ['ride!', 'Laugh! (to one person)', 0, 'ride: singular imperative of rideo'],
+  ['spectate magistrum!', 'Look at the teacher! (all of you)', 0, 'spectate: plural imperative; magistrum: accusative, the object'],
+  ['ambulate ad ianuam!', 'Walk to the door! (all of you)', 1, 'ad + accusative: to, towards'],
+  ['pone manum in capite!', 'Put your hand on your head!', 1, 'pone: imperative of pono; in + ablative: on'],
+  ['tangite nasum!', 'Touch your nose! (all of you)', 1, 'tangite: plural imperative of tango'],
+  ['salutate amicos!', 'Greet your friends! (all of you)', 1, 'amicos: accusative plural, the object'],
+  ['laudate regem!', 'Praise the King! (all of you)', 1, 'regem: accusative of rex'],
+  ['numera ad decem Latine!', 'Count to ten in Latin!', 1, 'numera: singular imperative of numero'],
+  ['date dona amicis!', 'Give presents to your friends! (all of you)', 1, 'amicis: dative plural, to friends'],
+  ['nolite ridere!', 'Don’t laugh! (all of you)', 2, 'nolite + infinitive: don’t …'],
+  ['noli sedere!', 'Don’t sit down! (to one person)', 2, 'noli + infinitive: don’t …'],
+  ['nolite tacere: cantate!', 'Don’t be quiet: sing!', 2, 'nolite + infinitive, then a plural imperative'],
+  ['surgite et ambulate circum mensam!', 'Stand up and walk round the table!', 2, 'circum + accusative: around'],
+  ['ite ad fenestram!', 'Go to the window! (all of you)', 3, 'ite: plural imperative of eo'],
+  ['i ad ianuam et redi!', 'Go to the door and come back!', 3, 'i: singular imperative of eo; redi: of redeo'],
+  ['dic “Io Saturnalia” voce magna!', 'Say “Io Saturnalia” in a loud voice!', 3, 'dic: the short imperative of dico; voce magna: ablative of manner'],
+  ['duc amicum ad regem!', 'Lead a friend to the King!', 3, 'duc: the short imperative of duco'],
+  ['fac vultum ridiculum!', 'Make a silly face!', 3, 'fac: the short imperative of facio'],
+  ['fer librum ad regem!', 'Bring a book to the King!', 4, 'fer: imperative of fero'],
+  ['rex vobis imperat ut taceatis.', 'The King orders you to be quiet.', 4, 'imperat ut + subjunctive: an indirect command'],
+  ['rex omnibus imperat ut cantent.', 'The King orders everyone to sing.', 4, 'imperat ut + subjunctive: an indirect command'],
+  ['rex magistrum rogat ut saltet.', 'The King asks the teacher to dance.', 4, 'rogat ut + subjunctive: an indirect command'],
+  ['rex vos iubet surgere.', 'The King orders you to stand up.', 4, 'iubeo + accusative and infinitive'],
+  ['sequimini regem!', 'Follow the King! (all of you)', 5, 'sequimini: plural imperative of the deponent sequor'],
+  ['loquere Latine!', 'Speak in Latin! (to one person)', 5, 'loquere: singular imperative of the deponent loquor'],
+  ['conamini stare in uno pede!', 'Try to stand on one foot! (all of you)', 5, 'conamini: plural imperative of the deponent conor'],
+  ['rege spectante, nemo ridere audeat!', 'While the King watches, let no one dare to laugh!', 5, 'rege spectante: ablative absolute; audeat: a subjunctive of command'],
+  ['hortamini amicos ut cantent!', 'Encourage your friends to sing!', 5, 'hortamini: deponent imperative; ut + subjunctive: indirect command'],
+  ['rex dicit omnes cantare debere.', 'The King says that everyone must sing.', 5, 'dicit + accusative and infinitive: indirect statement']
+];
+const GIFTS = [
+  ['🕯️', 'cerei', 'Wax candles', 'Candles, cerei, were a favourite present: they brought light in the darkest days of the year, around the winter solstice.'],
+  ['🗿', 'sigillaria', 'Little clay figures', 'Little pottery or wax figures, sigillaria, were given as presents. They gave their name to the last day of the festival and to the market where people bought them.'],
+  ['🧢', 'pilleus', 'A felt cap', 'Everyone wore the pilleus, the felt cap of a freed slave, to show that for these days all were equal.'],
+  ['🎲', 'tali', 'Knucklebones and dice', 'Gambling with dice was against the law for most of the year, but during the Saturnalia everyone could play in public.'],
+  ['🌰', 'nuces', 'Nuts', 'Nuts were a cheap little present, and children used them as counters in their games.'],
+  ['👑', 'rex', 'The King of the Saturnalia', 'At a Saturnalia party a “king” was chosen by lot, and everyone had to obey his silly orders. Even the young emperor Nero once played the king.'],
+  ['🍽️', 'convivium', 'A feast', 'The world turned upside down: masters might serve dinner to their slaves, or eat with them at the same table.'],
+  ['📜', 'Apophoreta', 'A book of gift-poems', 'The poet Martial wrote a whole book, the Apophoreta, of two-line poems to go with Saturnalia presents, from cheap ones to very grand ones.'],
+  ['🗓️', 'a.d. XVI Kal. Ian.', '17 December', 'The Saturnalia began on 17 December (a.d. XVI Kal. Ian.). By the time of the emperors it went on for up to seven days.'],
+  ['🏛️', 'aedes Saturni', 'The Temple of Saturn', 'The festival began with a sacrifice at the Temple of Saturn in the Forum. The woollen bands tied round the feet of Saturn’s statue all year were loosened.'],
+  ['👘', 'synthesis', 'A party robe', 'Instead of the heavy toga, Romans wore the synthesis, a bright, comfortable dinner robe.'],
+  ['🤫', 'Plinius', 'A quiet room', 'Pliny the Younger had a room in his villa far from the noise, so that he could work while his household had fun at the Saturnalia without disturbing him.']
+];
+const COLOURS = ['#b3261e', '#2f7fc1', '#2f9e44', '#8a3fb5', '#d47a12', '#1f8a8a'];
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let mode = 'class', G = null;
+try { mode = localStorage.getItem('feriae-saturnalia-mode') || 'class'; } catch (e) {}
+const lvTier = () => Math.min(5, Feriae.tier(UI.loadSettings().level));
+/* the orders for a level: mostly its own band, with some from the levels below */
+function ordersFor(t) { const own = ORDERS.filter(o => o[2] === t || (t >= 4 && o[2] === t - 1)), below = ORDERS.filter(o => o[2] < t); return Feriae.shuffle(own).concat(Feriae.shuffle(below)).slice(0, 14).concat(Feriae.shuffle(ORDERS.filter(o => o[2] <= t))); }
+
+function setup() {
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<p class="io">IO SATURNALIA!</p><section class="panel"><h2>How will you celebrate?</h2><div class="modes" id="md">
+      <button class="mode" data-m="class" aria-pressed="${mode === 'class'}"><span class="e">👑</span><b>Rex Saturnalicius</b>For the whole class. Find the bean in the cake to choose the King of the Saturnalia. The King reads out orders in Latin: the class must work out what they mean, and obey!</button>
+      <button class="mode" data-m="solo" aria-pressed="${mode === 'solo'}"><span class="e">🎁</span><b>Sigillaria</b>On your own. Twelve presents to unwrap: answer a question to open one and find out about the Saturnalia. Some of the questions are the King’s orders.</button></div>
+      <div id="names"${mode === 'class' ? '' : ' hidden'}><div class="label">Names for the cake (optional)</div><textarea id="nm" placeholder="Type the pupils’ names, one per line or separated by commas. Leave it empty and the King is whoever gets the bean slice."></textarea></div></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Io Saturnalia!</button></div>
+    <section class="panel"><h2>What was the Saturnalia?</h2><p>The Saturnalia was the jolliest festival of the Roman year, held from 17 December in honour of Saturn, the god of the golden age. Schools and law courts closed, people gave each other presents, and the normal rules were turned upside down: slaves could speak freely and even be served by their masters. Everywhere people shouted “Io Saturnalia!”. The poet Catullus called it “the best of days”.</p></section>`;
+  try { $('nm').value = localStorage.getItem('feriae-saturnalia-names') || ''; } catch (e) {}
+  $('md').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; try { localStorage.setItem('feriae-saturnalia-mode', mode); } catch (er) {} $('md').querySelectorAll('.mode').forEach(x => x.setAttribute('aria-pressed', x === b)); $('names').hidden = mode !== 'class'; drawLevel(); };
+  const drawLevel = () => { $('lv').replaceWith(Object.assign(document.createElement('section'), { className: 'panel', id: 'lv' })); if (mode === 'class') Feriae.levelChips($('lv')); else UI.settingsPanel($('lv')); };
+  drawLevel();
+  $('go').onclick = () => { if (mode === 'class') { try { localStorage.setItem('feriae-saturnalia-names', $('nm').value); } catch (e) {} cake(); } else solo(); };
+}
+/* ---------- Rex Saturnalicius ---------- */
+function cake() {
+  const names = ($('nm') ? $('nm').value : '').split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  G = { names, orders: ordersFor(lvTier()), n: 0, king: null };
+  UI.topbar(TITLE, SUB, UI.getCfg());
+  const bean = Math.floor(Math.random() * 12);
+  app.innerHTML = `<p class="io">IO SATURNALIA!</p><section class="panel"><h2>Who has the bean?</h2><p>The Romans chose the King of the Saturnalia by lot. Hidden in one slice of this cake is a bean. Take turns to choose a slice: whoever finds the bean is the King!</p>
+    <div class="cake" id="ck">${Array.from({ length: 12 }, (_, i) => `<button class="slice" data-i="${i}" aria-label="Slice ${i + 1}">🍰</button>`).join('')}</div><p class="muted small" style="text-align:center">Or <button class="btn sm" id="skip">just choose a King</button></p></section>`;
+  $('ck').onclick = e => { const s = e.target.closest('.slice'); if (!s || s.disabled) return;
+    if (+s.dataset.i === bean) { s.classList.add('bean'); s.textContent = '🫘'; app.querySelectorAll('.slice').forEach(x => x.disabled = x !== s); UI.confetti(); setTimeout(crown, 1300); }
+    else { s.disabled = true; s.textContent = '🍽️'; } };
+  $('skip').onclick = crown;
+}
+function crown() {
+  G.king = G.names.length ? Feriae.pick(G.names) : '';
+  order();
+}
+function order() {
+  const o = G.orders[G.n % G.orders.length];
+  app.innerHTML = `<p class="io">IO SATURNALIA!</p><section class="panel"><div class="king"><div class="crown" aria-hidden="true">👑</div><div class="nm">${G.king ? 'Rex ' + E(G.king) : 'Rex Saturnalicius'}</div><p class="muted">The King commands! (${G.n + 1})</p></div>
+    <div class="order"><div class="la">${E(o[0])}</div><div class="en" id="en"></div><div class="gr" id="gr"></div></div>
+    <p class="muted small" style="text-align:center">King: read the order aloud in your best royal voice. Everyone else: what does it mean? Obey it!</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="show">Show the English</button><button class="btn" id="next">Next order ▶</button><button class="btn" id="newk">👑 New King</button><button class="btn" id="end">End the party</button></div></section>`;
+  $('show').onclick = () => { $('en').textContent = o[1]; $('gr').textContent = o[3]; $('show').disabled = true; };
+  $('next').onclick = () => { G.n++; order(); };
+  $('newk').onclick = cake;
+  $('end').onclick = () => { app.innerHTML = `<section class="panel result"><p class="io">IO SATURNALIA!</p><p>${G.n + 1} royal orders obeyed. The Saturnalia is over, and the world turns the right way up again.</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Another party</button></div></section>`; $('again').onclick = setup; };
+}
+/* ---------- Sigillaria ---------- */
+function solo() {
+  const cfg = UI.getCfg();
+  G = { cfg, gifts: Feriae.shuffle(GIFTS).map((g, i) => ({ g, open: false, tries: 0, colour: COLOURS[i % COLOURS.length] })), right: 0, asked: 0, seen: new Set(), orders: ordersFor(lvTier()), oi: 0 };
+  UI.topbar(TITLE, 'Sigillaria · unwrap the presents', cfg);
+  drawGifts();
+}
+function drawGifts(msg) {
+  const left = G.gifts.filter(x => !x.open).length;
+  if (!left) return soloEnd();
+  app.innerHTML = `<p class="io">IO SATURNALIA!</p><section class="panel"><div class="stat"><span>Presents opened: <b>${12 - left} / 12</b></span><span>Right first time: <b>${G.right}</b></span></div>
+    <div class="gifts" id="gf">${G.gifts.map((x, i) => x.open ? `<button class="gift open" data-i="${i}" title="${E(x.g[2])}: read again"><span class="bow">${x.g[0]}</span><small>${E(x.g[1])}</small></button>`
+      : `<button class="gift${x.tries ? ' tied' : ''}" data-i="${i}" style="background:${x.colour}" aria-label="A wrapped present${x.tries ? ', tied up tighter' : ''}"><span class="bow">🎀</span></button>`).join('')}</div>${msg || ''}</section>`;
+  $('gf').onclick = e => { const b = e.target.closest('.gift'); if (!b) return; const x = G.gifts[+b.dataset.i]; if (x.open) return drawGifts(factHTML(x)); askFor(x); };
+}
+const factHTML = x => `<div class="factcard"><b>${x.g[0]} ${E(x.g[1])}</b>: ${E(x.g[2])}.<br>${E(x.g[3])}</div>`;
+function askFor(x) {
+  let q;
+  if (G.asked % 3 === 2) {
+    const o = G.orders[G.oi++ % G.orders.length], wrong = Feriae.shuffle(ORDERS.filter(w => w[1] !== o[1] && Math.abs(w[2] - o[2]) <= 1)).slice(0, 3).map(w => w[1]);
+    q = { ask: 'The King of the Saturnalia commands! What does the order mean?', prompt: o[0], options: Feriae.shuffle([o[1]].concat(wrong)), answer: o[1], lat: true, long: true, explain: o[3], topic: 'feriae-saturnalia', topicLabel: 'Saturnalia: the King’s orders' };
+  } else q = LC.question(G.cfg, { seen: G.seen });
+  G.asked++;
+  app.innerHTML = `<p class="io">IO SATURNALIA!</p><section class="panel"><div class="stat"><span>Unwrapping a present ${x.tries ? '(it is tied up tighter now!)' : ''}</span></div><div id="qa"></div></section>`;
+  Feriae.ask($('qa'), q, ok => {
+    if (ok) { x.open = true; if (!x.tries) G.right++; drawGifts(`<p style="text-align:center;font-size:1.2rem">🎉 You unwrapped <b>${E(x.g[2])}</b>!</p>${factHTML(x)}`); }
+    else { x.tries++; drawGifts('<p style="text-align:center">The ribbon tied itself up tighter. Try another present, or this one again.</p>'); }
+  }, { next: 'Back to the presents' });
+}
+function soloEnd() {
+  app.innerHTML = `<p class="io">IO SATURNALIA!</p><section class="panel result"><h2>Every present unwrapped!</h2><div class="score">${G.right} / 12</div><p>opened at the first try.</p>
+    <div class="gifts">${G.gifts.map(x => `<div class="gift open"><span class="bow">${x.g[0]}</span><small>${E(x.g[1])}</small></div>`).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="again">More presents</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  $('again').onclick = solo; $('set').onclick = setup;
+  UI.confetti(); if (window.Progress) try { Progress.gameOver(); } catch (e) {}
+}
+if (Feriae.gate('saturnalia', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
