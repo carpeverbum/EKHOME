@@ -245,16 +245,21 @@ function qBuild(S, cells, cell) {
     explain: `${want} of ${w.lemma}: ${cell.f}.${also.length ? ` (${cell.f} can also be ${describe(also, S).replace(/^[A-Za-z]+: /, '')}.)` : ''}` };
 }
 
-/* ---------------- nonsense sentences: who does what? ---------------- */
+/* ---------------- nonsense sentences: parse first, meaning last ----------------
+   Each sentence comes with a run of parsing questions (which word is the verb,
+   the subject, the genitive...; what tense is the verb) and only then, at the
+   end of the run, a question on what it means. */
 const BE_PAST = { sg: 'was', pl: 'were' };
 function enVerbPhrase(v, tense, num) {
   const e = v.e;
   return { pres: num === 'sg' ? e.s : e.base, impf: `${BE_PAST[num]} ${e.ing}`, fut: `will ${e.base}`, perf: e.past, plup: `had ${e.pp}` }[tense];
 }
-const enNP = (n, num, adj) => `the ${adj ? adj.en + ' ' : ''}${num === 'pl' ? n.enpl : n.en}`;
+const enNP = (n, num, adj, gen) => `the ${adj ? adj.en + ' ' : ''}${num === 'pl' ? n.enpl : n.en}${gen ? ' of ' + enNP(gen.n, gen.num) : ''}`;
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-function enSentence(r) { return cap(`${enNP(r.s, r.sn, r.adjOn === 's' ? r.adj : null)} ${enVerbPhrase(r.v, r.tense, r.sn)} ${enNP(r.o, r.on, r.adjOn === 'o' ? r.adj : null)}.`); }
-/* every way the Latin words could be read; a fair sentence has exactly one */
+function enSentence(r) {
+  return cap(`${enNP(r.s, r.sn, r.adjOn === 's' ? r.adj : null, r.genOn === 's' ? r.gen : null)} ${enVerbPhrase(r.v, r.tense, r.sn)} ${enNP(r.o, r.on, r.adjOn === 'o' ? r.adj : null, r.genOn === 'o' ? r.gen : null)}.`);
+}
+/* every way the subject, object and adjective could be read; a fair sentence has exactly one */
 function readings(words, v, tense, vnum, adj, adjForm) {
   const out = new Set();
   const nomNums = (n, f) => ['sg', 'pl'].filter(num => { const t = LC.decline(n)[num]; return t && t[0] === f; });
@@ -271,14 +276,17 @@ function readings(words, v, tense, vnum, adj, adjForm) {
   }
   return [...out];
 }
-function qSentence(S) {
-  const subjects = S.nouns.map(x => x.n).filter(n => n.g !== 'n');
+/* every case a form could be, from its ending alone (any number) */
+function casesOf(n, f) { const t = LC.decline(n), out = new Set(); ['sg', 'pl'].forEach(num => t[num] && t[num].forEach((x, i) => { if (x === f) out.add(CASES[i]); })); return out; }
+function adjCasesOf(a, f) { const out = new Set(); ['m', 'f', 'n'].forEach(g => ['sg', 'pl'].forEach(num => (a.F[g][num] || []).forEach((x, i) => { if (x === f) out.add(CASES[i]); }))); return out; }
+
+function makeSentence(S) {
   const nouns = S.nouns.map(x => x.n);
-  const verbs = S.verbs.length ? S.verbs : VERBS;
-  const tenses = S.tenses.length ? S.tenses : ['pres'];
-  const subjPool = subjects.length ? subjects : [NOUNS[0], NOUNS[1]];
+  const subjPool = nouns.filter(n => n.g !== 'n').length ? nouns.filter(n => n.g !== 'n') : [NOUNS[0], NOUNS[1]];
   const objPool = nouns.length > 1 ? nouns : [NOUNS[0], NOUNS[1]];
-  for (let tries = 0; tries < 200; tries++) {
+  const genPool = S.nouns.filter(x => x.cases === CASES).map(x => x.n);   /* nouns practised in all their cases */
+  const verbs = S.verbs.length ? S.verbs : VERBS, tenses = S.tenses.length ? S.tenses : ['pres'];
+  for (let tries = 0; tries < 300; tries++) {
     const s = pick(subjPool), o = pick(objPool.filter(n => n !== s)); if (!o) continue;
     const sn = pick(['sg', 'pl']), on = pick(['sg', 'pl']), v = pick(verbs), tense = pick(tenses);
     const sf = LC.decline(s)[sn][0], of = LC.decline(o)[on][1];
@@ -286,26 +294,72 @@ function qSentence(S) {
     let adj = null, adjOn = null, adjForm = null;
     if (S.adjs.length && Math.random() < 0.6) { adj = pick(S.adjs); adjOn = pick(['s', 'o']); adjForm = adjOn === 's' ? adj.F[s.g][sn][0] : adj.F[o.g][on][1]; }
     const rs = readings([{ n: s, f: sf }, { n: o, f: of }], v, tense, sn, adj, adjForm);
-    const r = { s, sn, o, on, v, tense, adj, adjOn };
-    const right = enSentence(r);
-    if (rs.length !== 1 || rs[0] !== right) continue;   /* ambiguous: try again */
-    /* Latin: subject and object in either order, verb last, adjective after its noun */
-    const sp = sf + (adjOn === 's' ? ' ' + adjForm : ''), op = of + (adjOn === 'o' ? ' ' + adjForm : '');
-    const lat = cap((Math.random() < 0.5 ? [sp, op] : [op, sp]).join(' ') + ' ' + vf) + '.';
-    const wrongs = [];
-    const w = x => { const t = enSentence(Object.assign({}, r, x)); if (t !== right && !wrongs.includes(t)) wrongs.push(t); };
-    w({ s: o, sn: on, o: s, on: sn, adjOn: adjOn === 's' ? 'o' : adjOn === 'o' ? 's' : null });   /* who does what, swapped */
-    if (adj) w({ adjOn: adjOn === 's' ? 'o' : 's' });                                              /* adjective on the wrong noun */
-    w({ on: on === 'sg' ? 'pl' : 'sg' });                                                          /* object number */
-    w({ sn: sn === 'sg' ? 'pl' : 'sg' });                                                          /* subject number */
-    if (tenses.length > 1) w({ tense: pick(tenses.filter(t => t !== tense)) });
-    w({ s: o, sn: on === 'sg' ? 'pl' : 'sg', o: s, on: sn });
-    const options = shuffle([right].concat(shuffle(wrongs.slice(0, 4)).slice(0, 3)));
-    const verbParse = `${PERS[sn === 'sg' ? 2 : 5]}, ${TENSE_NAME[tense]}`;
-    const explain = `Here ${sf} is nominative ${NUM_NAME[sn]} (the subject), ${of} is accusative ${NUM_NAME[on]} (the object)${adj ? `, ${adjForm} agrees with ${adjOn === 's' ? sf : of}` : ''}, and ${vf} is ${verbParse}.`;
-    return { topic: 's_svo', ask: 'Who does what? Choose the right translation of this nonsense sentence.', prompt: lat, lat: true, answer: right, options, explain, long: true };
+    const r = { s, sn, o, on, v, tense, adj, adjOn, sf, of, vf, adjForm };
+    if (rs.length !== 1 || rs[0] !== enSentence(r)) continue;   /* ambiguous: try again */
+    /* a genitive (plural, so its ending cannot be anything else), straight after the noun it belongs to */
+    let gen = null, genOn = null;
+    const gp = genPool.filter(n => n !== s && n !== o);
+    if (gp.length && Math.random() < 0.6) {
+      const gn = pick(gp); gen = { n: gn, num: 'pl', f: LC.decline(gn).pl[2] }; genOn = pick(['s', 'o']);
+      /* no other word may look genitive too */
+      if (casesOf(s, sf).has('gen') || casesOf(o, of).has('gen') || (adj && adjCasesOf(adj, adjForm).has('gen'))) { gen = null; genOn = null; }
+    }
+    Object.assign(r, { gen, genOn });
+    const sp = [sf].concat(adjOn === 's' ? [adjForm] : [], genOn === 's' ? [gen.f] : []), op = [of].concat(adjOn === 'o' ? [adjForm] : [], genOn === 'o' ? [gen.f] : []);
+    r.words = (Math.random() < 0.5 ? sp.concat(op) : op.concat(sp)).concat([vf]);
+    r.lat = cap(r.words.join(' ')) + '.';
+    r.english = enSentence(r);
+    return r;
   }
   return null;
+}
+/* "which word…?" question: the options are the words of the sentence */
+function qWhich(r, ask, ans, topic, explain) {
+  const ws = [...new Set(r.words)];
+  if (r.words.filter(w => w === ans).length !== 1 || ws.length < 3) return null;
+  const options = ws.length > 4 ? shuffle([ans].concat(shuffle(ws.filter(w => w !== ans)).slice(0, 3))) : shuffle(ws);
+  return { topic, ask, prompt: r.lat, lat: true, optLat: true, answer: ans, options, explain };
+}
+function sentenceSet(S) {
+  const r = makeSentence(S); if (!r) return [];
+  const N = NUM_NAME, qs = [];
+  const add = q => { if (q) qs.push(q); };
+  const subjTopic = r.s.na && S.on(r.s.na) ? r.s.na : r.s.all, objTopic = r.o.na && S.on(r.o.na) ? r.o.na : r.o.all;
+  add(qWhich(r, 'Which word is the verb?', r.vf, r.v.presTopic, `${r.vf} is the verb: its ending -${r.vf.slice(-(r.sn === 'sg' ? 1 : 2))} is a person ending, and it comes from ${r.v.dict}.`));
+  add(qWhich(r, 'Which word is the subject (nominative)?', r.sf, subjTopic, `${r.sf} is nominative ${N[r.sn]}, so it is the subject. The verb ${r.vf} is ${N[r.sn]} too.`));
+  add(qWhich(r, 'Which word is the object (accusative)?', r.of, objTopic, `${r.of} is accusative ${N[r.on]}, so it is the object.`));
+  if (r.gen) add(qWhich(r, 'Which word is genitive?', r.gen.f, r.gen.n.all, `${r.gen.f} is genitive plural (“of the ${r.gen.n.enpl}”), from ${r.gen.n.dict}.`));
+  if (r.adj) {
+    const nounF = r.adjOn === 's' ? r.sf : r.of, n = r.adjOn === 's' ? r.s : r.o, num = r.adjOn === 's' ? r.sn : r.on;
+    const q = qWhich(r, `Which noun does ${r.adjForm} agree with?`, nounF, r.adj.topic, `${r.adjForm} is ${G_NAME[n.g]} ${r.adjOn === 's' ? 'nominative' : 'accusative'} ${N[num]}, the same gender, case and number as ${nounF}.`);
+    if (q) { q.options = shuffle([r.sf, r.of].concat(r.gen ? [r.gen.f] : [])); add(q); }
+  }
+  /* parse the verb and the object, in this sentence */
+  const vCells = verbCells(S).filter(x => x.w === r.v);
+  const vCell = vCells.find(x => x.f === r.vf && x.voice === 'act' && x.mood === 'ind');
+  if (vCell) { const q = qParse(S, vCells, vCell); q.ask = `Parse the verb ${r.vf}. (If it could be more than one thing, choose the answer that gives them all.)`; q.prompt = r.lat; add(q); }
+  const objLabel = `accusative ${N[r.on]}`;
+  /* wrong answers only from the cases this noun is practised in (nominative and accusative at Year 5) */
+  const oScope = (S.nouns.find(x => x.n === r.o) || { cases: ['nom', 'acc'] }).cases;
+  const labels = [];
+  ['nom', 'acc', 'gen', 'dat', 'abl'].filter(c => oScope.includes(c)).forEach(c => ['sg', 'pl'].forEach(num => labels.push(`${CASE_NAME[c]} ${N[num]}`)));
+  const caseOpts = shuffle([objLabel].concat(shuffle(labels.filter(x => x !== objLabel)).slice(0, 3)));
+  add({ topic: objTopic, ask: `What case and number is ${r.of} in this sentence?`, prompt: r.lat, lat: true, answer: objLabel, options: caseOpts, explain: `${r.of} is ${objLabel}, from ${r.o.dict}: it is the object.` });
+  /* 3 parsing questions at Year 5 and Year 6, 4 after that; then the meaning */
+  const nParse = ['y5', 'y6'].includes(S.cfg.level) ? 3 : 4;
+  const parsing = qs.slice(0, 1).concat(shuffle(qs.slice(1))).slice(0, nParse);   /* always start with "which is the verb?" */
+  /* meaning: the wrong answers swap who does what, move the adjective or genitive, or change a number or the tense */
+  const right = r.english, wrongs = [];
+  const w = x => { const t = enSentence(Object.assign({}, r, x)); if (t !== right && !wrongs.includes(t)) wrongs.push(t); };
+  w({ s: r.o, sn: r.on, o: r.s, on: r.sn, adjOn: r.adjOn === 's' ? 'o' : r.adjOn === 'o' ? 's' : null, genOn: r.genOn === 's' ? 'o' : r.genOn === 'o' ? 's' : null });
+  if (r.adj) w({ adjOn: r.adjOn === 's' ? 'o' : 's' });
+  w({ on: r.on === 'sg' ? 'pl' : 'sg' });
+  w({ sn: r.sn === 'sg' ? 'pl' : 'sg' });
+  if (S.tenses.length > 1) w({ tense: pick(S.tenses.filter(t => t !== r.tense)) });
+  const meaning = { topic: 's_svo', ask: 'Now the meaning: which translation is right?', prompt: r.lat, lat: true, answer: right,
+    options: shuffle([right].concat(shuffle(wrongs).slice(0, 3))), long: true,
+    explain: `${r.sf} is the subject, ${r.of} is the object${r.adj ? `, ${r.adjForm} goes with ${r.adjOn === 's' ? r.sf : r.of}` : ''}${r.gen ? `, ${r.gen.f} (“of the ${r.gen.n.enpl}”) goes with ${r.genOn === 's' ? r.sf : r.of}` : ''}, and ${r.vf} is ${PERS[r.sn === 'sg' ? 2 : 5]}, ${TENSE_NAME[r.tense]}.` };
+  return parsing.concat([meaning]);
 }
 
 /* ---------------- the word list ---------------- */
@@ -319,7 +373,7 @@ function wordList(S) {
 /* ---------------- game flow ---------------- */
 let opt = { mode: 'mix', n: 10 };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('nugae-opts') || '{}')); } catch (e) {}
-const MODES = [['parse', 'Parse it'], ['build', 'Build it'], ['sent', 'Who does what?'], ['mix', 'A mixture']];
+const MODES = [['parse', 'Parse it'], ['build', 'Build it'], ['sent', 'Nonsense sentences'], ['mix', 'A mixture']];
 let G = null;
 
 function setup() {
@@ -337,7 +391,7 @@ function setup() {
       <details class="words" open><summary>Your word list at this level</summary><div id="wl"></div></details></section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>`;
   const about = { parse: 'You see a form, such as frumpis. Say what it is: every case, person or tense it could be.', build: 'You are told the form you need, such as the genitive plural of frumpa. Choose the right Latin.',
-    sent: 'Translate a nonsense sentence such as snorcum frumpae glorbant. Only the endings tell you who glorbs whom.', mix: 'All three kinds of question, mixed up.' };
+    sent: 'Pick apart a nonsense sentence such as snorcum frumpae glorbant: which word is the verb, the subject, the genitive? What tense is the verb? Only after the parsing do you say what it means.', mix: 'All three kinds of question, mixed up.' };
   const refresh = () => { $('mdabout').textContent = about[opt.mode]; $('wl').innerHTML = wordList(scope(UI.cfgFor(topicOK))); };
   UI.settingsPanel($('lv'), { filter: topicOK, onChange: refresh });
   const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); localStorage.setItem('nugae-opts', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); refresh(); });
@@ -347,15 +401,17 @@ function setup() {
 }
 function start() {
   const cfg = UI.cfgFor(topicOK), S = scope(cfg), cells = allCells(S);
-  G = { cfg, S, cells, i: 0, score: 0, streak: 0, best: 0, missed: [], seen: new Set() };
+  G = { cfg, S, cells, i: 0, score: 0, streak: 0, best: 0, missed: [], seen: new Set(), queue: [] };
   next();
 }
 function makeQ() {
   const { S, cells } = G;
+  /* a nonsense sentence runs on until its meaning question has been asked */
+  if (G.queue.length) return G.queue.shift();
   const sentOK = S.on('s_svo') && S.nouns.length >= 1;
-  let mode = opt.mode === 'mix' ? pick(['parse', 'parse', 'build'].concat(sentOK ? ['sent'] : [])) : opt.mode;
-  if (mode === 'sent') { const q = qSentence(S); if (q) return q; mode = 'parse'; }
-  if (!cells.length) return qSentence(S);
+  let mode = opt.mode === 'mix' ? pick(['parse', 'parse', 'build'].concat(sentOK && opt.n - G.i >= 5 ? ['sent'] : [])) : opt.mode;
+  if (!cells.length) mode = 'sent';
+  if (mode === 'sent') { G.queue = sentenceSet(S); if (G.queue.length) return G.queue.shift(); mode = 'parse'; }
   /* pick a grammar point first, so each one switched on gets a fair share, then a form */
   const topics = [...new Set(cells.map(x => x.topic))];
   for (let k = 0; k < 30; k++) {
@@ -374,6 +430,7 @@ function next() {
       <div id="q">${UI.questionHTML(q, { })}</div>
       <div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="nx" hidden>Next ➜</button></div>
       <details class="words"><summary>Word list</summary>${wordList(G.S)}</details></section>`;
+  if (q.optLat) app.querySelectorAll('.opt').forEach(b => b.classList.add('lat'));
   /* show the part of speech on its own line in parse options */
   app.querySelectorAll('.opt').forEach(b => { const k = b.querySelector('.k'); const txt = b.lastChild; const m = /^(Noun|Verb|Adjective): (.*)$/.exec(txt.textContent); if (m) { txt.textContent = m[2]; b.insertBefore(Object.assign(document.createElement('span'), { className: 'pos', textContent: m[1] }), k.nextSibling); } });
   let done = false;
