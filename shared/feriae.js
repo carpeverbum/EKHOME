@@ -94,6 +94,12 @@ const isTeacher = () => { try { return sessionStorage.getItem(TKEY) === '1'; } c
 /* The password a teacher types on a locked game, in the week before its festival, to open it early
    on that computer ("ludemus": let us play!). */
 const EARLY_PASSWORD = 'ludemus';
+/* The site owner's password ("omnia": everything): it opens every seasonal game, on both sites,
+   at any time, on that computer, until "Lock the seasonal games again" is pressed.
+   On the Greek site it is "panta" (πάντα, with or without accents). */
+const OWNER_PASSWORDS = GREEK ? ['panta', 'παντα'] : ['omnia'], OWNER_KEY = 'feriae-omnia';
+const pwBare = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const isOwner = () => { try { return localStorage.getItem(OWNER_KEY) === '1'; } catch (e) { return false; } };
 /* the early-access code a teacher's link carries: it changes every year */
 function code(f, w) { let h = 7; const s = f.id + '|' + w.start.getFullYear() + '|ante'; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36).slice(0, 5); }
 function earlyOK(f, st) {
@@ -108,6 +114,7 @@ function access(id, d) {
   const f = BY_ID[id], st = stateOf(f, d);
   if (st.open) return { ok: true, f, st, mode: 'open' };
   if (earlyOK(f, st)) return { ok: true, f, st, mode: 'early' };
+  if (isOwner()) return { ok: true, f, st, mode: 'owner' };
   if (isTeacher()) return { ok: true, f, st, mode: 'teacher' };
   return { ok: false, f, st, mode: 'locked' };
 }
@@ -174,7 +181,7 @@ function tileHTML() {
 
 /* ---------------- homepage: the festivals page ---------------- */
 function gameTile(f, g, st, from) {
-  const teacher = isTeacher(), canGo = st.open || st.early || teacher;
+  const teacher = isTeacher() || isOwner(), canGo = st.open || st.early || teacher;
   const tags = [`<span class="tag solo">${esc(g.players)}</span>`].concat(g.tags.map(t => `<span class="tag">${esc(t)}</span>`));
   const note = st.open ? '' : st.early && !teacher ? `<span class="tag teacher">Opens ${dayText(st.start)}: teachers can open it early</span>` : teacher ? `<span class="tag teacher">Teacher preview: pupils from ${dayText(st.start)}</span>` : `<span class="tag">🔒 Opens ${dayText(st.start)}</span>`;
   const inner = `<div class="fe-art${GREEK ? ' gk' : ''}" aria-hidden="true">${g.emoji}</div>
@@ -185,7 +192,7 @@ function hubHTML(backIcon) {
   addCSS();
   const d = new Date();
   const list = FESTIVALS.map(f => Object.assign({ f }, stateOf(f, d))).sort((a, b) => (b.open - a.open) || (a.start - b.start));
-  const teacher = isTeacher();
+  const teacher = isTeacher() || isOwner();
   const word = GREEK ? 'Ἑορταί' : 'Feriae';
   const sections = list.map(x => {
     const chip = x.open ? `<span class="fe-chip on">In season until ${dayText(x.end)}</span>` : x.early ? `<span class="fe-chip soon">Opens in ${x.days} day${x.days === 1 ? '' : 's'}, on ${dayText(x.start)}</span>` : `<span class="fe-chip">${dayText(x.start)} – ${dayText(x.end)}</span>`;
@@ -228,24 +235,26 @@ function gate(id, title, sub) {
     app.innerHTML = `<section class="panel fe-lock"><div class="big" aria-hidden="true">🔒</div><h2>${esc(f.name)} is not in season</h2>
       <p>This game is part of ${esc(f.name)}, ${esc(f.en)}. It opens on <b>${dayTextY(a.st.start)}</b> and stays open until ${dayText(a.st.end)}.</p>
       <p class="muted">${a.st.days > 0 ? `That is ${a.st.days} day${a.st.days === 1 ? '' : 's'} away. ` : ''}Come back then! In the meantime, there are plenty of other games on the homepage.</p>
-      ${a.st.early ? `<form class="fe-pw" id="fePw"><label for="fePwIn"><b>Teacher?</b> Type the seasonal password to open this game early, on this computer.</label><div class="row" style="justify-content:center;margin-top:8px"><input id="fePwIn" type="password" autocomplete="off" placeholder="Password"><button class="btn" type="submit">Open early</button></div><p class="fe-err" id="fePwErr" role="alert"></p></form>`
-        : `<p class="muted small">Teachers can open it early from ${dayText(new Date(a.st.start.getTime() - 7 * DAY))}.</p>`}
+      <form class="fe-pw" id="fePw"><label for="fePwIn"><b>Teacher?</b> ${a.st.early ? 'Type the seasonal password to open this game early, on this computer.' : `Teachers can open this game early from ${dayText(new Date(a.st.start.getTime() - 7 * DAY))}. Type a password to open it on this computer.`}</label><div class="row" style="justify-content:center;margin-top:8px"><input id="fePwIn" type="password" autocomplete="off" placeholder="Password" aria-label="Password"><button class="btn" type="submit">Open</button></div><p class="fe-err" id="fePwErr" role="alert"></p></form>
       <p><a class="btn primary" href="../#${GREEK ? 'heortai' : 'feriae'}">See all the festivals</a></p></section>`;
     const fm = document.getElementById('fePw');
     if (fm) fm.onsubmit = e => { e.preventDefault();
-      if (document.getElementById('fePwIn').value.trim().toLowerCase() === EARLY_PASSWORD) { try { localStorage.setItem('feriae-ante-' + f.id, code(f, a.st)); } catch (er) {} location.reload(); }
-      else document.getElementById('fePwErr').textContent = 'That is not the password.'; };
+      const v = document.getElementById('fePwIn').value.trim().toLowerCase();
+      if (OWNER_PASSWORDS.includes(pwBare(v))) { try { localStorage.setItem(OWNER_KEY, '1'); } catch (er) {} location.reload(); }
+      else if (v === EARLY_PASSWORD && a.st.early) { try { localStorage.setItem('feriae-ante-' + f.id, code(f, a.st)); } catch (er) {} location.reload(); }
+      else document.getElementById('fePwErr').textContent = v === EARLY_PASSWORD ? `That password works from ${dayText(new Date(a.st.start.getTime() - 7 * DAY))}.` : 'That is not the password.'; };
     return false;
   }
   if (a.mode !== 'open') {
-    const msg = a.mode === 'early' ? `Opened early by your teacher: ${esc(f.name)} begins on ${dayText(a.st.start)}.`
+    const msg = a.mode === 'owner' ? `All seasonal games are open on this computer (password ${GREEK ? 'panta' : 'omnia'}). Pupils can play this from ${dayTextY(a.st.start)} to ${dayText(a.st.end)}. <button type="button" class="fe-btn" id="feRelock">Lock the seasonal games again</button>`
+      : a.mode === 'early' ? `Opened early by your teacher: ${esc(f.name)} begins on ${dayText(a.st.start)}.`
       : `Teacher preview. Pupils can play this from ${dayTextY(a.st.start)} to ${dayText(a.st.end)}${a.st.early ? ', or now with the early link in the teacher area' : ''}.`;
     const add = () => { const m = document.querySelector('main'); if (m && !m.querySelector('.fe-banner')) m.insertAdjacentHTML('beforebegin', `<div style="max-width:1060px;margin:12px auto 0;padding:0 18px"><div class="fe-banner" role="note">${msg}</div></div>`); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
   }
   return true;
 }
-
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#feRelock')) { try { localStorage.removeItem(OWNER_KEY); } catch (er) {} location.reload(); } });
 /* ---------------- shared game helpers ---------------- */
 /* a seeded random number generator, so that the same question can be made twice (Janus) */
 function seeded(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
