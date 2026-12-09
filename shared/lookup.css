@@ -10,22 +10,42 @@
 .lk-word h2 { margin-top: 0; font-size: 1.5rem; }
 .lk-word h2 .lat { font-size: 1.9rem; }
 .lk-count { font-family: var(--f-body); font-size: .95rem; color: var(--muted); font-weight: 400; margin-left: 8px; }
-.lk-card { border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 12px 0; background: var(--tablet); color: var(--tablet-ink); }
-.lk-card header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
-.lk-dict { font-size: 1.45rem; font-weight: 700; color: var(--brass-2); }
-.lk-lv { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; background: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; color: var(--muted); }
-.lk-cls { margin: 2px 0; color: var(--muted); font-style: italic; }
-.lk-mean { margin: 4px 0 8px; font-size: 1.15rem; font-weight: 700; }
-.lk-this { margin: 6px 0 2px; font-weight: 700; color: var(--muted); font-size: .95rem; }
-.lk-parses { margin: 0 0 6px; padding-left: 1.2em; }
-.lk-parses li { margin: 3px 0; }
-.lk-p { font-weight: 700; }
-.lk-en { color: var(--blue); }
-.lk-parses .lk-en::before { content: ' → '; color: var(--muted); }
-.lk-note { background: #fff6dd; border-left: 4px solid #e8c66d; padding: 6px 10px; border-radius: 6px; margin: 8px 0; font-size: .95rem; }
-.lk-der { margin: 8px 0; font-size: .95rem; }
+.lk-card { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: var(--tablet); color: var(--tablet-ink); }
+/* left to right: From | Parsed | Meaning | Good to know, with faint lines between */
+.lk-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.lk-noparse .lk-cols { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); }
+.lk-col { padding: 0 14px; min-width: 0; }
+.lk-col:first-child { padding-left: 2px; }
+.lk-col + .lk-col { border-left: 1px solid rgba(160, 130, 80, .22); }
+.lk-col h5 { margin: 0 0 4px; font: 700 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.lk-col h5 small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.lk-col p { margin: 0 0 5px; }
+.lk-dict { font-size: 1.3rem; font-weight: 700; color: var(--brass-2); line-height: 1.25; }
+.lk-cls { color: var(--muted); font-style: italic; font-size: .95rem; }
+.lk-stem { font-size: .9rem; color: var(--muted); font-family: var(--f-latin); }
+.lk-mean { font-size: 1.15rem; font-weight: 700; }
+.lk-parses { margin: 0; padding-left: 1.1em; }
+.lk-parses li { margin: 2px 0; }
+.lk-extra { font-size: .93rem; }
+.lk-lv { display: inline-block; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; background: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; color: var(--muted); margin: 0 4px 4px 0; }
+.lk-lv-d { background: #fff0e0; border-color: #e7a86b; color: #a0521a; }
+/* words a teacher added: a different background, marked "beyond the syllabus" */
+.lk-beyond { background: #f1ecff; border-color: #b9a8e8; }
+.lk-beyond .lk-dict { color: #5a3fb0; }
+.lk-der { margin: 6px 0 0; }
+@media (max-width: 760px) {
+  .lk-cols, .lk-noparse .lk-cols { grid-template-columns: 1fr; }
+  .lk-col { padding: 8px 2px; }
+  .lk-col + .lk-col { border-left: 0; border-top: 1px solid rgba(160, 130, 80, .22); }
+}
+/* stems and endings in the tables */
+.lk-st { color: #1f5f9e; }
+.lk-end { color: #c2391f; font-weight: 700; }
+.lk-aux { color: var(--muted); }
+.lk-key { font-size: .9rem; margin: 4px 0 6px; }
+.lk-beyond .lk-lv { background: #e4dcff; border-color: #b9a8e8; color: #5a3fb0; }
 .lk-encl { margin-top: 16px; font-size: 1.05rem; }
-.lk-more { margin-top: 6px; font-size: .95rem; }
+.lk-more { margin-top: 10px; font-size: .95rem; }
 .lk-tables { margin-top: 10px; }
 .lk-sec h4 { margin: 12px 0 4px; color: var(--brass-2); font-family: var(--f-display); font-size: 1rem; }
 .lk-scroll { overflow-x: auto; }
@@ -36,3 +56,15 @@
 .lk-grid td { white-space: nowrap; }
 .lk-list td.lat { font-weight: 700; white-space: nowrap; }
 @media (max-width: 600px) { .lk-dict { font-size: 1.2rem; } .lk-card { padding: 10px 12px; } }
+html.ek-nox .lk-beyond { background: #2a2440; border-color: #5a4a8a; } html.ek-nox .lk-beyond .lk-dict { color: #c9b8ff; } html.ek-nox .lk-st { color: #8cc3f5; } html.ek-nox .lk-end { color: #ff9c86; }
+/* Verba Nova (teacher page) */
+.vn-form { display: grid; grid-template-columns: 1fr; gap: 10px; max-width: 640px; }
+.vn-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; color: var(--muted); font-size: .95rem; }
+.vn-form input, .vn-form select { font: 1.05rem var(--f-body); padding: 7px 10px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+.vn-form .typein { width: 100%; text-align: left; font-size: 1.25rem; }
+.vn-form p { margin: 0; }
+.vn-ok { background: #f1ecff; border: 1px solid #b9a8e8; border-radius: 10px; padding: 8px 14px; margin-top: 12px; }
+.vn-list th { text-align: left; padding: 4px 10px; border-bottom: 2px solid var(--line); }
+.vn-list td { vertical-align: top; }
+.btn.small { font-size: .85rem; padding: 3px 10px; }
+main a.btn { text-decoration: none; color: inherit; }

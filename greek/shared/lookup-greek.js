@@ -51,16 +51,23 @@ function addAdj(h, F, pre, en) {
 const DECL = n => n.t[0] === '3' ? '3rd declension' : n.t[0] === '2' ? '2nd declension' : '1st declension';
 const caseEn = (c, w) => ({ nom: `the ${w}`, voc: `O ${w}!`, acc: `the ${w}`, gen: `of the ${w}`, dat: `to / for the ${w}` })[c];
 const PL = w => ({ man: 'men', woman: 'women', child: 'children', life: 'lives', 'young man': 'young men', 'old man': 'old men' })[w] || (/(s|sh|ch|x)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's');
-D.NOUNS.forEach(n => {
+/* the stem: λογ- from λόγος; ἀνδρ- from ἀνδρός */
+const NCUT = { '2m': 2, '2n': 2, '1h': 1, '1a': 1, '1s': 1, '1m': 2, '1ma': 2 };
+function nounHead(n) {
   const T = GK.decline(n), sg = n.enS || head(n.en), pl = n.pl ? head(n.en) : n.enP || PL(sg);
   const h = headword({ lat: n.nom, dict: GK.nounDict(n), pos: 'noun', cls: `${n.t === 'x' ? 'irregular' : DECL(n)} noun, ${G_NAME[n.g]}`, en: n.en, tier: n.tier,
     note: n.pl ? 'Only found in the plural.' : n.proper ? 'A proper name.' : '' });
   ['sg', 'pl'].forEach(num => { if (T[num]) T[num].forEach((f, i) => addCase(h, f, '', CASES[i], num, '', caseEn(CASES[i], num === 'pl' ? pl : sg))); });
   h.table = { type: 'noun', T };
-});
+  const gen = n.gen || (T.sg ? T.sg[3] : T.pl[3]);
+  const st = n.t === 'x' || n.t === '3' ? GK.noAccents(gen).normalize('NFC').replace(/(ος|ως|ους|ης|ας|εως|ων)$/, '') : GK.noAccents(n.nom).normalize('NFC').slice(0, -(n.pl ? 2 : NCUT[n.t] || 0) || undefined);
+  if (n.t !== 'x' || n.gen) { h.stems = [st]; h.stemInfo = `stem: ${st}-`; }
+  return h;
+}
+D.NOUNS.forEach(nounHead);
 
 /* ---------------- ADJECTIVES ---------------- */
-D.ADJECTIVES.forEach(a => {
+function adjHead(a) {
   const h = headword({ lat: a.lemma, dict: GK.adjDict(a), pos: 'adjective', cls: '2-1-2 adjective (like ' + (a.f === 'h' ? 'σοφός, -ή, -όν' : 'δίκαιος, -α, -ον') + ')', en: a.en, tier: a.tier });
   const F = GK.adjForms(a);
   addAdj(h, F, '', head(a.en));
@@ -71,14 +78,19 @@ D.ADJECTIVES.forEach(a => {
     addAdj(h, GK.adjForms({ lemma: s, f: 'h' }), 'superlative', es + (es ? ', very ' + head(a.en) : ''));
     h.comp = [c, s];
   }
-});
+  const st = GK.noAccents(a.lemma).normalize('NFC').slice(0, -2);
+  h.stems = [st].concat(h.comp ? h.comp.map(x => GK.noAccents(x).normalize('NFC').slice(0, -2)) : []);
+  h.stemInfo = `stem: ${st}-`;
+  return h;
+}
+D.ADJECTIVES.forEach(adjHead);
 
 /* ---------------- VERBS ---------------- */
 const PP = { write: 'written', hide: 'hidden', find: 'found', leave: 'left', send: 'sent', lead: 'led', say: 'said', have: 'had', hear: 'heard', 'set free': 'set free', 'look after': 'looked after', 'wait for': 'waited for', stop: 'stopped' };
 const BEP = ['am', 'are', 'is', 'are', 'are', 'are'], BEW = ['was', 'were', 'was', 'were', 'were', 'were'];
 const MID = { pres: ['ομαι', 'ῃ', 'εται', 'ομεθα', 'εσθε', 'ονται'], impf: ['ομην', 'ου', 'ετο', 'ομεθα', 'εσθε', 'οντο'] };
 const first = (v, t) => { const F = GK.tenseForms(v, t); return F ? F[0] : null; };
-D.VERBS.forEach(v => {
+function verbHead(v) {
   const parts = v.irr ? [] : [first(v, 'fut'), first(v, 'aor')].filter(Boolean);
   const h = headword({ lat: v.lemma, dict: [...new Set([v.lemma].concat(parts))].join(', '), pos: 'verb', cls: v.irr ? 'irregular verb' : v.aorOnly ? 'aorist (the aorist of ἔρχομαι, “I go”)' : (v.a && v.a[0] === 's' ? 'verb (strong aorist)' : v.a && v.a[0] === 'r' ? 'verb (root aorist)' : 'verb'),
     en: v.en.split(/,\s*/).map(m => /^I /.test(m) ? m : 'I ' + m.replace(/^be\b/, 'am')).join(', '), tier: v.tier,
@@ -94,7 +106,18 @@ D.VERBS.forEach(v => {
     [['pres', v.p], ['impf', v.i]].forEach(([t, stem]) => { if (!stem) return; MID[t].forEach((x, p) => add(h, GK.recessive(stem + x), `${PERS[p]}, ${TN[t]} indicative middle or passive`, `${SUBJ[p]} ${t === 'pres' ? BEP[p] : BEW[p] + ' being'} ${pp} (passive)`, { g: 'Indicative middle or passive', t, p })); });
   }
   h.table = { type: 'verb' };
-});
+  if (!v.irr) {
+    const nf = x => GK.noAccents(x).normalize('NFD').replace(/\u0304/g, '').normalize('NFC');
+    const st = [], info = [];
+    if (v.p) { st.push(nf(v.p)); info.push(`present stem ${nf(v.p)}-`); }
+    if (v.i) st.push(nf(v.i));
+    if (v.f) { st.push(nf(v.f)); info.push(`future stem ${nf(v.f)}-`); }
+    if (v.a) { st.push(nf(v.a[1])); info.push(`aorist stem ${nf(v.a[1])}-`); }
+    h.stems = st; h.stemInfo = info.join('; ');
+  }
+  return h;
+}
+D.VERBS.forEach(verbHead);
 
 /* ---------------- THE ARTICLE, PRONOUNS AND NUMBERS ---------------- */
 { const h = headword({ lat: 'ὁ', dict: 'ὁ, ἡ, τό', pos: 'article', cls: 'the definite article', en: 'the', tier: 0, note: 'ὁ μέν … ὁ δέ …: “one man … another …”; ὁ δέ at the start of a sentence: “and he …”.' });
@@ -137,6 +160,64 @@ D.GCSE_WORDS.forEach(([gk, en, pos]) => {
   h.table = { type: 'list' };
 });
 
+/* ---------------- WORDS BEYOND THE SYLLABUS ----------------
+   Added by a teacher on the λέξεις καιναί page (greek/verba-nova/). Published
+   ones are in greek/shared/extra-words.js (root.EXTRA_WORDS_GREEK); a teacher's
+   unpublished ones stay on her own device until she publishes them.
+     noun       'λίθος, λίθου, ὁ'  (1st and 2nd declension nouns get all their forms;
+                3rd declension nouns are found by the forms given)
+     adjective  'σοφός, -ή, -όν' or 'δίκαιος, -α, -ον'
+     verb       'λύω' or 'λύω, λύσω, ἔλυσα' (present, future and weak or strong aorist)
+     anything else: the word as written                                       */
+const EXTRA_KEY = 'lookup-extra-greek';
+const nfc = x => String(x).normalize('NFC').trim();
+const bareEnd = (w, e) => GK.bare(w).endsWith(e);
+function extraHead(x) {
+  const P = nfc(x.dict).replace(/[.;]$/, '').split(/\s*,\s*/).filter(Boolean), en = String(x.en || '').trim(), pos = (x.pos || '').toLowerCase();
+  if (!P.length || !en) throw new Error('Give the word and its meaning.');
+  let h;
+  if (pos === 'noun') {
+    const [nom, gen, art] = P, g = art === 'ὁ' ? 'm' : art === 'ἡ' ? 'f' : art === 'τό' ? 'n' : null;
+    if (!gen || !g) throw new Error('For a noun, give the nominative, genitive and article, e.g. “λίθος, λίθου, ὁ”.');
+    let t = null;
+    if (bareEnd(nom, 'ον') && bareEnd(gen, 'ου')) t = '2n';
+    else if (bareEnd(nom, 'οσ') && bareEnd(gen, 'ου')) t = '2m';
+    else if (bareEnd(nom, 'η') && bareEnd(gen, 'ησ')) t = '1h';
+    else if (bareEnd(nom, 'α') && bareEnd(gen, 'ασ')) t = '1a';
+    else if (bareEnd(nom, 'α') && bareEnd(gen, 'ησ')) t = '1s';
+    else if (bareEnd(nom, 'ησ') && bareEnd(gen, 'ου')) t = '1m';
+    else if (bareEnd(nom, 'ασ') && bareEnd(gen, 'ου')) t = '1ma';
+    if (t) h = nounHead({ nom, t, g, en, tier: 9 });
+    else {   /* 3rd declension: only the forms given */
+      h = headword({ lat: nom, dict: `${nom}, ${gen}, ${art}`, pos: 'noun', cls: `3rd declension noun, ${G_NAME[g]}`, en, tier: 9, note: 'Only the nominative and genitive singular are known for this word.' });
+      addCase(h, nom, '', 'nom', 'sg', '', 'the ' + head(en)); addCase(h, gen, '', 'gen', 'sg', '', 'of the ' + head(en));
+      const st = GK.noAccents(gen).normalize('NFC').replace(/(ος|ως|ους)$/, ''); h.stems = [st]; h.stemInfo = `stem: ${st}-`; h.table = { type: 'list' };
+    }
+  } else if (pos === 'adjective') {
+    const f = P[1] && GK.bare(P[1]).endsWith('η') ? 'h' : 'a';
+    if (!bareEnd(P[0], 'οσ')) throw new Error('Only adjectives like σοφός, -ή, -όν or δίκαιος, -α, -ον can be added.');
+    h = adjHead({ lemma: P[0], f, en, tier: 9 });
+  } else if (pos === 'verb') {
+    const [lemma, fut, aor] = P, strip = w => GK.noAccents(w).normalize('NFC');
+    if (!bareEnd(lemma, 'ω')) throw new Error('Only verbs ending in -ω can be added (λύω, λύσω, ἔλυσα).');
+    const p = strip(lemma).slice(0, -1);
+    const v = { lemma, p, i: /^[βγδζθκλμνξπρστφχψ]/.test(GK.bare(p)) ? 'ἐ' + p : '', f: fut ? strip(fut).slice(0, -1) : '', a: aor ? (bareEnd(aor, 'ον') ? ['s', strip(aor).slice(0, -2)] : ['w', strip(aor).slice(0, -1)]) : null,
+      en: en.replace(/^I /, ''), e: head(en.replace(/^I /, '')), tier: 9 };
+    h = verbHead(v);
+  } else {
+    h = headword({ lat: nfc(x.dict), dict: nfc(x.dict), pos: pos || 'word', cls: `${pos || 'word'} (does not change)`, en, tier: 9 });
+    P.forEach(f => add(h, f, pos || 'word', en, { g: 'Forms' })); h.table = { type: 'list' };
+  }
+  h.beyond = true; if (x.note) h.note = (h.note ? h.note + ' ' : '') + x.note;
+  return h;
+}
+const EXTRA_ERRORS = [];
+(function loadExtras() {
+  const list = (root.EXTRA_WORDS_GREEK || []).map(x => Object.assign({}, x, { draft: false }));
+  try { (JSON.parse(root.localStorage && root.localStorage.getItem(EXTRA_KEY) || '[]') || []).forEach(x => list.push(Object.assign({}, x, { draft: true }))); } catch (e) {}
+  list.forEach(x => { try { const h = extraHead(x); h.draft = x.draft; } catch (e) { EXTRA_ERRORS.push([x, e.message]); } });
+})();
+
 /* ---------------- merge the case forms ---------------- */
 const G_ORDER = ['m', 'f', 'n'];
 (function merge() {
@@ -159,7 +240,7 @@ const G_ORDER = ['m', 'f', 'n'];
 const DER = {};
 D.DERIVATIVES.forEach(d => { DER[d.gk] = (DER[d.gk] || []).concat(d.words); });
 if (root.Deriv && root.Deriv.allEntries) root.Deriv.allEntries().forEach(e => { DER[e.key] = [...new Set((DER[e.key] || []).concat(e.words))]; });
-HEADS.forEach(h => { h.words = DER[h.lat] || []; h.level = TIER_NAME[h.tier] || ''; });
+HEADS.forEach(h => { h.words = h.beyond ? [] : DER[h.lat] || []; h.level = h.beyond ? 'Beyond the syllabus' : TIER_NAME[h.tier] || ''; });
 
 /* ---------------- looking up ---------------- */
 const POS_ORDER = ['verb', 'noun', 'adjective', 'article', 'pronoun', 'number', 'adverb', 'preposition', 'conjunction', 'particle', 'question word'];
@@ -235,5 +316,16 @@ function table(h) {
   return out;
 }
 
-root.GL = { lookup, english, table, key, headwords: HEADS, INDEX, TIER_NAME };
+/* stem and ending of a form, matched on the letters alone (accents move about):
+   ['λόγ', 'ους', ''] for λόγους with the stem λογ */
+function split(h, f) {
+  const [w, ...rest] = String(f).split(' '), tail = rest.length ? ' ' + rest.join(' ') : '';
+  const bw = GK.bare(w), st = (h.stems || []).map(x => GK.bare(x)).filter(x => x && bw.startsWith(x) && bw.length > x.length).sort((a, b) => b.length - a.length)[0];
+  if (!st) return null;
+  /* walk the decomposed form, counting letters, and cut after the stem's last letter (keeping its marks) */
+  const d = w.normalize('NFD'); let n = 0, i = 0;
+  for (; i < d.length; i++) { if (!/[\u0300-\u036f\u0345]/.test(d[i])) { if (n === st.length) break; n++; } }
+  return [d.slice(0, i).normalize('NFC'), d.slice(i).normalize('NFC'), tail];
+}
+root.GL = { split, extraHead, EXTRA_KEY, EXTRA_ERRORS,  lookup, english, table, key, headwords: HEADS, INDEX, TIER_NAME };
 })(typeof window !== 'undefined' ? window : globalThis);

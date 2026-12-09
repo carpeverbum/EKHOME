@@ -56,25 +56,34 @@ root.LookupPage = function (o) {
   });
   $('f').onsubmit = e => { e.preventDefault(); run(); };
 
-  const LV = lv => lv ? `<span class="lk-lv">${esc(lv)}</span>` : '';
-  function card(hit, opts) {
-    const h = hit.h;
-    const parses = (hit.parses || []).map(p => `<li><span class="lk-p">${esc(p.p)}</span>${p.en ? `<span class="lk-en">${esc(p.en)}</span>` : ''}</li>`).join('');
-    const der = h.words && h.words.length ? `<p class="lk-der"><b>English words from ${esc(show(h.lat.replace(/\?$/, '')))}:</b> ${esc(h.words.slice(0, 10).join(', '))}</p>` : '';
-    return `<article class="lk-card">
-      <header><span class="lk-dict lat">${esc(show(h.dict))}</span>${LV(h.level)}</header>
-      <p class="lk-cls">${esc(h.cls)}</p>
-      <p class="lk-mean">${esc(h.en)}</p>
-      ${parses ? `<p class="lk-this">${opts && opts.formLabel ? opts.formLabel : 'This form is:'}</p><ul class="lk-parses">${parses}</ul>` : ''}
-      ${h.note ? `<p class="lk-note">${esc(h.note)}</p>` : ''}
-      ${der}
+  /* one result, left to right: the word it comes from | parsed | meaning | good to know */
+  function card(hit) {
+    const h = hit.h, ps = hit.parses || [];
+    const parses = ps.map(p => `<li>${esc(p.p)}</li>`).join('');
+    const der = h.words && h.words.length ? `<p class="lk-der"><b>English words from it:</b> ${esc(h.words.slice(0, 4).join(', '))}</p>` : '';
+    const lv = h.beyond ? `<p><span class="lk-lv">Beyond the syllabus</span>${h.draft ? '<span class="lk-lv lk-lv-d">this device only</span>' : ''}</p><p>Not on the ${o.lang === 'Greek' ? 'CE or GCSE' : 'CE, Scholarship or GCSE'} lists: added by your teacher.</p>` : h.level ? `<p><b>First met:</b> <span class="lk-lv">${esc(h.level)}</span></p>` : '';
+    return `<article class="lk-card${h.beyond ? ' lk-beyond' : ''}${ps.length ? '' : ' lk-noparse'}">
+      <div class="lk-cols">
+        <div class="lk-col"><h5>From</h5><p class="lk-dict lat">${esc(show(h.dict))}</p><p class="lk-cls">${esc(h.cls)}</p>${h.stemInfo ? `<p class="lk-stem">${esc(show(h.stemInfo))}</p>` : ''}</div>
+        ${ps.length ? `<div class="lk-col"><h5>Parsed${ps.length > 1 ? ` <small>(${ps.length} possibilities)</small>` : ''}</h5><ul class="lk-parses">${parses}</ul></div>` : ''}
+        <div class="lk-col"><h5>Meaning</h5><p class="lk-mean">${esc(h.en)}</p></div>
+        <div class="lk-col lk-extra"><h5>Good to know</h5>${lv}${h.note ? `<p>${esc(h.note)}</p>` : ''}${der}</div>
+      </div>
       <button type="button" class="btn lk-more" data-h="${h.id}" aria-expanded="false">See every form</button><div class="lk-tables" hidden></div>
     </article>`;
   }
+  /* a form with its stem and ending in different colours, where a stem fits */
+  function coloured(h, f) {
+    if (!f) return '–';
+    const s = E.split && E.split(h, f);
+    if (!s) return esc(show(f));
+    return `<span class="lk-st">${esc(show(s[0]))}</span><span class="lk-end">${esc(show(s[1]))}</span>${s[2] ? `<span class="lk-aux">${esc(show(s[2]))}</span>` : ''}`;
+  }
   function tables(h) {
-    return E.table(h).map(s => s.items
-      ? `<div class="lk-sec"><h4>${esc(s.title)}</h4><table class="lk-list"><tbody>${s.items.map(([f, p, en]) => `<tr><td class="lat">${esc(show(f))}</td><td>${esc(p)}</td><td class="lk-en">${esc(en || '')}</td></tr>`).join('')}</tbody></table></div>`
-      : `<div class="lk-sec"><h4>${esc(s.title)}</h4><div class="lk-scroll"><table class="lk-grid"><thead><tr><th></th>${s.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${s.rows.map((r, i) => `<tr><th>${esc(r)}</th>${s.cells[i].map(c => `<td class="lat">${esc(show(c || '–'))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('') || '<p class="muted">No table for this word.</p>';
+    const key = h.stems && h.stems.length ? `<p class="lk-key"><span class="lk-st">stem</span> + <span class="lk-end">ending</span>. A form with no colours is irregular or has a different stem (e.g. ${esc(o.stemExample)}).</p>` : '';
+    return key + (E.table(h).map(s => s.items
+      ? `<div class="lk-sec"><h4>${esc(s.title)}</h4><table class="lk-list"><tbody>${s.items.map(([f, p]) => `<tr><td class="lat">${coloured(h, f)}</td><td>${esc(p)}</td></tr>`).join('')}</tbody></table></div>`
+      : `<div class="lk-sec"><h4>${esc(s.title)}</h4><div class="lk-scroll"><table class="lk-grid"><thead><tr><th></th>${s.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${s.rows.map((r, i) => `<tr><th>${esc(r)}</th>${s.cells[i].map(c => `<td class="lat">${String(c || '').split(' / ').map(x => coloured(h, x)).join(' / ')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('') || '<p class="muted">No table for this word.</p>');
   }
   function run() {
     const t = q.value.trim();
@@ -82,7 +91,7 @@ root.LookupPage = function (o) {
     if (!t) { res.innerHTML = ''; return; }
     if (mode === 'en') {
       const hs = E.english(t);
-      res.innerHTML = `<section class="panel"><h2>${o.lang} words for “${esc(t)}”</h2>${hs.length ? hs.map(h => card({ h })).join('') : `<p>I could not find “${esc(t)}” in the meanings of the words on the site's lists. Try a simpler word (e.g. “fight” rather than “fighting”).</p>`}</section>`;
+      res.innerHTML = `<section class="panel"><h2>${o.lang} words for “${esc(t)}”</h2>${hs.length ? hs.map(h => card({ h, parses: [] })).join('') : `<p>I could not find “${esc(t)}” in the meanings of the words on the site's lists. Try a simpler word (e.g. “fight” rather than “fighting”).</p>`}</section>`;
       return;
     }
     const r = E.lookup(t);
