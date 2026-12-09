@@ -72,6 +72,7 @@
 <script src="../shared/greek-data.js"></script>
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
+<script src="../../shared/visuals.js"></script>
 <script>
 /* LABYRINTH (λαβύρινθος) — escape the Minotaur’s labyrinth. Each passage has
    three doors but only one is safe. Choose a door and translate what is written on it. Get the Greek
@@ -81,7 +82,8 @@ const app = $('app');
 let G = null;
 const opt = { mode: 'solo', floors: 6 };
 try { Object.assign(opt, JSON.parse(localStorage.getItem('gk-trap-opts') || '{}')); } catch (e) {}
-const TOKENS = ['🧔', '👸'];
+/* the players' pieces: a Roman or Greek boy and girl (or Theseus and Ariadne), drawn in shared/visuals.js */
+const TOKENS = window.EK ? [EK.art('hero'), EK.art('heroine')] : ['🧔', '👸'];
 
 function setup() {
   UI.topbar('Labyrinth', 'λαβύρινθος · find the safe way out');

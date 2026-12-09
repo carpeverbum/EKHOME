@@ -61,7 +61,7 @@ const LDATE = () => `<span class="ldate" title="Today’s date the Greek way: ye
 function ordinal(n) { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 const TEMPLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9.5 12 4l9.5 5.5z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 9.5h17M4 11h16"/><path d="M5.5 11.5v7M9 11.5v7M12.5 11.5v7M16 11.5v7M19 11.5v7" stroke-width="1.4"/><path d="M3 18.5h18M2 20.5h20"/></svg>';
 const DOMUM = `<a class="domum" href="../" title="Back to the Greek activities homepage">${TEMPLE}Οἴκαδε</a>`;
-const GAME_ICON = { 'Ὁ ἀγὼν τῆς ἡμέρας': '☀️', 'Μετάφρασις': '✍️', 'Battleships': '⛵', 'Labyrinth': '🐂', 'Chariot Race': '🏇', 'Oh No!': '😱', 'Grammar Grave Robbers': '🪲', 'Pandora’s Jar': '🏺', 'Lost Kit': '🪖', 'Quiz Board': '🧮', 'Honeycomb': '🐝', 'Agora Auction': '💰',
+const GAME_ICON = { 'Ὁ ἀγὼν τῆς ἡμέρας': '☀️', 'Μετάφρασις': '✍️', 'Battleships': '⛵', 'Labyrinth': '🐂', 'Chariot Race': '🐎', 'Oh No!': '😱', 'Grammar Grave Robbers': '🪲', 'Pandora’s Jar': '🏺', 'Lost Kit': '🪖', 'Quiz Board': '🧮', 'Honeycomb': '🐝', 'Agora Auction': '💰',
   'Verb and Noun Dice': '🎲', 'Whack-a-Mole': '🔨', 'Pente Grammata': '🟩', 'Derivatives': '🌳', 'Unseen Builder': '🧩', 'The Alphabet': '🔤', 'Transliteration': '✍️', 'Vocab Quiz': '⚡' };
 function topbar(title, sub, cfg) {
   const lv = cfg ? `<span class="lvbadge" title="Level">${esc0(LC.LEVEL[cfg.level].name)}</span>` : '';

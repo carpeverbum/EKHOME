@@ -767,6 +767,11 @@ const SVG = {
   mix: (a, b, t) => a + (b - a) * t,
   /* an emoji placed in an SVG */
   emo: (x, y, s, e, extra) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central" ${extra || ''}>${e}</text>`,
+  /* a drawn person (shared/visuals.js) in Roman or Greek dress, centred on x, y and about s high;
+     falls back to the emoji if the drawings have not loaded */
+  who: (x, y, s, name, e, extra) => (window.EK && EK.ART[name])
+    ? `<g ${extra || ''}>${EK.place(name, x, y - s * 0.05, s * 1.45)}</g>`
+    : SVG.emo(x, y, s, e, extra),
   /* a small door for a scene: a planked leaf in its doorway, swung open (light showing) when open is true */
   door: (x, y, w, h, open, style) => {
     ensureDefs();

@@ -17,7 +17,8 @@
 <script src="../shared/latin-data.js"></script>
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../shared/effuge.js?v=3"></script>
+<script src="../shared/visuals.js"></script>
+<script src="../shared/effuge.js?v=5"></script>
 <script>
 /* THE MINOTAUR'S LABYRINTH (Labyrinthus): thrown into the Labyrinth, you
    search its chambers for the letters of Daedalus' password. Every question
@@ -63,7 +64,7 @@ function scene(G) {
     ${P.slice(0, n).map((p, i) => i >= at ? `<circle cx="${p.x}" cy="${p.y}" r="8" fill="${i === at ? '#ffcf4a' : '#5a4632'}" ${i === at && !G.over ? 'class="pulse"' : ''}/>` : '').join('')}
     ${G.state.flash === 'dead' ? SVG.label(me.x, me.y - 34, 16, 'Dead end!', '#c0341d') : ''}
     ${SVG.emo(mx, my, 34, '🐂', G.over ? '' : 'class="bob"')}
-    <g data-mover="me">${SVG.emo(me.x, me.y, 30, G.caught ? '😱' : '🧔', G.over ? '' : 'class="bob"')}</g>
+    <g data-mover="me">${(G.caught ? SVG.emo(me.x, me.y, 30, '😱', G.over ? '' : 'class="bob"') : SVG.who(me.x, me.y, 30, 'hero', '🧔', G.over ? '' : 'class="bob"'))}</g>
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".45"/>' + SVG.label(400, 130, 30, 'The Minotaur found you!', '#ff6b5b') : ''}
   </svg>`;
 }
@@ -73,7 +74,7 @@ const CHAMBERS = [
   ['Daedalus’ Workshop', '🪶', 'Wax, feathers and half-made wings lie on the bench.'],
   ['The Painted Corridor', '🐬', 'Dolphins and bull-leapers dance along the walls.'],
   ['The Well of Echoes', '🕳️', 'Every word you whisper comes back to you three times.'],
-  ['The Bull-Leapers’ Hall', '🤸', 'Paintings of acrobats somersaulting over a charging bull.'],
+  ['The Bull-Leapers’ Hall', (window.EK ? EK.art('leaper') : '🐂'), 'Paintings of acrobats somersaulting over a charging bull.'],
   ['The Queen’s Storeroom', '🏺', 'Rows of giant jars, taller than you, full of olive oil.'],
   ['The Double-Axe Shrine', '🪓', 'The labrys, the double axe, hangs above an altar.'],
   ['The Dripping Cave', '💧', 'Water drips from the roof. Your torch hisses.'],

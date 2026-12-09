@@ -21,7 +21,8 @@ mark.chunk { background: #ffe08a; color: inherit; border-radius: 6px; padding: 0
 <script src="../shared/greek-data.js"></script>
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
-<script src="../../shared/effuge.js?v=3"></script>
+<script src="../../shared/visuals.js"></script>
+<script src="../../shared/effuge.js?v=5"></script>
 <script>
 /* THE RUN FROM MARATHON (ὁ δρόμος ἐκ Μαραθῶνος): 490 BC. The Athenians have
    beaten the Persians at Marathon, but the Persian fleet is sailing round the
@@ -66,7 +67,7 @@ function scene(G) {
     <g transform="translate(720 110)"><path d="M-50 30 Q-40 0 0-6 Q40 0 50 30Z" fill="#cdb68a" stroke="#8a6a3a" stroke-width="2"/>
       <g fill="#fff3d6" stroke="#b08a4a" stroke-width="1.5"><path d="M-26-6L0-22L26-6Z"/><rect x="-24" y="-6" width="48" height="16"/></g>${SVG.label(0, 48, 11, 'ΑΘΗΝΑΙ', '#5a3a10')}</g>
     <g transform="translate(${fx.toFixed(1)} ${fy.toFixed(1)})">${SVG.emo(0, 0, 22, '⛵')}${SVG.emo(-26, 6, 18, '⛵')}${SVG.emo(-50, 0, 16, '⛵')}${SVG.label(-24, 26, 9, 'ΠΕΡΣΑΙ', '#7a1d10')}</g>
-    <g data-mover="me">${SVG.emo(me.x, me.y - 14, 28, G.caught ? '😩' : G.escaped ? '🙌' : '🏃', G.over ? '' : 'class="bob"')}</g>
+    <g data-mover="me">${(G.caught || G.escaped ? SVG.emo(me.x, me.y - 14, 28, G.caught ? '😩' : '🙌', G.over ? '' : 'class="bob"') : SVG.who(me.x, me.y - 14, 28, 'runner', '🏃', G.over ? '' : 'class="bob"'))}</g>
     ${G.escaped ? SVG.label(560, 70, 22, 'νενικήκαμεν!', '#1f5a12') : ''}
     ${G.caught ? '<rect width="800" height="260" fill="#2a0d08" opacity=".35"/>' + SVG.label(400, 90, 24, 'The Persian ships have reached Athens!', '#ffd56f') : ''}
   </svg>`;
@@ -101,7 +102,7 @@ function messageLock(G, r) {
     explain: L.c.hint ? `${L.c.gk}: ${L.c.hint}.` : '', hint: L.c.hint ? esc(L.c.hint) : '' };
 }
 Effuge.run({
-  id: 'gk-marathon', title: 'The Run from Marathon', sub: 'ὁ δρόμος ἐκ Μαραθῶνος · race the Persian fleet to Athens', icon: '🏃',
+  id: 'gk-marathon', title: 'The Run from Marathon', sub: 'ὁ δρόμος ἐκ Μαραθῶνος · race the Persian fleet to Athens', icon: (window.EK ? EK.art('runner') : '🏺'),
   hintIcon: '🫒', hintName: 'olive', lockIcon: '🏁', clockIcon: '⛵',
   story: `<h2>The Run from Marathon</h2><p>It is 490 BC. The Athenians have beaten the Persians at <b>Marathon</b>, but the Persian ships are sailing round the coast to attack <b>Athens</b>, which has no army left to guard it.</p>
     <p>Run the news home before the fleet arrives! The general has hidden the letters of a password at the stops along the road: the city gate will open only to the one who knows it.</p>`,
