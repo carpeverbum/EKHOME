@@ -119,15 +119,15 @@ function termsIn(text) {
   return out;
 }
 
-const isSecure = it => !!it && it.h.length >= 2 && it.h.slice(-2) === '11' && (it.w === 0 || it.h.slice(-3) === '111' || it.h.length < 3);
-const needsReview = it => !!it && it.w > 0 && !(it.h.slice(-2) === '11');
+const isSecure = it => !!it && it.h.slice(-4) === '1111'; /* secure: right four times in a row */
+const needsReview = it => !!it && it.w > 0 && it.h.slice(-3) !== '111'; /* leaves the list after three right in a row */
 
 
 /* =====================================================================
    BADGES, kept in Progressus meus. A ladder of ranks a pupil climbs from
    Year 5 to Year 8 and beyond, earned with points:
-     1 point for every right answer, 4 more when a word or form becomes
-     secure (right twice in a row), 25 more for every standard won.
+     1 point for every right answer, 8 more when a word or form becomes
+     secure (right four times in a row), 25 more for every standard won.
    Latin: Roman army ranks from tiro to legatus legionis, then the cursus
    honorum (quaestor to censor) for pupils working at Scholarship level.
    Greek: from psilos (light-armed soldier) to strategos, then the offices
@@ -137,7 +137,7 @@ const needsReview = it => !!it && it.w > 0 && !(it.h.slice(-2) === '11');
    standard; Greek: a city's coin.
    To change the theme, change the lists below.
    ===================================================================== */
-const XP_RIGHT = 1, XP_SECURE = 4, XP_STANDARD = 25;
+const XP_RIGHT = 1, XP_SECURE = 8, XP_STANDARD = 25;
 const RANKS = GREEK ? [
   [0, 'Ψιλός', 'light-armed soldier', 'army'], [60, 'Ὁπλίτης', 'hoplite', 'army'], [150, 'Ἐπιστάτης', 'file-closer', 'army'], [300, 'Πρωτοστάτης', 'front-rank fighter', 'army'],
   [500, 'Ἐνωμοτάρχης', 'leader of a platoon', 'army'], [750, 'Πεντηκοντήρ', 'leader of fifty', 'army'], [1050, 'Λοχαγός', 'captain', 'army'], [1400, 'Ταξίαρχος', 'commander of a regiment', 'army'],
@@ -221,7 +221,7 @@ function badgesHTML(s) {
       <div class="pg-bar" style="margin-top:6px" title="${xp} points"><div style="width:${pct}%;background:#f2a93b"></div></div>
       <div class="pg-note">${xp} points${r.next ? ` · ${r.next.at - xp} more to become <b>${esc(r.next.name)}</b> (${esc(r.next.en)})` : ' · the highest rank!'}</div></div></div>
     ${avHTML}${mapHTML}
-    <p class="pg-note">Points: 1 for each right answer, 4 more when a word or form becomes secure, 25 more for each ${GREEK ? 'city' : 'standard'} won.</p>
+    <p class="pg-note">Points: 1 for each right answer, 8 more when a word or form becomes secure, 25 more for each ${GREEK ? 'city' : 'standard'} won.</p>
     <h3>${GREEK ? 'Τάξεις' : 'Gradus'} <small>${GREEK ? 'the ranks, from light-armed soldier to general, then the offices of Athens' : 'the ranks, from recruit to legate, then the cursus honorum'}</small></h3><ol class="pg-ladder">${ladder}</ol>
     <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each grammar point you master: at least 20 answers, with 80% right in your most recent 20</small></h3>
     ${grid ? `<ul class="pg-stds">${grid}</ul>` : '<p class="pg-empty">None yet.</p>'}`;
@@ -680,7 +680,7 @@ function openProgress(tab) {
   if (tab === 'badges') body = badgesHTML(s);
   else if (!nAll) body = `<p class="pg-empty">Nothing yet. Play any game and your answers will be kept here, on this computer only.</p>`;
   else if (tab === 'revise') {
-    body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right twice in a row.</small></h3>
+    body = rev.length ? `<h3>${esc(T.revise)} <small>${rev.length} word${rev.length === 1 ? '' : 's'} and form${rev.length === 1 ? '' : 's'} to revise. Each one leaves the list when you get it right three times in a row.</small></h3>
       <ul class="pg-list">${rev.slice(0, 60).map(it => itemHTML(it.p, it.a, it.k, '', it.x, it.html, it.tl, dots(it))).join('')}</ul>
       <div class="pg-row"><button type="button" class="pg-go" data-act="practise-store">${esc(T.practise)}: practise ${Math.min(12, rev.length)} now</button><button type="button" class="pg-plain" data-act="print">Print this list</button></div>`
       : `<p class="pg-empty">${esc(T.well)} Nothing to revise at the moment.</p>`;

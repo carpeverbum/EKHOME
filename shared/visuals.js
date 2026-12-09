@@ -778,6 +778,8 @@ var CSS = [
   '.ek-mapcap{position:absolute;left:10px;bottom:8px;background:rgba(255,253,247,.92);border-radius:999px;padding:2px 12px;font-size:.85rem;color:#5a3a14}',
   /* avatars */
   '.ek-avatar{display:block;width:100%;height:auto}',
+  /* the pupil's avatar used as a game token: a little bigger than a drawing, as it is a round portrait */
+  '.ek-art.ek-meav{width:1.4em;height:1.4em;vertical-align:-.35em}',
   '.ek-avchoose{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:8px 0}',
   '.ek-avchoose button{border:2px solid #ead9b4;background:#fff;border-radius:14px;padding:6px 4px 4px;cursor:pointer;font:inherit;font-size:.8rem;line-height:1.2;color:#2b2418}',
   '.ek-avchoose button[aria-pressed="true"]{border-color:#f2a93b;background:#fff1d2;box-shadow:0 0 0 2px #f2a93b}',
@@ -819,6 +821,23 @@ function lampLayer() { if (document.body && !document.querySelector('body > .ek-
 var AV_KEY = GREEK ? 'greekGames-avatar' : 'latinGames-avatar';
 function myAvatar() { try { var v = JSON.parse(localStorage.getItem(AV_KEY) || 'null'); if (v && AV_PARTS[v.id]) return v; } catch (e) {} return null; }
 function saveAvatar(v) { try { localStorage.setItem(AV_KEY, JSON.stringify(v)); } catch (e) {} }
+/* the pupil's own avatar as the player's figure in games (blank if none chosen,
+   so the game keeps its usual figure). The kit matches their rank, which is
+   read from progress.js once it has loaded. */
+function myTier() {
+  var P = root.Progress; if (!P || !P.load || !P.BADGES) return 0;
+  var xp = 0; try { xp = P.load().xp || 0; } catch (e) {}
+  var R = P.BADGES.RANKS, i = 0; R.forEach(function (r, k) { if (xp >= r[0]) i = k; });
+  return tierOf(i, R.length);
+}
+function meSVG(attrs) {
+  var v = myAvatar(); if (!v) return '';
+  return avatar(v.id, myTier(), v.skin).replace('class="ek-avatar"', attrs);
+}
+/* inline, sized like EK.art(): for tokens in HTML */
+function meArt(extra) { return meSVG('class="ek-art ek-meav' + (extra ? ' ' + extra : '') + '"'); }
+/* inside a bigger SVG picture: x, y = centre, s = width */
+function placeMe(x, y, s) { var h = s * 1.1; return meSVG('class="ek-meav" x="' + (x - s / 2).toFixed(1) + '" y="' + (y - h / 2).toFixed(1) + '" width="' + s.toFixed(1) + '" height="' + h.toFixed(1) + '"'); }
 var STAGE_NAMES = ['first rank', 'trim', 'cloak or jewels', 'crest or wreath', 'gold'];
 function avatarPanelHTML(rankI, nRanks, rankNames) {
   var me = myAvatar(), t = tierOf(rankI, nRanks);
@@ -1001,7 +1020,7 @@ function start() {
 root.EK = {
   GREEK: GREEK, ART: ART, art: art, place: g, fig: fig, tile: tileArt, pic: pic, picName: picName,
   rank: rankArt, std: stdArt, map: mapSVG, PLACES: PLACES,
-  AVATARS: AVATARS, avatar: avatar, tierOf: tierOf, myAvatar: myAvatar, avatarPanelHTML: avatarPanelHTML,
+  AVATARS: AVATARS, avatar: avatar, tierOf: tierOf, myAvatar: myAvatar, meArt: meArt, placeMe: placeMe, avatarPanelHTML: avatarPanelHTML,
   guide: GUIDE, nextTip: nextTip, tips: TIPS,
   nox: noxOn, setNox: setNox, fixContrast: fixContrast
 };
