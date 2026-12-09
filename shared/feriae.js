@@ -1,0 +1,294 @@
+/* =====================================================================
+   FERIAE / ἙΟΡΤΑΙ: the seasonal festival games, for both sites.
+
+   Every festival has the days when its games are open to pupils. A game
+   outside its festival shows a locked page instead. Teachers (the Legatus /
+   Στρατηγός password entered in this tab) can open any seasonal game at any
+   time to try it out, and from a week before the festival they can copy an
+   "early" link that opens it for their pupils straight away.
+
+   TO CHANGE A DATE: edit start / end below. md(12, 1) is 1 December;
+   md(1, 6, 1) is 6 January of the NEXT year (for a festival that runs over
+   New Year). advent(y) is Advent Sunday (the Sunday from 27 Nov to 3 Dec).
+   TO ADD A GAME: add it to that festival's games list.
+
+   Used by: the homepages (the Seasonal tile and the #feriae / #heortai page,
+   plus the seasonal list in the teacher area), and every seasonal game page
+   (Feriae.gate). Load it before famous.js on the homepages.
+   ===================================================================== */
+(function (root) {
+'use strict';
+const GREEK = /\/greek\//.test(location.pathname);
+const DAY = 864e5;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const md = (m, d, plusYears) => y => new Date(y + (plusYears || 0), m - 1, d);
+/* Advent Sunday: the fourth Sunday before Christmas, between 27 November and 3 December */
+const advent = y => { const d = new Date(y, 10, 27); d.setDate(27 + (7 - d.getDay()) % 7); return d; };
+
+const LATIN = [
+  { id: 'natalis', name: 'Carmina Natalicia', en: 'Christmas carols in Latin', start: advent, end: md(1, 6, 1), when: 'Advent Sunday to 6 January',
+    games: [{ href: 'feriae-carmina/', emoji: '🎄', title: 'Carol Builder', latin: 'Carmina Natalicia', players: '1 player or the whole class', tags: ['Year 5 to Scholarship', 'Carols'],
+      about: 'Build Adeste Fideles, Gaudete, Personent hodie or Puer natus line by line: fill each gap and the verse joins the carol. Then sing it through with the words lit up.' }] },
+  { id: 'saturnalia', name: 'Saturnalia', en: 'the best of days, from 17 December', start: advent, end: md(1, 6, 1), when: 'Advent Sunday to 6 January',
+    games: [{ href: 'feriae-saturnalia/', emoji: '🎁', title: 'Io Saturnalia!', latin: 'Rex Saturnalicius', players: '1 player or the whole class', tags: ['Year 5 to Scholarship', 'Imperatives'],
+      about: 'The bean in the cake makes someone King of the Saturnalia, who gives the class orders in Latin. Alone, unwrap the sigillaria presents: each right answer opens one.' }] },
+  { id: 'kalendae', name: 'Kalendae Ianuariae', en: 'the New Year, and two-faced Janus', start: md(1, 1), end: md(1, 24), when: '1 to 24 January',
+    games: [{ href: 'feriae-ianus/', emoji: '🚪', title: 'Janus Looks Both Ways', latin: 'Ianus Bifrons', players: '1–2 players', tags: ['Year 5 to Scholarship', 'Two-way translation'],
+      about: 'Every question has two faces. Translate it from Latin into English, then Janus turns his head and you translate it back. Fill the twelve months of the year and collect New Year strenae.' }] },
+  { id: 'lupercalia', name: 'Lupercalia', en: 'the festival of the she-wolf’s cave', start: md(2, 8), end: md(2, 17), when: '8 to 17 February', games: [] },
+  { id: 'idus', name: 'Idus Martiae', en: 'the Ides of March: the murder of Caesar', start: md(3, 1), end: md(3, 17), when: '1 to 17 March',
+    games: [{ href: 'feriae-idus/', emoji: '🗡️', title: 'Beware the Ides', latin: 'Cave Idus Martias', players: '1 player', tags: ['Year 5 to Scholarship', 'Reading Latin'],
+      about: 'Someone snatched the warning from Caesar’s hand. Win the witnesses’ evidence, read it in Latin, cross off the senators it rules out and accuse the right conspirator. A new case every game.' }] },
+  { id: 'parilia', name: 'Parilia', en: 'Rome’s birthday, 21 April', start: md(4, 14), end: md(5, 1), when: '14 April to 1 May',
+    games: [{ href: 'feriae-parilia/', emoji: '🏛️', title: 'Build Rome', latin: 'Roma Condita', players: '1 player or 2–4 teams', tags: ['Year 5 to Scholarship', 'City builder'],
+      about: 'Rome was not built in a day. Earn stones with right answers and spend them on buildings, from Romulus’ hut to the Colosseum, on the seven hills. Teams can build one Rome together.' }] },
+  { id: 'floralia', name: 'Floralia', en: 'the festival of flowers', start: md(4, 28), end: md(5, 5), when: '28 April to 5 May', games: [] },
+  { id: 'lemuria', name: 'Lemuria', en: 'when ghosts were chased out of the house', start: md(5, 5), end: md(5, 16), when: '5 to 16 May',
+    games: [{ href: 'feriae-lemuria/', emoji: '👻', title: 'Chase the Ghosts', latin: 'Lemuria', players: '1 player', tags: ['Year 5 to Scholarship', 'Spot the mistake'],
+      about: 'At midnight the lemures drift through the house, each one carrying a wrong answer. Throw your nine black beans at the ghosts, but leave the friendly household spirits alone.' }] }
+];
+const GREEKS = [
+  { id: 'christougenna', name: 'Christmas in Greek', en: 'the Christmas story and carols in Greek', start: advent, end: md(1, 6, 1), when: 'Advent Sunday to 6 January',
+    games: [{ href: 'heortai-christougenna/', emoji: '⭐', title: 'The Christmas Story in Greek', latin: 'Τὰ Χριστούγεννα', players: '1 player or the whole class', tags: ['Level 1 and 2', 'Luke 2'],
+      about: 'Read the Christmas story from Luke’s Gospel, simplified or as Luke wrote it, and set up the crib scene figure by figure. End with the angels’ song, Δόξα ἐν ὑψίστοις θεῷ.' }] },
+  { id: 'lenaia', name: 'Lenaia', en: 'Dionysus’ winter festival of comedy', start: md(1, 12), end: md(1, 26), when: '12 to 26 January', games: [] },
+  { id: 'anthesteria', name: 'Anthesteria', en: 'the festival of flowers and new wine, when spirits walked', start: md(2, 20), end: md(3, 6), when: '20 February to 6 March',
+    games: [{ href: 'heortai-anthesteria/', emoji: '🏺', title: 'Open the Jars', latin: 'Ἀνθεστήρια', players: '1 player', tags: ['Level 1 and 2', 'Three days'],
+      about: 'Three days of the festival. Open the new-wine jars, but a wrong answer lets a spirit out. Win the jug-drinking race, then chase every spirit out of the house: θύραζε, Κῆρες!' }] },
+  { id: 'dionysia', name: 'Great Dionysia', en: 'the great drama festival of Athens', start: md(3, 12), end: md(3, 28), when: '12 to 28 March',
+    games: [{ href: 'heortai-dionysia/', emoji: '🎭', title: 'Win the Drama Prize', latin: 'Διονύσια', players: '1 player or 2–3 teams', tags: ['Level 1 and 2', 'Class competition'],
+      about: 'Three poets compete for the tripod. Write your play speech by speech by choosing the right translation, while the audience cheers or throws olives. Then the ten judges vote.' }] },
+  { id: 'olympia', name: 'Olympic Games', en: 'the Games at Olympia, in honour of Zeus', start: md(6, 15), end: md(7, 7), when: '15 June to 7 July',
+    games: [{ href: 'heortai-olympia/', emoji: '🏅', title: 'Pentathlon', latin: 'Πένταθλον', players: '1–2 players', tags: ['Alphabet to Level 2', 'Five events'],
+      about: 'Five events, each a different challenge: the stadion sprint, the long jump, the discus, the javelin and the wrestling. Beat the other athletes and win the olive crown.' }] },
+  { id: 'panathenaia', name: 'Panathenaia', en: 'Athena’s birthday festival', start: md(7, 1), end: md(8, 31), when: '1 July to 31 August',
+    games: [{ href: 'heortai-panathenaia/', emoji: '🧵', title: 'Weave Athena’s Robe', latin: 'Ὁ πέπλος', players: '1 player', tags: ['Level 1 and 2', 'Picture reveal'],
+      about: 'Every right answer weaves a row of the peplos for Athena’s statue, and the picture on it appears row by row. A wrong answer tangles the thread. Finish to win a Panathenaic amphora.' }] },
+  { id: 'thesmophoria', name: 'Thesmophoria', en: 'the women’s festival of Demeter', start: md(10, 15), end: md(10, 28), when: '15 to 28 October', games: [] }
+];
+const FESTIVALS = GREEK ? GREEKS : LATIN;
+const BY_ID = Object.fromEntries(LATIN.concat(GREEKS).map(f => [f.id, f]));
+
+/* ---------------- dates ---------------- */
+const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+/* the window that is open now, or the next one to come */
+function windowOf(f, d) {
+  d = d || new Date(); const y = d.getFullYear();
+  const list = [y - 1, y, y + 1].map(yy => ({ start: f.start(yy), end: new Date(f.end(yy).getTime() + DAY - 1) }));
+  return list.find(w => w.end >= d) || list[2];
+}
+function stateOf(f, d) {
+  d = d || new Date(); const w = windowOf(f, d);
+  const open = d >= w.start && d <= w.end;
+  const early = !open && d >= new Date(w.start.getTime() - 7 * DAY);
+  const days = Math.ceil((midnight(w.start) - midnight(d)) / DAY);
+  return { open, early, start: w.start, end: w.end, days, live: open && f.games.length > 0 };
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dayText = d => `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+const dayTextY = d => `${dayText(d)} ${d.getFullYear()}`;
+
+/* ---------------- who may play ---------------- */
+const TKEY = 'latinGames-teacher';
+const isTeacher = () => { try { return sessionStorage.getItem(TKEY) === '1'; } catch (e) { return false; } };
+/* The password a teacher types on a locked game, in the week before its festival, to open it early
+   on that computer ("ludemus": let us play!). */
+const EARLY_PASSWORD = 'ludemus';
+/* the early-access code a teacher's link carries: it changes every year */
+function code(f, w) { let h = 7; const s = f.id + '|' + w.start.getFullYear() + '|ante'; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36).slice(0, 5); }
+function earlyOK(f, st) {
+  if (!st.early && !st.open) return false;
+  const c = code(f, st), K = 'feriae-ante-' + f.id;
+  let got = ''; try { got = new URLSearchParams(location.search).get('ante') || sessionStorage.getItem(K) || localStorage.getItem(K) || ''; } catch (e) {}
+  if (got !== c) return false;
+  try { localStorage.setItem(K, c); } catch (e) {}
+  return true;
+}
+function access(id, d) {
+  const f = BY_ID[id], st = stateOf(f, d);
+  if (st.open) return { ok: true, f, st, mode: 'open' };
+  if (earlyOK(f, st)) return { ok: true, f, st, mode: 'early' };
+  if (isTeacher()) return { ok: true, f, st, mode: 'teacher' };
+  return { ok: false, f, st, mode: 'locked' };
+}
+/* the address of a game, from a homepage */
+const gameHref = (g, from) => `${g.href}?from=${from || (GREEK ? 'heortai' : 'feriae')}`;
+function earlyLink(f, g) {
+  const st = stateOf(f), base = location.href.replace(/[?#].*$/, '').replace(/index\.html$/, '');
+  return `${base}${g.href}?ante=${code(f, st)}`;
+}
+
+/* ---------------- styles (homepage and game pages) ---------------- */
+function addCSS() {
+  if (document.getElementById('feriaeCSS')) return;
+  const s = document.createElement('style'); s.id = 'feriaeCSS';
+  s.textContent = `
+.fe-intro { max-width: 820px; }
+.fe-fest { margin: 26px 0 10px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.fe-fest h3 { font-family: var(--f-display); margin: 0; font-size: 1.3rem; color: var(--brass-2); letter-spacing: .03em; }
+.fe-fest .fe-en { font-style: italic; color: var(--muted); }
+.fe-chip { font-size: .8rem; border-radius: 999px; padding: 2px 10px; border: 1px solid var(--line); color: var(--muted); background: var(--panel, #fff); }
+.fe-chip.on { background: #2f9e44; border-color: #2f9e44; color: #fff; font-weight: 700; }
+.fe-chip.soon { border-color: #cf5f25; color: #cf5f25; }
+.tile.fe-locked { opacity: .5; filter: saturate(.4); pointer-events: none; position: relative; }
+.tile.fe-locked .art::after { content: '🔒'; position: absolute; top: 10px; right: 12px; font-size: 1.4rem; }
+.tile.fe-pre { border: 2px dashed var(--teacher, #cf5f25); }
+.fe-none { color: var(--muted); font-style: italic; margin: 4px 0 0; }
+.fe-art { height: 110px; display: grid; place-items: center; font-size: 3.4rem; position: relative; border-bottom: 1px solid var(--line); background: radial-gradient(circle at 30% 30%, #fff7d6, transparent 60%), linear-gradient(135deg, #ffe3a3, #f7b267 60%, #e07a5f); }
+.fe-art.gk { background: radial-gradient(circle at 30% 30%, #f3fbff, transparent 60%), linear-gradient(135deg, #bfe3ff, #6fa8dc 60%, #3d6fb0); }
+.fe-cal { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin: 10px 0 6px; padding: 0; list-style: none; }
+.fe-cal li { background: var(--panel, #fff); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: .92rem; }
+.fe-cal li b { display: block; font-family: var(--f-display); color: var(--brass-2); }
+.fe-cal li.on { border: 2px solid #2f9e44; }
+.fe-tlist { width: 100%; border-collapse: collapse; background: var(--panel, #fff); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: .95rem; }
+.fe-tlist th, .fe-tlist td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.fe-tlist th { font-family: var(--f-display); font-size: .85rem; color: var(--muted); letter-spacing: .05em; }
+.fe-tlist a.fe-btn, .fe-tlist button.fe-btn, .fe-btn { display: inline-block; font: inherit; font-size: .85rem; padding: 3px 10px; margin: 2px 4px 2px 0; border-radius: 999px; border: 1px solid var(--brass); background: #fff7e6; color: #6b3d00; text-decoration: none; cursor: pointer; }
+.fe-btn:hover { background: var(--brass); color: #1b1408; }
+.fe-copied { color: #2f9e44; font-size: .85rem; }
+/* game pages */
+.fe-lock { max-width: 620px; margin: 30px auto; text-align: center; }
+.fe-lock .big { font-size: 4rem; line-height: 1; }
+.fe-pw { margin: 14px auto; padding: 12px; border: 2px dashed var(--teacher, #cf5f25); border-radius: 12px; max-width: 460px; }
+.fe-pw input { font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); }
+.fe-err { color: #d9483b; min-height: 1.2em; margin: 6px 0 0; }
+.fe-banner { background: #fff1e6; border: 2px dashed #cf5f25; color: #7a3410; border-radius: 12px; padding: 8px 14px; margin: 0 0 16px; font-size: .95rem; }
+html.ek-nox .fe-banner { background: #3a2414; color: #f3c9a8; }
+`;
+  document.head.appendChild(s);
+}
+
+/* ---------------- homepage: the tile ---------------- */
+function tileHTML() {
+  addCSS();
+  const d = new Date(), withSt = FESTIVALS.map(f => Object.assign({ f }, stateOf(f, d)));
+  const now = withSt.filter(x => x.open), live = now.filter(x => x.f.games.length);
+  const next = withSt.filter(x => !x.open && x.f.games.length).sort((a, b) => a.start - b.start)[0];
+  const ICON = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="14" width="48" height="42" rx="5" fill="currentColor" fill-opacity=".12"/><path d="M8 26h48M20 8v12M44 8v12"/><path d="M32 33l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#f2c14e" stroke-width="1.6"/></svg>';
+  const line = live.length ? `In season: ${live.map(x => x.f.name).join(' · ')}` : next ? `Next: ${next.f.name}, from ${dayText(next.start)}` : 'Coming soon';
+  const tip = FESTIVALS.map(f => { const s = stateOf(f, d); return `${f.name} (${dayText(s.start)} – ${dayText(s.end)}): ${f.en}${f.games.length ? '' : ' (no game yet)'}`; }).join('\n');
+  return `<a class="door fx-season${live.length ? ' live' : ' off'}" href="#${GREEK ? 'heortai' : 'feriae'}" title="${esc('Seasonal games unlock at festival times:\n' + tip)}">
+    <span class="icon">${ICON}</span><span class="name">${GREEK ? 'Ἑορταί' : 'Feriae'}</span><span class="latin">festivals and seasons</span>
+    <span class="year">Seasonal</span><span class="count">${live.length ? '🎉 ' : '<span class="lockmark" aria-hidden="true">🔒</span> '}${esc(line)}</span></a>`;
+}
+
+/* ---------------- homepage: the festivals page ---------------- */
+function gameTile(f, g, st, from) {
+  const teacher = isTeacher(), canGo = st.open || st.early || teacher;
+  const tags = [`<span class="tag solo">${esc(g.players)}</span>`].concat(g.tags.map(t => `<span class="tag">${esc(t)}</span>`));
+  const note = st.open ? '' : st.early && !teacher ? `<span class="tag teacher">Opens ${dayText(st.start)}: teachers can open it early</span>` : teacher ? `<span class="tag teacher">Teacher preview: pupils from ${dayText(st.start)}</span>` : `<span class="tag">🔒 Opens ${dayText(st.start)}</span>`;
+  const inner = `<div class="fe-art${GREEK ? ' gk' : ''}" aria-hidden="true">${g.emoji}</div>
+    <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.latin)}</div><p>${esc(g.about)}</p><div class="tags">${note}${tags.join('')}</div></div>`;
+  return canGo ? `<a class="tile${st.open ? '' : ' fe-pre'}" href="${gameHref(g, from)}">${inner}</a>` : `<div class="tile fe-locked" aria-disabled="true">${inner}</div>`;
+}
+function hubHTML(backIcon) {
+  addCSS();
+  const d = new Date();
+  const list = FESTIVALS.map(f => Object.assign({ f }, stateOf(f, d))).sort((a, b) => (b.open - a.open) || (a.start - b.start));
+  const teacher = isTeacher();
+  const word = GREEK ? 'Ἑορταί' : 'Feriae';
+  const sections = list.map(x => {
+    const chip = x.open ? `<span class="fe-chip on">In season until ${dayText(x.end)}</span>` : x.early ? `<span class="fe-chip soon">Opens in ${x.days} day${x.days === 1 ? '' : 's'}, on ${dayText(x.start)}</span>` : `<span class="fe-chip">${dayText(x.start)} – ${dayText(x.end)}</span>`;
+    return `<div class="fe-fest"><h3>${esc(x.f.name)}</h3><span class="fe-en">${esc(x.f.en)}</span>${chip}</div>
+      ${x.f.games.length ? `<div class="grid">${x.f.games.map(g => gameTile(x.f, g, x, GREEK ? 'heortai' : 'feriae')).join('')}</div>` : '<p class="fe-none">No game for this festival yet.</p>'}`;
+  }).join('');
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${backIcon || ''}</span><h2>${word}<small>festivals and seasons</small></h2></div>
+    <p class="fe-intro">Each festival has its own game, and it can only be played while the festival is in season. Out of season the game is locked: look out for it on the dates below.${teacher ? ' <b>You are signed in as a teacher, so you can try every game now.</b> Pupils can only play in season. From a week before, you can open a game early: type the password <b>ludemus</b> on the game’s page, or send pupils the early link from the teacher area.' : ''}</p>
+    ${sections}`;
+}
+/* ---------------- homepage: the teacher area list ---------------- */
+function teacherHTML() {
+  addCSS();
+  const d = new Date();
+  const rows = FESTIVALS.filter(f => f.games.length).map(f => Object.assign({ f }, stateOf(f, d))).sort((a, b) => a.start - b.start).map(x => x.f.games.map(g => {
+    const status = x.open ? '<span class="fe-chip on">Open to pupils now</span>' : x.early ? `<span class="fe-chip soon">Early week: pupils from ${dayText(x.start)}</span>` : `<span class="fe-chip">Pupils from ${dayTextY(x.start)}</span>`;
+    const early = x.early ? `<button type="button" class="fe-btn" data-fe-copy="${esc(earlyLink(x.f, g))}">Copy the early link for pupils</button>` : x.open ? '' : `<span class="muted small">The early link appears on ${dayText(new Date(x.start.getTime() - 7 * DAY))}.</span>`;
+    return `<tr><td><b>${g.emoji} ${esc(g.title)}</b><br><span class="muted small">${esc(x.f.name)} · ${esc(x.f.when)}</span></td><td>${status}</td>
+      <td><a class="fe-btn" href="${gameHref(g, 'teacher')}">${x.open ? 'Open' : 'Preview'}</a>${early}</td></tr>`;
+  }).join('')).join('');
+  return `<p class="muted">Seasonal games open to pupils only while their festival is in season. You can preview any of them now. From a week before a festival you can open it early: type the password <b>ludemus</b> on the game’s locked page (for the board), or copy the early link and send it to pupils.</p>
+    <table class="fe-tlist"><thead><tr><th>Game</th><th>Pupils</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-fe-copy]'); if (!b) return;
+  const t = b.getAttribute('data-fe-copy');
+  const done = () => { b.insertAdjacentHTML('afterend', ' <span class="fe-copied">Copied!</span>'); setTimeout(() => { const c = b.parentNode.querySelector('.fe-copied'); if (c) c.remove(); }, 2500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('Copy this link:', t)); else prompt('Copy this link:', t);
+});
+
+/* ---------------- game pages: the lock ---------------- */
+/* Call before drawing the game: gate('saturnalia', 'Io Saturnalia!', 'subtitle').
+   Returns true if the game may be played. Otherwise draws the locked page. */
+function gate(id, title, sub) {
+  addCSS();
+  const a = access(id), f = a.f;
+  const app = document.getElementById('app');
+  if (!a.ok) {
+    if (root.UI) root.UI.topbar(title, sub);
+    app.innerHTML = `<section class="panel fe-lock"><div class="big" aria-hidden="true">🔒</div><h2>${esc(f.name)} is not in season</h2>
+      <p>This game is part of ${esc(f.name)}, ${esc(f.en)}. It opens on <b>${dayTextY(a.st.start)}</b> and stays open until ${dayText(a.st.end)}.</p>
+      <p class="muted">${a.st.days > 0 ? `That is ${a.st.days} day${a.st.days === 1 ? '' : 's'} away. ` : ''}Come back then! In the meantime, there are plenty of other games on the homepage.</p>
+      ${a.st.early ? `<form class="fe-pw" id="fePw"><label for="fePwIn"><b>Teacher?</b> Type the seasonal password to open this game early, on this computer.</label><div class="row" style="justify-content:center;margin-top:8px"><input id="fePwIn" type="password" autocomplete="off" placeholder="Password"><button class="btn" type="submit">Open early</button></div><p class="fe-err" id="fePwErr" role="alert"></p></form>`
+        : `<p class="muted small">Teachers can open it early from ${dayText(new Date(a.st.start.getTime() - 7 * DAY))}.</p>`}
+      <p><a class="btn primary" href="../#${GREEK ? 'heortai' : 'feriae'}">See all the festivals</a></p></section>`;
+    const fm = document.getElementById('fePw');
+    if (fm) fm.onsubmit = e => { e.preventDefault();
+      if (document.getElementById('fePwIn').value.trim().toLowerCase() === EARLY_PASSWORD) { try { localStorage.setItem('feriae-ante-' + f.id, code(f, a.st)); } catch (er) {} location.reload(); }
+      else document.getElementById('fePwErr').textContent = 'That is not the password.'; };
+    return false;
+  }
+  if (a.mode !== 'open') {
+    const msg = a.mode === 'early' ? `Opened early by your teacher: ${esc(f.name)} begins on ${dayText(a.st.start)}.`
+      : `Teacher preview. Pupils can play this from ${dayTextY(a.st.start)} to ${dayText(a.st.end)}${a.st.early ? ', or now with the early link in the teacher area' : ''}.`;
+    const add = () => { const m = document.querySelector('main'); if (m && !m.querySelector('.fe-banner')) m.insertAdjacentHTML('beforebegin', `<div style="max-width:1060px;margin:12px auto 0;padding:0 18px"><div class="fe-banner" role="note">${msg}</div></div>`); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+  }
+  return true;
+}
+
+/* ---------------- shared game helpers ---------------- */
+/* a seeded random number generator, so that the same question can be made twice (Janus) */
+function seeded(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function withSeed(seed, fn) { const r = Math.random; Math.random = seeded(seed); try { return fn(); } finally { Math.random = r; } }
+/* Ask one multiple-choice question in el. done(ok, q) runs after the pupil presses Next
+   (or straight away with opts.auto). Keys 1 to 4 choose; Enter goes on. */
+let keyHandler = null;
+function ask(el, q, done, opts) {
+  opts = opts || {};
+  const UI = root.UI;
+  el.innerHTML = UI.questionHTML(q) + `<div class="row" style="justify-content:center;margin-top:10px"><button class="btn primary" id="feNext" hidden>${esc(opts.next || 'Next')}</button></div>`;
+  let answered = false, ok = false;
+  const choose = i => {
+    if (answered) return; answered = true;
+    ok = UI.markOptions(el, q, i);
+    const fb = el.querySelector('#fb');
+    UI.say(fb, (ok ? (opts.good || 'Recte!') : (opts.bad || 'Not quite.') + ` The answer is <b>${esc(q.answer)}</b>.`) + (q.explain ? `<br><span class="small muted">${esc(q.explain)}</span>` : ''), ok);
+    if (opts.onAnswer) opts.onAnswer(ok, q);
+    if (opts.auto) { setTimeout(() => done(ok, q), ok ? (opts.autoMs || 900) : (opts.autoBad || 2200)); return; }
+    const n = el.querySelector('#feNext'); n.hidden = false; n.focus();
+    n.onclick = () => { keyHandler = null; done(ok, q); };
+  };
+  el.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
+  keyHandler = e => {
+    if (!el.isConnected) { keyHandler = null; return; }
+    if (!answered && /^[1-4]$/.test(e.key) && q.options[+e.key - 1] != null) { e.preventDefault(); choose(+e.key - 1); }
+  };
+}
+document.addEventListener('keydown', e => { if (keyHandler && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) keyHandler(e); });
+/* a simple level chooser (for games that use the level but not the grammar points) */
+function levelChips(el, onChange) {
+  const UI = root.UI, LC = root.LC;
+  const draw = () => {
+    const cur = UI.loadSettings().level;
+    el.innerHTML = `<h2>Level</h2><div class="chips" role="group" aria-label="Level">${LC.levelsFor(cur).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cur}">${esc(l.name)}</button>`).join('')}</div><p class="lv-about">${esc(LC.LEVEL[cur].about)}</p>`;
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; const s = UI.loadSettings(); s.level = b.dataset.lv; UI.saveSettings(s); draw(); if (onChange) onChange(s.level); });
+  draw();
+}
+/* a level's place from 0 (Year 5 / Greek Level 1) upwards */
+const tier = lv => { const LC = root.LC; return Math.max(0, LC.ALL_LEVELS.findIndex(l => l.id === lv)); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+root.Feriae = { GREEK, FESTIVALS, LATIN, GREEKS, BY_ID, advent, windowOf, stateOf, access, isTeacher, tileHTML, hubHTML, teacherHTML, gate, addCSS, dayText, dayTextY, ask, levelChips, tier, withSeed, seeded, shuffle, pick, esc };
+})(window);

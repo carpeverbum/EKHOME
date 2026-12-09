@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pentathlon · Πένταθλον</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+.events { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+.ev { padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--ink-2); font-size: .9rem; }
+.ev.cur { border-color: #2f7fc1; font-weight: 700; }
+.ev.done { background: #eef7e6; border-color: #7fc35b; }
+.evhead { text-align: center; }
+.evhead .ic { font-size: 3rem; line-height: 1; }
+.evhead h2 { margin: 4px 0; }
+.track { position: relative; height: 60px; border-radius: 30px; margin: 10px 0 14px; background: repeating-linear-gradient(90deg, #e6c99a 0 40px, #dcbc88 40px 42px); box-shadow: inset 0 -4px 0 #c7a56d; overflow: hidden; }
+.track .me { position: absolute; top: 8px; font-size: 2.2rem; transition: left .4s; transform: scaleX(-1); }
+.track .mark { position: absolute; top: 0; bottom: 0; width: 3px; background: #b3261e; }
+.clock { font-family: var(--f-display); font-size: 1.5rem; color: var(--brass-2); text-align: center; }
+.mats { display: flex; justify-content: center; align-items: center; gap: 30px; font-size: 3rem; margin: 6px 0; }
+.mats .s { font-family: var(--f-display); font-size: 1.4rem; display: block; text-align: center; }
+table.res { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: .95rem; }
+table.res th, table.res td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+table.res tr.you { background: #fff6dc; font-weight: 700; }
+.crown { font-size: 4rem; }
+.olive { color: #4f7a28; }
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/feriae.js"></script>
+<script>
+/* PENTATHLON (πένταθλον) for the Olympic Games. Five events, each a different kind of challenge:
+   1 στάδιον (sprint): name eight letters of the alphabet as fast as you can; a mistake costs 3 seconds.
+   2 ἅλμα (long jump): as many words as you can in 20 seconds; every right answer is a metre and a half.
+   3 δίσκος (discus): three throws; parse a form; the faster the right answer, the longer the throw.
+   4 ἄκων (javelin): three throws; translate; the faster the right answer, the longer the throw.
+   5 πάλη (wrestling): a bout against Milo of Croton; first to three falls.
+   Every event is ranked against three famous athletes; the best total wins the olive crown.
+   1 player, or 2 taking turns in each event. Questions from the level and grammar settings. */
+const TITLE = 'Pentathlon', SUB = 'Πένταθλον · the Olympic five events';
+const EVENTS = [
+  { id: 'stadion', gk: 'στάδιον', en: 'Sprint', ic: '🏃', unit: 's', low: true, about: 'One length of the stadium at Olympia, about 192 metres. Name each letter as fast as you can: a mistake costs 3 seconds.', rival: [13, 24] },
+  { id: 'halma', gk: 'ἅλμα', en: 'Long jump', ic: '🦘', unit: 'm', about: 'Jumpers swung stone or bronze weights (ἁλτῆρες) to fly further. Answer as many words as you can in 20 seconds: each right answer is 1.5 metres, a wrong one loses half a metre.', rival: [5, 11] },
+  { id: 'diskos', gk: 'δίσκος', en: 'Discus', ic: '🥏', unit: 'm', about: 'Three throws. Say what each form is: the faster your right answer, the further the throw. A wrong answer is a foul. Your best throw counts.', rival: [16, 28] },
+  { id: 'akon', gk: 'ἄκων', en: 'Javelin', ic: '🎯', unit: 'm', about: 'Three throws, with a leather thong to spin the javelin. Translate: the faster your right answer, the further the throw. A wrong answer is a foul.', rival: [26, 44] },
+  { id: 'pale', gk: 'πάλη', en: 'Wrestling', ic: '🤼', unit: 'falls', about: 'A bout against Milo of Croton, six times Olympic champion. Each right answer throws him; each wrong one, he throws you. First to three falls wins.', rival: [0, 3] }
+];
+const RIVALS = [['Lampis of Sparta', 'the first pentathlon champion, 708 BC'], ['Phayllus of Croton', 'said to have jumped 55 feet'], ['Exaenetus of Akragas', 'a champion runner']];
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let players = 1, G = null, timer = null;
+try { players = +localStorage.getItem('feriae-olympia-players') || 1; } catch (e) {}
+
+function setup() {
+  clearInterval(timer);
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<section class="panel"><h2>The Olympic Games</h2><p>Every four years Greeks from all over the world came to Olympia for the Games in honour of Zeus. Wars stopped for the sacred truce. Winners got no gold medal, just a crown of wild olive cut from Zeus’ sacred tree, but they went home as heroes. The pentathlon had five events, and you will compete in all of them against three famous athletes.</p>
+      <div class="label">Players</div><div class="chips" id="pl"><button class="chip" data-p="1" aria-pressed="${players === 1}">1 athlete</button><button class="chip" data-p="2" aria-pressed="${players === 2}">2 athletes, taking turns</button></div></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Enter the stadium</button></div>`;
+  $('pl').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; players = +b.dataset.p; try { localStorage.setItem('feriae-olympia-players', players); } catch (er) {} $('pl').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  UI.settingsPanel($('lv'));
+  $('go').onclick = start;
+}
+function start() {
+  const cfg = UI.getCfg();
+  const ath = Array.from({ length: players }, (_, i) => ({ name: players === 2 ? `Athlete ${i + 1}` : 'You', you: true, res: [] }))
+    .concat(RIVALS.map(r => ({ name: r[0], about: r[1], res: [] })));
+  G = { cfg, ath, e: 0, p: 0, seen: new Set() };
+  UI.topbar(TITLE, SUB, cfg);
+  intro();
+}
+/* questions for each event */
+const vocTopics = () => G.cfg.topics.filter(t => t.startsWith('voc_') || t.startsWith('wl_'));
+function q(kind) {
+  if (kind === 'voc') { const t = vocTopics(); return LC.question(G.cfg, { topic: t.length ? Feriae.pick(t) : 'voc_noun', dir: 'toEn', seen: G.seen }); }
+  if (kind === 'form') return LC.questionOfKind(G.cfg, 'form') || LC.question(G.cfg, { seen: G.seen });
+  if (kind === 'tr') { const s = G.cfg.topics.filter(t => t.startsWith('s_')); return s.length ? LC.question(G.cfg, { topic: Feriae.pick(s), seen: G.seen }) : (LC.questionOfKind(G.cfg, 'meaning') || LC.question(G.cfg, { seen: G.seen })); }
+  return LC.question(G.cfg, { seen: G.seen });
+}
+function letterQ() {
+  const L = Feriae.pick(GK.ALPHABET), up = Math.random() < .3, others = Feriae.shuffle(GK.ALPHABET.filter(x => x !== L)).slice(0, 3);
+  return { ask: 'Which letter is this?', prompt: up ? L[0] : L[1], options: Feriae.shuffle([L].concat(others)).map(x => `${x[2]} (${x[3]})`), answer: `${L[2]} (${L[3]})`, lat: true, topic: 'alphabet', topicLabel: 'The Greek alphabet' };
+}
+function evBar() { return `<div class="events">${EVENTS.map((e, i) => `<span class="ev${i === G.e ? ' cur' : i < G.e ? ' done' : ''}">${e.ic} ${E(e.gk)}</span>`).join('')}</div>`; }
+function intro() {
+  clearInterval(timer);
+  if (G.e >= EVENTS.length) return final();
+  const ev = EVENTS[G.e], a = G.ath[G.p];
+  app.innerHTML = `<section class="panel">${evBar()}<div class="evhead"><div class="ic" aria-hidden="true">${ev.ic}</div><h2>${G.e + 1}. <span class="lat" style="font-size:1.4rem;color:var(--brass-2);margin:0">${E(ev.gk)}</span> ${E(ev.en)}</h2><p>${E(ev.about)}</p>
+    ${players === 2 ? `<p><b>${E(a.name)}</b>, you are up!</p>` : ''}<button class="btn primary big" id="go">Ready? Go!</button></div></section>`;
+  $('go').onclick = () => ({ stadion, halma, diskos: () => throws('form', 32, 1.4, 10), akon: () => throws('tr', 52, 1.3, 15), pale })[ev.id]();
+}
+function done(score) {
+  clearInterval(timer);
+  G.ath[G.p].res[G.e] = Math.round(score * 10) / 10;
+  if (G.p < players - 1) { G.p++; return intro(); }
+  /* the rivals */
+  const ev = EVENTS[G.e];
+  G.ath.filter(a => !a.you).forEach(a => { const [lo, hi] = ev.rival; a.res[G.e] = ev.id === 'pale' ? Math.floor(Math.random() * 4) : Math.round((lo + Math.random() * (hi - lo)) * 10) / 10; });
+  results();
+}
+function places(e) {
+  const ev = EVENTS[e], list = G.ath.slice().sort((a, b) => ev.low ? a.res[e] - b.res[e] : b.res[e] - a.res[e]);
+  return list;
+}
+function results() {
+  const ev = EVENTS[G.e], list = places(G.e);
+  list.forEach((a, i) => { a.pl = a.pl || []; a.pl[G.e] = i + 1; });
+  app.innerHTML = `<section class="panel">${evBar()}<h2>${ev.ic} ${E(ev.en)}: results</h2><table class="res"><tr><th>Place</th><th>Athlete</th><th>Result</th></tr>
+    ${list.map((a, i) => `<tr class="${a.you ? 'you' : ''}"><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${E(a.name)}</td><td>${a.res[G.e]} ${ev.unit}</td></tr>`).join('')}</table>
+    <div class="row end"><button class="btn primary" id="nx">${G.e < 4 ? 'Next event ▶' : 'The olive crown ▶'}</button></div></section>`;
+  $('nx').onclick = () => { G.e++; G.p = 0; intro(); };
+}
+function stadion() {
+  let n = 0, errs = 0; const t0 = performance.now();
+  const step = () => {
+    if (n >= 8) return done((performance.now() - t0) / 1000 + errs * 3);
+    app.innerHTML = `<section class="panel">${evBar()}<div class="track"><span class="me" style="left:${4 + n * 11}%">🏃</span><span class="mark" style="left:96%"></span></div><div class="clock" id="ck">0.0 s</div><div id="qa"></div></section>`;
+    clearInterval(timer); timer = setInterval(() => { const c = $('ck'); if (c) c.textContent = ((performance.now() - t0) / 1000 + errs * 3).toFixed(1) + ' s'; }, 100);
+    Feriae.ask($('qa'), letterQ(), ok => { if (!ok) errs++; n++; step(); }, { auto: true, autoMs: 300, autoBad: 1500 });
+  };
+  step();
+}
+function halma() {
+  let m = 0, left = 20, over = false;
+  const draw = () => {
+    if (over) return;
+    app.innerHTML = `<section class="panel">${evBar()}<div class="track"><span class="me" style="left:${Math.min(92, 4 + m * 4)}%">🦘</span></div><div class="clock"><span id="ck">${left}</span> s · ${m.toFixed(1)} m</div><div id="qa"></div></section>`;
+    Feriae.ask($('qa'), q('voc'), ok => { m = Math.max(0, m + (ok ? 1.5 : -.5)); draw(); }, { auto: true, autoMs: 250, autoBad: 900 });
+  };
+  clearInterval(timer); timer = setInterval(() => { left--; const c = $('ck'); if (c) c.textContent = left; if (left <= 0) { over = true; clearInterval(timer); app.querySelector('#qa').innerHTML = `<p class="clock">Time! You jumped ${m.toFixed(1)} metres.</p><div class="row" style="justify-content:center"><button class="btn primary" id="ok">See the results</button></div>`; $('ok').onclick = () => done(m); } }, 1000);
+  draw();
+}
+function throws(kind, max, perSec, min) {
+  const best = []; let k = 0;
+  const step = () => {
+    if (k >= 3) return done(Math.max(0, ...best));
+    const t0 = performance.now();
+    app.innerHTML = `<section class="panel">${evBar()}<div class="clock">Throw ${k + 1} of 3 · best so far: ${best.length ? Math.max(...best).toFixed(1) : '0'} m</div><div id="qa"></div></section>`;
+    Feriae.ask($('qa'), q(kind), ok => { k++; step(); }, { onAnswer: ok => { const s = (performance.now() - t0) / 1000, d = ok ? Math.max(min, max - s * perSec) : 0; best.push(d); const fb = app.querySelector('#fb'); if (fb) fb.insertAdjacentHTML('beforeend', `<br><b>${ok ? `A throw of ${d.toFixed(1)} metres!` : 'Foul! No distance.'}</b>`); }, next: k < 2 ? 'Next throw' : 'See the results' });
+  };
+  step();
+}
+function pale() {
+  let me = 0, milo = 0;
+  const step = (msg) => {
+    if (me >= 3 || milo >= 3) { app.innerHTML = `<section class="panel">${evBar()}<div class="mats"><span>🧍<span class="s">${me}</span></span><span>🤼</span><span>🧔<span class="s">${milo}</span></span></div><p class="clock">${me >= 3 ? 'You threw Milo three times! Νίκη!' : 'Milo wins the bout.'}</p><div class="row" style="justify-content:center"><button class="btn primary" id="ok">See the results</button></div></section>`; $('ok').onclick = () => done(me); return; }
+    app.innerHTML = `<section class="panel">${evBar()}<div class="mats"><span>🧍<span class="s">${me}</span></span><span aria-hidden="true">🤼</span><span>🧔<span class="s">${milo}</span></span></div><p class="muted" style="text-align:center">You · Milo of Croton</p>${msg || ''}<div id="qa"></div></section>`;
+    Feriae.ask($('qa'), q('any'), ok => { if (ok) me++; else milo++; step(ok ? '<p class="feedback good" style="text-align:center">You throw Milo!</p>' : '<p class="feedback bad" style="text-align:center">Milo throws you!</p>'); }, { next: 'Wrestle on' });
+  };
+  step();
+}
+function final() {
+  const tot = a => a.pl.reduce((s, x) => s + x, 0), wins = a => a.pl.filter(x => x === 1).length;
+  const list = G.ath.slice().sort((a, b) => tot(a) - tot(b) || wins(b) - wins(a));
+  const champ = list[0];
+  app.innerHTML = `<section class="panel result"><div class="crown olive" aria-hidden="true">${champ.you ? '🌿👑🌿' : '🌿'}</div><h2>${champ.you ? `${E(champ.name === 'You' ? 'You win' : champ.name + ' wins')} the olive crown!` : `${E(champ.name)} wins the olive crown.`}</h2>
+    <table class="res"><tr><th></th><th>Athlete</th>${EVENTS.map(e => `<th title="${E(e.en)}">${e.ic}</th>`).join('')}<th>Places</th></tr>
+    ${list.map((a, i) => `<tr class="${a.you ? 'you' : ''}"><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${E(a.name)}</td>${a.pl.map(p => `<td>${p}</td>`).join('')}<td>${tot(a)}</td></tr>`).join('')}</table>
+    <p class="muted small">The numbers are your place in each event; the lowest total wins. ${champ.you ? 'The herald will announce your name, your father’s name and your city to all of Greece!' : 'Train hard and come back in four years!'}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">Compete again</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  if (champ.you) UI.confetti();
+  if (window.Progress) try { Progress.gameOver(); } catch (e) {}
+}
+if (Feriae.gate('olympia', TITLE, SUB)) setup();
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

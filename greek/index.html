@@ -130,6 +130,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 }
 </style>
 <script src="../shared/visuals.js"></script>
+<script src="../shared/feriae.js"></script>
 <script src="../shared/famous.js"></script>
 </head>
 <body>
@@ -264,7 +265,10 @@ const TEACHER = { rank: 'Στρατηγός', english: 'the general', icon: ICON
 /* Teacher lock: the same password, and the same unlock, as the Latin site.
    NB: this is a static website, so this only keeps the teacher activities
    out of pupils' way; it is not real security. */
-const TEACHER_PASSWORD = 'doceam';
+/* "know thyself", the saying carved at Delphi; γνῶθι σεαυτόν (with or without accents) and gnothi seauton work too */
+const TEACHER_PASSWORDS = ['know thyself', 'γνωθι σεαυτον', 'gnothi seauton'];
+const pwNorm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/[^a-zα-ω ]/g, '').replace(/\s+/g, ' ').trim();
+const pwOK = v => TEACHER_PASSWORDS.map(pwNorm).includes(pwNorm(v));
 const TEACHER_KEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
 
@@ -309,7 +313,7 @@ function viewEkphyge() {
 }
 function viewTeacher() {
   const head = `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${TEACHER.icon}</span><h2>${TEACHER.rank}<small>Teacher</small></h2></div>`;
-  if (!isTeacher()) return head + `<div class="lock"><p>This section is for teachers. Please enter the teacher password (the same one as on the Latin site).</p>
+  if (!isTeacher()) return head + `<div class="lock"><p>This section is for teachers. Please enter the teacher password.</p>
     <form id="tform"><input type="password" id="tpw" placeholder="Teacher password" autocomplete="off" aria-label="Teacher password"><button type="submit">Enter</button></form>
     <p class="err" id="terr" role="alert"></p></div>`;
   const tGames = GAMES.filter(g => g.type.includes('teacher')), others = GAMES.filter(g => !g.type.includes('teacher'));
@@ -321,19 +325,20 @@ function viewTeacher() {
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
     <h3 class="section-title">Οἱ πρέσβεις: Latin and Greek together</h3><div class="grid"><a class="tile" href="presbeis/?from=teacher">${artHTML({ href: 'presbeis/', emoji: '📜' })}<div class="body"><h3>The Diplomats</h3><div class="latin">Οἱ πρέσβεις</div><p>Six missions for pupils who learn both languages: Roman and Greek gods, word cousins, word for word, form for form, comparing the grammar, and translating sentences between Latin and Greek. Novice to Scholarship.</p><div class="tags"><span class="tag solo">Solo</span><span class="tag">Years 5–8</span><span class="tag">Latin + Greek</span></div></div></a></div>
+    ${window.Feriae ? `<h3 class="section-title">Ἑορταί: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
     <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>`;
 }
 function route() {
   const h = location.hash.slice(1), app = document.getElementById('app');
   const m = h.match(/^year([78])$/);
-  if (m || h === 'teacher' || h === 'ekphyge') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
-  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'ekphyge' ? viewEkphyge() : viewHome();
+  if (m || h === 'teacher' || h === 'ekphyge' || h === 'heortai') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'ekphyge' ? viewEkphyge() : h === 'heortai' && window.Feriae ? Feriae.hubHTML() : viewHome();
   const f = document.getElementById('tform');
   if (f) {
     document.getElementById('tpw').focus();
     f.onsubmit = e => {
       e.preventDefault();
-      if (document.getElementById('tpw').value.trim().toLowerCase() === TEACHER_PASSWORD) { try { sessionStorage.setItem(TEACHER_KEY, '1'); } catch (err) {} route(); }
+      if (pwOK(document.getElementById('tpw').value)) { try { sessionStorage.setItem(TEACHER_KEY, '1'); } catch (err) {} route(); }
       else document.getElementById('terr').textContent = 'That is not the right password.';
     };
   }

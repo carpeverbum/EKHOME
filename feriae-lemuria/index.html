@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chase the Ghosts · Lemuria</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+main { max-width: 1200px; }
+.hud { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.beans { font-size: 1.3rem; letter-spacing: 2px; }
+.hud b { font-family: var(--f-display); color: var(--brass-2); }
+.field { position: relative; height: 440px; overflow: hidden; border-radius: 16px; border: 3px solid #3b3550; cursor: crosshair;
+  background: radial-gradient(ellipse at 80% 10%, #f8f1c8 0 18px, rgba(248,241,200,.25) 19px, transparent 60px), linear-gradient(180deg, #1c1a33, #2c2846 60%, #3b3550); }
+.field::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: repeating-linear-gradient(90deg, #4a3b2a 0 60px, #3e3122 60px 64px); opacity: .9; }
+.col { position: absolute; bottom: 70px; width: 26px; height: 300px; background: linear-gradient(90deg, #8d8679, #c9c2b3 40%, #8d8679); opacity: .35; }
+.ghost { position: absolute; width: 250px; padding: 12px 14px 22px; text-align: center; color: #1c1a33; cursor: crosshair; user-select: none; border: 0; font: inherit;
+  background: rgba(240, 244, 255, .92); border-radius: 120px 120px 18px 18px; box-shadow: 0 0 24px rgba(200, 215, 255, .6); animation: bob 2.4s ease-in-out infinite alternate; }
+.ghost::after { content: ''; position: absolute; left: 0; right: 0; bottom: -12px; height: 14px; background: radial-gradient(circle at 12px 0, rgba(240,244,255,.92) 11px, transparent 12px) 0 0 / 25px 14px repeat-x; }
+.ghost .eyes { font-size: 1.2rem; line-height: 1; }
+.ghost .ask { font-size: .75rem; color: #5a587a; }
+.ghost .pr { font-family: var(--f-latin); font-size: 1.25rem; font-weight: 700; color: #2a1f5a; overflow-wrap: anywhere; }
+.ghost .cl { font-size: .95rem; }
+.ghost.hit { animation: poof .6s forwards; }
+.ghost.lar { background: rgba(255, 236, 180, .95); box-shadow: 0 0 24px rgba(255, 210, 120, .8); }
+@keyframes bob { to { margin-top: -10px; } }
+@keyframes poof { to { opacity: 0; transform: scale(1.6) rotate(10deg); } }
+.toast { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(0,0,0,.72); color: #fff; padding: 6px 14px; border-radius: 999px; font-size: .95rem; z-index: 5; pointer-events: none; max-width: 90%; text-align: center; }
+.bean { position: absolute; font-size: 1.3rem; pointer-events: none; transition: transform .35s ease-in, opacity .35s; z-index: 4; }
+.review li { margin-bottom: 6px; }
+.review .lat { font-weight: 700; }
+.rule { font-size: .95rem; }
+@media (prefers-reduced-motion: reduce) { .ghost { animation: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* CHASE THE GHOSTS (Lemuria). In May the Romans drove the restless dead, the lemures, out of the
+   house. At midnight the father of the family threw black beans over his shoulder nine times.
+   Ghosts drift across the atrium, each carrying a piece of Latin and an answer. A pale lemur’s
+   answer is WRONG: click it to throw a bean. A golden Lar (the friendly household spirit) has the
+   RIGHT answer: leave it alone. Nine beans. Questions come from the level and grammar settings. */
+const TITLE = 'Chase the Ghosts', SUB = 'Lemuria · throw beans at the wrong answers';
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let opt = { speed: 1, n: 16 };
+try { Object.assign(opt, JSON.parse(localStorage.getItem('feriae-lemuria') || '{}')); } catch (e) {}
+let G = null, raf = null;
+
+function setup() {
+  cancelAnimationFrame(raf);
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<section class="panel"><h2>Midnight on the Lemuria</h2><p>On three nights in May (the 9th, 11th and 13th) the Romans believed that the lemures, restless spirits of the dead, came back into their houses. At midnight the father of the family walked barefoot through the house, threw black beans behind him nine times and said: <i class="lat">“his redimo meque meosque fabis”</i>, “with these beans I buy back me and mine.” Then he banged bronze pots and cried <i class="lat">“manes exite paterni!”</i>, “ghosts of my fathers, go out!”</p>
+      <p class="rule">Ghosts drift across the atrium, each carrying some Latin and an answer. <b>If the answer is wrong, it is a lemur: click it to throw a bean.</b> If the answer is right, it is the Lar, the friendly spirit of the house: leave it alone! You have nine beans. A lemur that gets away haunts the house.</p>
+      <div class="label">Speed</div><div class="chips" id="sp">${[[0.7, 'Slow and spooky'], [1, 'Steady'], [1.4, 'Fast']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${v === opt.speed}">${l}</button>`).join('')}</div>
+      <div class="label">Ghosts</div><div class="chips" id="gn">${[12, 16, 24].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.n}">${n}</button>`).join('')}</div></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Midnight strikes</button></div>`;
+  const chips = (id, k) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[k] = +c.dataset.v; localStorage.setItem('feriae-lemuria', JSON.stringify(opt)); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
+  chips('sp', 'speed'); chips('gn', 'n');
+  UI.settingsPanel($('lv'));
+  $('go').onclick = start;
+}
+function makeGhost() {
+  const q = LC.question(G.cfg, { seen: G.seen });
+  const lar = Math.random() < .4, wrong = q.options.filter(o => o !== q.answer);
+  const claim = lar || !wrong.length ? q.answer : Feriae.pick(wrong);
+  return { q, claim, lemur: claim !== q.answer };
+}
+function start() {
+  const cfg = UI.getCfg();
+  G = { cfg, beans: 9, ghosts: [], made: 0, done: 0, caught: 0, escaped: 0, lostLar: 0, seen: new Set(), log: [], t: 0, paused: false, next: 0 };
+  UI.topbar(TITLE, SUB, cfg);
+  app.innerHTML = `<section class="panel"><div class="hud"><span>Beans: <span class="beans" id="bn"></span></span><span>Lemures banished: <b id="ct">0</b></span><span>Escaped: <b id="es">0</b></span><span>Ghost <b id="gc">0</b> of ${opt.n}</span><button class="btn sm" id="pz">⏸ Pause</button></div>
+    <div class="field" id="fd" aria-label="The atrium at midnight. Click a ghost to throw a bean at it.">${[12, 30, 68, 86].map(p => `<div class="col" style="left:${p}%"></div>`).join('')}</div>
+    <p class="muted small" style="margin-top:8px">Every ghost looks the same: only its answer tells you whether it is a lemur. Read each one carefully before you throw!</p></section>`;
+  $('pz').onclick = () => { G.paused = !G.paused; $('pz').textContent = G.paused ? '▶ Carry on' : '⏸ Pause'; G.last = performance.now(); };
+  hud();
+  G.last = performance.now();
+  raf = requestAnimationFrame(loop);
+}
+function hud() { $('bn').textContent = '⚫'.repeat(G.beans) + '·'.repeat(9 - G.beans); $('ct').textContent = G.caught; $('es').textContent = G.escaped; $('gc').textContent = Math.min(G.made, opt.n); }
+function spawn() {
+  const f = $('fd'), g = makeGhost(), el = document.createElement('button');
+  el.type = 'button'; el.className = 'ghost';
+  /* the colour does not give it away: lemures and Lares look alike until you read them */
+  const dir = Math.random() < .5 ? 1 : -1, W = f.clientWidth;
+  g.x = dir > 0 ? -260 : W + 10; g.dir = dir; g.y = 16 + Math.random() * Math.max(10, f.clientHeight - 210);
+  g.v = (55 + Math.random() * 20) * opt.speed * (W / 900 + .3) * (g.q.prompt.length > 30 ? .7 : 1);
+  el.innerHTML = `<div class="eyes" aria-hidden="true">👀</div><div class="ask">${E(g.q.ask)}</div><div class="pr">${E(g.q.prompt)}</div><div class="cl">= ${E(g.claim)}</div>`;
+  el.setAttribute('aria-label', `${g.q.ask} ${g.q.prompt} equals ${g.claim}. Throw a bean?`);
+  el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
+  el.onclick = e => { e.stopPropagation(); hit(g, e); };
+  f.appendChild(el); g.el = el; G.ghosts.push(g); G.made++; hud();
+}
+function toast(t) { const f = $('fd'); if (!f) return; const o = f.querySelector('.toast'); if (o) o.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; f.appendChild(d); setTimeout(() => d.remove(), 2400); }
+function throwBean(e) {
+  const f = $('fd'), r = f.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'bean'; b.textContent = '⚫'; b.style.left = (r.width / 2) + 'px'; b.style.top = (r.height - 30) + 'px'; f.appendChild(b);
+  requestAnimationFrame(() => { b.style.transform = `translate(${e.clientX - r.left - r.width / 2}px, ${e.clientY - r.top - r.height + 30}px)`; b.style.opacity = '.2'; });
+  setTimeout(() => b.remove(), 400);
+}
+function resolve(g, ok, given) {
+  g.gone = true; G.done++;
+  G.log.push({ g, ok });
+  if (window.Progress) try { Progress.record({ ok, ask: 'Lemuria: is this answer right or wrong? ' + g.q.ask, prompt: `${g.q.prompt} = ${g.claim}`, answer: g.lemur ? `Wrong: the answer is ${g.q.answer}` : 'Right', given, topic: g.q.topic, explain: g.q.explain }); } catch (e) {}
+}
+function hit(g, e) {
+  if (g.gone || G.paused || G.beans <= 0) return;
+  G.beans--; throwBean(e);
+  g.el.classList.add('hit'); setTimeout(() => g.el.remove(), 600);
+  if (g.lemur) { G.caught++; toast(`Banished! The answer was ${g.q.answer}.`); resolve(g, true, 'threw a bean'); }
+  else { G.lostLar++; g.el.classList.add('lar'); toast(`Oh no! That was the Lar: “${g.claim}” was right.`); resolve(g, false, 'threw a bean at a right answer'); }
+  hud();
+  if (G.beans <= 0) setTimeout(finish, 900);
+}
+function loop(now) {
+  if (!G || !$('fd')) return;
+  const dt = Math.min(.1, (now - G.last) / 1000); G.last = now;
+  if (!G.paused) {
+    G.t += dt;
+    const alive = G.ghosts.filter(g => !g.gone);
+    if (G.made < opt.n && alive.length < 2 && G.t >= G.next) { spawn(); G.next = G.t + 3.5 / opt.speed + Math.random() * 2; }
+    const W = $('fd').clientWidth;
+    alive.forEach(g => {
+      g.x += g.dir * g.v * dt; g.el.style.left = g.x + 'px';
+      if ((g.dir > 0 && g.x > W + 10) || (g.dir < 0 && g.x < -270)) {
+        g.el.remove();
+        if (g.lemur) { G.escaped++; toast(`A lemur escaped into the house! (${g.q.prompt} is not ${g.claim})`); resolve(g, false, 'let it go'); }
+        else resolve(g, true, 'let it go');
+        hud();
+      }
+    });
+    if (G.made >= opt.n && G.ghosts.every(g => g.gone)) return finish();
+  }
+  raf = requestAnimationFrame(loop);
+}
+function finish() {
+  if (!G || G.over) return; G.over = true; cancelAnimationFrame(raf);
+  const lem = G.log.filter(x => x.g.lemur), escaped = lem.filter(x => !x.ok);
+  const left = G.ghosts.filter(g => !g.gone && g.lemur);
+  const all = lem.concat(left.map(g => ({ g, ok: false })));
+  const right = G.log.filter(x => x.ok).length;
+  app.innerHTML = `<section class="panel result"><h2>${escaped.length + left.length ? 'Manes exite paterni!' : 'The house is free of ghosts!'}</h2><div style="font-size:2.6rem" aria-hidden="true">🥁👻</div>
+    <div class="score">${right} / ${G.log.length}</div><p>ghosts judged correctly. ${G.caught} lemur${G.caught === 1 ? '' : 'es'} banished, ${escaped.length + left.length} still in the house, ${G.lostLar} bean${G.lostLar === 1 ? '' : 's'} thrown at the Lar.</p>
+    ${all.length ? `<h3>Bang the bronze: the lemures’ mistakes put right</h3><ul class="review" style="text-align:left">${all.map(x => `<li>${x.ok ? '✓' : '👻'} <span class="lat">${E(x.g.q.prompt)}</span>: not “${E(x.g.claim)}” but <b>${E(x.g.q.answer)}</b>${x.g.q.explain ? ` <span class="muted small">(${E(x.g.q.explain)})</span>` : ''}</li>`).join('')}</ul>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">Another midnight</button><button class="btn" id="set">Change the settings</button></div></section>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  if (!escaped.length && !left.length && !G.lostLar) UI.confetti();
+  if (window.Progress) try { Progress.gameOver(); } catch (e) {}
+}
+if (Feriae.gate('lemuria', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carol Builder · Carmina Natalicia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.carols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.carol { text-align: left; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--ink-2); cursor: pointer; }
+.carol[aria-pressed="true"] { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179,38,30,.18); }
+.carol b { display: block; font-family: var(--f-display); color: #b3261e; font-size: 1.1rem; }
+.carol i { color: var(--muted); font-size: .9rem; }
+.stage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 820px) { .stage { grid-template-columns: 1fr; } }
+.score { font-family: var(--f-latin); font-size: 1.05rem; }
+.sheet { position: relative; padding: 22px 26px 26px; border-radius: 6px; background: linear-gradient(180deg, #fffdf6, #f7ecd2); border: 1px solid #e2cf9f; box-shadow: 0 6px 18px rgba(120, 80, 20, .15); font-family: var(--f-latin); }
+.sheet h3 { font-family: var(--f-display); color: #b3261e; margin: 0 0 4px; letter-spacing: .04em; }
+.sheet .sub { color: var(--muted); font-style: italic; margin: 0 0 12px; font-size: .95rem; }
+.sheet::before { content: '❄'; position: absolute; right: 14px; top: 8px; color: #9cc3e6; font-size: 1.6rem; }
+.verse { margin: 0 0 14px; }
+.ln { display: block; font-size: 1.2rem; line-height: 1.55; padding: 0 6px; border-radius: 6px; transition: background .3s, color .3s; }
+.ln.todo { color: #c9bb98; }
+.ln.todo .bar { display: inline-block; width: 70%; height: .55em; border-radius: 4px; background: repeating-linear-gradient(90deg, #eadfc4 0 14px, transparent 14px 20px); vertical-align: middle; }
+.ln.cur { background: #fff3bf; box-shadow: inset 3px 0 0 #b3261e; }
+.ln.sing { background: #b3261e; color: #fff; transform: scale(1.02); }
+.ln .en { display: block; font-family: var(--f-body); font-size: .85rem; color: var(--muted); font-style: italic; }
+.ln.sing .en { color: #ffe1dc; }
+.ln .gapw { color: #1f7a33; font-weight: 700; }
+.ln .gap { display: inline-block; min-width: 4.5em; border-bottom: 2px dashed #b3261e; text-align: center; color: #b3261e; cursor: pointer; }
+.ln .gap.shown { border-bottom-color: #1f7a33; color: #1f7a33; font-weight: 700; cursor: default; }
+.refrain { font-style: italic; }
+.qline { font-family: var(--f-latin); font-size: 1.45rem; text-align: center; margin: 4px 0 4px; color: var(--brass-2); }
+.qline .blank { display: inline-block; min-width: 4em; border-bottom: 3px solid #b3261e; }
+.qen { text-align: center; color: var(--muted); font-style: italic; margin-bottom: 8px; }
+.hint { text-align: center; font-size: .9rem; color: #1f6aa5; margin-bottom: 6px; }
+.singctl { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+body.big .sheet .ln { font-size: 1.9rem; }
+body.big .sheet .ln .en { font-size: 1.1rem; }
+.notes { font-size: .95rem; }
+.lights { height: 14px; margin: -4px 0 12px; background: radial-gradient(circle, #e2655a 3px, transparent 4px) 0 0 / 28px 14px, radial-gradient(circle, #f2c14e 3px, transparent 4px) 14px 0 / 28px 14px; animation: tw 1.4s steps(2) infinite; }
+@keyframes tw { 50% { filter: hue-rotate(90deg) brightness(1.2); } }
+@media (prefers-reduced-motion: reduce) { .lights { animation: none; } .ln.sing { transform: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* CAROL BUILDER (Carmina Natalicia) — a Latin carol built line by line.
+   Each line has a gap (or two to choose from, so a replay is different).
+   Year 5 and 6: choose the missing word from other words in the carol, with the English to help.
+   CE Level 1 and 2: choose the right ending, with the English to help.
+   CE Level 3 and Scholarship: choose the right ending with no English, then the right translation of the line.
+   Class mode: the whole carol on the board with the gaps hidden; click a gap to reveal it, then sing it through.
+   g: [word, meaning, what form it is, wrong forms]. r: 1 = a repeat of the refrain (no gap). */
+const TITLE = 'Carol Builder', SUB = 'Carmina Natalicia · Latin carols';
+const CAROLS = [
+  { id: 'adeste', name: 'Adeste Fideles', en: 'O Come, All Ye Faithful', about: 'An 18th-century Latin hymn, perhaps by John Francis Wade, who copied it out in about 1743.', verses: [
+    [ { la: 'Adeste fideles, laeti triumphantes,', en: 'Come, faithful ones, joyful and triumphant,', g: [['laeti', 'happy, joyful', 'nominative plural masculine of laetus, agreeing with fideles', ['laetus', 'laetos', 'laetis']], ['fideles', 'faithful (people)', 'vocative plural of fidelis: the people being called', ['fidelis', 'fidelem', 'fidelium']]] },
+      { la: 'venite, venite in Bethlehem.', en: 'come, come to Bethlehem.', g: [['venite', 'come!', 'plural imperative of venio: an order to many people', ['veni', 'venit', 'venire']]] },
+      { la: 'Natum videte Regem angelorum:', en: 'see the newborn King of the angels:', g: [['videte', 'see!', 'plural imperative of video', ['vide', 'videt', 'videre']], ['angelorum', 'of the angels', 'genitive plural of angelus', ['angelos', 'angelis', 'angelus']]] },
+      { la: 'venite adoremus, venite adoremus,', en: 'come, let us adore him, come, let us adore him,', g: [['adoremus', 'let us adore', 'present subjunctive of adoro, 1st person plural: “let us …”', ['adoramus', 'adoravimus', 'adorabamus']]] },
+      { la: 'venite adoremus Dominum.', en: 'come, let us adore the Lord.', g: [['Dominum', 'the Lord', 'accusative singular of dominus: the object of adoremus', ['Dominus', 'Domino', 'Domini']]] } ],
+    [ { la: 'Deum de Deo, lumen de lumine,', en: 'God from God, light from light,', g: [['lumine', 'light', 'ablative singular of lumen, after de', ['lumen', 'luminis', 'lumina']]] },
+      { la: 'gestant puellae viscera;', en: 'the girl’s womb carries him;', g: [['puellae', 'of the girl', 'genitive singular of puella', ['puella', 'puellam', 'puellas']]] },
+      { la: 'Deum verum, genitum non factum.', en: 'true God, begotten, not made.', g: [['factum', 'made', 'perfect passive participle of facio, accusative, agreeing with Deum', ['facit', 'facere', 'fecit']]] },
+      { la: 'venite adoremus, venite adoremus,', en: 'come, let us adore him, come, let us adore him,', r: 1 },
+      { la: 'venite adoremus Dominum.', en: 'come, let us adore the Lord.', r: 1 } ],
+    [ { la: 'Cantet nunc io chorus angelorum;', en: 'Now let the choir of angels sing “Io!”;', g: [['chorus', 'choir', 'nominative singular of chorus: the subject of cantet', ['chorum', 'chori', 'choro']]] },
+      { la: 'cantet nunc aula caelestium:', en: 'let the court of heaven sing now:', g: [['cantet', 'let it sing', 'present subjunctive of canto, 3rd person singular: “let … sing”', ['cantat', 'cantant', 'cantavit']]] },
+      { la: 'Gloria, gloria in excelsis Deo!', en: 'Glory, glory to God in the highest!', g: [['Deo', 'to God', 'dative singular of deus', ['Deus', 'Deum', 'Dei']]] },
+      { la: 'venite adoremus, venite adoremus,', en: 'come, let us adore him, come, let us adore him,', r: 1 },
+      { la: 'venite adoremus Dominum.', en: 'come, let us adore the Lord.', r: 1 } ],
+    [ { la: 'Ergo qui natus die hodierna,', en: 'So you who were born on this very day,', g: [['die', 'on the day', 'ablative singular of dies: time when', ['dies', 'diem', 'diei']]] },
+      { la: 'Iesu, tibi sit gloria:', en: 'Jesus, to you be glory:', g: [['tibi', 'to you', 'dative of tu', ['tu', 'te', 'tui']]] },
+      { la: 'Patris aeterni Verbum caro factum.', en: 'the Word of the eternal Father made flesh.', g: [['Patris', 'of the Father', 'genitive singular of pater', ['pater', 'patrem', 'patri']]] },
+      { la: 'venite adoremus, venite adoremus,', en: 'come, let us adore him, come, let us adore him,', r: 1 },
+      { la: 'venite adoremus Dominum.', en: 'come, let us adore the Lord.', r: 1 } ] ] },
+  { id: 'gaudete', name: 'Gaudete', en: 'Rejoice!', about: 'Printed in Piae Cantiones, a Finnish book of songs from 1582. Steeleye Span made it a hit in 1972.', verses: [
+    [ { la: 'Gaudete, gaudete! Christus est natus', en: 'Rejoice, rejoice! Christ is born', g: [['Gaudete', 'rejoice!', 'plural imperative of gaudeo', ['Gaude', 'Gaudet', 'Gaudere']]], refrain: 1 },
+      { la: 'ex Maria virgine, gaudete!', en: 'of the Virgin Mary: rejoice!', g: [['virgine', 'the virgin', 'ablative singular of virgo, after ex', ['virgo', 'virginem', 'virginis']]], refrain: 1 } ],
+    [ { la: 'Tempus adest gratiae, hoc quod optabamus;', en: 'The time of grace is here, which we were longing for;', g: [['optabamus', 'we were wishing', 'imperfect of opto, 1st person plural', ['optamus', 'optabimus', 'optavimus']], ['adest', 'is here', 'present of adsum, 3rd person singular', ['adsunt', 'aderat', 'adesse']]] },
+      { la: 'carmina laetitiae devote reddamus.', en: 'let us devoutly give back songs of joy.', g: [['carmina', 'songs', 'accusative plural of carmen: the object of reddamus', ['carmen', 'carminis', 'carmine']]] } ],
+    [ { la: 'Gaudete, gaudete! Christus est natus', en: 'Rejoice, rejoice! Christ is born', r: 1, refrain: 1 },
+      { la: 'ex Maria virgine, gaudete!', en: 'of the Virgin Mary: rejoice!', r: 1, refrain: 1 } ],
+    [ { la: 'Deus homo factus est, natura mirante;', en: 'God has become man, while nature wonders;', g: [['homo', 'man, human being', 'nominative singular of homo, after factus est (“has become”)', ['hominem', 'hominis', 'homines']]] },
+      { la: 'mundus renovatus est a Christo regnante.', en: 'the world has been made new by Christ the King.', g: [['Christo', 'Christ', 'ablative singular of Christus, after a (“by”)', ['Christus', 'Christum', 'Christi']], ['mundus', 'the world', 'nominative singular: the subject of renovatus est', ['mundum', 'mundi', 'mundo']]] } ],
+    [ { la: 'Gaudete, gaudete! Christus est natus', en: 'Rejoice, rejoice! Christ is born', r: 1, refrain: 1 },
+      { la: 'ex Maria virgine, gaudete!', en: 'of the Virgin Mary: rejoice!', r: 1, refrain: 1 } ],
+    [ { la: 'Ezechielis porta clausa pertransitur;', en: 'Ezekiel’s closed gate is passed through;', g: [['porta', 'gate', 'nominative singular of porta: the subject of pertransitur', ['portam', 'portae', 'portas']]] },
+      { la: 'unde lux est orta, salus invenitur.', en: 'where the light has risen, salvation is found.', g: [['lux', 'light', 'nominative singular of lux', ['lucem', 'lucis', 'luce']]] } ],
+    [ { la: 'Gaudete, gaudete! Christus est natus', en: 'Rejoice, rejoice! Christ is born', r: 1, refrain: 1 },
+      { la: 'ex Maria virgine, gaudete!', en: 'of the Virgin Mary: rejoice!', r: 1, refrain: 1 } ],
+    [ { la: 'Ergo nostra contio psallat iam in lustro;', en: 'So let our gathering now sing psalms in this holy time;', g: [['nostra', 'our', 'nominative singular feminine of noster, agreeing with contio', ['noster', 'nostram', 'nostrae']]] },
+      { la: 'benedicat Domino: salus Regi nostro.', en: 'let it bless the Lord: salvation to our King.', g: [['Regi', 'to the King', 'dative singular of rex', ['Rex', 'Regem', 'Regis']]] } ],
+    [ { la: 'Gaudete, gaudete! Christus est natus', en: 'Rejoice, rejoice! Christ is born', r: 1, refrain: 1 },
+      { la: 'ex Maria virgine, gaudete!', en: 'of the Virgin Mary: rejoice!', r: 1, refrain: 1 } ] ] },
+  { id: 'personent', name: 'Personent hodie', en: 'Let the voices ring out today', about: 'Also from Piae Cantiones (1582). Gustav Holst arranged the tune that most choirs sing.', verses: [
+    [ { la: 'Personent hodie voces puerulae,', en: 'Let the children’s voices ring out today,', g: [['voces', 'voices', 'nominative plural of vox: the subject of personent', ['vocem', 'vocis', 'voce']]] },
+      { la: 'laudantes iucunde qui nobis est natus,', en: 'joyfully praising the one who is born for us,', g: [['nobis', 'for us', 'dative of nos', ['nos', 'nostrum', 'vobis']]] },
+      { la: 'summo Deo datus,', en: 'given by God most high,', g: [['datus', 'given', 'perfect passive participle of do', ['dat', 'dare', 'dedit']]] },
+      { la: 'et de virgineo ventre procreatus.', en: 'and born from a virgin’s womb.', g: [['ventre', 'womb', 'ablative singular of venter, after de', ['venter', 'ventrem', 'ventris']]] } ],
+    [ { la: 'Magi tres venerunt, munera offerunt,', en: 'Three wise men came; they offer gifts,', g: [['tres', 'three', 'the number three', ['duo', 'unus', 'quattuor']], ['venerunt', 'they came', 'perfect of venio, 3rd person plural', ['veniunt', 'venient', 'veniebant']]] },
+      { la: 'parvulum inquirunt, stellulam sequendo,', en: 'they seek the little child, following the little star,', g: [['stellulam', 'the little star', 'accusative singular of stellula: the object of sequendo', ['stellula', 'stellulae', 'stellulis']]] },
+      { la: 'ipsum adorando,', en: 'worshipping him,', g: [['ipsum', 'him (himself)', 'accusative singular masculine of ipse', ['ipse', 'ipsius', 'ipsi']]] },
+      { la: 'aurum, thus et myrrham ei offerendo.', en: 'offering him gold, frankincense and myrrh.', g: [['ei', 'to him', 'dative singular of is', ['eum', 'eius', 'eo']]] } ] ] },
+  { id: 'puer', name: 'Puer natus in Bethlehem', en: 'A boy is born in Bethlehem', about: 'A medieval carol, sung since at least the 14th century, with an alleluia in every line.', verses: [
+    [ { la: 'Puer natus in Bethlehem, alleluia,', en: 'A boy is born in Bethlehem, alleluia,', g: [['Puer', 'boy', 'nominative singular of puer', ['Puerum', 'Pueri', 'Pueros']]] },
+      { la: 'unde gaudet Ierusalem. Alleluia, alleluia.', en: 'and so Jerusalem rejoices. Alleluia, alleluia.', g: [['gaudet', 'rejoices', 'present of gaudeo, 3rd person singular', ['gaudent', 'gaudebat', 'gaudebit']]] } ],
+    [ { la: 'Hic iacet in praesepio, alleluia,', en: 'Here he lies in a manger, alleluia,', g: [['iacet', 'he lies', 'present of iaceo, 3rd person singular', ['iacent', 'iacebat', 'iacere']]] },
+      { la: 'qui regnat sine termino. Alleluia, alleluia.', en: 'he who reigns without end. Alleluia, alleluia.', g: [['regnat', 'he reigns', 'present of regno, 3rd person singular', ['regnant', 'regnabat', 'regnare']]] } ],
+    [ { la: 'Cognovit bos et asinus, alleluia,', en: 'The ox and the donkey knew, alleluia,', g: [['bos', 'ox', 'nominative singular of bos: a subject of cognovit', ['bovem', 'bovis', 'boves']]] },
+      { la: 'quod puer erat Dominus. Alleluia, alleluia.', en: 'that the boy was the Lord. Alleluia, alleluia.', g: [['erat', 'was', 'imperfect of sum, 3rd person singular', ['est', 'erant', 'erit']]] } ],
+    [ { la: 'Reges de Saba veniunt, alleluia,', en: 'Kings come from Sheba, alleluia,', g: [['Reges', 'kings', 'nominative plural of rex', ['Rex', 'Regem', 'Regum']]] },
+      { la: 'aurum, tus, myrrham offerunt. Alleluia, alleluia.', en: 'they offer gold, frankincense and myrrh. Alleluia, alleluia.', g: [['offerunt', 'they offer', 'present of offero, 3rd person plural', ['offert', 'offerebant', 'obtulerunt']]] } ],
+    [ { la: 'In hoc natali gaudio, alleluia,', en: 'In this joy of his birthday, alleluia,', g: [['hoc', 'this', 'ablative singular neuter of hic, agreeing with gaudio', ['hic', 'haec', 'huius']]] },
+      { la: 'benedicamus Domino. Alleluia, alleluia.', en: 'let us bless the Lord. Alleluia, alleluia.', g: [['Domino', 'the Lord', 'dative singular of dominus, after benedicamus', ['Dominus', 'Dominum', 'Domini']]] } ] ] }
+];
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let pick = 'adeste', mode = 'solo', G = null;
+try { const s = JSON.parse(localStorage.getItem('feriae-carmina') || '{}'); if (s.pick) pick = s.pick; if (s.mode) mode = s.mode; } catch (e) {}
+const save = () => { try { localStorage.setItem('feriae-carmina', JSON.stringify({ pick, mode })); } catch (e) {} };
+const lines = c => c.verses.flatMap((v, vi) => v.map((l, li) => Object.assign({ vi, li }, l)));
+/* three bands: 0 = Year 5–6, 1 = CE 1–2, 2 = CE 3 and above */
+const band = () => { const t = Feriae.tier(UI.loadSettings().level); return t <= 1 ? 0 : t <= 3 ? 1 : 2; };
+
+function setup() {
+  document.body.classList.remove('big');
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<div class="lights" aria-hidden="true"></div><section class="panel"><h2>Choose a carol</h2><div class="carols" id="cs">${CAROLS.map(c => `<button class="carol" data-c="${c.id}" aria-pressed="${c.id === pick}"><b>${E(c.name)}</b><i>${E(c.en)}</i><br><span class="small muted">${E(c.about)}</span></button>`).join('')}</div></section>
+    <section class="panel"><h2>How to play</h2><div class="chips" id="md"><button class="chip" data-m="solo" aria-pressed="${mode === 'solo'}">🎄 Build the carol myself</button><button class="chip" data-m="class" aria-pressed="${mode === 'class'}">🎶 Class sing-along on the board</button></div>
+      <p class="notes" id="howto"></p></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Begin</button></div>`;
+  const how = () => { $('howto').innerHTML = mode === 'solo' ? 'The carol starts as an empty song sheet. Each line has a missing word: choose it and the line joins the carol. <b>Year 5 and 6</b>: find the missing word, with the English to help. <b>CE Level 1 and 2</b>: choose the word with the right ending. <b>CE Level 3 and Scholarship</b>: choose the ending with no English, then the right translation of the line. When the carol is complete, sing it through with the words lit up.' : 'The whole carol goes up on the board with one word missing from each line. The class says what the missing word must be (and why), then click the gap to reveal it. When every gap is open, press <b>Sing it through</b> and the lines light up one by one.'; };
+  how();
+  $('cs').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; pick = b.dataset.c; save(); $('cs').querySelectorAll('.carol').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $('md').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; save(); $('md').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); how(); };
+  Feriae.levelChips($('lv'));
+  $('go').onclick = start;
+}
+function start() {
+  const c = CAROLS.find(x => x.id === pick);
+  const L = lines(c).map(l => Object.assign(l, { gap: l.g ? Feriae.pick(l.g) : null, done: !l.g, shown: false }));
+  G = { c, L, i: L.findIndex(l => !l.done), right: 0, tried: 0, band: band(), phase: 'gap' };
+  UI.topbar(TITLE, SUB, UI.getCfg());
+  if (mode === 'class') { document.body.classList.add('big'); return drawClass(); }
+  drawSolo();
+}
+/* the song sheet: done lines in full, the current one marked, the rest as dotted bars */
+function sheetHTML(o) {
+  o = o || {};
+  let k = 0;
+  return `<div class="sheet"><h3>${E(G.c.name)}</h3><p class="sub">${E(G.c.en)}</p>${G.c.verses.map(v => `<p class="verse${v[0].refrain ? ' refrain' : ''}">${v.map(() => { const l = G.L[k], idx = k++;
+    if (o.cls) { const w = l.gap; const la = w ? E(l.la).replace(new RegExp('\\b' + w[0] + '\\b'), l.shown ? `<span class="gap shown">${E(w[0])}</span>` : `<span class="gap" data-g="${idx}" role="button" tabindex="0" title="Click to reveal">?</span>`) : E(l.la); return `<span class="ln" data-l="${idx}">${la}<span class="en">${o.en ? E(l.en) : ''}</span></span>`; }
+    if (!l.done) return `<span class="ln todo${idx === G.i ? ' cur' : ''}" data-l="${idx}"><span class="bar"></span></span>`;
+    const la = l.gap ? E(l.la).replace(new RegExp('\\b' + l.gap[0] + '\\b'), `<span class="gapw">${E(l.gap[0])}</span>`) : E(l.la);
+    return `<span class="ln" data-l="${idx}">${la}<span class="en">${E(l.en)}</span></span>`; }).join('')}</p>`).join('')}</div>`;
+}
+function drawSolo() {
+  const total = G.L.filter(l => l.g).length, left = G.L.filter(l => !l.done).length;
+  app.innerHTML = `<div class="lights" aria-hidden="true"></div><div class="stage"><section class="panel" id="qp"></section><div>${sheetHTML()}</div></div>`;
+  const l = G.L[G.i];
+  if (!l) return finish();
+  const qp = $('qp');
+  const head = `<div class="row" style="justify-content:space-between"><span class="score">Line ${total - left + 1} of ${total}</span><span class="score">✓ ${G.right}</span></div>`;
+  const gapped = E(l.la).replace(new RegExp('\\b' + l.gap[0] + '\\b'), '<span class="blank">&nbsp;</span>');
+  if (G.phase === 'tr') {
+    const others = Feriae.shuffle(G.L.filter(x => x.en !== l.en && x.g).map(x => x.en)).slice(0, 3);
+    const q = { ask: 'Which is the right translation of this line?', prompt: l.la, options: Feriae.shuffle([l.en].concat(others)), answer: l.en, lat: true, long: true, topic: 'feriae-carmina', topicLabel: 'Carol Builder: translating carols' };
+    qp.innerHTML = head + '<div id="qa"></div>';
+    return Feriae.ask($('qa'), q, ok => { if (ok) G.right++; G.tried++; nextLine(); }, { good: 'Recte! The line joins the carol.' });
+  }
+  const [w, mean, form, wrongForms] = l.gap;
+  let options, ask;
+  if (G.band === 0) {
+    const others = [...new Set(G.L.filter(x => x.gap && x.gap[0].toLowerCase() !== w.toLowerCase()).map(x => x.gap[0]))];
+    options = Feriae.shuffle([w].concat(Feriae.shuffle(others).slice(0, 3)));
+    ask = 'Which word is missing?';
+  } else { options = Feriae.shuffle([w].concat(wrongForms)); ask = 'Which form of the word fits the gap?'; }
+  const q = { ask, prompt: l.la.replace(new RegExp('\\b' + w + '\\b'), '…'), options, answer: w, lat: false, topic: 'feriae-carmina', topicLabel: 'Carol Builder: missing words', explain: `${w}: ${form}. It means “${mean}”.` };
+  qp.innerHTML = head + `<div class="qline">${gapped}</div>${G.band < 2 ? `<div class="qen">${E(l.en)}</div>` : ''}${G.band === 0 ? `<div class="hint">The missing word means “${E(mean)}”.</div>` : ''}<div id="qa"></div>`;
+  Feriae.ask($('qa'), q, ok => {
+    G.tried++; if (ok) G.right++;
+    if (G.band === 2) { G.phase = 'tr'; return drawSolo(); }
+    nextLine();
+  }, { good: 'Recte! The line joins the carol.' });
+  /* the question box repeats the line: hide its copy, the line above shows the gap */
+  const pr = qp.querySelector('.qprompt'); if (pr) pr.style.display = 'none';
+}
+function nextLine() { G.L[G.i].done = true; G.phase = 'gap'; G.i = G.L.findIndex(l => !l.done); drawSolo(); }
+function finish() {
+  app.innerHTML = `<div class="lights" aria-hidden="true"></div><section class="panel result"><h2>${E(G.c.name)} is complete!</h2><div class="score">${G.right} / ${G.tried}</div>
+    <p>${G.right === G.tried ? 'Every line right first time. Optime! Io!' : G.right >= G.tried * .7 ? 'Bene! A fine carol.' : 'The carol is built. Try again to get more lines right first time.'}</p></section>
+    ${singHTML()}${sheetHTML()}<div class="row end" style="margin-top:14px"><button class="btn" id="again">Build it again (different gaps)</button><button class="btn" id="other">Choose another carol</button></div>`;
+  bindSing(); $('again').onclick = start; $('other').onclick = setup;
+  if (G.right >= G.tried * .7) UI.confetti();
+  if (window.Progress && Progress.gameOver) try { Progress.gameOver(); } catch (e) {}
+}
+/* class mode: reveal gaps by clicking, then sing */
+function drawClass() {
+  app.innerHTML = `${singHTML(true)}${sheetHTML({ cls: true, en: G.showEn })}<div class="row end" style="margin-top:14px"><button class="btn" id="en">${G.showEn ? 'Hide' : 'Show'} the English</button><button class="btn" id="all">Reveal every gap</button><button class="btn" id="again">New gaps</button><button class="btn" id="other">Choose another carol</button></div>`;
+  app.querySelectorAll('.gap[data-g]').forEach(g => { const go = () => { G.L[+g.dataset.g].shown = true; drawClass(); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+  $('en').onclick = () => { G.showEn = !G.showEn; drawClass(); };
+  $('all').onclick = () => { G.L.forEach(l => l.shown = true); drawClass(); };
+  $('again').onclick = start; $('other').onclick = setup;
+  bindSing();
+}
+function singHTML(cls) {
+  return `<section class="panel"><h2>Sing it through</h2><div class="singctl"><button class="btn primary" id="sing">▶ Sing it through</button><button class="btn" id="stop" hidden>■ Stop</button>
+    <label class="small">Speed <select id="spd"><option value="5200">slow</option><option value="4000" selected>steady</option><option value="3000">quick</option></select></label>
+    <span class="small muted">${cls ? 'Open the gaps first. ' : ''}The lines light up one at a time. Press the space bar to move on by hand.</span></div></section>`;
+}
+let singT = null, singI = -1;
+function bindSing() {
+  const lns = () => [...app.querySelectorAll('.sheet .ln')];
+  const show = i => { lns().forEach((x, k) => x.classList.toggle('sing', k === i)); const x = lns()[i]; if (x) x.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  const stop = () => { clearInterval(singT); singT = null; singI = -1; show(-1); $('stop').hidden = true; $('sing').hidden = false; };
+  const step = () => { singI++; if (singI >= lns().length) return stop(); show(singI); };
+  $('sing').onclick = () => { if (mode === 'class') { G.L.forEach(l => l.shown = true); drawClass(); } singI = -1; $('sing').hidden = true; $('stop').hidden = false; step(); singT = setInterval(step, +$('spd').value); };
+  $('stop').onclick = stop;
+  document.onkeydown = e => { if (singT && e.key === ' ') { e.preventDefault(); clearInterval(singT); step(); if (singT !== null) singT = setInterval(step, +$('spd').value); } };
+}
+if (Feriae.gate('natalis', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

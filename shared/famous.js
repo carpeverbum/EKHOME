@@ -532,9 +532,10 @@ html.ek-nox .fx-gkb { background: #2a2418; border-color: #5a4a2a; } html.ek-nox 
 
 
 /* the Seasonal tile: translucent until its festival is in season */
-.door.fx-season { background: linear-gradient(180deg, #fff, #e8f6e4); border-style: dashed; cursor: default; }
+.door.fx-season { background: linear-gradient(180deg, #fff, #e8f6e4); border-style: dashed; cursor: pointer; }
+.door.fx-season.live { border: 2px solid #2f9e44; box-shadow: 0 0 0 4px rgba(47,158,68,.15); }
 .door.fx-season.off { opacity: .55; filter: saturate(.55); }
-.door.fx-season.off:hover { transform: none; }
+.door.fx-season.off:hover { opacity: .8; }
 .door.fx-season .count { font-size: .85rem; color: var(--muted, #6b604c); }
 html.ek-nox .door.fx-season { background: #24301f; }
 /* Res diei: a marble stone that turns over */
@@ -682,6 +683,7 @@ function seasonNow(d) {
 }
 function seasonHTML() {
   addCSS();
+  if (root.Feriae) return root.Feriae.tileHTML();
   const { now, next } = seasonNow(), live = now.filter(x => x.games.length);
   const ICON = '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="8" y="14" width="48" height="42" rx="5" fill="currentColor" fill-opacity=".12"/><path d="M8 26h48M20 8v12M44 8v12"/><path d="M32 33l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="#f2c14e" stroke-width="1.6"/></svg>';
   const line = now.length ? `In season: ${now.map(x => x.name).join(' · ')}` : `Next: ${next.name}, from ${mdText(next.from)}`;
