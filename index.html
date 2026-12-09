@@ -78,8 +78,6 @@ main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
 header { position: relative; }
 .sitenav { position: absolute; top: 14px; right: max(16px, env(safe-area-inset-right, 0px)); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; left: 16px; }
 .sitenav .domum { padding-block: 4px; }
-.footmag { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--muted); }
-.footmag:hover, .footmag:focus-visible { color: var(--brass-2); }
 .tile.desk { border: 2px dashed var(--teacher); }
 .domum { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 10px; border: 1px solid var(--brass); border-radius: 999px; color: var(--brass-2); text-decoration: none; font-family: var(--f-display); font-weight: 700; letter-spacing: .08em; font-size: .85rem; background: #fff; transition: background .15s, color .15s; }
 .domum:hover, .domum:focus-visible { background: var(--brass); color: #1b1408; outline: none; }
@@ -108,7 +106,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
   <div class="ldate" id="ldate" title="Today’s date in Latin"></div>
 </header>
 <main id="app"></main>
-<footer>More activities will appear here as they are made. · <a class="footmag" href="#teacher" title="Teachers: set a game, share a link and print worksheets">Magister</a></footer>
+<footer>More activities will appear here as they are made.</footer>
 <script>
 /* =====================================================================
    TO ADD A NEW ACTIVITY: add one entry to GAMES below.
