@@ -26,6 +26,12 @@ const md = (m, d, plusYears) => y => new Date(y + (plusYears || 0), m - 1, d);
 const advent = y => { const d = new Date(y, 10, 27); d.setDate(27 + (7 - d.getDay()) % 7); return d; };
 
 const LATIN = [
+  { id: 'adventus', name: 'Adventus', en: 'Advent: counting down to Christmas', start: advent, end: md(12, 24), when: 'Advent Sunday to 24 December',
+    games: [{ href: 'feriae-adventus/', emoji: '🗓️', title: 'Advent Calendar', latin: 'Calendarium Adventus', players: '1 player or the whole class', tags: ['Year 5 to Scholarship', 'A door a day'],
+      about: 'A door for every day from Advent Sunday to Christmas Eve. Answer the day’s question to open it and find a Christmassy Latin word, with the English words that come from it.' }] },
+  { id: 'duodecim', name: 'Duodecim Dies Natalicii', en: 'the Twelve Days of Christmas', start: md(12, 25), end: md(1, 5, 1), when: '25 December to 5 January',
+    games: [{ href: 'feriae-duodecim/', emoji: '🐦', title: 'The Twelve Days of Christmas', latin: 'Duodecim Dies Natalicii', players: '1 player or the whole class', tags: ['Year 5 to Scholarship', 'Numbers and endings'],
+      about: 'The song in Latin, a new verse each day. Choose the right number and the right endings for each gift, then sing the whole verse, from twelve drummers down to the partridge.' }] },
   { id: 'natalis', name: 'Carmina Natalicia', en: 'Christmas carols in Latin', start: advent, end: md(1, 6, 1), when: 'Advent Sunday to 6 January',
     games: [{ href: 'feriae-carmina/', emoji: '🎄', title: 'Carol Builder', latin: 'Carmina Natalicia', players: '1 player or the whole class', tags: ['Year 5 to Scholarship', 'Carols'],
       about: 'Build Adeste Fideles, Gaudete, Personent hodie or Puer natus line by line: fill each gap and the verse joins the carol. Then sing it through with the words lit up.' }] },
@@ -48,6 +54,12 @@ const LATIN = [
       about: 'At midnight the lemures drift through the house, each one carrying a wrong answer. Throw your nine black beans at the ghosts, but leave the friendly household spirits alone.' }] }
 ];
 const GREEKS = [
+  { id: 'adventus_gk', name: 'Advent', en: 'counting down to Christmas', start: advent, end: md(12, 24), when: 'Advent Sunday to 24 December',
+    games: [{ href: 'heortai-adventus/', emoji: '🗓️', title: 'Advent Calendar', latin: 'Ἡμερολόγιον', players: '1 player or the whole class', tags: ['Level 1 and 2', 'A door a day'],
+      about: 'A door for every day from Advent Sunday to Christmas Eve. Answer the day’s question to open it and find a Christmassy Greek word, with the English words that come from it.' }] },
+  { id: 'dodekaemeron', name: 'Δωδεκαήμερον', en: 'the Twelve Days of Christmas', start: md(12, 25), end: md(1, 5, 1), when: '25 December to 5 January',
+    games: [{ href: 'heortai-dodekaemeron/', emoji: '🐦', title: 'The Twelve Days of Christmas', latin: 'Τὸ Δωδεκαήμερον', players: '1 player or the whole class', tags: ['Level 1 and 2', 'Numbers and endings'],
+      about: 'The song in Greek, a new verse each day. Choose the right number and the right ending for each gift, then sing the whole verse, from twelve drummers down to the partridge.' }] },
   { id: 'christougenna', name: 'Christmas in Greek', en: 'the Christmas story and carols in Greek', start: advent, end: md(1, 6, 1), when: 'Advent Sunday to 6 January',
     games: [{ href: 'heortai-christougenna/', emoji: '⭐', title: 'The Christmas Story in Greek', latin: 'Τὰ Χριστούγεννα', players: '1 player or the whole class', tags: ['Level 1 and 2', 'Luke 2'],
       about: 'Read the Christmas story from Luke’s Gospel, simplified or as Luke wrote it, and set up the crib scene figure by figure. End with the angels’ song, Δόξα ἐν ὑψίστοις θεῷ.' }] },
@@ -110,6 +122,8 @@ function earlyOK(f, st) {
   try { localStorage.setItem(K, c); } catch (e) {}
   return true;
 }
+/* how a game is open now: 'open', 'early', 'owner', 'teacher' or 'locked' */
+const modeOf = id => access(id).mode;
 function access(id, d) {
   const f = BY_ID[id], st = stateOf(f, d);
   if (st.open) return { ok: true, f, st, mode: 'open' };
@@ -299,5 +313,5 @@ const tier = lv => { const LC = root.LC; return Math.max(0, LC.ALL_LEVELS.findIn
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-root.Feriae = { GREEK, FESTIVALS, LATIN, GREEKS, BY_ID, advent, windowOf, stateOf, access, isTeacher, tileHTML, hubHTML, teacherHTML, gate, addCSS, dayText, dayTextY, ask, levelChips, tier, withSeed, seeded, shuffle, pick, esc };
+root.Feriae = { GREEK, FESTIVALS, LATIN, GREEKS, BY_ID, advent, windowOf, stateOf, access, isTeacher, tileHTML, hubHTML, teacherHTML, gate, addCSS, dayText, dayTextY, ask, modeOf, levelChips, tier, withSeed, seeded, shuffle, pick, esc };
 })(window);
