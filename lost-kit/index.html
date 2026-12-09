@@ -227,13 +227,13 @@ function setup() {
         <figure>${magpie()}<figcaption><b>Magpies</b> steal kit: minus points</figcaption></figure>
         <figure>${marcus({ dis: 'goose' })}<figcaption><b>Marcus in disguise</b>: good or bad!</figcaption></figure>
       </div>
-      <p>Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
-      <ul>
+      <p class="kr">Teams take turns to choose a letter and answer its question. Get it right and the tile turns over:</p>
+      <ul class="kr">
         <li><b>Kit found!</b> Plus 1 point for each piece of kit (1 to 5). Marcus puts it on. His <b class="lat">caligae</b> (army boots) always turn up as a pair, so they count as 2.</li>
         <li><b>Magpies!</b> 1 to 4 magpies swoop in. Each one steals a piece of kit and costs you 2 points. Your score can go below zero, so a disaster that puts you back to zero can be good news!</li>
         <li><b>Marcus in disguise!</b> Pick one of two Marcuses. Behind each is the <b>Great Fire of Rome</b> or the <b>Plague</b> (your score goes to zero), a <b>Triumph</b> (plus 10), <b>Swap</b> (swap scores with another team) or <b>Vesuvius</b> (every team goes to zero). Vesuvius can only erupt once in a game.</li><li>No question comes up twice in the same game.</li>
       </ul>
-      <p>Get it wrong and the question passes to the next team. If they get it right, the tile is theirs, and they still have their own turn afterwards. If they get it wrong too, the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
+      <p class="kr">Get it wrong and the question passes to the next team. If they get it right, the tile is theirs, and they still have their own turn afterwards. If they get it wrong too, the tile stays face down for another team to try. The activity ends when every tile has been turned over.</p>
     </section>
     <section class="panel" id="teams"></section>
     <section class="panel"><h2>Questions</h2>
@@ -497,6 +497,8 @@ function finish() {
 }
 setup();
 </script>
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ grab: '.kr' });</script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/redi.js" data-default="teacher"></script>
 </body>

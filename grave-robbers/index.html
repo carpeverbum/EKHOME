@@ -282,6 +282,10 @@ function escaped() {
 
 setup();
 </script>
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>Answer the sphinx’s questions to escape from the pyramid. Every right answer takes you one room closer to the exit.</p>
+<p>The pyramid has up to 4 levels with 4 questions each, and each level is harder than the last.</p>
+<p>A wrong answer and the scarab beetles bite: you lose a life (❤️). Lose all your lives and the beetles catch you!</p>`, play: '.tomb' });</script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/redi.js" data-default="teacher"></script>
 </body>

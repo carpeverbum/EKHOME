@@ -551,6 +551,8 @@ function play() {
 }
 setup();
 </script>
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>Both teams see the same question. The first team to tap the right answer on <b>their own side</b> pulls the rope one step towards them.</p><p>A wrong answer locks your team out until the next question, so do not guess wildly!</p><p>Keyboard: the left team uses <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd>; the right team uses <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd></p><p>Pull the flag all the way to your side to win.</p>` });</script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/redi.js" data-default="teacher"></script>
 </body>
