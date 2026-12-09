@@ -540,7 +540,7 @@ function mapSVG(won, labels) {
     if (q[0] !== p[0] || q[1] !== p[1]) off = true;
     var xy = px(q), isWon = Object.prototype.hasOwnProperty.call(won, name);
     var title = (GREEK ? name : 'Legio ' + name) + (isWon ? ': won for ' + won[name] : ': not yet won') + (off ? ' (further away, off the edge of this map)' : '');
-    s += '<g class="ek-place' + (isWon ? ' won' : '') + '" transform="translate(' + xy[0] + ' ' + xy[1] + ')"><title>' + esc(title) + '</title>' +
+    s += '<g class="ek-place' + (isWon ? ' won' : '') + '" data-ff="' + esc(name) + '"' + (isWon ? ' data-ff-for="' + esc(won[name]) + '"' : '') + ' role="img" aria-label="' + esc(title) + '" transform="translate(' + xy[0] + ' ' + xy[1] + ')">' + (root.FactFiles || root.document.querySelector('script[src*="fact-files.js"]') ? '' : '<title>' + esc(title) + '</title>') +
       (isWon ? '<circle r="' + (r * 3.2) + '" fill="url(#ek-glow)" class="ek-lit"/><circle r="' + r + '" fill="#ffd23f" stroke="#8a5212" stroke-width="1.4"/>' : '<circle r="' + (r * .7) + '" fill="#fffaf0" stroke="#8a7a62" stroke-width="1"/>') +
       (off ? '<path d="' + (p[0] < VIEW.lon0 ? 'M-9 0l5-4v8z' : p[1] < VIEW.lat1 ? 'M0 9l-4-5h8z' : 'M9 0l-5-4v8z') + '" fill="#8a5212"/>' : '') +
       (isWon && labels !== false ? '<text y="' + (-r - 3) + '" font-size="' + (GREEK ? 11 : 9) + '" text-anchor="middle" font-family="Georgia,serif" fill="#4a2e14" stroke="#fffaf0" stroke-width="3" paint-order="stroke">' + esc(GREEK ? name : name.split(' ')[0]) + '</text>' : '') + '</g>';
@@ -689,6 +689,91 @@ function avatar(id, t, skin) {
     (p.jewels ? necklace(t) + earrings(t) : '') +
     '</g>' + g(p.item, 82, 86, 34) +
     (t >= 4 ? g('star', 18, 18, 18) : '') + '</svg>';
+  return s;
+}
+
+/* =====================================================================
+   6b. PORTRAITS of famous Romans and Greeks (used by famous.js).
+   EK.bust(look) draws a head and shoulders, 100 x 110, in the same style
+   as the avatars. look = {
+     skin 0-3, hc (hair colour), hair 'short' | 'curly' | 'long' | 'bun' |
+       'none' | 'bald' (a fringe round the sides) | 'wavy',
+     beard 0 | 1 (short) | 2 (long, for philosophers and poets),
+     old (lines on the face), f (a woman: earrings and necklace),
+     dress 'toga' | 'senator' (toga with a broad purple stripe) |
+       'triumph' (purple toga with gold) | 'armour' (Roman, with a
+       general's red cloak) | 'hoplite' (Greek bronze cuirass) |
+       'chiton' (Greek, with a himation over one shoulder) |
+       'himation' (a philosopher's cloak only) | 'stola' (with a palla) |
+       'peplos' | 'tunic' | 'royal' (purple, for kings and queens),
+     cloth (main colour), drape (colour of the cloak or palla),
+     head 'laurel' | 'gold' (gold wreath) | 'diadem' (the white ribbon
+       of a Hellenistic king or queen) | 'helmR' | 'helmG' | 'veil' |
+       'band' | 'pilos',
+     item: a drawing from ART held in the corner (scroll, lyre, owl...)
+   } */
+var BUST_BG = { R: ['#fff3d6', '#e3c88e'], G: ['#e6f0fb', '#9fbfe3'] };
+function bust(L, opts) {
+  L = L || {}; opts = opts || {};
+  var sk = SKINS[Math.max(0, Math.min(3, L.skin == null ? 1 : L.skin))];
+  var hc = L.hc || HAIR[1];
+  var hairStyle = L.hair === 'bald' || L.hair === 'wavy' ? 'none' : (L.hair || 'short');
+  var h = hairSVG(hairStyle, hc);
+  var bg = BUST_BG[GREEK ? 'G' : 'R'];
+  var id = 'ekb' + (++uid);
+  var cloth = L.cloth || '#fbf6ea', drape = L.drape || '', s = '';
+  var veilP = L.head === 'veil' ? veil(L.drape || '#f6efe0', '') : null;
+  s += '<svg viewBox="0 0 100 110" class="ek-bust" aria-hidden="true" focusable="false">' +
+    '<circle cx="50" cy="55" r="48" fill="' + (opts.locked ? '#ece4d2' : bg[0]) + '" stroke="' + bg[1] + '" stroke-width="3"/>' +
+    '<clipPath id="' + id + '"><circle cx="50" cy="55" r="46"/></clipPath><g clip-path="url(#' + id + ')">';
+  if (opts.locked) {
+    /* someone not yet collected: a shadow with a question mark */
+    return s + '<path d="M16 112q0-32 34-32t34 32z" fill="#cfc4ac"/><path d="M43 70h14v12q-7 4-14 0z" fill="#cfc4ac"/><circle cx="50" cy="50" r="22" fill="#cfc4ac"/>' +
+      '<text x="50" y="60" font-size="28" text-anchor="middle" font-family="Georgia,serif" font-weight="700" fill="#fffaf0">?</text></g></svg>';
+  }
+  if (L.dress === 'armour' || L.dress === 'hoplite' || L.dress === 'royal') s += '<path d="M10 112q2-34 40-34t40 34z" fill="' + (drape || '#b8352b') + '"/>';
+  if (veilP) s += veilP.back;
+  s += h.back;
+  /* the body */
+  var bodyFill = L.dress === 'himation' ? (L.drape || '#e8dcc0') : L.dress === 'triumph' ? '#6a2a7a' : cloth;
+  s += '<path d="M16 112q0-32 34-32t34 32z" fill="' + bodyFill + '" stroke="#4a2e14" stroke-width="1.4"/>';
+  switch (L.dress) {
+    case 'toga': s += '<path d="M24 86q30 6 46 26" fill="none" stroke="#e8dcc0" stroke-width="9"/><path d="M22 92q28 4 44 20" fill="none" stroke="#e8dcc0" stroke-width="2"/>'; break;
+    case 'senator': s += '<path d="M44 82v30" stroke="#7a3fb0" stroke-width="8"/><path d="M24 86q30 6 46 26" fill="none" stroke="#e8dcc0" stroke-width="9"/><path d="M24 86q30 6 46 26" fill="none" stroke="#7a3fb0" stroke-width="2" transform="translate(0 5)"/>'; break;
+    case 'triumph': s += '<path d="M24 86q30 6 46 26" fill="none" stroke="#7a3a8a" stroke-width="10"/><g fill="' + GOLD + '"><circle cx="34" cy="98" r="1.8"/><circle cx="44" cy="104" r="1.8"/><circle cx="60" cy="96" r="1.8"/><circle cx="70" cy="104" r="1.8"/><circle cx="52" cy="90" r="1.8"/></g><path d="M24 86q30 6 46 26" fill="none" stroke="' + GOLD + '" stroke-width="1.6" stroke-dasharray="3 3"/>'; break;
+    case 'armour': s += '<path d="M26 112V90q24-8 48 0v22" fill="#cfd6de" stroke="#6c7480" stroke-width="1.4"/><path d="M28 96q22-6 44 0M28 103q22-6 44 0" fill="none" stroke="#9aa4ae" stroke-width="2"/><path d="M50 84v28" stroke="#9aa4ae" stroke-width="1.4"/>' +
+      '<path d="M16 100q8-18 22-20" fill="none" stroke="' + (drape || '#b8352b') + '" stroke-width="8" stroke-linecap="round"/><circle cx="34" cy="84" r="3.2" fill="' + GOLD + '" stroke="' + GOLDD + '"/>'; break;
+    case 'hoplite': s += '<path d="M26 112V90q24-8 48 0v22" fill="#d9a441" stroke="#7a5410" stroke-width="1.4"/><path d="M34 96q16 8 32 0" fill="none" stroke="#7a5410" stroke-width="1.6"/><path d="M38 104q12 5 24 0" fill="none" stroke="#7a5410" stroke-width="1.2"/>'; break;
+    case 'chiton': s += '<path d="M40 82q-2 14 10 18" fill="none" stroke="#4a2e14" stroke-width=".8" opacity=".4"/><path d="M18 110q8-26 22-30l34 32" fill="' + (drape || '#2f6fb0') + '" stroke="#4a2e14" stroke-width="1.2"/>'; break;
+    case 'himation': s += '<path d="M60 82q10 4 20 28H64q-4-16-14-24z" fill="' + sk + '" stroke="#4a2e14" stroke-width="1"/><path d="M30 92q10 10 24 12" fill="none" stroke="#4a2e14" stroke-width=".8" opacity=".35"/>'; break;
+    case 'stola': s += '<path d="M40 81q10 6 20 0" fill="none" stroke="#4a2e14" stroke-width=".8" opacity=".4"/><path d="M18 104q20-24 64-6" fill="none" stroke="' + (drape || '#e8d4f0') + '" stroke-width="9" stroke-linecap="round"/>'; break;
+    case 'peplos': s += '<path d="M22 96h56" stroke="' + (drape || GOLD) + '" stroke-width="3"/><path d="M30 96v16M50 96v16M70 96v16" stroke="#4a2e14" stroke-width=".8" opacity=".3"/>'; break;
+    case 'royal': s += '<path d="M30 86q20 10 40 0" fill="none" stroke="' + GOLD + '" stroke-width="3"/><path d="M26 100q24 8 48 0" fill="none" stroke="' + GOLD + '" stroke-width="2" stroke-dasharray="4 3"/>'; break;
+    case 'tunic': s += '<path d="M40 81q10 6 20 0" fill="none" stroke="#4a2e14" stroke-width="1" opacity=".5"/>' + (drape ? '<path d="M16 100q8-18 22-20" fill="none" stroke="' + drape + '" stroke-width="8" stroke-linecap="round"/>' : ''); break;
+  }
+  /* neck and head */
+  s += '<path d="M43 70h14v12q-7 4-14 0z" fill="' + sk + '"/>' +
+    '<circle cx="50" cy="52" r="22" fill="' + sk + '" stroke="#4a2e14" stroke-width="1.4"/>' +
+    '<ellipse cx="28" cy="54" rx="3" ry="4.5" fill="' + sk + '" stroke="#4a2e14" stroke-width="1.2"/><ellipse cx="72" cy="54" rx="3" ry="4.5" fill="' + sk + '" stroke="#4a2e14" stroke-width="1.2"/>';
+  if (L.beard === 2) s += '<path d="M29 54q0 34 21 36t21-36q-4 10-10 10-4-4-11-4t-11 4q-6 0-10-10z" fill="' + hc + '"/><path d="M40 72q4 8 0 14M50 74v14M60 72q-4 8 0 14" fill="none" stroke="#4a2e14" stroke-width=".8" opacity=".35"/>';
+  s += face(L.beard === 1, hc);
+  if (L.beard === 2) s += '<path d="M45 64q5 3 10 0" fill="none" stroke="#7a3a20" stroke-width="2" stroke-linecap="round"/>';
+  if (L.old) s += '<path d="M37 45q5-3 10 0M53 45q5-3 10 0M40 36q10-3 20 0" fill="none" stroke="#9a6a4a" stroke-width="1.1" opacity=".6"/>';
+  if (L.hair === 'bald') s += '<path d="M28 56q-2-12 4-18M72 56q2-12-4-18" fill="none" stroke="' + hc + '" stroke-width="6" stroke-linecap="round"/>';
+  if (L.hair === 'wavy') s += '<path d="M28 50q0-26 22-26t22 26q-3-8-8-10l-3 5-4-7-4 6-4-7-4 6-4-6-4 7q-5 2-9 12z" fill="' + hc + '"/><path d="M26 50q-2 10 2 16M74 50q2 10-2 16" fill="none" stroke="' + hc + '" stroke-width="5" stroke-linecap="round"/>';
+  s += h.front;
+  if (L.f) s += necklace(3) + earrings(3);
+  switch (L.head) {
+    case 'laurel': s += wreathHead(false); break;
+    case 'gold': s += wreathHead(true); break;
+    case 'diadem': s += '<path d="M29 40q21-8 42 0" fill="none" stroke="#fffdf7" stroke-width="3.6"/><path d="M29 40q21-8 42 0" fill="none" stroke="#c9bfa8" stroke-width=".8"/><path d="M71 40q6 6 4 16M71 40q8 4 10 12" fill="none" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round"/>'; break;
+    case 'helmR': s += helmetRoman(3); break;
+    case 'helmG': s += helmetGreek(3, L.crest || '#b8352b'); break;
+    case 'veil': s += veilP.front; break;
+    case 'band': s += headband(L.band || '#b8352b'); break;
+    case 'pilos': s += capPilos('#a8743e'); break;
+  }
+  s += '</g>' + (L.item ? g(L.item, 84, 88, 30) : '') + '</svg>';
   return s;
 }
 
@@ -1020,7 +1105,7 @@ function start() {
 root.EK = {
   GREEK: GREEK, ART: ART, art: art, place: g, fig: fig, tile: tileArt, pic: pic, picName: picName,
   rank: rankArt, std: stdArt, map: mapSVG, PLACES: PLACES,
-  AVATARS: AVATARS, avatar: avatar, tierOf: tierOf, myAvatar: myAvatar, meArt: meArt, placeMe: placeMe, avatarPanelHTML: avatarPanelHTML,
+  AVATARS: AVATARS, avatar: avatar, bust: bust, tierOf: tierOf, myAvatar: myAvatar, meArt: meArt, placeMe: placeMe, avatarPanelHTML: avatarPanelHTML,
   guide: GUIDE, nextTip: nextTip, tips: TIPS,
   nox: noxOn, setNox: setNox, fixContrast: fixContrast
 };
