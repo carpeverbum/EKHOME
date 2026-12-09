@@ -130,6 +130,7 @@ input.name { font: inherit; background: var(--ink-3); color: var(--text); border
 @media (max-width: 600px) { .flag .crew { width: 120px; height: 72px; top: 50px; } .flag .crew.a { right: 70px; } .flag .crew.b { left: 70px; } }
 </style>
 <link rel="stylesheet" href="../shared/scenes/campus.css">
+<script src="../shared/visuals.js"></script>
 </head>
 
 <body>
@@ -219,6 +220,8 @@ V2.forEach(w => WORDS.push({ lat: w[0], dict: w[1] + ' (2)', en: w[2], base: w[3
 WORDS.push({ lat: 'sum', dict: 'sum, esse (irreg.)', en: 'I am; be', base: 'be', pic: '🟰', deck: 'sum', pos: 'verb', conj: 0 });
 N1.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4], pic: w[5], person: !!w[6], deck: 'n1', pos: 'noun', decl: 1 }));
 N2.forEach(w => WORDS.push({ lat: w[0], dict: w[1], en: w[2], sg: w[3], pl: w[4], pic: w[5], person: !!w[6], deck: 'n2', pos: 'noun', decl: 2 }));
+/* drawn pictures (shared/visuals.js) for the concrete nouns that only have an emoji */
+if (window.EK) WORDS.forEach(w => { if (w.pos === 'noun' && !/^</.test(w.pic)) { const d = EK.pic(w.lat); if (d) w.pic = d; } });
 const W = Object.fromEntries(WORDS.map(w => [w.lat, w]));
 const DECKS = [
   { id: 'v1', name: '1st conjugation verbs (-are)' },

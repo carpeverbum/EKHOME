@@ -91,6 +91,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
 </style>
+<script src="shared/visuals.js"></script>
 </head>
 <body>
 <header>
@@ -197,10 +198,12 @@ const ROOMS = [
   { href: 'effuge-forum/', emoji: '🔍', title: 'Detective in the Forum', latin: 'Quis senatorem necavit?', tags: ['Any grammar', 'Translation'],
     about: 'A senator has been murdered. Search the Forum place by place, translate the clue hidden in each, and unmask the assassin before sunset. A new case every game.' },
 ];
+/* the tile's picture: a drawn scene from shared/visuals.js, or the emoji if that has not loaded */
+function artHTML(g) { const a = window.EK && EK.tile ? EK.tile(g.href) : ''; return a ? `<div class="art ek-has" aria-hidden="true">${a}</div>` : `<div class="art" aria-hidden="true">${g.emoji}</div>`; }
 function roomTile(r, from) {
   const tags = ['<span class="tag solo">Solo</span>', '<span class="tag">Year 5 to Scholarship</span>'].concat(r.tags.map(t => `<span class="tag">${esc(t)}</span>`));
   return `<a class="tile" href="${r.href}?from=${from}">
-    <div class="art" aria-hidden="true">${r.emoji}</div>
+    ${artHTML(r)}
     <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.latin)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
 }
@@ -240,7 +243,7 @@ function tile(g, from) {
   tags.push(`<span class="tag">${yrs}</span>`);
   g.tags.forEach(t => tags.push(`<span class="tag">${esc(t)}</span>`));
   return `<a class="tile" href="${g.href}?from=${from}">
-    <div class="art" aria-hidden="true">${g.emoji}</div>
+    ${artHTML(g)}
     <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.latin)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
 }
@@ -281,7 +284,7 @@ function viewTeacher() {
   const tGames = GAMES.filter(g => g.type.includes('teacher'));
   const others = GAMES.filter(g => !g.type.includes('teacher'));
   return head + `<h3 class="section-title">Teacher’s desk</h3>
-    <div class="grid"><a class="tile desk" href="magister/?from=teacher"><div class="art" aria-hidden="true">📋</div><div class="body"><h3>Teacher’s Desk</h3><div class="latin">Tabula Magistri</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a></div>
+    <div class="grid"><a class="tile desk" href="magister/?from=teacher">${artHTML({ href: 'magister/', emoji: '📋' })}<div class="body"><h3>Teacher’s Desk</h3><div class="latin">Tabula Magistri</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a></div>
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
