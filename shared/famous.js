@@ -520,6 +520,15 @@ html.ek-nox .fx-diei p { color: #ece6d6; } html.ek-nox .fx-diei h3 small { color
 .fx-lrow button:hover, .fx-lrow button:focus-visible { background: #ffbf55; outline: none; }
 .fx-look p { font-size: .8rem; color: #6b604c; }
 html.ek-nox .fx-lrow input { background: #1e1a12; color: #ece6d6; border-color: #5a4a2a; } html.ek-nox .fx-look p { color: #c8bca4; }
+/* the Greek site: a pop-up Greek keyboard under the lookup box */
+.fx-gkb { position: absolute; top: calc(100% + 6px); right: 0; width: 300px; z-index: 5; background: #fffdf7; border: 2px solid #f0dcae; border-radius: 12px; padding: 7px; box-shadow: 0 6px 18px rgba(120, 90, 30, .2); display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; user-select: none; }
+.fx-gkb[hidden] { display: none; }
+.fx-gkb button { font: 1.1rem 'Gentium Book Plus', var(--f-latin, Georgia, serif); line-height: 1.05; padding: 3px 0 1px; border: 1px solid #e3c88e; border-radius: 7px; background: #fff; color: #2b2418; cursor: pointer; box-shadow: 0 2px 0 #e3c88e; }
+.fx-gkb button small { display: block; font: .58rem var(--f-body, system-ui, sans-serif); color: #8a7b5c; }
+.fx-gkb button:hover { border-color: #f2a93b; } .fx-gkb button:active { transform: translateY(2px); box-shadow: none; }
+.fx-gkb .w2 { grid-column: span 2; font-size: .85rem; }
+.fx-gkb .fx-gnote { grid-column: 1 / -1; font-size: .72rem; color: #6b604c; margin: 2px 0 0; }
+html.ek-nox .fx-gkb { background: #2a2418; border-color: #5a4a2a; } html.ek-nox .fx-gkb button { background: #1e1a12; color: #ece6d6; border-color: #5a4a2a; }
 
 /* Res diei: a marble stone that turns over */
 .fx-stone { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; perspective: 900px; min-height: 250px; display: block; width: 100%; text-align: center; border-radius: 16px; }
@@ -661,9 +670,45 @@ function mountHeader() {
     d.innerHTML = `<h3><a href="lookup/">${esc(HEAD.look)}</a> <small>Word Lookup</small></h3>
       <div class="fx-lrow"><input name="q" type="search" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${esc(HEAD.ph)}" aria-label="Word to look up" required><button type="submit" aria-label="Look it up">🔍</button></div>
       <p>${esc(HEAD.lookHelp)}</p>`;
+    if (GREEK) greekKeys(d);
     const nav = pm.parentNode.querySelector('.sitenav');
     (nav || pm).insertAdjacentElement('afterend', d);
   }
+}
+/* The Greek lookup box: English keys type Greek letters (the same keys as the
+   Greek keyboard in the activities), and a Greek keyboard pops up below it. */
+const GKEYS = { a: 'α', b: 'β', g: 'γ', d: 'δ', e: 'ε', z: 'ζ', h: 'η', u: 'θ', i: 'ι', k: 'κ', l: 'λ', m: 'μ', n: 'ν', j: 'ξ', o: 'ο', p: 'π', r: 'ρ', s: 'σ', w: 'ς', t: 'τ', y: 'υ', f: 'φ', x: 'χ', c: 'ψ', v: 'ω' };
+const GLAT = Object.fromEntries(Object.entries(GKEYS).map(([k, v]) => [v, k]));
+function greekKeys(form) {
+  const inp = form.querySelector('input'), kb = document.createElement('div');
+  inp.lang = 'el'; inp.setAttribute('inputmode', 'text');
+  const fin = v => v.replace(/σ(?=$|[\s,.;:!?])/g, 'ς');
+  inp.addEventListener('input', () => {
+    if (!/[a-zA-Z]/.test(inp.value)) return;
+    const a = inp.selectionStart;
+    inp.value = inp.value.replace(/[a-zA-Z]/g, k => GKEYS[k.toLowerCase()] || k);
+    try { inp.setSelectionRange(a, a); } catch (e) {}
+  });
+  kb.className = 'fx-gkb'; kb.hidden = true;
+  kb.innerHTML = 'αβγδεζηθικλμνξοπρσςτυφχψω'.split('').map(c => `<button type="button" data-c="${c}">${c}<small>${GLAT[c]}</small></button>`).join('') +
+    '<button type="button" class="w2" data-c=" ">space</button><button type="button" class="w2" data-b="1" aria-label="Delete">⌫</button><button type="button" class="w2" data-x="1" aria-label="Close the keyboard">✕ close</button>' +
+    '<p class="fx-gnote">Or type with English letters: u = θ, j = ξ, c = ψ, v = ω, x = χ. Accents are not needed.</p>';
+  kb.addEventListener('mousedown', e => e.preventDefault());
+  kb.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.x) { kb.hidden = true; return; }
+    const a = inp.selectionStart ?? inp.value.length, z = inp.selectionEnd ?? inp.value.length;
+    let pre = inp.value.slice(0, a);
+    if (b.dataset.b) pre = a === z ? [...pre].slice(0, -1).join('') : pre;
+    else pre += b.dataset.c;
+    if (b.dataset.c === ' ') pre = fin(pre);
+    inp.value = pre + inp.value.slice(z); inp.focus(); inp.setSelectionRange(pre.length, pre.length);
+  });
+  form.appendChild(kb);
+  inp.addEventListener('focus', () => { kb.hidden = false; });
+  form.addEventListener('submit', () => { inp.value = fin(inp.value.trim()); });
+  document.addEventListener('click', e => { if (!form.contains(e.target)) kb.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') kb.hidden = true; });
 }
 /* the small note when the mouse is over the famous person */
 let tipEl = null;

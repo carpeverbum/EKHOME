@@ -92,18 +92,23 @@ function addAdj(h, F, pre, en) {
 /* ---------------- NOUNS ---------------- */
 const DECL_NAME = { 1: '1st declension', 2: '2nd declension', 3: '3rd declension', 4: '4th declension', 5: '5th declension' };
 const caseEn = (c, w) => ({ nom: `the ${w}`, voc: `O ${w}!`, acc: `the ${w}`, gen: `of the ${w}`, dat: `to / for the ${w}`, abl: `by / with / from the ${w}` })[c];
-D.NOUNS.forEach(n => {
+/* the stem a noun's endings are added to: reg- from regis */
+const nounStem = n => n.gen.replace(/(arum|orum|ium|um|ae|ei|is|us|i)$/, '');
+function nounHead(n) {
   const plOnly = n.flags.includes('pl');
   const h = headword({ lat: n.nom, dict: `${n.nom}, ${n.gen}, ${n.g}.`, pos: 'noun', cls: `${DECL_NAME[n.decl]} noun, ${G_NAME[n.g]}` + (n.nom === 'domus' ? ' (some forms from the 2nd declension)' : ''),
     en: n.en, tier: n.tier, note: plOnly ? 'Only found in the plural.' : n.nom === 'domus' ? 'domi means “at home”; domum “(to) home”; domo “from home”.' : '' });
   const T = LC.decline(n);
   ['sg', 'pl'].forEach(num => { if (T[num]) T[num].forEach((f, i) => addCase(h, f, '', CASES[i], num, '', caseEn(CASES[i], num === 'pl' ? K.enPlural(n) : n.en))); });
   h.table = { type: 'noun', T };
-});
+  h.stems = [nounStem(n)]; h.stemInfo = `stem: ${h.stems[0]}-`;
+  return h;
+}
+D.NOUNS.forEach(nounHead);
 
 /* ---------------- ADJECTIVES (and comparison) ---------------- */
 const COMP = Object.fromEntries(D.COMPARISON.map(r => [r[0], r]));
-K.ADJ.forEach(a => {
+function adjHead(a) {
   const h = headword({ lat: a.lemma, dict: a.dict.split(' ').join(', '), pos: 'adjective', cls: a.type === 12 ? '2-1-2 adjective (like bonus)' : '3rd declension adjective', en: a.en, tier: a.tier,
     note: a.lemma === 'ceteri' ? 'Only found in the plural.' : '' });
   const F = LC.adjForms(a);
@@ -119,7 +124,12 @@ K.ADJ.forEach(a => {
     addAdj(h, d212(sup.slice(0, -2)), 'superlative', enS === 'very tired' ? enS : `${enS}, very ${head(a.en)}`);
     h.comp = [comp, sup];
   }
-});
+  const st = F.m.sg ? F.m.sg[2].replace(/is$|i$/, '') : F.m.pl[2].replace(/orum$/, '');
+  h.stems = [st].concat(h.comp && h.comp[0] !== 'plus' ? [h.comp[0], h.comp[0].slice(0, -2), h.comp[1].slice(0, -2)] : []);
+  h.stemInfo = `stem: ${st}-` + (h.comp && h.comp[0] !== 'plus' ? `; comparative ${h.comp[0]}-, superlative ${h.comp[1].slice(0, -2)}-` : '');
+  return h;
+}
+K.ADJ.forEach(adjHead);
 
 /* ---------------- VERBS ---------------- */
 const CONJ_NAME = { 1: '1st conjugation', 2: '2nd conjugation', 3: '3rd conjugation', 4: '4th conjugation', 5: 'mixed conjugation (like capio)' };
@@ -184,16 +194,26 @@ function verbForms(h, v, opts) {
   [['acc', 'um'], ['gen', 'i'], ['dat', 'o'], ['abl', 'o']].forEach(([c, x]) => add(h, ger + x, `gerund, ${CASE_NAME[c]}`, en(c === 'acc' ? `${e.ing} (after ad: in order to ${e.base})` : c === 'gen' ? `of ${e.ing}` : `by ${e.ing}`)));
 }
 function ppLine(v) { return `${v.lemma}, ${v.inf}, ${v.perf ? v.perf + 'i' : '—'}, ${v.sup || '—'}`; }
+/* the stems of a verb, for colouring and for the card: ama- (and am-), amav-, amat- */
+function verbStems(h, v) {
+  const st = [v.stem]; if (v.conj === 1) st.push(v.stem.slice(0, -1));
+  const info = [`present stem ${v.stem}-`];
+  if (v.perf && !v.dep) { st.push(v.perf); info.push(`perfect stem ${v.perf}-`); }
+  if (v.ppp) { st.push(v.ppp.slice(0, -2)); info.push(`${v.dep ? 'participle' : 'supine'} stem ${v.ppp.slice(0, -2)}-`); }
+  if (v.fap) st.push(v.fap.slice(0, -2));
+  h.stems = st; h.stemInfo = info.join('; ');
+}
 const VERB_H = {};
-D.VERBS.forEach(v => {
-  const h = headword({ lat: v.lemma, dict: ppLine(v), pos: 'verb', cls: CONJ_NAME[v.conj], en: v.gl, tier: v.tier, note: v.t ? '' : v.sup ? 'Not usually found in the passive.' : '' });
-  verbForms(h, v); h.table = { type: 'verb', v }; VERB_H[v.lemma] = h;
-});
-D.DEPONENTS.forEach(v => {
-  const h = headword({ lat: v.lemma, dict: `${v.lemma}, ${v.inf}, ${v.ppp} sum`, pos: 'verb', cls: `${CONJ_NAME[v.conj]}, deponent`, en: v.gl, tier: v.tier,
-    note: 'Deponent: passive in form but active in meaning.' });
-  verbForms(h, v); h.table = { type: 'verb', v };
-});
+function verbHead(v) {
+  const h = v.dep
+    ? headword({ lat: v.lemma, dict: `${v.lemma}, ${v.inf}, ${v.ppp} sum`, pos: 'verb', cls: `${CONJ_NAME[v.conj]}, deponent`, en: v.gl, tier: v.tier, note: 'Deponent: passive in form but active in meaning.' })
+    : headword({ lat: v.lemma, dict: ppLine(v), pos: 'verb', cls: CONJ_NAME[v.conj], en: v.gl, tier: v.tier, note: v.t ? '' : v.sup ? 'Not usually found in the passive.' : '' });
+  verbForms(h, v); h.table = { type: 'verb', v }; verbStems(h, v);
+  if (!v.dep) VERB_H[v.lemma] = h;
+  return h;
+}
+D.VERBS.forEach(verbHead);
+D.DEPONENTS.forEach(verbHead);
 
 /* ---------------- IRREGULAR VERBS ---------------- */
 const ACTE = ['m', 's', 't', 'mus', 'tis', 'nt'];
@@ -215,6 +235,7 @@ function irregular(spec) {
   (spec.imp || []).forEach(([f, p, x]) => add(h, f, p, x, { g: 'Imperative' }));
   (spec.part || []).forEach(([nom, stem, p, x]) => { if (stem) addAdj(h, dPres(nom, stem), p, x); else addAdj(h, d212(nom.slice(0, -2)), p, x); });
   h.table = { type: 'irr' };
+  if (spec.stems) h.stems = spec.stems;
   return h;
 }
 const I = LC.IRR;
@@ -261,7 +282,7 @@ function feroFamily(pre, perf, sup, lemma, en, base, tier) {
   const P = f => f.replace(/^fer/, pre + 'fer').replace(/^fe(?=r)/, pre + 'fe'), t = {}, pas = {};
   Object.entries(I.fero.t).forEach(([k, a]) => { t[k] = a.map(f => /^tul/.test(f) ? f.replace(/^tul/, perf) : P(f)); });
   Object.entries(I.fero.pas).forEach(([k, a]) => { pas[k] = a.map(f => /^lat/.test(f) ? f.replace(/^lat/, sup) : P(f)); });
-  return irregular({ lemma, dict: `${lemma}, ${P('ferre')}, ${perf}i, ${sup}um`, en, base, tier, t, pas,
+  return irregular({ lemma, dict: `${lemma}, ${P('ferre')}, ${perf}i, ${sup}um`, en, base, tier, t, pas, stems: [P('fer'), perf, sup],
     subj: { pres: pers(P('fera'), ACTE), presP: pers(P('fera'), ['r', 'ris', 'tur', 'mur', 'mini', 'ntur']), impf: I.fero.subj.map(P), perf: pers(perf, perfSubjE), plup: pers(perf, plupSubjE) },
     inf: [[P('ferre'), 'present infinitive active', `to ${base}`], [P('ferri'), 'present infinitive passive', `to be ${enV(base).pp}`], [perf + 'isse', 'perfect infinitive active', `to have ${enV(base).pp}`],
       [sup + 'us esse', 'perfect infinitive passive', `to have been ${enV(base).pp}`], [sup + 'urus esse', 'future infinitive active', `to be about to ${base}`]],
@@ -304,6 +325,7 @@ irregular({ lemma: 'malo', dict: 'malo, malle, malui', en: 'I prefer', base: 'pr
     addAdj(h, d212(semi.slice(0, -2)), 'perfect participle (semi-deponent)', `having ${v.e.pp}`);
   }
   h.table = { type: 'verb', v: Object.assign({}, v, { semi }) };
+  h.stems = [v.stem].concat(semi ? [semi.slice(0, -2)] : [v.perf, v.sup && v.sup.slice(0, -2)]).filter(Boolean);
 });
 { /* regredior (like progredior) */
   const v = { lemma: 'regredior', inf: 'regredi', ppp: 'regressus', conj: 5, en: 'go back', tier: 6, dep: true, pos: 'verb' };
@@ -451,6 +473,65 @@ D.OTHERS.filter(([lat]) => !['ego', 'tu', 'nos', 'vos', 'quis?', 'quid?'].includ
   add(h, lat, 'enclitic', en, { g: 'Forms' }); h.table = { type: 'list' };
 });
 
+/* ---------------- WORDS BEYOND THE SYLLABUS ----------------
+   Added by a teacher on the Verba Nova page (verba-nova/). The published ones
+   are in shared/extra-words.js (root.EXTRA_WORDS); a teacher's unpublished
+   ones are kept on her own device (localStorage) until she publishes them.
+   An entry: { pos: 'noun' | 'verb' | 'adjective' | other part of speech, dict, en, note }
+     noun       'stella, stellae, f.'
+     verb       'canto, cantare, cantavi, cantatum'  or  'conor, conari, conatus sum'
+     adjective  'bonus, bona, bonum', 'fortis, forte', 'ingens, ingentis'
+     anything else: the word as it is written (it does not change)          */
+const EXTRA_KEY = 'lookup-extra-latin';
+const parts = d => String(d).replace(/\.$/, '').split(/\s*,\s*/).map(x => x.trim().toLowerCase()).filter(Boolean);
+function extraHead(x) {
+  const P = parts(x.dict), en = String(x.en || '').trim(), pos = (x.pos || '').toLowerCase();
+  if (!P.length || !en) throw new Error('Give the word and its meaning.');
+  let h;
+  if (pos === 'noun') {
+    const [nom, gen, g0] = P; const g = (g0 || '').replace(/\./g, '')[0];
+    if (!gen || !'mfn'.includes(g || '?')) throw new Error('For a noun, give the nominative, genitive and gender, e.g. “stella, stellae, f.”');
+    const n = { nom, gen, g, en, tier: 9, flags: /(arum|orum)$/.test(gen) || (/um$/.test(gen) && /es$|a$/.test(nom) && !/ium$|um$/.test(nom)) ? ['pl'] : [], enpl: '' };
+    if (/(ae|arum)$/.test(gen) && (nom.endsWith('a') || nom.endsWith('ae'))) n.decl = 1;
+    else if (/(i|orum)$/.test(gen) && !/(is|ei)$/.test(gen) && !gen.endsWith('ium') || gen.endsWith('orum')) n.decl = 2;
+    else if (/ei$/.test(gen) && nom.endsWith('es')) n.decl = 5;
+    else if (/us$/.test(gen) && (nom.endsWith('us') || nom.endsWith('u'))) n.decl = 4;
+    else { n.decl = 3; if (/ium$/.test(gen)) n.flags.push('i'); else if (/(is|es)$/.test(nom) && nom.length === gen.length || /[^aeiou][^aeiou]is$/.test(gen) && g !== 'n') n.flags.push('i'); else if (g === 'n' && /(e|al|ar)$/.test(nom)) n.flags.push('ni'); }
+    n.pos = 'noun';
+    h = nounHead(n);
+  } else if (pos === 'verb') {
+    const [lemma, inf, perf, sup] = P, meaning = en.replace(/^I /, '');
+    if (!inf) throw new Error('For a verb, give the principal parts, e.g. “canto, cantare, cantavi, cantatum”.');
+    if (/or$/.test(lemma)) {   /* deponent */
+      const ppp = (perf || '').replace(/ sum$/, '');
+      const conj = /ari$/.test(inf) ? 1 : /eri$/.test(inf) ? 2 : /iri$/.test(inf) ? 4 : /ior$/.test(lemma) ? 5 : 3;
+      const v = { lemma, inf, ppp: ppp || null, conj, en: meaning, tier: 9, dep: true, pos: 'verb', gl: K.iForm(meaning) };
+      v.stem = conj === 1 ? inf.slice(0, -2) : inf.slice(0, -1); v.fap = ppp ? ppp.slice(0, -2) + 'urus' : null; v.e = enV(meaning);
+      h = verbHead(v);
+    } else {
+      const conj = /are$/.test(inf) ? 1 : /ire$/.test(inf) ? 4 : /eo$/.test(lemma) && /ere$/.test(inf) ? 2 : /io$/.test(lemma) ? 5 : 3;
+      const s2 = sup && sup !== '-' && sup !== '—' ? sup : null;
+      const v = { lemma, inf, perf: perf ? perf.replace(/i$/, '') : null, sup: s2, conj, en: meaning, tier: 9, t: !!s2, pos: 'verb', gl: K.iForm(meaning) };
+      v.stem = (conj === 3 || conj === 5) ? inf.slice(0, -3) : inf.slice(0, -2);
+      v.ppp = s2 ? s2.slice(0, -2) + 'us' : null; v.fap = s2 ? s2.slice(0, -2) + 'urus' : null; v.e = enV(meaning);
+      h = verbHead(v);
+    }
+  } else if (pos === 'adjective') {
+    const type = P.length === 3 && /a$/.test(P[1]) ? 12 : 3;
+    if (P.length < 2) throw new Error('For an adjective, give the dictionary form, e.g. “bonus, bona, bonum” or “fortis, forte”.');
+    h = adjHead({ dict: P.join(' '), en, tier: 9, type, lemma: P[0], pos: 'adj' });
+  } else h = plain(String(x.dict).trim(), en, pos || 'word', 9);
+  h.beyond = true; if (x.note) h.note = (h.note ? h.note + ' ' : '') + x.note;
+  return h;
+}
+const EXTRA_ERRORS = [];
+function loadExtras() {
+  const list = [].concat((root.EXTRA_WORDS || []).map(x => Object.assign({}, x, { draft: false })));
+  try { (JSON.parse(root.localStorage && root.localStorage.getItem(EXTRA_KEY) || '[]') || []).forEach(x => list.push(Object.assign({}, x, { draft: true }))); } catch (e) {}
+  list.forEach(x => { try { const h = extraHead(x); h.draft = x.draft; } catch (e) { EXTRA_ERRORS.push([x, e.message]); } });
+}
+loadExtras();
+
 /* ---------------- merge the case forms ----------------
    One line per number and set of genders: “dative or ablative plural, all genders”. */
 const G_ORDER = ['m', 'f', 'n'];
@@ -483,7 +564,7 @@ function genderLabel(gs) {
 const DER = {};
 (D.DERIVATIVES || []).forEach(d => { DER[d.lat] = (DER[d.lat] || []).concat(d.words); });
 if (root.Deriv && root.Deriv.allEntries) root.Deriv.allEntries().forEach(e => { DER[e.key] = [...new Set((DER[e.key] || []).concat(e.words))]; });
-HEADS.forEach(h => { const k = h.lat.replace(/\?/g, '').split(/ \/ |, /)[0]; h.words = DER[k] || []; h.level = TIER_NAME[h.tier] || ''; });
+HEADS.forEach(h => { const k = h.lat.replace(/\?/g, '').split(/ \/ |, /)[0]; h.words = h.beyond ? [] : DER[k] || []; h.level = h.beyond ? 'Beyond the syllabus' : TIER_NAME[h.tier] || ''; });
 
 /* ---------------- looking up ---------------- */
 const POS_ORDER = ['verb', 'noun', 'adjective', 'pronoun', 'number', 'adverb', 'preposition', 'conjunction', 'question word', 'enclitic', 'phrase'];
@@ -594,5 +675,12 @@ function table(h) {
   return out;
 }
 
-root.LL = { lookup, english, table, key, headwords: HEADS, INDEX, TIER_NAME, CASE_ORDER, CASES, CASE_NAME, PERS, verbCells: LC.verbCells };
+/* stem and ending of a form, for colouring: ['amav', 'erant']; null if no stem fits (rex) */
+function split(h, f) {
+  const [w, ...rest] = String(f).split(' '), tail = rest.length ? ' ' + rest.join(' ') : '';
+  const st = (h.stems || []).filter(s => s && w.startsWith(s) && w.length > s.length).sort((a, b) => b.length - a.length)[0];
+  if (!st) return (h.stems || []).includes(w) && !tail ? [w, ''] : null;
+  return [st, w.slice(st.length), tail];
+}
+root.LL = { split, extraHead, EXTRA_KEY, EXTRA_ERRORS, parts,  lookup, english, table, key, headwords: HEADS, INDEX, TIER_NAME, CASE_ORDER, CASES, CASE_NAME, PERS, verbCells: LC.verbCells };
 })(typeof window !== 'undefined' ? window : globalThis);

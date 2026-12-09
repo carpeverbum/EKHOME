@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verba Nova</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/lookup.css">
+<link rel="stylesheet" href="../shared/scenes/library-roman.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-latin.js"></script>
+<script src="../shared/verba-nova.js"></script>
+<script>
+/* VERBA NOVA (teacher only): words beyond the syllabus for the Word Lookup. */
+VerbaNova({
+  engine: LL, lang: 'Latin', title: 'Verba Nova', sub: 'New words for the Word Lookup · teachers only', rank: 'Legatus',
+  published: window.EXTRA_WORDS || [], varName: 'window.EXTRA_WORDS', file: 'shared/extra-words.js', fileHead: "/* =====================================================================\n   WORDS BEYOND THE SYLLABUS (Latin), added by a teacher on the Verba Nova\n   page (verba-nova/, in the teacher's area). Pupils can find them in the\n   Word Lookup, where they are marked \"Beyond the syllabus\".\n   Make the list on that page, then press \"Copy for the website\" and paste\n   it over this file on GitHub. Each entry:\n     { pos: 'noun' | 'verb' | 'adjective' | 'adverb' | ..., dict: 'dictionary form', en: 'meaning', note: 'optional' }\n   ===================================================================== */\n",
+  github: 'https://github.com/carpeverbum/EKHOME/edit/main/shared/extra-words.js',
+  posList: ['noun', 'verb', 'adjective', 'adverb', 'conjunction', 'preposition', 'interjection', 'other'],
+  examples: { noun: ['stella, stellae, f.', 'carmen, carminis, n.', 'angelus, angeli, m.'], verb: ['canto, cantare, cantavi, cantatum', 'nascor, nasci, natus sum'], adjective: ['laetus, laeta, laetum', 'dulcis, dulce', 'felix, felicis'], other: ['hodie', 'ecce'] }
+});
+</script>
+</body>
+</html>
