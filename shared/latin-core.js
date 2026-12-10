@@ -351,6 +351,9 @@ D.DEPONENTS.forEach(v => {
   v.fap = v.lemma === 'morior' ? 'moriturus' : v.ppp.slice(0, -2) + 'urus';
   v.e = enVerb(v.en);
 });
+/* UK style: a verb is listed with its conjugation in brackets, "porto (1)", not with its infinitive ("porto, portare") */
+const conjLabel = v => (v.conj === 5 ? 'mixed' : String(v.conj)) + (v.dep ? ', deponent' : '');
+const verbDict = v => `${v.lemma} (${conjLabel(v)})`;
 const ACT = ['m', 's', 't', 'mus', 'tis', 'nt'], PAS = ['r', 'ris', 'tur', 'mur', 'mini', 'ntur'];
 const plOf = ppp => ppp.slice(0, -2) + 'i';
 function presAct(v) { const s = v.stem, c = v.conj;
@@ -772,8 +775,8 @@ function vocabList(topic, tier) {
   const R = (rows) => rows.map(r => ({ lat: r[0], en: r[1], tier: +r[r.length - 1] }));
   switch (topic) {
     case 'voc_noun': return pool(D.NOUNS, tier).map(n => ({ lat: n.nom, en: n.en === 'enemy' ? 'enemy' : n.en, tier: n.tier, dict: `${n.nom}, ${n.gen}, ${n.g}.` }));
-    case 'voc_verb': return pool(D.VERBS, tier).map(v => ({ lat: v.lemma, en: v.gl, tier: v.tier, dict: `${v.lemma}, ${v.inf}` }))
-      .concat(tier >= 5 ? D.DEPONENTS.map(v => ({ lat: v.lemma, en: v.gl, tier: 5, dict: `${v.lemma}, ${v.inf}` })) : []);
+    case 'voc_verb': return pool(D.VERBS, tier).map(v => ({ lat: v.lemma, en: v.gl, tier: v.tier, dict: verbDict(v) }))
+      .concat(tier >= 5 ? D.DEPONENTS.map(v => ({ lat: v.lemma, en: v.gl, tier: 5, dict: verbDict(v) })) : []);
     case 'voc_adj': return pool(ADJ, tier).map(a => ({ lat: a.lemma, en: a.en, tier: a.tier, dict: a.dict.split(' ').join(', ') }));
     case 'voc_adv': return pool(R(D.ADVERBS), tier);
     case 'voc_conj': return pool(R(D.CONJUNCTIONS), tier);
@@ -800,10 +803,10 @@ function ppQuestion(cfg) {
   const v = pick(pool(D.VERBS, tierOf(cfg), x => !['do', 'sto'].includes(x.lemma) || true));
   const right = v.perf + 'i', r = v.lemma.replace(/(i?o)$/, '').replace(/e$/, '');
   /* fakes that look like real perfects (no "respondxi" or "dormsi") */
-  const sx = r.length < 3 || v.conj === 1 ? null : /[dt]$/.test(r) ? r.slice(0, -1) + 'si' : /[bp]$/.test(r) ? r.slice(0, -1) + 'psi' : /[cgh]$/.test(r) ? r.slice(0, -1) + 'xi' : null;
+  const sx = r.length < 3 || v.conj === 1 ? null : /[dt]$/.test(r) ? r.replace(/(tt|dd|[dt])$/, '') + 'si' : /[bp]$/.test(r) ? r.slice(0, -1) + 'psi' : /[cgh]$/.test(r) ? r.slice(0, -1) + 'xi' : null;
   const fakes = shuffle([r + 'avi', r + 'ivi', r + 'ui', r + 'i', sx, v.conj === 1 ? r + 'ui' : r + 'avi'].filter(Boolean)).filter(f => f !== right);
-  return mcq('voc_pp', `What is the perfect tense (“I ${v.e.past}”) of ${v.lemma}, ${v.inf}?`, `${v.lemma}, ${v.inf}, ___`, true, right, fakes,
-    `${v.lemma}, ${v.inf}, ${right}${v.sup ? ', ' + v.sup : ''}: ${v.gl}.`);
+  return mcq('voc_pp', `What is the perfect tense (“I ${v.e.past}”) of ${verbDict(v)}?`, `${verbDict(v)}: perfect ___`, true, right, fakes,
+    `${verbDict(v)}, ${right}${v.sup ? ', ' + v.sup : ''}: ${v.gl}.`);
 }
 
 /* ======================= SENTENCES ======================= */
@@ -1326,13 +1329,15 @@ function derivativeQuestion(cfg) {
     const wrongs = P.filter(x => x !== d && !x.words.includes(word)).flatMap(x => x.words).filter(w => !d.words.includes(w));
     return mcq('deriv', `Which English word comes from ${d.lat} (${d.meaning})?`, d.lat, true, word, shuffle(wrongs), `${word} comes from ${d.lat}, “${d.meaning}”.`);
   }
-  const wrongs = P.filter(x => !x.words.includes(word)).map(x => x.lat);
+  /* a word made from two roots (aqueduct: aqua and duco) never offers the other root as a wrong answer */
+  const also = (root.Deriv && root.Deriv.COMPOUNDS && root.Deriv.COMPOUNDS[String(word).toLowerCase()]) || [];
+  const wrongs = P.filter(x => !x.words.includes(word) && !also.includes(x.lat)).map(x => x.lat);
   return mcq('deriv', `Which Latin word does “${word}” come from?`, word, false, d.lat, wrongs, `${word} comes from ${d.lat}, “${d.meaning}”.`, { meaningOf: Object.fromEntries(P.map(x => [x.lat, x.meaning])) });
 }
 
 root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, IRR, rnd, pick, shuffle, uniq, cap, _enVerb: enVerb };
-root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
+root.LC.questionOfKind = questionOfKind; root.LC.verbDict = verbDict; root.LC.conjLabel = conjLabel; root.LC.kindOf = kindOf;
 /* the building blocks the Word Lookup (shared/lookup-latin.js) uses to list every form of every word */
 root.LC.kit = { subjCells, imperatives, presPart, presPartStem, infPas, presSubjStem, PRON, CASES, CASE_NAME, CASE_ORDER, ADJ, enPlural, enVerb, enTense, iForm, PERS, SUBJ, TENSE_NAME, SUM, PERF_SUBJ, SUM_PRES_SUBJ, ACT, PAS };
 /* the sentence setting: [value, label, description] */

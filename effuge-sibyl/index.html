@@ -129,7 +129,7 @@ function derivLock(G) {
   return { type: 'typed', ask: 'An oak leaf flutters past. ' + (root ? 'Which Latin word does this English word come from?' : 'Type an English word that comes from this Latin word.'),
     prompt: root ? q.word : `${e.key} (${e.meaning})`, lat: !root, placeholder: root ? 'the Latin word' : 'an English word',
     answer: root ? (e.dict || e.key) : e.words.slice(0, 4).join(', '),
-    check: v => root ? Deriv.markRoot(e, v) : (r => r.ok || !!r.check)(Deriv.markEnglish(e, v)),
+    check: v => root ? Deriv.markRoot(e, v, q.word) : (r => r.ok || !!r.check)(Deriv.markEnglish(e, v)),
     explain: root ? `${q.word} comes from ${e.key}, “${e.meaning}”.` : `English words from ${e.key} include ${e.words.slice(0, 5).join(', ')}.`,
     hint: Deriv.hint(q) };
 }
