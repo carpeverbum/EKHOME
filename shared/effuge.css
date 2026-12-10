@@ -250,3 +250,81 @@ a.btn { color: inherit; text-decoration: none; display: inline-block; }
 .eff-door.final.shut, .eff-door.final.shut:disabled { opacity: 1; filter: none; }
 .eff-door.final.shut .doorpic { filter: none; }
 .eff-door.final.shut .task { color: #c9b48a; }
+
+/* ---------- the kinds of lock: dial, letter and word tiles, code-breaking, matching ---------- */
+.eff-how { text-align: center; color: var(--muted); font-size: .98rem; margin: -2px auto 10px; max-width: 640px; }
+.eff-num { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 13px; background: linear-gradient(180deg, #ffe7a8, #f2c25c); border: 1.5px solid #8a6a3a; color: #4a2e08; font-family: var(--f-display); font-weight: 700; font-size: .85rem; letter-spacing: .02em; flex: none; }
+
+/* the dial */
+.eff-dial { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 10px; }
+.eff-dialface { width: min(240px, 62vw); aspect-ratio: 1; touch-action: none; cursor: grab; border-radius: 50%; user-select: none; -webkit-user-select: none; }
+.eff-dialface:active { cursor: grabbing; }
+.eff-dialface:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; }
+.eff-dialface svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.eff-dialface .plate { fill: #3a2c1c; stroke: #8a6a3a; stroke-width: 4; }
+.eff-dialface .plate-in { fill: none; stroke: #5a4326; stroke-width: 1.5; }
+.eff-dialface .mark circle { fill: #2a1f12; stroke: #8a6a3a; stroke-width: 2; transition: fill .2s; }
+.eff-dialface .mark text { fill: #ffd56f; font-family: var(--f-display); font-weight: 700; font-size: 13px; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.eff-dialface .mark { cursor: pointer; }
+.eff-dialface .mark.on circle { fill: #f2a93b; stroke: #ffe7a8; }
+.eff-dialface .mark.on text { fill: #3a2408; }
+.eff-dialface .mark.gone { opacity: .2; pointer-events: none; }
+.eff-dialface .knob { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.eff-dialface .knob-edge { fill: url(#effBronze); stroke: #5a3a0c; stroke-width: 2.5; }
+.eff-dialface .ridges path { stroke: #5a3a0c; stroke-width: 2.2; opacity: .55; }
+.eff-dialface .knob-top { fill: url(#effBrass); stroke: #7a4e14; stroke-width: 1.5; }
+.eff-dialface .knob-cap { fill: #5a3a0c; stroke: #2f1e06; stroke-width: 1.5; }
+.eff-dialface .pointer { fill: #cf3a1f; stroke: #5a1508; stroke-width: 1.5; }
+.eff-dialface .pointer-line { stroke: #7a4e14; stroke-width: 3; stroke-linecap: round; }
+.eff-turn { font-size: 1.6rem; width: 54px; height: 54px; padding: 0; border-radius: 50%; }
+.eff-dialwin { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; max-width: 640px; margin: 0 auto 12px; padding: 10px 16px; border-radius: 12px; border: 3px solid #8a6a3a; background: linear-gradient(180deg, #3a2c1c, #1f170e); color: #ffe7a8; font-size: 1.2rem; box-shadow: inset 0 4px 8px rgba(0,0,0,.5); text-align: left; }
+.eff-dialwin.lat .dtxt { font-family: var(--f-latin); font-size: 1.45rem; }
+.eff-dialwin .dtxt .stem { opacity: .6; }
+.eff-dialwin .dtxt b.end { color: #ffd56f; }
+.eff-dialwin.right { border-color: var(--good); color: #b9f5bf; }
+.eff-dialwin.wrong { border-color: var(--bad); color: #ffc2b8; animation: effShake .4s; }
+@media (prefers-reduced-motion: reduce) { .eff-dialface .knob { transition: none; } }
+
+/* letter and word tiles */
+.eff-slots.lt .tile, .eff-tray.lt .tile { font-family: var(--f-latin); font-weight: 700; text-transform: none; }
+.eff-slots.lt .tile.given { border: 2px solid #8a6a3a; background: #efe2c2; color: #4a2e08; box-shadow: none; }
+.eff-slots.lt { gap: 6px; }
+.eff-tray.lt.jumble button.tile:nth-child(odd) { transform: rotate(-4deg); }
+.eff-tray.lt.jumble button.tile:nth-child(even) { transform: rotate(3deg); }
+.eff-tray.lt.jumble button.tile:hover:not(:disabled) { transform: translateY(-2px); }
+.eff-slots.words .tile, .eff-tray.words .tile { font-family: var(--f-body); font-weight: 700; font-size: 1.15rem; height: 46px; min-width: 46px; padding: 0 12px; white-space: nowrap; }
+.eff-slots.words .tile.empty { min-width: 70px; }
+
+/* code-breaking: three clues, each answer has a number */
+.eff-combo { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 4px 0 14px; text-align: left; }
+.eff-clue { position: relative; border: 2px solid #c9b48a; border-radius: 12px; background: #fffaf0; padding: 12px 12px 10px; }
+.eff-clue-n { position: absolute; top: -12px; left: 10px; width: 26px; height: 26px; border-radius: 50%; background: #3a2c1c; color: #ffd56f; font-family: var(--f-display); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+.eff-clue-ask { color: var(--muted); font-size: .88rem; margin-bottom: 2px; }
+.eff-clue-p { font-size: 1.15rem; margin-bottom: 8px; }
+.eff-clue-p .lat { font-size: 1.4rem; color: var(--brass-2); }
+.eff-clue-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.eff-clue-opts li { display: flex; align-items: center; gap: 8px; }
+.eff-clue-opts li.gone { opacity: .3; text-decoration: line-through; }
+.eff-key { display: block; width: 100%; text-align: center; margin: -6px 0 10px; }
+
+/* matching pairs */
+.eff-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 4px 0 14px; }
+.eff-match .col { display: grid; gap: 10px; align-content: start; }
+.eff-mi { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font: inherit; font-size: 1.05rem; color: var(--text); background: #fffaf0; border: 2px solid #c9b48a; border-radius: 12px; padding: 10px 40px 10px 12px; cursor: pointer; min-height: 52px; justify-content: center; }
+.eff-mi.r { padding: 10px 12px 10px 40px; }
+.eff-mi .mask { font-size: .8rem; color: var(--muted); }
+.eff-mi .mtxt .lat, .eff-mi .mtxt.lat { font-family: var(--f-latin); font-size: 1.3rem; color: var(--brass-2); }
+.eff-mi:hover:not(:disabled) { border-color: var(--brass); }
+.eff-mi:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.eff-mi.sel { border-color: var(--brass); box-shadow: 0 0 0 3px rgba(242,169,59,.45); background: #fff1d2; }
+.eff-mi.paired { border-style: solid; background: #fff6dd; }
+.eff-mi.fixed { border-color: var(--good); background: #e8f7e4; }
+.eff-mi:disabled { cursor: default; color: var(--text); }
+.eff-mi.right { border-color: var(--good); background: #e8f7e4; }
+.eff-mi.wrong { border-color: var(--bad); background: #fde8e4; }
+.eff-mi .mtag { position: absolute; top: 50%; transform: translateY(-50%); right: 10px; }
+.eff-mi.r .mtag { right: auto; left: 10px; }
+.eff-mi .mtag b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: .85rem; }
+.eff-mi .mtag .t0 { background: #2f7fc1; } .eff-mi .mtag .t1 { background: #cf5f25; } .eff-mi .mtag .t2 { background: #7a3fb0; } .eff-mi .mtag .t3 { background: #2f9e44; }
+@media (max-width: 520px) { .eff-match { gap: 8px; } .eff-mi { font-size: .95rem; padding: 8px 32px 8px 8px; } .eff-mi.r { padding: 8px 8px 8px 32px; } .eff-dial { gap: 6px; } .eff-turn { width: 44px; height: 44px; } }
+@media (max-width: 520px) { .eff-slots.lt .tile, .eff-tray.lt button.tile { min-width: 34px; height: 46px; font-size: 1.45rem; padding: 0 4px; } .eff-slots.lt { gap: 4px; } .eff-slots.words .tile, .eff-tray.words .tile { font-size: 1rem; height: 42px; padding: 0 8px; } }

@@ -250,7 +250,8 @@ function run(E) {
     try { if (E.init) E.init(g); } catch (e) { console.warn(e); }
     return g;
   }
-  const totalLocks = g => g.rooms.reduce((s, r) => s + r.locks, 0) + 1;
+  /* the clock allows a little longer per lock than a plain choice, as some locks are a dial, a jumble or three clues at once */
+  const totalLocks = g => g.rooms.reduce((s, r) => s + r.locks, 0) * (E.vary === false ? 1 : 1.3) + 1;
 
   /* ---------------- opening screen ---------------- */
   function setup() {
@@ -280,7 +281,8 @@ function run(E) {
           <li>Open all the locks in a room to find <b>one letter</b> of the password, then go back to the ${HUB}. ${opt.order === 'order' ? 'Each room unlocks the next one along.' : 'Choose any room next.'}</li>
           <li>With every letter found, unjumble them to open the <b>final lock</b> and escape. Then show your certificate to your teacher!</li>
           <li>A wrong answer costs you ${PENALTY} seconds, and you get a new question for the same lock.</li>
-          <li>Stuck? Spend a ${esc(hintName)} ${hintIcon} to get rid of some wrong answers, to see the first step of a code, or to place a letter of the password.</li>
+          <li>Every lock in a room works differently. You might turn a dial, fill in missing letters, unscramble an anagram, put words in order, break a number code or match up pairs.</li>
+          <li>Stuck? Spend a ${esc(hintName)} ${hintIcon} to get rid of some wrong answers, to place a letter or a word, to join up a pair, or to place a letter of the password.</li>
           <li>Escape with no mistakes and no ${esc(hintName)}s for three stars.</li>
         </ul>
         ${rec ? `<p class="eff-rec">Your best escape at ${esc(LC.LEVEL[cfg.level].name)}: ${'★'.repeat(rec.stars)}${'☆'.repeat(3 - rec.stars)} ${rec.left != null ? `with ${clock(rec.left)} to spare` : `in ${clock(rec.used)}`}.</p>` : ''}
@@ -441,12 +443,11 @@ function run(E) {
     /* the lock just opened springs open in front of you */
     if (r.springing) { const last = el.querySelectorAll('.eff-padlock')[r.done - 1]; r.springing = false; if (last) requestAnimationFrame(() => requestAnimationFrame(() => last.classList.add('open'))); }
   }
-  function makePuzzle() {
-    const r = G.room;
+  function basePuzzle(r, last) {
     let p = null;
     for (let i = 0; i < 6 && !p; i++) {
       try {
-        p = E.lastLock && r.done === r.locks - 1 ? E.lastLock(G, r) : r.kind === 'special' ? r.make(G, r) : lcq(G, { topic: pick(r.topics) });
+        p = last ? E.lastLock(G, r) : r.kind === 'special' ? r.make(G, r) : lcq(G, { topic: pick(r.topics) });
         if (p && r.kind === 'topics' && p.topic && r.topics.length && !r.topics.includes(p.topic)) p = null;
       } catch (e) { console.warn(e); p = null; }
     }
@@ -455,6 +456,132 @@ function run(E) {
     if (E.dress) p = E.dress(G, p, r) || p;
     return p;
   }
+  function makePuzzle() {
+    const r = G.room, last = !!(E.lastLock && r.done === r.locks - 1);
+    const p = basePuzzle(r, last);
+    /* every lock in a room is a different kind of lock (a dial, a code, a jumble…), not just a choice of answers */
+    if (last || p.type !== 'mcq' || E.vary === false) return p;
+    return vary(p, r, () => basePuzzle(r, false));
+  }
+
+  /* ---------------- the kinds of lock ----------------
+     Each room deals out the kinds of lock in its own shuffled order, so
+     that every lock in a room works differently. A question that does not
+     suit a kind (a long sentence cannot be an anagram) moves on to the next.
+       dial     turn a brass dial round to the right answer
+       spell    fill in the missing letters (the ending, or the whole word) from letter tiles
+       anagram  unscramble the letters of the answer
+       order    put the words of a translation in order (a few spare words mixed in)
+       combo    break a code: three questions, each answer has a number, enter the code
+       match    match three questions to their three answers */
+  const MECHS = ['dial', 'spell', 'anagram', 'order', 'combo', 'match'];
+  const NUMERALS = GREEK ? ['α', 'β', 'γ', 'δ', 'ε', 'ϛ', 'ζ', 'η', 'θ'] : ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+  const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+  const DESCRIPTIVE = /\b(singular|plural|person|nominative|vocative|accusative|genitive|dative|ablative|positive|comparative|superlative|indicative|subjunctive|masculine|feminine|neuter|infinitive|participle)\b/i;
+  const graphemes = s => String(s).normalize('NFC').match(/\P{M}\p{M}*/gu) || [];
+  const oneWord = s => /^[\p{L}\p{M}]+$/u.test(String(s).normalize('NFC')) && !/[ʹ͵]/.test(s);
+  const textOK = p => p.answer != null && p.options && p.options.includes(p.answer) && !p.optionsHTML;
+  const decoyAlphabet = GREEK ? 'αεοιυηωνστμλκρ' : 'aeiounmrstcl';
+  function vary(p, r, more) {
+    if (!r.lockPlan) { r.lockPlan = shuffle(MECHS); r.lockKind = []; }
+    const i = r.done, used = new Set(r.lockKind.filter((m, k) => m && k !== i));
+    /* a plain choice comes only when no unused kind fits, and before any kind is used twice */
+    const order = uniq([].concat(r.lockKind[i] || [], r.lockPlan.filter(m => !used.has(m)), used.has('choose') ? [] : ['choose'], r.lockPlan.filter(m => used.has(m)), ['choose']));
+    for (const m of order) {
+      if ((m === 'combo' || m === 'match') && r.kind !== 'topics') continue;   /* signature rooms may tell a story lock by lock */
+      if (m === 'choose') { r.lockKind[i] = 'choose'; return p; }
+      let q = null;
+      try { q = MAKE[m](p, more); } catch (e) { console.warn(e); q = null; }
+      if (q) { r.lockKind[i] = m; return q; }
+    }
+    r.lockKind[i] = 'choose';
+    return p;
+  }
+  /* a few spare pieces for a tile puzzle, taken from the wrong answers so that they never point to the right one */
+  function decoyPieces(pool, want, n, fill) {
+    const out = shuffle(pool).slice(0, n);
+    while (fill && out.length < n) out.push(pick([...fill]));
+    return out;
+  }
+  const MAKE = {
+    dial(p) {
+      const n = p.options.length;
+      if (n < 3 || n > 8) return null;
+      return Object.assign({}, p, { type: 'dial', mech: 'dial', pos: rnd(n), how: '🎛️ Turn the dial to the right answer, then try the lock.' });
+    },
+    spell(p) {
+      if (!textOK(p) || !oneWord(p.answer)) return null;
+      const g = graphemes(p.answer);
+      if (g.length < 3 || g.length > 12) return null;
+      const others = p.options.filter(o => o !== p.answer && oneWord(o)).map(graphemes);
+      /* hide the part that changes between the answers (usually the ending); the whole word if nothing is shared */
+      let pre = 0;
+      if (others.length) { pre = g.length; others.forEach(o => { let k = 0; while (k < pre && k < o.length && plain(o[k]) === plain(g[k]) && o[k] === g[k]) k++; pre = k; }); }
+      pre = Math.max(0, Math.min(pre, g.length - 2));
+      /* no real stem in common: spell the whole word, but only a Latin or Greek one of up to 8 letters */
+      if (pre < 2) {
+        pre = 0;
+        const target = GREEK ? /[\u0370-\u03ff\u1f00-\u1fff]/.test(p.answer) : !p.lat;
+        if (!target || g.length > 8) return null;
+      }
+      if (g.length - pre > 7) pre = g.length - 7;
+      const want = g.slice(pre);
+      const pool = [].concat(...others.map(o => o.slice(Math.min(pre, o.length))));
+      const pieces = shuffle(want.concat(decoyPieces(pool, want, pre ? Math.min(4, Math.max(2, want.length - 1)) : 3, decoyAlphabet)));
+      return Object.assign({}, p, { type: 'tiles', mech: 'spell', given: g.slice(0, pre), want, pieces, sep: '', slots: want.map(() => null), fixed: want.map(() => false),
+        how: pre ? '✏️ Fill in the missing letters: tap them (or type them) into the gaps.' : '✏️ Spell the answer: tap the letters (or type them) into the gaps. Some letters are not needed.' });
+    },
+    anagram(p) {
+      if (!textOK(p) || !oneWord(p.answer)) return null;
+      const want = graphemes(p.answer);
+      if (want.length < 4 || want.length > 11 || new Set(want).size < 3) return null;
+      let pieces = shuffle(want);
+      for (let k = 0; k < 6 && pieces.join('') === want.join(''); k++) pieces = shuffle(want);
+      return Object.assign({}, p, { type: 'tiles', mech: 'anagram', given: [], want, pieces, sep: '', slots: want.map(() => null), fixed: want.map(() => false), jumble: true,
+        how: '🔀 The answer is carved on the lock, but jumbled. Unscramble the letters.' });
+    },
+    order(p) {
+      if (!textOK(p)) return null;
+      const ans = String(p.answer);
+      if (DESCRIPTIVE.test(ans) || / \/ |\//.test(ans) || /[;=]/.test(ans)) return null;
+      /* a word in brackets stays with the word before it: "you (pl.) were" */
+      const split = s => String(s).trim().replace(/ \(/g, ' (').split(/\s+/);
+      const want = split(ans);
+      if (want.length < 3 || want.length > 16 || want.some(w => w.length > 18)) return null;
+      const have = new Set(want);
+      const pool = uniq([].concat(...p.options.filter(o => o !== ans).map(split))).filter(w => !have.has(w));
+      const pieces = shuffle(want.concat(decoyPieces(pool, want, Math.min(2, pool.length))));
+      return Object.assign({}, p, { type: 'tiles', mech: 'order', given: [], want, pieces, sep: ' ', slots: want.map(() => null), fixed: want.map(() => false), words: true,
+        how: `🧩 Put the words in the right order.${pool.length ? ' Not every word is needed!' : ''}` });
+    },
+    combo(p, more) {
+      const short = q => q && q.type === 'mcq' && q.options && q.options.length >= 3 && q.options.every(o => String(o).length <= 42) && (q.prompt || '').length <= 70;
+      if (!short(p)) return null;
+      const qs = [p];
+      for (let k = 0; k < 12 && qs.length < 3; k++) { const q = more(); if (short(q) && !qs.some(x => x.prompt === q.prompt && x.ask === q.ask)) qs.push(q); }
+      if (qs.length < 3) return null;
+      const parts = qs.map(q => {
+        const opts = shuffle([q.answer].concat(shuffle(q.options.filter(o => o !== q.answer)).slice(0, 3)));
+        const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, opts.length);
+        return { q, opts, digits, gone: [] };
+      });
+      const code = parts.map(t => String(t.digits[t.opts.indexOf(t.q.answer)])).join('');
+      return Object.assign({}, p, { type: 'combo', mech: 'combo', parts, code, answer: parts.map(t => t.q.answer).join(' · '), prompt: parts.map(t => t.q.prompt).join(' · '), lat: p.lat,
+        promptHTML: null, explain: parts.map(t => `${t.q.prompt} → ${t.q.answer}`).join('; ') + '.',
+        ask: 'Break the code!', how: `🔢 Each answer has a number${GREEK ? '' : ' in Roman numerals'}. Find the right answer to each clue, then enter the ${parts.length} numbers in order.` });
+    },
+    match(p, more) {
+      const fits = q => q && q.type === 'mcq' && q.prompt && !q.promptHTML && String(q.prompt).length <= 80 && String(q.answer).length <= 70;
+      if (!fits(p)) return null;
+      const qs = [p];
+      for (let k = 0; k < 14 && qs.length < 3; k++) { const q = more(); if (fits(q) && !qs.some(x => x.prompt === q.prompt || x.answer === q.answer)) qs.push(q); }
+      if (qs.length < 3) return null;
+      const sameAsk = qs.every(q => q.ask === p.ask);
+      return Object.assign({}, p, { type: 'match', mech: 'match', items: qs, right: shuffle(qs.map((q, k) => k)), pairs: qs.map(() => null), fixed: qs.map(() => false), sel: null, sameAsk,
+        answer: qs.map(q => `${q.prompt} → ${q.answer}`).join('; '), prompt: qs.map(q => q.prompt).join(' · '), promptHTML: null, explain: '',
+        ask: sameAsk ? p.ask : 'Match each one to its answer.', how: '🔗 Tap one on the left, then its partner on the right. Pair them all, then try the lock.' });
+    }
+  };
   function nextLock() {
     G.answered = false; G.removed = [];
     G.puzzle = G.where === 'final' ? finalPuzzle() : makePuzzle();
@@ -463,11 +590,52 @@ function run(E) {
   function drawPuzzle(msg) {
     const p = G.puzzle, pz = $('pz');
     const head = G.where === 'final' ? (E.finalName || 'The final lock') : `Lock ${G.room.done + 1} of ${G.room.locks}`;
-    const prompt = p.promptHTML != null ? p.promptHTML : (p.lat ? `<span class="lat">${esc(p.prompt)}</span>` : esc(p.prompt));
+    const multi = p.type === 'combo' || p.type === 'match';
+    const prompt = multi ? '' : p.promptHTML != null ? p.promptHTML : (p.lat ? `<span class="lat">${esc(p.prompt)}</span>` : esc(p.prompt));
     const long = p.long || (p.options && p.options.some(x => String(x).length > 34));
+    const want = p.code || p.answer;
     let body;
-    if (p.type === 'code') {
-      body = `<div class="eff-code" id="code">${p.answer.split('').map(() => '<span class="dig"></span>').join('')}</div>
+    if (p.type === 'dial') {
+      const n = p.options.length;
+      if (p.angle == null) p.angle = p.pos * 360 / n;
+      if (G.removed.includes(p.pos)) { const k = p.options.findIndex((_, i) => !G.removed.includes(i)); p.pos = k; p.angle = k * 360 / n; }
+      const rim = p.options.map((_, k) => { const a = (k * 360 / n - 90) * Math.PI / 180, x = Math.cos(a) * 88, y = Math.sin(a) * 88, gone = G.removed.includes(k);
+        return `<g class="mark${gone ? ' gone' : ''}" data-k="${k}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15"/><text x="${x.toFixed(1)}" y="${(y + 1).toFixed(1)}">${esc(p.labels ? String(k + 1) : NUMERALS[k])}</text></g>`; }).join('');
+      const ridges = Array.from({ length: 36 }, (_, k) => `<path d="M0 -60V-52" transform="rotate(${k * 10})"/>`).join('');
+      body = `<div class="eff-dial">
+          <button class="btn eff-turn" data-turn="-1" aria-label="Turn the dial back">⟲</button>
+          <div class="eff-dialface" id="dface" tabindex="0" role="slider" aria-label="The dial: use the arrow keys to turn it" aria-valuemin="1" aria-valuemax="${n}">
+            <svg viewBox="-110 -110 220 220" aria-hidden="true">
+              <circle r="106" class="plate"/><circle r="104" class="plate-in"/>
+              ${rim}
+              <g class="knob" id="knob" style="transform:rotate(${p.angle}deg)">
+                <circle r="74" fill="none" stroke="none"/><circle r="62" class="knob-edge"/><g class="ridges">${ridges}</g><circle r="50" class="knob-top"/><circle r="14" class="knob-cap"/>
+                <path d="M0 -70L9 -50H-9Z" class="pointer"/><path d="M0 -48V-22" class="pointer-line"/>
+              </g>
+            </svg>
+          </div>
+          <button class="btn eff-turn" data-turn="1" aria-label="Turn the dial on">⟳</button>
+        </div>
+        <div class="eff-dialwin${p.optLat ? ' lat' : ''}" id="dwin" aria-live="polite"></div>
+        <div class="row" style="justify-content:center"><button class="btn primary" id="dtry">Try the lock</button></div>`;
+    } else if (p.type === 'tiles') {
+      body = `<div class="eff-slots lt${p.words ? ' words' : ''}" id="slots"></div><div class="eff-tray big lt${p.words ? ' words' : ''}${p.jumble ? ' jumble' : ''}" id="pool"></div>
+        <div class="row" style="justify-content:center"><button class="btn sm" id="clear">Start again</button></div>`;
+    } else if (p.type === 'match') {
+      const qp = q => q.lat ? `<span class="lat">${esc(q.prompt)}</span>` : esc(q.prompt);
+      body = `<div class="eff-match" id="match">
+          <div class="col">${p.items.map((q, i) => `<button class="eff-mi l" data-l="${i}">${p.sameAsk ? '' : `<span class="mask">${esc(q.ask || '')}</span>`}<span class="mtxt">${qp(q)}</span><span class="mtag" aria-hidden="true"></span></button>`).join('')}</div>
+          <div class="col">${p.right.map(j => `<button class="eff-mi r" data-r="${j}"><span class="mtag" aria-hidden="true"></span><span class="mtxt${p.items[j].optLat ? ' lat' : ''}">${esc(p.items[j].answer)}</span></button>`).join('')}</div>
+        </div>
+        <div class="row" style="justify-content:center"><button class="btn primary" id="mtry">Try the lock</button></div>`;
+    } else if (p.type === 'code' || p.type === 'combo') {
+      const clue = (t, n) => {
+        const q = t.q, qp = q.promptHTML != null ? q.promptHTML : q.lat ? `<span class="lat">${esc(q.prompt)}</span>` : esc(q.prompt);
+        return `<div class="eff-clue"><div class="eff-clue-n">${n + 1}</div><div class="eff-clue-ask">${esc(q.ask || '')}</div><div class="eff-clue-p">${qp}</div>
+          <ul class="eff-clue-opts">${t.opts.map((o, k) => `<li${t.gone.includes(k) ? ' class="gone"' : ''}><span class="eff-num">${GREEK ? t.digits[k] : ROMAN[t.digits[k]]}</span><span${q.optLat ? ' class="lat"' : ''}>${esc(o)}</span></li>`).join('')}</ul></div>`;
+      };
+      body = `${p.type === 'combo' ? `<div class="eff-combo">${p.parts.map(clue).join('')}</div>${GREEK ? '' : '<p class="eff-key muted small">I = 1 · V = 5 · IV = 4 · VI = 6 · IX = 9</p>'}` : ''}
+        <div class="eff-code" id="code">${want.split('').map(() => '<span class="dig"></span>').join('')}</div>
         <div class="eff-pad" id="pad">${'1234567890'.split('').map(d => `<button class="btn" data-d="${d}">${d}</button>`).join('')}<button class="btn" data-d="back" title="Rub out">⌫</button><button class="btn primary" data-d="ok">Try the code</button></div>`;
     } else if (p.type === 'typed') {
       /* a typed answer (e.g. derivations): p.check(text) returns true or false; p.answer is shown if wrong */
@@ -479,19 +647,20 @@ function run(E) {
       body = `<div class="opts${long ? ' long' : ''}${p.labels ? ' labelled' : ''}">${p.options.map((x, i) => `<button class="opt${p.optLat ? ' lat' : ''}" data-i="${i}"${G.removed.includes(i) ? ' disabled style="visibility:hidden"' : ''}><span class="k">${KEYS[i] || ''}</span>${p.labels ? `<span class="eff-lab">${esc(p.labels[i])}</span>` : ''}${p.optionsHTML ? p.optionsHTML[i] : esc(x)}</button>`).join('')}</div>`;
     }
     pz.innerHTML = `<div class="eff-lockhead">${head}</div>
-      <div class="qbox"><div class="qask">${esc(p.ask || '')}</div><div class="qprompt${long ? ' long' : ''}">${prompt}</div>${p.note ? `<div class="eff-note">${p.note}</div>` : ''}${body}
+      <div class="qbox"><div class="qask">${esc(p.ask || '')}</div>${p.how ? `<div class="eff-how">${p.how}</div>` : ''}${prompt ? `<div class="qprompt${long ? ' long' : ''}">${prompt}</div>` : ''}${p.note ? `<div class="eff-note">${p.note}</div>` : ''}${body}
       <div class="eff-hinttext" id="ht"${p.hintShown && p.hint ? '' : ' hidden'}>${p.hint ? `${hintIcon} ${p.hint}` : ''}</div>
       <div class="feedback" id="fb" role="status">${msg || ''}</div><div class="row" style="justify-content:center" id="after"></div></div>`;
-    if (p.type === 'code') {
-      G.typed = '';
+    if (p.type === 'code' || p.type === 'combo') {
+      if (!p.keepTyped) G.typed = '';
+      p.keepTyped = false;
       const show = () => $('code').querySelectorAll('.dig').forEach((d, i) => { d.textContent = G.typed[i] || ''; d.classList.toggle('on', i === G.typed.length); });
       const press = d => {
         if (G.answered) return;
         if (d === 'back') G.typed = G.typed.slice(0, -1);
-        else if (d === 'ok') { if (G.typed.length === p.answer.length) answer(G.typed === p.answer, G.typed); return; }
-        else if (G.typed.length < p.answer.length) G.typed += d;
+        else if (d === 'ok') { if (G.typed.length === want.length) answer(G.typed === want, G.typed); return; }
+        else if (G.typed.length < want.length) G.typed += d;
         show();
-        if (G.typed.length === p.answer.length && E.autoSubmit !== false) setTimeout(() => { if (!G.answered && G.typed.length === p.answer.length) answer(G.typed === p.answer, G.typed); }, 250);
+        if (G.typed.length === want.length && E.autoSubmit !== false) setTimeout(() => { if (!G.answered && G.typed.length === want.length) answer(G.typed === want, G.typed); }, 250);
       };
       $('pad').onclick = e => { const b = e.target.closest('[data-d]'); if (b) press(b.dataset.d); };
       document.onkeydown = e => { if (/^[0-9]$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('back'); else if (e.key === 'Enter') press('ok'); };
@@ -501,6 +670,12 @@ function run(E) {
       $('tform').onsubmit = e => { e.preventDefault(); if (G.answered || !tin.value.trim()) return; tin.disabled = true; answer(!!p.check(tin.value), tin.value.trim()); };
     } else if (p.type === 'word') {
       drawWord();
+    } else if (p.type === 'dial') {
+      drawDial();
+    } else if (p.type === 'tiles') {
+      drawTiles();
+    } else if (p.type === 'match') {
+      drawMatch();
     } else {
       pz.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
       document.onkeydown = e => { const k = KEYS.indexOf(e.key); if (k >= 0 && k < p.options.length && !G.removed.includes(k)) choose(k); };
@@ -520,6 +695,106 @@ function run(E) {
       const ch = plain(e.key).toUpperCase(); const k = p.letters.findIndex((l, j) => l === ch && !p.slots.includes(j));
       if (k >= 0) { const i = p.slots.indexOf(null); if (i >= 0) { p.slots[i] = k; drawWord(); if (!p.slots.includes(null)) setTimeout(checkWord, 250); } }
     };
+  }
+  /* the dial: turn it with the arrows, by dragging it round, by tapping a number on its rim, or with the arrow keys */
+  function drawDial() {
+    const p = G.puzzle, n = p.options.length, step = 360 / n, face = $('dface');
+    const update = () => {
+      $('knob').style.transform = `rotate(${p.angle}deg)`;
+      const lab = p.labels ? p.labels[p.pos] : NUMERALS[p.pos];
+      $('dwin').innerHTML = `<span class="eff-num">${esc(lab)}</span><span class="dtxt">${p.optionsHTML ? p.optionsHTML[p.pos] : esc(p.options[p.pos])}</span>`;
+      face.setAttribute('aria-valuenow', p.pos + 1); face.setAttribute('aria-valuetext', `${lab}: ${p.options[p.pos]}`);
+      face.querySelectorAll('.mark').forEach(m => m.classList.toggle('on', +m.dataset.k === p.pos));
+    };
+    const setPos = k => {
+      if (G.answered || G.removed.includes(k)) return;
+      const d = ((k * step - p.angle) % 360 + 540) % 360 - 180;
+      p.angle += d; p.pos = k; update();
+    };
+    const turn = dir => { let k = p.pos; for (let s = 0; s < n; s++) { k = (k + dir + n) % n; if (!G.removed.includes(k)) break; } setPos(k); };
+    const angleAt = e => { const b = face.getBoundingClientRect(); return (Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI + 90 + 360) % 360; };
+    const nearest = a => { let best = p.pos, bd = 999; for (let k = 0; k < n; k++) { if (G.removed.includes(k)) continue; const d = Math.abs(((a - k * step) % 360 + 540) % 360 - 180); if (d < bd) { bd = d; best = k; } } return best; };
+    let dragging = false;
+    face.onpointerdown = e => { if (G.answered) return; const m = e.target.closest('.mark'); if (m) { setPos(+m.dataset.k); return; } dragging = true; try { face.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); };
+    face.onpointermove = e => { if (dragging) setPos(nearest(angleAt(e))); };
+    face.onpointerup = face.onpointercancel = () => { dragging = false; };
+    document.querySelectorAll('.eff-turn').forEach(b => b.onclick = () => turn(+b.dataset.turn));
+    const tryIt = () => { if (G.answered) return; $('dwin').classList.add(p.options[p.pos] === p.answer ? 'right' : 'wrong'); answer(p.options[p.pos] === p.answer, p.options[p.pos]); };
+    $('dtry').onclick = tryIt;
+    document.onkeydown = e => {
+      if (G.answered) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); turn(1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); turn(-1); }
+      else if (e.key === 'Enter' && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); tryIt(); }
+      else { const k = KEYS.indexOf(e.key); if (k >= 0 && k < n) setPos(k); }
+    };
+    update();
+  }
+  /* letter or word tiles: fill the gaps, unscramble the jumble, put the words in order */
+  function drawTiles() {
+    const p = G.puzzle, cls = p.words ? 'tile wordtile' : 'tile';
+    $('slots').innerHTML = p.given.map(l => `<span class="tile given" aria-hidden="true">${esc(l)}</span>`).join('') +
+      p.slots.map((k, i) => `<button class="${cls} slot${k == null ? ' empty' : ''}${p.fixed[i] ? ' fixed' : ''}" data-s="${i}" aria-label="${k == null ? `Gap ${i + 1}: empty` : `Gap ${i + 1}: ${esc(p.pieces[k])}. Tap to take it out`}"${k == null || p.fixed[i] || G.answered ? ' disabled' : ''}>${k == null ? '' : esc(p.pieces[k])}</button>`).join('');
+    $('pool').innerHTML = p.pieces.map((l, k) => `<button class="${cls}" data-k="${k}"${p.slots.includes(k) || G.answered ? ' disabled style="visibility:hidden"' : ''}>${esc(l)}</button>`).join('');
+    const put = k => { const i = p.slots.indexOf(null); if (i < 0) return; p.slots[i] = k; drawTiles(); if (!p.slots.includes(null)) setTimeout(checkTiles, 300); };
+    $('pool').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || G.answered) return; const kb = document.activeElement === b; put(+b.dataset.k); const nb = $('pool').querySelector('button:not([disabled])'); if (kb && nb) nb.focus({ preventScroll: true }); };
+    $('slots').onclick = e => { const b = e.target.closest('[data-s]'); if (!b || G.answered) return; p.slots[+b.dataset.s] = null; drawTiles(); };
+    $('clear').onclick = () => { if (G.answered) return; p.slots = p.slots.map((k, i) => p.fixed[i] ? k : null); drawTiles(); };
+    document.onkeydown = e => {
+      if (G.answered) return;
+      if (e.key === 'Backspace') { e.preventDefault(); for (let i = p.slots.length - 1; i >= 0; i--) if (p.slots[i] != null && !p.fixed[i]) { p.slots[i] = null; break; } drawTiles(); return; }
+      if (p.words || e.key.length !== 1 || e.ctrlKey || e.metaKey) return;
+      const ch = plain(e.key).toLowerCase(), want = p.want[p.slots.indexOf(null)];
+      const free = p.pieces.map((l, j) => j).filter(j => !p.slots.includes(j) && plain(p.pieces[j]).toLowerCase() === ch);
+      if (!free.length) return;
+      /* with accents, prefer the tile that is exactly right for this gap */
+      put(free.find(j => p.pieces[j] === want) != null ? free.find(j => p.pieces[j] === want) : free[0]);
+    };
+  }
+  function checkTiles() {
+    const p = G.puzzle; if (G.answered || p.type !== 'tiles' || p.slots.includes(null)) return;
+    const given = p.slots.map(k => p.pieces[k]).join(p.sep);
+    const ok = given === p.want.join(p.sep);
+    $('slots').classList.add(ok ? 'right' : 'wrong');
+    answer(ok, p.given.join('') + given.replace(/\u00a0/g, ' '));
+  }
+  /* matching: tap one on either side, then its partner */
+  function drawMatch() {
+    const p = G.puzzle, box = $('match');
+    const draw = () => {
+      const tagOf = i => `<b class="t${i}">${i + 1}</b>`;
+      box.querySelectorAll('.eff-mi.l').forEach(b => { const i = +b.dataset.l, j = p.pairs[i];
+        b.classList.toggle('sel', !!p.sel && p.sel.side === 'l' && p.sel.k === i); b.classList.toggle('paired', j != null); b.classList.toggle('fixed', p.fixed[i]);
+        b.querySelector('.mtag').innerHTML = j != null ? tagOf(i) : ''; b.disabled = G.answered || p.fixed[i]; });
+      box.querySelectorAll('.eff-mi.r').forEach(b => { const j = +b.dataset.r, i = p.pairs.indexOf(j);
+        b.classList.toggle('sel', !!p.sel && p.sel.side === 'r' && p.sel.k === j); b.classList.toggle('paired', i >= 0); b.classList.toggle('fixed', i >= 0 && p.fixed[i]);
+        b.querySelector('.mtag').innerHTML = i >= 0 ? tagOf(i) : ''; b.disabled = G.answered || (i >= 0 && p.fixed[i]); });
+      $('mtry').disabled = G.answered || p.pairs.includes(null);
+    };
+    const pair = (i, j) => { const old = p.pairs.indexOf(j); if (old >= 0) p.pairs[old] = null; p.pairs[i] = j; p.sel = null; };
+    box.onclick = e => {
+      const b = e.target.closest('.eff-mi'); if (!b || G.answered || b.disabled) return;
+      const side = b.dataset.l != null ? 'l' : 'r', k = +(b.dataset.l != null ? b.dataset.l : b.dataset.r);
+      if (p.sel && p.sel.side !== side) { side === 'l' ? pair(k, p.sel.k) : pair(p.sel.k, k); }
+      else if (p.sel && p.sel.k === k) p.sel = null;
+      else {
+        /* tapping a paired one undoes the pair and picks it up again */
+        if (side === 'l' && p.pairs[k] != null) p.pairs[k] = null;
+        if (side === 'r' && p.pairs.indexOf(k) >= 0) p.pairs[p.pairs.indexOf(k)] = null;
+        p.sel = { side, k };
+      }
+      draw();
+    };
+    $('mtry').onclick = () => {
+      if (G.answered || p.pairs.includes(null)) return;
+      const ok = p.pairs.every((j, i) => j === i);
+      box.querySelectorAll('.eff-mi.l').forEach(b => { const i = +b.dataset.l; b.classList.add(p.pairs[i] === i ? 'right' : 'wrong'); });
+      box.querySelectorAll('.eff-mi.r').forEach(b => { const j = +b.dataset.r; b.classList.add(p.pairs.indexOf(j) === j ? 'right' : 'wrong'); });
+      draw();
+      answer(ok, p.items.map((q, i) => `${q.prompt} → ${p.items[p.pairs[i]].answer}`).join('; '));
+    };
+    document.onkeydown = null;
+    draw();
   }
   function checkWord() {
     const p = G.puzzle; if (G.answered || p.slots.includes(null)) return;
@@ -558,7 +833,7 @@ function run(E) {
     const fb = $('fb');
     const praise = pick(E.praise || (GREEK ? ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!', 'Εὖ!'] : ['Recte!', 'Optime!', 'Bene!', 'Euge!']));
     if (ok) {
-      if (p.type === 'code') $('code').classList.add('right');
+      if (p.type === 'code' || p.type === 'combo') $('code').classList.add('right');
       if (G.where === 'final') {
         UI.say(fb, `${praise} The final lock springs open!`, true);
         if ($('slots')) $('slots').classList.add('right');
@@ -584,9 +859,10 @@ function run(E) {
       G.pen = (G.pen || 0) + (G.timed ? PENALTY : 0);
       if (E.onWrong) E.onWrong(G, p);
       const stop = /[.!?]$/.test(p.answer) ? '' : '.';
-      const right = p.type === 'word' ? 'Those letters do not make the password.' : p.type === 'code' ? `The code was <b>${esc(p.answer)}</b>.` : `The answer was <b>${p.optionsHTML ? p.optionsHTML[p.options.indexOf(p.answer)] : esc(p.answer)}</b>${stop}`;
+      const right = p.type === 'word' ? 'Those letters do not make the password.' : p.type === 'code' ? `The code was <b>${esc(p.answer)}</b>.`
+        : p.type === 'combo' ? `The code was <b>${esc(p.code)}</b>.` : p.type === 'match' ? `The right pairs were: ${p.items.map(q => `<b>${esc(q.prompt)}</b> → ${esc(q.answer)}`).join('; ')}.` : `The answer was <b>${p.optionsHTML ? p.optionsHTML[p.options.indexOf(p.answer)] : esc(p.answer)}</b>${stop}`;
       UI.say(fb, `${E.wrongLine ? E.wrongLine(G) : (GREEK ? 'Οἴμοι! The lock holds.' : 'Eheu! The lock holds.')}${G.timed ? ` <b>−${PENALTY} seconds.</b>` : ''} ${right} ${p.type !== 'word' && p.explain ? esc(p.explain) : ''}`, false);
-      if (p.type === 'code') $('code').classList.add('wrong');
+      if (p.type === 'code' || p.type === 'combo') $('code').classList.add('wrong');
       if (p.type === 'word') $('slots').classList.add('wrong');
       tick();
       if (G.over) return;
@@ -617,15 +893,43 @@ function run(E) {
       if (!p.slots.includes(null)) setTimeout(checkWord, 250);
       return;
     }
+    if (p.type === 'tiles') {
+      /* put the next piece in its right place */
+      const i = p.fixed.findIndex(f => !f); if (i < 0) return;
+      const placed = p.slots.map((k, j) => p.fixed[j] ? k : null);
+      const k = p.pieces.findIndex((l, j) => l === p.want[i] && !placed.includes(j));
+      if (k < 0) return;
+      p.slots = placed; p.slots[i] = k; p.fixed[i] = true;
+      G.hints--; G.hintsUsed++; p.hintShown = true;
+      drawPuzzle(); hud();
+      if (!p.slots.includes(null)) setTimeout(checkTiles, 300);
+      return;
+    }
+    if (p.type === 'match') {
+      /* join one right pair, and fix it */
+      const i = p.fixed.findIndex((f, k) => !f && p.pairs[k] !== k); const at = i >= 0 ? i : p.fixed.findIndex(f => !f); if (at < 0) return;
+      const old = p.pairs.indexOf(at); if (old >= 0) p.pairs[old] = null;
+      p.pairs[at] = at; p.fixed[at] = true; p.sel = null;
+      G.hints--; G.hintsUsed++;
+      drawPuzzle(); hud();
+      return;
+    }
+    if (p.type === 'combo') {
+      /* rule out a wrong answer in every clue */
+      p.parts.forEach(t => { const w = t.opts.map((o, k) => k).filter(k => t.opts[k] !== t.q.answer && !t.gone.includes(k)); if (w.length) t.gone.push(pick(w)); });
+      G.hints--; G.hintsUsed++; p.keepTyped = true;
+      drawPuzzle(); hud();
+      return;
+    }
     G.hints--; G.hintsUsed++;
-    if (p.type === 'mcq') {
+    if (p.type === 'mcq' || p.type === 'dial') {
       const wrong = p.options.map((x, i) => i).filter(i => p.options[i] !== p.answer && !G.removed.includes(i));
       const left = p.options.length - G.removed.length;
       const n = left > 6 ? Math.floor(wrong.length / 2) : left >= 4 ? 2 : left === 3 ? 1 : 0;
       shuffle(wrong).slice(0, n).forEach(i => G.removed.push(i));
     }
     p.hintShown = true;
-    if (p.type === 'mcq' && !p.hint && G.removed.length === 0) p.hint = 'No wrong answers left to take away: it is one of these two!';
+    if ((p.type === 'mcq' || p.type === 'dial') && !p.hint && G.removed.length === 0) p.hint = 'No wrong answers left to take away: it is one of these two!';
     drawPuzzle();
     hud();
   }
@@ -687,6 +991,7 @@ function run(E) {
   root.Effuge.game = () => G;
   root.Effuge.enter = n => enter(G.rooms[n]);
   root.Effuge.finale = () => finale();
+  root.Effuge.lockKinds = MAKE;
 }
 
 
