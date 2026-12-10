@@ -16,11 +16,14 @@
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../shared/feriae.js"></script>
+<script src="../shared/puzzles.js"></script>
 <script src="../shared/adventus.js"></script>
+<script src="aenigmata.js"></script>
 <script>
 /* ADVENT CALENDAR (Latin): see shared/adventus.js. [emoji, Latin, meaning, note]; the last word is for Christmas Eve. */
 Adventus.run({ id: 'adventus', title: 'Advent Calendar', sub: 'Calendarium Adventus · a door a day', heading: 'Calendarium Adventus',
-  intro: 'Advent (adventus, “arrival”) is the time of waiting for Christmas. Open one door each day: answer its question, and find a Latin word for the season.',
+  intro: 'Advent (adventus, “arrival”) is the time of waiting for Christmas. Open one door each day: solve its puzzle, and find a Latin word for the season.',
+  puzzles: window.AENIGMATA,
   words: [
     ['⭐', 'stella, stellae (f.)', 'star', 'English: stellar, constellation (a group of stars).'],
     ['👼', 'angelus, angeli (m.)', 'angel', 'Borrowed from the Greek ἄγγελος, “messenger”. An angel is God’s messenger.'],

@@ -17,11 +17,14 @@
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../../shared/feriae.js"></script>
+<script src="../../shared/puzzles.js"></script>
 <script src="../../shared/adventus.js"></script>
+<script src="ainigmata.js"></script>
 <script>
 /* ADVENT CALENDAR (Greek): see shared/adventus.js. [emoji, Greek, meaning, note]; the last word is for Christmas Eve. */
 Adventus.run({ id: 'adventus_gk', title: 'Advent Calendar', sub: 'Ἡμερολόγιον · a door a day', heading: 'Ἡμερολόγιον',
-  intro: 'Advent is the time of waiting for Christmas. Open one door each day: answer its question, and find a Greek word for the season.',
+  intro: 'Advent is the time of waiting for Christmas. Open one door each day: solve its puzzle, and find a Greek word for the season.',
+  puzzles: window.AINIGMATA,
   words: [
     ['⭐', 'ἀστήρ, ἀστέρος (ὁ)', 'star', 'English: asteroid, asterisk (a little star *), astronomy.'],
     ['👼', 'ἄγγελος, ἀγγέλου (ὁ)', 'messenger, angel', 'English: angel, evangelist. The name Angela.'],

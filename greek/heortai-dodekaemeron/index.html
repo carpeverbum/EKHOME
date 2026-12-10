@@ -17,15 +17,18 @@
 <script src="../shared/greek-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../../shared/feriae.js"></script>
+<script src="../../shared/puzzles.js"></script>
 <script src="../../shared/dodeca.js"></script>
+<script src="ainigmata.js"></script>
 <script>
 /* THE TWELVE DAYS OF CHRISTMAS (Greek): see shared/dodeca.js. */
 const ORD = ['πρώτῃ', 'δευτέρᾳ', 'τρίτῃ', 'τετάρτῃ', 'πέμπτῃ', 'ἕκτῃ', 'ἑβδόμῃ', 'ὀγδόῃ', 'ἐνάτῃ', 'δεκάτῃ', 'ἑνδεκάτῃ', 'δωδεκάτῃ'];
 Dodeca.run({ id: 'dodekaemeron', title: 'The Twelve Days of Christmas', sub: 'Τὸ Δωδεκαήμερον · a verse a day',
-  intro: 'In Greece the twelve days from Christmas to the Epiphany (Θεοφάνια, 6 January) are still called τὸ Δωδεκαήμερον. Here is the song in Greek: a new verse opens every day. Choose the right Greek for each new gift, then sing the whole verse.',
+  intro: 'In Greece the twelve days from Christmas to the Epiphany (Θεοφάνια, 6 January) are still called τὸ Δωδεκαήμερον. Here is the song in Greek: a new verse opens every day. Each day has a Christmas puzzle too. Choose the right Greek for each new gift, then sing the whole verse.',
   head: d => `Τῇ ${ORD[d - 1]} ἡμέρᾳ τῶν Χριστουγέννων ὁ φίλος μου ἔδωκέ μοι·`,
   first: 'πέρδικα ἐν ἀπίῳ.', and: 'καὶ πέρδικα ἐν ἀπίῳ.',
   numerals: ['δύο', 'τρεῖς', 'τέτταρας', 'πέντε', 'ἕξ', 'ἑπτά', 'ὀκτώ', 'ἐννέα', 'δέκα', 'ἕνδεκα', 'δώδεκα'],
+  puzzles: window.AINIGMATA,
   gifts: [
     { num: "", e: "🐦", en: "a partridge in a pear tree", noun: ["πέρδικα", "πέρδιξ", "πέρδικος", "πέρδικες"], adj: null, mean: "partridge", why: "πέρδικα: accusative singular of πέρδιξ, πέρδικος (ὁ/ἡ), the object of ἔδωκε.", adjWhy: "" },
     { num: "δύο", e: "🕊️", en: "two turtle doves", noun: ["τρυγόνας", "τρυγόνες", "τρυγόνων", "τρυγόσι"], adj: null, mean: "turtle doves", why: "τρυγόνας: accusative plural of τρυγών, τρυγόνος (ἡ).", adjWhy: "" },
