@@ -100,6 +100,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 /* the Effuge! door sits before the Teacher door, so both get their own colours here */
 .doors .door.effuge { background: linear-gradient(180deg, #fff, #ffe2c4); border-color: #f2a93b; }
 .doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
+.doors .door.pontes { background: linear-gradient(180deg, #fff, #dff4ee); border-color: #5fb3a1; }
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
 
 /* the Daily Challenge and Derivations buttons, either side of the motto and date */
@@ -256,6 +257,7 @@ function roomTile(r, from) {
 
 /* Year groups are named after Roman army ranks, from recruit to centurion. */
 const ICONS = {
+  pontes: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 24h56v6H4z" fill="#fff3d6"/><path d="M8 30v20h8v-8a8 8 0 0 1 16 0v8V42a8 8 0 0 1 16 0v8h8V30" fill="#f3dcb4"/><path d="M2 52h60" stroke="#2f7fc1"/><path d="M6 57q4-2 8 0t8 0 8 0 8 0 8 0 8 0 8 0" stroke="#2f7fc1" stroke-width="1.6"/><path d="M10 24v-5M20 24v-5M30 24v-5M40 24v-5M50 24v-5" stroke-width="1.8"/></svg>',
   tiro: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M28 8 32 4l4 4v30h-8z" fill="#a0723c" fill-opacity=".5"/><path d="M32 10v24" stroke-width="1.2" opacity=".6"/><path d="M21 38h22v4H21z" fill="currentColor" fill-opacity=".3"/><path d="M29.5 42h5v12h-5z"/><circle cx="32" cy="57" r="3.5" fill="currentColor" fill-opacity=".3"/></svg>',
   miles: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M16 8q16-4 32 0v48q-16 4-32 0z" fill="#8a1c1c" fill-opacity=".55"/><path d="M32 7v12M32 45v13"/><path d="M17 32h9M38 32h9"/><circle cx="32" cy="32" r="6" fill="currentColor" fill-opacity=".35"/><path d="M20 14l5 5M44 14l-5 5M20 50l5-5M44 50l-5-5" stroke-width="1.6"/></svg>',
   optio: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M27 21q-3-12 5-18q8 6 5 18z" fill="#b3261e" fill-opacity=".8"/><path d="M32 6v14" stroke-width="1.2" opacity=".6"/><path d="M14 40q0-20 18-20t18 20z" fill="currentColor" fill-opacity=".25"/><path d="M12 40h40l-2 6H14z"/><path d="M22 46v8l6 4M42 46v8l-6 4"/><path d="M18 33h28" stroke-width="1.6"/></svg>',
@@ -303,6 +305,7 @@ function viewHome() {
     <a class="door effuge" href="#effuge"><span class="icon">${ICONS.effuge}</span><span class="name">Effuge!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
     ${window.Famous ? Famous.stoneHTML() : ''}
+    <a class="door pontes" href="pontes/"><span class="icon">${ICONS.pontes}</span><span class="name">Pontes</span><span class="latin">bridges</span><span class="year">Other subjects · Years 5–8</span><span class="count">Latin in maths, science, music and more</span></a>
     ${window.Famous ? Famous.seasonHTML() : ''}
   </div>`;
 }

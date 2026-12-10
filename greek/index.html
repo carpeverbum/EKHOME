@@ -104,6 +104,7 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .doors .door.ekphyge { background: linear-gradient(180deg, #fff, #ffe2c4); border-color: #f2a93b; }
 .doors .door.ekphyge .name { font-family: var(--f-greek, serif); }
 .doors .door.presbeis { background: linear-gradient(180deg, #fff, #dfeaff); border-color: #7fa3d8; }
+.doors .door.pontes { background: linear-gradient(180deg, #fff, #dff4ee); border-color: #5fb3a1; }
 .doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
 
@@ -249,6 +250,7 @@ function roomTile(r, from) {
 }
 
 const ICONS = {
+  pontes: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 24h56v6H4z" fill="#fff3d6"/><path d="M8 30v20h8v-8a8 8 0 0 1 16 0v8V42a8 8 0 0 1 16 0v8h8V30" fill="#f3dcb4"/><path d="M2 52h60" stroke="#2f7fc1"/><path d="M6 57q4-2 8 0t8 0 8 0 8 0 8 0 8 0 8 0" stroke="#2f7fc1" stroke-width="1.6"/><path d="M10 24v-5M20 24v-5M30 24v-5M40 24v-5M50 24v-5" stroke-width="1.8"/></svg>',
   presbeis: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 14h36a6 6 0 0 1 6 6v30H16a6 6 0 0 1-6-6z" fill="#fff3d6"/><path d="M10 14a6 6 0 0 1 6 6v24" /><path d="M22 24h22M22 31h22M22 38h14" stroke-width="1.8"/><circle cx="46" cy="46" r="10" fill="#b3261e" stroke="#7a1a14"/><path d="M41 46h10M46 41v10" stroke="#f6e7c8" stroke-width="2"/></svg>',
   ekphyge: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 58V18a18 18 0 0 1 36 0v40z" fill="#3a2a1a" fill-opacity=".85"/><path d="M14 58h36"/><path d="M22 58V22a10 10 0 0 1 20 0v36" fill="#ffd56f" fill-opacity=".85"/><circle cx="37" cy="40" r="2" fill="currentColor"/><path d="M48 30l10-6M50 38h10M48 46l10 6" stroke="#f2a93b"/></svg>',
   hoplite: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M50 6 14 58" stroke-width="2.6"/><path d="M50 6l-2 8 6-5z" fill="currentColor"/><circle cx="30" cy="34" r="20" fill="#b3261e" fill-opacity=".7"/><circle cx="30" cy="34" r="15" stroke-width="1.6" opacity=".7"/><path d="M24 40l6-14 6 14" stroke-width="3"/></svg>',
@@ -298,6 +300,7 @@ function viewHome() {
     <a class="door presbeis" href="presbeis/"><span class="icon">${ICONS.presbeis}</span><span class="name">Οἱ πρέσβεις</span><span class="latin">the diplomats</span><span class="year">Latin + Greek · Years 5–8</span><span class="count">6 missions between Rome and Athens</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
     ${window.Famous ? Famous.stoneHTML() : ''}
+    <a class="door pontes" href="gephyrai/"><span class="icon">${ICONS.pontes}</span><span class="name">Γέφυραι</span><span class="latin">bridges</span><span class="year">Other subjects · Years 5–8</span><span class="count">Greek in maths, science, music and more</span></a>
     ${window.Famous ? Famous.seasonHTML() : ''}
   </div>`;
 }
