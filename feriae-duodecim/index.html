@@ -16,15 +16,18 @@
 <script src="../shared/latin-core.js"></script>
 <script src="../shared/ui.js"></script>
 <script src="../shared/feriae.js"></script>
+<script src="../shared/puzzles.js"></script>
 <script src="../shared/dodeca.js"></script>
+<script src="aenigmata.js"></script>
 <script>
 /* THE TWELVE DAYS OF CHRISTMAS (Latin): see shared/dodeca.js. */
 const ORD = ['primo', 'secundo', 'tertio', 'quarto', 'quinto', 'sexto', 'septimo', 'octavo', 'nono', 'decimo', 'undecimo', 'duodecimo'];
 Dodeca.run({ id: 'duodecim', title: 'The Twelve Days of Christmas', sub: 'Duodecim Dies Natalicii · a verse a day',
-  intro: 'The twelve days of Christmas run from Christmas Day to 5 January, the night before the Epiphany, when the magi arrived. Here is the song in Latin: a new verse opens every day. Choose the right Latin for each new gift, then sing the whole verse.',
+  intro: 'The twelve days of Christmas run from Christmas Day to 5 January, the night before the Epiphany, when the magi arrived. Here is the song in Latin: a new verse opens every day. Each day has a Christmas puzzle too. Choose the right Latin for each new gift, then sing the whole verse.',
   head: d => `Die ${ORD[d - 1]} Natalis amor meus mihi dedit:`,
   first: 'perdicem in arbore piri.', and: 'et perdicem in arbore piri.',
   numerals: ['duos', 'tres', 'quattuor', 'quinque', 'sex', 'septem', 'octo', 'novem', 'decem', 'undecim', 'duodecim'],
+  puzzles: window.AENIGMATA,
   gifts: [
     { num: "", e: "🐦", en: "a partridge in a pear tree", noun: ["perdicem", "perdix", "perdicis", "perdices"], adj: null, mean: "partridge", why: "perdicem: accusative singular of perdix, perdicis (f.), the object of dedit.", adjWhy: "" },
     { num: "duos", e: "🕊️", en: "two turtle doves", noun: ["turtures", "turtur", "turturum", "turturibus"], adj: null, mean: "turtle doves", why: "turtures: accusative plural of turtur, turturis (m.).", adjWhy: "" },
