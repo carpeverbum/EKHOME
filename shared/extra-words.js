@@ -7,4 +7,5 @@
      { pos: 'noun' | 'verb' | 'adjective' | 'adverb' | ..., dict: 'dictionary form', en: 'meaning', note: 'optional' }
    ===================================================================== */
 window.EXTRA_WORDS = [
+  {"pos":"noun","dict":"paedagogus, paedagogi, m","en":"tutor"}
 ];
