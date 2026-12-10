@@ -175,7 +175,7 @@ const GCSE_OTHERS = rows(`
 se|himself, herself, themselves|6; quidam|a certain (man)|6; nemo|no one|6; nihil|nothing|6; alius|other, another|6; alter|the other, one (of two)|6;
 nullus|no, not any|6; solus|alone, only|6; totus|whole|6; pauci|few, a few|6; nonnulli|some, several|6; plus|more|6; tot|so many|6;
 quot?|how many?|6; quantus?|how big? how much?|6; qualis?|what sort of?|6; quomodo?|how?|6;
-abeo|I go away|6; absum|I am absent, I am away|6; adeo, adire|I go to, I approach|6; adfero|I bring to|6; adsum|I am here, I am present|6;
+abeo|I go away|6; absum|I am absent, I am away|6; adeo (like eo)|I go to, I approach|6; adfero|I bring to|6; adsum|I am here, I am present|6;
 aufero|I take away, I carry off|6; exeo|I go out|6; malo|I prefer|6; offero|I offer|6; pereo|I die, I perish|6; redeo|I go back, I return|6;
 refero|I bring back, I report|6; nescio|I do not know|6; coepi|I began|6; inquit|he says, she says|6; videor|I seem, I am seen|6;
 audeo|I dare|6; gaudeo|I rejoice|6; soleo|I am accustomed|6; regredior|I go back|6; poenas do|I pay the penalty|6

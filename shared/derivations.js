@@ -314,6 +314,37 @@ function parseExtra(s) {
 }
 const EXTRA = parseExtra(GREEK ? EXTRA_GREEK : EXTRA_LATIN);
 
+
+/* ---------------- English words made from more than one Latin or Greek word ----------------
+   For "Which Latin word does X come from?", any of the words listed here is right,
+   as is any root whose list above contains X. */
+const COMPOUND_LATIN = `
+aqueduct|aqua duco; viaduct|via duco; agriculture|ager colo; agricultural|ager colo; manuscript|manus scribo; manufacture|manus facio; manufacturer|manus facio;
+benefactor|bene facio; benefit|bene facio; beneficial|bene facio; malefactor|malus facio; benevolent|bene volo; malevolent|malus volo; benediction|bene dico; malediction|malus dico;
+omnipotent|omnis possum; omnivore|omnis voro; omniscient|omnis scio; omnipresent|omnis sum; circumnavigate|circum navigo; circumference|circum fero; circumscribe|circum scribo;
+circumspect|circum specto; circumvent|circum venio; circumlocution|circum loquor; circumstance|circum sto; magnanimous|magnus animus; unanimous|unus animus; magnify|magnus facio;
+fortify|fortis facio; clarify|clarus facio; terrify|terreo facio; edifice|aedifico; perennial|per annus; centipede|centum pes; millipede|mille pes; quadruped|quattuor pes;
+triumvirate|tres vir; decemvir|decem vir; homicide|homo caedo; regicide|rex caedo; fratricide|frater caedo; uxoricide|uxor caedo; equinox|aequus nox; equinoctial|aequus nox;
+soliloquy|solus loquor; transport|trans porto; transmit|trans mitto; postscript|post scribo; submarine|sub mare; suburb|sub urbs; suburban|sub urbs; peninsula|paene insula;
+somnambulist|somnus ambulo; perambulate|per ambulo; antenatal|ante nascor; postnatal|post nascor; television|video; supervise|super video; subterranean|sub terra;
+extraterrestrial|extra terra; Mediterranean|medius terra; intramural|intra murus; extramural|extra murus; international|inter natio; transatlantic|trans; quintessence|quinque sum;
+decimetre|decem; centimetre|centum; millimetre|mille; millennium|mille annus; centennial|centum annus; biennial|bis annus; triennial|tres annus; locomotion|locus moveo;
+deify|deus facio; deification|deus facio; armistice|arma sto; nominate|nomen
+`;
+const COMPOUND_GREEK = `
+hippopotamus|ἵππος ποταμός; philosophy|φίλος σοφία; philosopher|φίλος σοφία; biography|βίος γράφω; autobiography|αὐτός βίος γράφω; geography|γῆ γράφω; geographer|γῆ γράφω;
+calligraphy|καλός γράφω; calligrapher|καλός γράφω; democracy|δῆμος κράτος; democrat|δῆμος κράτος; democratic|δῆμος κράτος; demagogue|δῆμος ἄγω; demagogy|δῆμος ἄγω;
+pedagogue|παῖς ἄγω; pedagogy|παῖς ἄγω; anthropology|ἄνθρωπος λόγος; anthropologist|ἄνθρωπος λόγος; philanthropist|φίλος ἄνθρωπος; philanthropy|φίλος ἄνθρωπος;
+misanthrope|ἄνθρωπος; theology|θεός λόγος; theologian|θεός λόγος; biology|βίος λόγος; biologist|βίος λόγος; geology|γῆ λόγος; geologist|γῆ λόγος; zoology|ζῷον λόγος;
+zoologist|ζῷον λόγος; zoological|ζῷον λόγος; chronology|χρόνος λόγος; chronological|χρόνος λόγος; monologue|μόνος λόγος; monotheism|μόνος θεός; polytheism|θεός;
+xenophobia|ξένος φόβος; xenophobic|ξένος φόβος; agoraphobia|ἀγορά φόβος; agoraphobic|ἀγορά φόβος; hydrophobia|ὕδωρ φόβος; Philadelphia|φίλος ἀδελφός;
+microphone|μικρός φωνή; cacophony|κακός φωνή; cacophonous|κακός φωνή; metropolis|μήτηρ πόλις; metropolitan|μήτηρ πόλις; acropolis|ἄκρος πόλις; necropolis|νεκρός πόλις;
+megalopolis|μέγας πόλις; cosmopolitan|κόσμος πολίτης; paediatrician|παῖς ἰατρός; paediatrics|παῖς ἰατρός; pediatrician|παῖς ἰατρός; encyclopaedia|παῖς; encyclopedia|παῖς;
+dinosaur|δεινός; heliocentric|ἥλιος; geocentric|γῆ; android|ἀνήρ; androgynous|ἀνήρ γυνή; misogynist|γυνή; hippodrome|ἵππος; autograph|αὐτός γράφω; chronometer|χρόνος;
+theocracy|θεός κράτος; plutocrat|πλοῦτος κράτος; plutocracy|πλοῦτος κράτος; oligarchy|ὀλίγος ἄρχω; monarch|μόνος ἄρχω; monopoly|μόνος; prototype|πρῶτος; protagonist|πρῶτος ἀγών
+`;
+const parseCompounds = txt => { const m = {}; txt.trim().split(';').map(x => x.trim()).filter(Boolean).forEach(x => { const [w, r] = x.split('|'); m[w.trim().toLowerCase()] = r.trim().split(/\s+/); }); return m; };
+const COMPOUNDS = parseCompounds(GREEK ? COMPOUND_GREEK : COMPOUND_LATIN);
 /* ---------------- spelling helpers ---------------- */
 const low = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
 /* British and American spellings, ae/e (paediatric), -ise/-ize, -our/-or, -tre/-ter */
@@ -368,12 +399,27 @@ function markEnglish(e, typed) {
   return { ok: false };
 }
 /* The root, typed in Latin (any of its dictionary parts) or in Greek (accents not needed) */
-function markRoot(e, typed) {
+function markRootOne(e, typed) {
   if (GREEK) { const t = UI.norm(typed); return !!t && [e.key, ...String(e.key).split(/[,\s]+/), e.dict || ''].concat(String(e.dict || '').split(/[,\s]+/)).some(f => f && UI.norm(f) === t); }
   const n = s => low(s).replace(/j/g, 'i');
   const t = n(typed); if (!t) return false;
-  const forms = [e.key].concat(String(e.dict || '').split(/[,;\s]+/)).map(n).filter(f => f.length > 1);
+  /* the verb's infinitive still counts if a pupil writes it (porto or portare) */
+  const v = (LC.D.VERBS || []).find(x => x.lemma === e.key) || (LC.D.DEPONENTS || []).find(x => x.lemma === e.key);
+  const forms = [e.key].concat(String(e.dict || '').split(/[,;\s()]+/), v ? [v.inf] : []).map(n).filter(f => f.length > 1);
   return forms.includes(t);
+}
+/* other words an English word comes from: any root whose list has the word, and the COMPOUNDS above */
+function otherRoots(e, word) {
+  if (!word) return [];
+  const w = String(word).toLowerCase();
+  const fromLists = allEntries().filter(x => x.key !== e.key && x.words.some(y => sameWord(y, w))).map(x => x.key);
+  return [...new Set(fromLists.concat(COMPOUNDS[w] || []))].filter(k => k !== e.key);
+}
+/* The root, typed in Latin (any of its dictionary parts) or in Greek (accents not needed).
+   word: the English word asked about; if it comes from two words, either is right. */
+function markRoot(e, typed, word) {
+  if (markRootOne(e, typed)) return true;
+  return otherRoots(e, word).some(k => markRootOne({ key: k, dict: (allEntries().find(x => x.key === k) || {}).dict || k }, typed));
 }
 /* What the root means: any key word of the meaning */
 const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'onto', 'who', 'which', 'what', 'one', 'someone', 'something', 'thing', 'person', 'make', 'have', 'get', 'its', 'his', 'her', 'are', 'was', 'not', 'very']);
@@ -430,7 +476,9 @@ function question(cfg, kind, e) {
    returns { marks, check: [words to check], parts: [{ok, check, text, msg}] } */
 function mark(q, answers) {
   const e = q.e, res = { marks: 0, check: [], parts: [] };
-  if (q.kind === 'root') { const ok = markRoot(e, answers[0]); res.marks = ok ? 1 : 0; res.parts.push({ ok, msg: ok ? `Yes: ${e.dict || e.key}, “${e.meaning}”.` : `It comes from ${e.dict || e.key}, “${e.meaning}”.` }); return res; }
+  if (q.kind === 'root') { const ok = markRoot(e, answers[0], q.word), also = otherRoots(e, q.word);
+    const more = also.length ? ` (and ${also.join(' and ')})` : '';
+    res.marks = ok ? 1 : 0; res.parts.push({ ok, msg: ok ? `Yes: ${q.word} comes from ${e.dict || e.key}, “${e.meaning}”${more}.` : `It comes from ${e.dict || e.key}, “${e.meaning}”${more}.` }); return res; }
   if (q.kind === 'mean') { const ok = markMeaning(e, answers[0]); res.marks = ok ? 1 : 0; res.parts.push({ ok, msg: ok ? `Yes: ${e.key} means “${e.meaning}”.` : `${e.key} means “${e.meaning}”.` }); return res; }
   const used = [];
   answers.forEach(a => {
@@ -456,5 +504,5 @@ function inputsHTML(q, id) {
 /* a hint: first letters of a listed word */
 function hint(q) { const w = q.kind === 'root' ? q.e.key : LC.pick(q.e.shown && q.e.shown.length ? q.e.shown : q.e.words); return q.kind === 'mean' ? `It starts with “${String(q.e.meaning).slice(0, 2)}…”` : `One answer starts with “${[...w].slice(0, Math.min(3, [...w].length - 1)).join('')}…”`; }
 
-root.Deriv = { entries, allEntries, question, mark, markEnglish, markRoot, markMeaning, inputsHTML, hint, kindsFor, sameWord, LANG };
+root.Deriv = { entries, allEntries, question, mark, markEnglish, markRoot, otherRoots, COMPOUNDS, markMeaning, inputsHTML, hint, kindsFor, sameWord, LANG };
 })(typeof window !== 'undefined' ? window : globalThis);
