@@ -1132,7 +1132,9 @@ function derivativeQuestion(cfg) {
     const wrongs = P.filter(x => x !== d && !x.words.includes(word)).flatMap(x => x.words).filter(w => !d.words.includes(w));
     return mcq('deriv', `Which English word comes from ${d.gk} (${d.meaning})?`, d.gk, true, word, shuffle(wrongs), `${word} comes from ${d.gk}, “${d.meaning}”.`);
   }
-  const wrongs = P.filter(x => !x.words.includes(word)).map(x => x.gk);
+  /* a word made from two roots (aqueduct: aqua and duco) never offers the other root as a wrong answer */
+  const also = (root.Deriv && root.Deriv.COMPOUNDS && root.Deriv.COMPOUNDS[String(word).toLowerCase()]) || [];
+  const wrongs = P.filter(x => !x.words.includes(word) && !also.includes(x.gk)).map(x => x.gk);
   return mcq('deriv', `Which Greek word does “${word}” come from?`, word, false, d.gk, wrongs, `${word} comes from ${d.gk}, “${d.meaning}”.`, { meaningOf: Object.fromEntries(P.map(x => [x.gk, x.meaning])) });
 }
 
