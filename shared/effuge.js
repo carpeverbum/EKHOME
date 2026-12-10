@@ -483,18 +483,18 @@ function run(E) {
   const textOK = p => p.answer != null && p.options && p.options.includes(p.answer) && !p.optionsHTML;
   const decoyAlphabet = GREEK ? 'αεοιυηωνστμλκρ' : 'aeiounmrstcl';
   function vary(p, r, more) {
-    if (!r.plan) { r.plan = shuffle(MECHS); r.mechAt = []; }
-    const i = r.done, used = new Set(r.mechAt.filter((m, k) => m && k !== i));
+    if (!r.lockPlan) { r.lockPlan = shuffle(MECHS); r.lockKind = []; }
+    const i = r.done, used = new Set(r.lockKind.filter((m, k) => m && k !== i));
     /* a plain choice comes only when no unused kind fits, and before any kind is used twice */
-    const order = uniq([].concat(r.mechAt[i] || [], r.plan.filter(m => !used.has(m)), used.has('choose') ? [] : ['choose'], r.plan.filter(m => used.has(m)), ['choose']));
+    const order = uniq([].concat(r.lockKind[i] || [], r.lockPlan.filter(m => !used.has(m)), used.has('choose') ? [] : ['choose'], r.lockPlan.filter(m => used.has(m)), ['choose']));
     for (const m of order) {
       if ((m === 'combo' || m === 'match') && r.kind !== 'topics') continue;   /* signature rooms may tell a story lock by lock */
-      if (m === 'choose') { r.mechAt[i] = 'choose'; return p; }
+      if (m === 'choose') { r.lockKind[i] = 'choose'; return p; }
       let q = null;
       try { q = MAKE[m](p, more); } catch (e) { console.warn(e); q = null; }
-      if (q) { r.mechAt[i] = m; return q; }
+      if (q) { r.lockKind[i] = m; return q; }
     }
-    r.mechAt[i] = 'choose';
+    r.lockKind[i] = 'choose';
     return p;
   }
   /* a few spare pieces for a tile puzzle, taken from the wrong answers so that they never point to the right one */
