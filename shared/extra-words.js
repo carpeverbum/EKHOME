@@ -13,5 +13,6 @@ window.EXTRA_WORDS = [
   {"pos":"verb","dict":"circumspecto, circumspectare, circumspectavi, circumspectatum","en":"I look around"},
   {"pos":"preposition","dict":"inter + acc.","en":"between"},
   {"pos":"verb","dict":"inspicio, inspicere, inspexi, inspectum","en":"I inspect, I examine"},
-  {"pos":"other","dict":"minime","en":"no"}
+  {"pos":"other","dict":"minime","en":"no"},
+  {"pos":"noun","dict":"cella, cellae, f","en":"wine room, cellar, storage room"}
 ];
