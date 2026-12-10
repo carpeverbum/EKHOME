@@ -333,7 +333,8 @@ function viewTeacher() {
     <div class="grid"><a class="tile desk" href="magister/?from=teacher">${artHTML({ href: 'magister/', emoji: '📋' })}<div class="body"><h3>Teacher’s Desk</h3><div class="latin">Ἡ τοῦ διδασκάλου τράπεζα</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a>
       <a class="tile desk" href="magister/?from=teacher&amp;lv=gcse">${artHTML({ href: 'gcse/', emoji: '🎓' })}<div class="body"><h3>GCSE Greek language</h3><div class="latin">GCSE</div><p>The GCSE level (OCR J292 language): the rest of the GCSE vocabulary and the present and imperfect middle and passive, in the same games and worksheets. Teachers only for now: pupils cannot choose it.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">GCSE</span><span class="tag">OCR vocabulary</span></div></div></a>
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">λέξεις καιναί</div><p>Add words that are not on the syllabus (a passage you are reading, a word from a myth) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
-      <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">λέξεις συγκεχυμέναι</div><p>Change the list of easily confused Greek words that pupils practise in Οἱ Πέρσαι (The Persian Wars). It starts with a list drawn from the CE vocabulary. Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a></div>
+      <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">λέξεις συγκεχυμέναι</div><p>Change the list of easily confused Greek words that pupils practise in Οἱ Πέρσαι (The Persian Wars). It starts with a list drawn from the CE vocabulary. Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a>
+      <a class="tile desk" href="#" data-ta-start>${artHTML({ href: 'arrange/', emoji: '✥' })}<div class="body"><h3>Arrange the tiles</h3><div class="latin">ἡ τάξις</div><p>Put the tiles on the homepage, the year-group pages and the escape-room page in the order you want. Drag them, or use the arrows, then publish: every pupil sees your order. Look for <b>✥ Arrange these tiles</b> above the tiles on any of those pages.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Homepage</span></div></div></a></div>
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
@@ -363,6 +364,12 @@ if (window.Famous) Famous.mountHeader();
 const ol = GK.olympiad(new Date()), ld = document.getElementById('ldate');
 ld.textContent = GK.greekDate(new Date());
 ld.title = `Today’s date the Greek way: year ${ol.yr} of Olympiad ${ol.ol} (the first Olympic Games were in 776 BC)`;
+</script>
+<script src="shared/tile-order.js"></script>
+<script src="../shared/tile-arrange.js"></script>
+<script>
+/* teachers can change the order of the tiles for every pupil: see shared/tile-arrange.js */
+TileArrange({ file: 'greek/shared/tile-order.js', verbaNova: 'verba-nova/', storeKey: 'greekGames-tileOrder', views: { home: 'the Greek homepage', year7: 'Ὁπλίτης (Year 7)', year8: 'Λοχαγός (Year 8)', ekphyge: 'ἔκφυγε! escape rooms' } });
 </script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/medal.js"></script>

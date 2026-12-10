@@ -333,23 +333,30 @@ const DRAW = {
 };
 const HIT = { tabularium: [10, 140, 254, 304], saturn: [256, 98, 210, 346], vesta: [460, 130, 140, 314], basilica: [598, 142, 294, 300], curia: [892, 102, 180, 340], arcus: [1060, 150, 140, 292], rostra: [180, 474, 396, 180], avatar: [712, 448, 252, 156], statuae: [990, 472, 204, 186], bibliotheca: [22, 474, 156, 184] };
 
+/* the buildings are drawn at fixed places on a 1200-wide forum; they are moved apart here, onto a
+   wider forum (the background is stretched to fit), so that they and their banners have room.
+   OFF gives each building's shift [right, down]; a new building needs an entry here too. */
+const SW = 1360, SH = 690;
+const OFF = { tabularium: [14, 0], saturn: [40, 0], vesta: [68, 0], basilica: [96, 0], curia: [126, 0], arcus: [152, 0], rostra: [70, 24], avatar: [96, 24], statuae: [160, 24], bibliotheca: [14, 24] };
+const NAMED = ['tabularium', 'saturn', 'vesta', 'basilica', 'curia', 'arcus', 'rostra', 'bibliotheca'];
 function sceneSVG() {
   const sky = `<defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop class="sky0" offset="0" stop-color="#9fd8ff"/><stop class="sky1" offset="1" stop-color="#e4f5ff"/></linearGradient>
     <pattern id="fstones" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#ecdcb4"/><path d="M0 30h60M30 0v15M0 15h60M0 0v15M60 15v15" stroke="#dcc694" stroke-width="2" fill="none"/></pattern></defs>
-    <rect width="1200" height="660" fill="url(#fsky)"/>
+    <rect width="1200" height="690" fill="url(#fsky)"/>
     <g class="stars" fill="#fff6c0">${[[80, 40], [180, 90], [300, 30], [420, 70], [600, 40], [700, 100], [860, 30], [1000, 70], [1120, 40], [520, 120], [960, 140]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2"/>`).join('')}<path d="M1120 90a24 24 0 1 0 18 40 20 20 0 0 1-18-40z"/></g>
     <g class="sunny" fill="#fff"><ellipse cx="200" cy="70" rx="44" ry="15"/><ellipse cx="222" cy="58" rx="26" ry="16"/><ellipse cx="640" cy="60" rx="40" ry="14"/><ellipse cx="664" cy="48" rx="24" ry="15"/><ellipse cx="1050" cy="110" rx="36" ry="12"/></g>
     <path d="M0 300Q150 200 330 250T700 230T1000 210T1200 240V440H0z" fill="#9fcf73"/><path d="M0 340Q200 280 420 320T860 300T1200 320V440H0z" fill="#86bf5e"/>
     ${[[30, 300], [560, 262], [880, 250], [1190, 280]].map(([x, y]) => `<path d="M${x} ${y + 140}c-10-40-6-110 0-140 6 30 10 100 0 140z" fill="#3f7a3a" stroke="#2f5a2a" stroke-width="2"/>`).join('')}
-    <rect y="440" width="1200" height="220" fill="url(#fstones)"/><path d="M0 440h1200" stroke="#cdb07a" stroke-width="3"/>
-    <path d="M560 660Q600 520 620 440h120Q760 520 840 660z" fill="#e2cf9f" opacity=".6"/>`;
+    <rect y="440" width="1200" height="250" fill="url(#fstones)"/><path d="M0 440h1200" stroke="#cdb07a" stroke-width="3"/>
+    <path d="M560 690Q600 520 620 440h120Q760 520 840 690z" fill="#e2cf9f" opacity=".6"/>`;
   const order = ['tabularium', 'saturn', 'vesta', 'basilica', 'curia', 'arcus', 'rostra', 'avatar', 'statuae', 'bibliotheca'];
-  const blds = order.map(id => { const p = PLACES.find(x => x.id === id), h = HIT[id], fl = cur.flags[id];
-    return `<g class="bld" data-place="${id}" role="button" tabindex="0" aria-label="${esc(p.name)}, ${esc(p.en)}: ${esc(p.what)}${fl ? '. ' + esc(fl.join(' ')) : ''}">
+  const blds = order.map(id => { const p = PLACES.find(x => x.id === id), h = HIT[id], fl = cur.flags[id], o = OFF[id] || [0, 0];
+    return `<g class="bld" transform="translate(${o[0]} ${o[1]})" data-place="${id}" role="button" tabindex="0" aria-label="${esc(p.name)}, ${esc(p.en)}: ${esc(p.what)}${fl ? '. ' + esc(fl.join(' ')) : ''}">
       <rect class="hit" x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}" rx="10"/>${DRAW[id]()}</g>`; }).join('');
   const names = [['Μητρῷον', 137, 470], ['Παρθενών', 360, 466], ['Θόλος', 530, 466], ['Στοὰ Ἀττάλου', 745, 466], ['Βουλευτήριον', 982, 466], ['Ποικίλη Στοά', 1131, 466], ['Βῆμα', 446, 644], ['Βιβλιοθήκη', 100, 644]]
+    .map(([t, x, y], k) => [t, x + (OFF[NAMED[k]] || [0])[0], y + ((OFF[NAMED[k]] || [0, 0])[1])])
     .map(([t, x, y]) => `<rect x="${x - t.length * 5.6 - 8}" y="${y - 15}" width="${t.length * 11.2 + 16}" height="22" rx="6" fill="#fff8e8" opacity=".9" stroke="#e3c88e"/>${label(x, y + 1, t)}`).join('');
-  return `<svg class="fsc" viewBox="0 0 1200 660" role="group" aria-label="The Agora of Athens: click a building to see what it holds">${sky}${blds}<g pointer-events="none">${names}</g></svg>`;
+  return `<svg class="fsc" viewBox="0 0 ${SW} ${SH}" role="group" aria-label="The Agora of Athens: click a building to see what it holds"><g transform="scale(${SW / 1200} 1)">${sky}</g>${blds}<g pointer-events="none">${names}</g></svg>`;
 }
 
 /* ---------------- inside each building ---------------- */
