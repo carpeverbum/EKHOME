@@ -973,5 +973,453 @@ Hiero, king of Syracuse in Sicily, gave a goldsmith a lump of gold and asked him
 Archimedes thought about the problem for a long time. Then one day he climbed into a full bath at the public baths, and noticed that the more of his body went under, the more water spilled over the side. He suddenly saw the answer. He was so excited that he jumped out and ran home naked through the streets, shouting “Heurēka! Heurēka!”, which means “I have found it!”
 
 Silver is lighter than gold, so a lump of silver takes up more space than a lump of gold of the same weight. Archimedes put a lump of pure gold, weighing the same as the crown, into a vessel full of water and measured how much spilled out. Then he did the same with the crown. The crown made more water spill out than the gold did, so it must have had silver mixed in. The goldsmith had cheated. Today we still say “Eureka!” when we suddenly discover something.
+
+## europa-bull | Myth | Europa and the bull | Εὐρώπη | Moschus, Europa; Ovid, Metamorphoses, book 2
+Europa was a princess of Tyre, in Phoenicia. One morning she went down to a meadow by the sea with her friends to pick flowers. Zeus saw her from Olympus and fell in love with her. He disguised himself as a magnificent white bull, with small, gleaming horns like jewels, and wandered gently among the cattle grazing near the shore.
+
+The bull was so beautiful and so tame that Europa was not afraid. She stroked it and fed it flowers, and hung garlands on its horns. The bull lay down in front of her, and she climbed on to its back.
+
+At once the bull got up and trotted towards the sea. Before Europa could jump off, it plunged into the waves and swam away, while she clung to one horn and held up her dress to keep it out of the water. Dolphins and sea nymphs played around them as they crossed the sea. At last they reached the island of Crete, where Zeus revealed who he was. Europa became the mother of three sons, one of them Minos, the famous king of Crete. The continent of Europe was later named after her, and the bull became a constellation in the sky: Taurus.
+
+## baby-heracles | Myth | Baby Heracles and the snakes | Ἡρακλῆς παῖς | Pindar, Nemean Ode 1; Theocritus, Idyll 24
+Heracles was the son of Zeus and a mortal woman, Alcmene. Zeus’ wife Hera was jealous of him from the day he was born, and wanted to destroy him. Heracles had a twin brother, Iphicles, who was an ordinary mortal baby, the son of Alcmene’s husband Amphitryon.
+
+When the twins were still babies, sleeping in their cradle, Hera sent two huge serpents into their room in the middle of the night. Their eyes glowed, and they slid towards the cradle with their jaws wide open. Baby Iphicles woke up and screamed in terror, kicking off his blanket.
+
+But baby Heracles sat up, seized a serpent in each hand by the neck, and squeezed. Alcmene heard the screams and ran in, with Amphitryon close behind, drawing his sword, and the household servants carrying lamps. They found Heracles laughing, holding up the two dead serpents to show his father. Amphitryon sent for the blind prophet Teiresias, who told them that the boy would grow up to be the greatest of heroes, who would kill many monsters and finally live among the gods on Olympus.
+
+## hydra | Myth | Heracles and the Hydra | ἡ Λερναία ὕδρα | Apollodorus, Library, book 2
+For his second labour, King Eurystheus sent Heracles to kill the Hydra, a monstrous water serpent that lived in the swamps of Lerna. It had nine heads, and the middle one could not be killed. It came out of its lair to destroy the cattle and the countryside.
+
+Heracles drove his chariot to Lerna, with his nephew Iolaus as his charioteer. He forced the Hydra out of its lair by shooting flaming arrows at it, then grabbed it. But it wrapped itself around his leg. Heracles smashed its heads with his club, but every time he knocked off one head, two new ones grew in its place. To make things worse, Hera sent a giant crab to bite his foot. Heracles stamped on it and killed it.
+
+Then Heracles called to Iolaus for help. Iolaus set fire to part of the nearby wood, and as soon as Heracles cut off each head, Iolaus burned the stump with a flaming branch, so that no new heads could grow. Last of all, Heracles cut off the immortal head, buried it in the ground and put a heavy rock on top of it. He dipped his arrows in the Hydra’s poisonous blood, which made them deadly. But Eurystheus refused to count this labour, because Heracles had had help.
+
+## cerberus | Myth | Heracles fetches Cerberus | Κέρβερος | Apollodorus, Library, book 2
+The last and hardest of Heracles’ labours was to go down to the Underworld and bring back Cerberus, the monstrous hound that guarded the gates of the dead. Apollodorus says it had three dogs’ heads, the tail of a serpent, and snakes’ heads all along its back.
+
+Before he went, Heracles was taught the secret rites of Eleusis, so that he would be ready to enter the world of the dead. He went down through a cave at Taenarum, in southern Greece. Seeing him, the ghosts of the dead fled in fear. Hermes guided him through the gloom, and on the way he set free his friend Theseus, who had been trapped there on a chair of forgetfulness.
+
+Heracles asked Hades, king of the dead, for permission to take Cerberus. Hades agreed, but only if Heracles could master the dog without using any weapons. So Heracles, protected only by his lion skin and breastplate, wrapped his arms around Cerberus’ necks and squeezed, and would not let go, even when the snake in its tail bit him. At last the dog gave in. Heracles carried it up to the world of the living and showed it to Eurystheus, who was terrified. Then Heracles took Cerberus back to the Underworld.
+
+## atlas-apples | Myth | Heracles holds up the sky | Ἄτλας καὶ τὰ χρυσᾶ μῆλα | Apollodorus, Library, book 2
+For one of his labours, Heracles had to fetch golden apples from the garden of the Hesperides, at the far western edge of the world. The apples had been a wedding present to Hera, and they were guarded by the nymphs called the Hesperides and by a dragon that never slept.
+
+Prometheus advised Heracles not to go into the garden himself, but to ask Atlas to fetch the apples for him. Atlas was the Titan whose punishment was to hold up the sky on his shoulders for ever. He was the father of the Hesperides, so he could go into the garden. Heracles found him, and offered to hold up the sky while Atlas went to get the apples. Atlas gladly agreed.
+
+When Atlas came back with three golden apples, he was enjoying his freedom so much that he did not want to take the sky back. He offered to take the apples to Eurystheus himself, leaving Heracles holding up the sky for ever. Heracles pretended to agree. “But first,” he said, “please hold the sky for a moment while I put a pad on my shoulders to make it more comfortable.” Atlas put the apples down on the ground and took the sky back on his shoulders. Heracles picked up the apples and walked away.
+
+## stymphalian-birds | Myth | Heracles and the Stymphalian birds | αἱ Στυμφαλίδες ὄρνιθες | Apollodorus, Library, book 2; Pausanias, book 8
+At Lake Stymphalus, in Arcadia, there lived a huge flock of birds. They had taken refuge in the thick woods around the lake, and they were a terrible nuisance to the people who lived nearby. Pausanias says they ate human beings, and another poet, Apollonius, says they could shoot their sharp feathers like arrows. For his sixth labour, Eurystheus ordered Heracles to drive them away.
+
+The problem was that Heracles could not reach the birds. The woods were too thick, and the lake was too marshy to walk through and too muddy for a boat. He could not even see them properly, hidden among the trees.
+
+The goddess Athena came to help him. She gave him a pair of bronze rattles, or castanets, made by the smith god Hephaestus. Heracles climbed up a mountain overlooking the lake, and made a tremendous noise with the rattles. The birds were so frightened by the din that they all flew up out of the woods at once. As they rose into the air, Heracles shot them down with his arrows. Many people who study the labours of Heracles have noticed that he often wins not by strength alone, but by cleverness, and with the help of the gods.
+
+## theseus-sword | Myth | Theseus and the stone | Θησεὺς καὶ ὁ λίθος | Plutarch, Life of Theseus
+King Aegeus of Athens had no son. He visited the town of Troezen, and there he married Aethra, the daughter of the king. When he had to return to Athens, he did not take Aethra with him. Instead, he took her to a huge rock, lifted it, and hid his sword and a pair of sandals underneath it.
+
+He told Aethra: “If we have a son, and when he is strong enough to lift this rock, send him to me in Athens with these, so that I will know him.” Then he went home. A son was born, and Aethra named him Theseus. She brought him up in Troezen, and did not tell him who his father was.
+
+When Theseus was about sixteen, his mother took him to the rock and told him the secret. Theseus lifted the enormous rock easily, and took out his father’s sword and sandals. His mother and grandfather begged him to travel to Athens safely by sea. But Theseus wanted to be a hero like his cousin Heracles, and decided to go by the road along the coast, which was infested with robbers and monsters. He wanted to prove himself on the way.
+
+## theseus-robbers | Myth | Theseus and the robbers on the road | Θησεὺς καὶ οἱ λῃσταί | Plutarch, Life of Theseus; Apollodorus
+On his journey from Troezen to Athens, Theseus decided to clear the road of the villains who attacked travellers. He punished each of them in the same way that they had treated their victims.
+
+Periphetes beat travellers to death with an iron club; Theseus took his club and used it on him, and kept it as his own weapon. Sinis, called “the pine-bender”, tied people between two pine trees bent down to the ground, then let the trees spring apart; Theseus did the same to him. Sciron sat on a narrow cliff path and made travellers wash his feet, then kicked them over the cliff to a giant turtle waiting in the sea below; Theseus threw Sciron off the cliff.
+
+The most famous villain was Procrustes. He had a house by the road, and invited travellers to spend the night in his special bed. But he made everyone fit the bed exactly. If they were too tall, he chopped off their feet; if they were too short, he stretched them until they were long enough. Theseus made Procrustes lie in his own bed, and gave him the same treatment. Today, a rule that forces everything to fit one size, however unsuitable, is still called “Procrustean”.
+
+## danae | Myth | Danaë and the wooden chest | Δανάη | Apollodorus, Library, book 2; Simonides
+Acrisius, king of Argos, had a daughter called Danaë, but no son. He asked an oracle whether he would ever have a son. The oracle replied that he would not, but that his daughter would have a son who would kill him.
+
+Terrified, Acrisius built an underground chamber of bronze, and shut Danaë in it, so that no man could ever reach her. But Zeus, king of the gods, had fallen in love with Danaë. He came to her through the roof of the chamber as a shower of gold. Soon afterwards, Danaë had a baby boy, named Perseus.
+
+When Acrisius discovered the baby, he did not dare to kill his own daughter and grandson. Instead, he shut them both in a wooden chest and threw it into the sea. The poet Simonides wrote a beautiful poem in which Danaë speaks to her baby as the chest is tossed about in the dark by wind and waves, while he sleeps peacefully. At last the chest washed up on the island of Seriphos, where a fisherman called Dictys found it, opened it, and took the mother and baby home. Many years later, the prophecy came true: Perseus accidentally killed his grandfather with a discus at an athletics contest.
+
+## perseus-andromeda | Myth | Perseus and Andromeda | Περσεὺς καὶ Ἀνδρομέδα | Apollodorus, Library, book 2
+Cassiopeia, queen of Ethiopia, boasted that she was more beautiful than the Nereids, the nymphs of the sea. The Nereids were furious, and the sea god Poseidon sent a flood and a sea monster to attack the land. An oracle told the king, Cepheus, that the only way to save his kingdom was to sacrifice his daughter, Andromeda, to the monster. So Andromeda was chained to a rock on the seashore.
+
+At that moment, the hero Perseus came flying past on his winged sandals, on his way home after killing the Gorgon Medusa. He saw Andromeda chained to the rock, and fell in love with her at once. He promised her father that he would kill the monster, if Andromeda could become his wife. Cepheus agreed.
+
+The monster rose from the waves, and Perseus swooped down and killed it, and set Andromeda free. But Andromeda had already been promised in marriage to her uncle Phineus, who now plotted against Perseus. Perseus took Medusa’s head out of his bag and turned Phineus and his followers to stone. Later, the gods placed Perseus, Andromeda, Cassiopeia, Cepheus and even the sea monster, Cetus, among the stars, where you can still find their constellations on a clear night.
+
+## achilles-skyros | Myth | Achilles in disguise | Ἀχιλλεὺς ἐν Σκύρῳ | Apollodorus, Library, book 3; Statius, Achilleid
+Achilles was the son of the hero Peleus and the sea goddess Thetis. Thetis knew that if her son went to fight at Troy, he would win great glory but would die young. When the Greeks began to gather their army for the Trojan War, she decided to hide him.
+
+She dressed the young Achilles in girls’ clothes, and sent him to the court of King Lycomedes, on the island of Skyros. There he lived among the king’s daughters, pretending to be a girl. But a prophet told the Greeks that they could not capture Troy without Achilles. So the cunning Odysseus came to Skyros to find him.
+
+Odysseus came disguised as a travelling merchant, and laid out gifts for the young women of the palace: jewels, fine cloth and other pretty things. Among them he hid a shield and a spear. While the princesses looked at the jewellery, Odysseus had a trumpet blown outside, as if the palace were under attack. The girls ran away screaming, but one of them seized the shield and spear, ready to fight. It was Achilles, who had given himself away. He went with Odysseus to join the Greek army, and became the greatest warrior at Troy.
+
+## judgement-paris | Myth | The judgement of Paris | ἡ τοῦ Πάριδος κρίσις | Apollodorus, Epitome; Homer, Iliad, book 24
+All the gods were invited to the wedding of Peleus and the sea goddess Thetis, except Eris, the goddess of quarrels. Angry at being left out, Eris threw a golden apple into the middle of the feast, inscribed with the words “For the most beautiful”.
+
+Three goddesses each claimed the apple: Hera, the queen of the gods; Athena, the goddess of wisdom; and Aphrodite, the goddess of love. Zeus was not foolish enough to choose between his wife and his daughters. He sent the three goddesses with Hermes to Mount Ida, near Troy, where Paris, a son of King Priam, was looking after his flocks. Paris was to be the judge.
+
+Each goddess offered Paris a bribe. Hera promised to make him ruler of all Asia. Athena promised that he would win every battle and be the wisest of men. Aphrodite promised him the love of the most beautiful woman in the world. Paris gave the apple to Aphrodite. But the most beautiful woman in the world was Helen, who was already married to Menelaus, king of Sparta. When Paris visited Sparta and carried Helen off to Troy, the Greeks gathered a great army to bring her back, and the Trojan War began.
+
+## achilles-anger | Myth | The anger of Achilles | ἡ μῆνις Ἀχιλλέως | Homer, Iliad, book 1
+The Iliad begins with its first word: mēnin, “anger”. It is the story of the anger of Achilles, in the tenth year of the Trojan War.
+
+The Greek leader, King Agamemnon, had captured a young woman called Chryseis, the daughter of a priest of Apollo. When her father came to offer a rich ransom for her, Agamemnon rudely sent him away. The priest prayed to Apollo, who sent a plague on the Greek camp, shooting his arrows among them for nine days. Achilles called a meeting, and the prophet Calchas explained that Agamemnon must give Chryseis back.
+
+Agamemnon was furious. He agreed to return Chryseis, but to make up for his loss, he took away Briseis, a young woman who had been given to Achilles as his prize. Achilles was so angry that he almost drew his sword on Agamemnon, until the goddess Athena, seen only by him, caught him by his golden hair and stopped him. Instead, Achilles swore that he would no longer fight for the Greeks. He went back to his huts and sat by the sea, and asked his mother, the goddess Thetis, to persuade Zeus to let the Trojans win, so that the Greeks would realise how much they needed him.
+
+## hector-andromache | Myth | Hector says goodbye | Ἕκτωρ καὶ Ἀνδρομάχη | Homer, Iliad, book 6
+Hector was the eldest son of King Priam and the greatest warrior of Troy. In the middle of a fierce battle, he came back into the city for a short time, and went to look for his wife, Andromache, and their baby son, Astyanax. He found them at the Scaean Gate, on the city walls, where Andromache had gone to watch the fighting.
+
+Andromache begged Hector not to go back into battle. Her father and seven brothers had already been killed by Achilles. “Hector,” she said, “you are my father and my mother and my brother, as well as my husband. Stay here on the wall, and do not make your child an orphan and your wife a widow.” Hector replied that he could not hide like a coward. He feared that Troy would fall one day, and that she would be carried off as a slave, and that thought hurt him more than anything.
+
+Then Hector held out his arms to take his little son. But the baby was frightened by his father’s shining bronze helmet with its nodding horsehair crest, and turned away crying into his nurse’s arms. Hector and Andromache laughed. Hector took off his helmet and laid it on the ground, kissed his son and tossed him gently in his arms, and prayed that one day the boy would be an even greater man than his father. Then he gave him back to Andromache, who took him, “smiling through her tears”, and Hector went back to the battle.
+
+## aeolus-winds | Myth | The bag of winds | ὁ ἀσκὸς τῶν ἀνέμων | Homer, Odyssey, book 10
+On his long journey home from Troy, Odysseus came to the floating island of Aeolus, the keeper of the winds. Aeolus welcomed Odysseus and his men for a whole month, and listened eagerly to his stories of the Trojan War. When it was time to leave, Aeolus gave Odysseus a wonderful present.
+
+He gave him a leather bag made from the skin of an ox, tied tightly with a silver cord. Inside it he had shut up all the stormy winds, so that they could not blow the ship off course. He left only the gentle West Wind free, to carry them straight home to Ithaca.
+
+For nine days and nights they sailed, with Odysseus steering the whole time. On the tenth day they came so close to Ithaca that they could see people tending their fires on the shore. Then Odysseus, exhausted, fell asleep. His crew whispered to each other that the bag must be full of gold and silver, a present that Odysseus was keeping for himself. They untied the silver cord. All the winds rushed out at once, and a terrible storm blew them all the way back to Aeolus’ island. This time, Aeolus refused to help, saying that the gods must hate Odysseus.
+
+## circe | Myth | Circe turns men into pigs | Κίρκη | Homer, Odyssey, book 10
+Odysseus and his crew landed on the island of Aeaea. Odysseus sent half his men to explore. They found a stone house in a forest clearing, surrounded by wolves and lions that wagged their tails like friendly dogs. Inside, a woman was singing as she wove at her loom. This was Circe, a goddess and enchantress.
+
+Circe invited the men in, and all except one, Eurylochus, went inside. She gave them a delicious drink of cheese, barley, honey and wine, but she had mixed in a magic drug. Then she struck them with her wand, and they turned into pigs, with the heads, voices, bristles and bodies of pigs, though their minds stayed human. She shut them in a pigsty and threw them acorns to eat. Eurylochus ran back to the ship to tell Odysseus.
+
+Odysseus set off alone to rescue them. On the way, the god Hermes met him and gave him a magic herb called moly, with a black root and a white flower, which would protect him from Circe’s drugs. When Circe’s potion did not work on him, Odysseus drew his sword, and Circe was astonished. She promised not to harm him, and turned his men back into humans, younger and taller than before. Odysseus and his crew stayed with Circe for a whole year.
+
+## scylla-charybdis | Myth | Between Scylla and Charybdis | Σκύλλα καὶ Χάρυβδις | Homer, Odyssey, book 12
+On his way home, Odysseus had to sail through a narrow strait between two terrible dangers. On one side, high up in a cave in a cliff, lived Scylla, a monster with twelve feet and six long necks, each with a terrible head full of teeth. When ships passed, she reached down and snatched a sailor in each mouth.
+
+On the other side, under a fig tree, lay Charybdis. Three times a day she sucked down the whole sea into a huge whirlpool, and three times a day she spewed it up again. If a ship was caught by Charybdis, not even the god Poseidon could save it.
+
+Circe advised Odysseus to sail close to Scylla’s cliff: it was better to lose six men than his whole ship. She told him not to bother to fight Scylla, as she could not be killed. Odysseus did not tell his crew about Scylla, in case they panicked. As they rowed past, watching Charybdis in terror, Scylla struck, and snatched six of his men. Odysseus said it was the most pitiful sight he saw in all his journeys. Today, we say someone is “between Scylla and Charybdis” when they must choose between two dangers.
+
+## lotus-eaters | Myth | The Lotus-eaters | οἱ Λωτοφάγοι | Homer, Odyssey, book 9
+After the Trojan War, a storm blew Odysseus and his ships off course for nine days, until they landed on the coast of a strange land. The sailors fetched fresh water and had a meal, and Odysseus sent three men inland to find out what kind of people lived there.
+
+The people were the Lotus-eaters. They were not violent or dangerous. In fact, they were very friendly, and they offered Odysseus’ men some of the fruit of the lotus, a plant which they ate themselves. It tasted as sweet as honey. But whoever ate the lotus forgot all about going home. They wanted only to stay there for ever, eating lotus and doing nothing.
+
+When the three men did not come back, Odysseus went to look for them. He found them happily eating lotus, refusing to leave and weeping when he tried to take them away. Odysseus dragged them back to the ships by force and tied them up under the rowing benches. Then he ordered the rest of the crew to board the ships at once and row away, before anyone else tasted the lotus and forgot about home. Today, a “lotus-eater” is someone who lives a lazy, dreamy life.
+
+## nausicaa | Myth | Odysseus and Nausicaa | Ναυσικάα | Homer, Odyssey, book 6
+After his raft was wrecked in a storm, Odysseus swam for two days and two nights, until he was washed up, exhausted, on the island of the Phaeacians. He crawled into a heap of dead leaves under some bushes, and fell asleep.
+
+That night, the goddess Athena appeared in a dream to Nausicaa, the young daughter of the Phaeacian king. She told her to take the family’s washing down to the river the next day. So in the morning Nausicaa and her maids drove a mule cart full of clothes to the river, trampled the washing clean in the pools, and laid it out to dry on the stones. Then they had a picnic and played ball. When the ball fell into the river, the girls all shrieked, and woke Odysseus.
+
+Odysseus came out of the bushes, covered in salt and seaweed, holding a leafy branch to cover himself. The maids screamed and ran away, but Nausicaa, with courage from Athena, stood her ground. Odysseus made a very polite speech, praising her and asking for help. Nausicaa gave him clothes and food, and told him how to come to her father’s palace. The Phaeacians welcomed Odysseus, listened to his stories, and at last took him home to Ithaca in one of their magical ships.
+
+## calypso | Myth | Calypso’s island | Καλυψώ | Homer, Odyssey, book 5
+For seven years, Odysseus was kept on the island of Ogygia by the nymph Calypso. Her home was a cave surrounded by trees, meadows full of violets, and springs of clear water, with a vine heavy with grapes growing round the entrance. Calypso loved Odysseus and wanted him to stay with her for ever. She even offered to make him immortal.
+
+But Odysseus was miserable. Every day he sat on the shore, looking out across the sea and weeping, longing for his home and his wife, Penelope. At last the goddess Athena asked Zeus to help him, and Zeus sent Hermes to tell Calypso that she must let Odysseus go.
+
+Calypso was angry, but she had to obey. She gave Odysseus an axe and showed him where the tallest, driest trees grew. He cut down twenty trees and built a raft, with a mast, a sail and a steering oar, in four days. Calypso gave him food, water and wine, and sent a warm, gentle wind to carry him away. On the fifth day, Odysseus set sail. He steered by the stars, keeping the Great Bear on his left, as Calypso had told him. But the sea god Poseidon saw him, and stirred up a great storm.
+
+## eurycleia-scar | Myth | The nurse and the scar | Εὐρύκλεια | Homer, Odyssey, book 19
+After twenty years away, Odysseus had come home to Ithaca disguised as an old beggar, so that the suitors in his palace would not recognise him. He spoke with his wife, Penelope, but did not tell her who he was. Penelope was kind to the stranger, and asked her old servant Eurycleia to wash his feet, as was the custom for guests.
+
+Eurycleia had been Odysseus’ nurse when he was a baby. As she brought the basin of water, she said that the beggar reminded her of her master. Odysseus suddenly remembered something, and turned his face away from the firelight. On his leg was a scar, which he had got as a young man, when he was hunting a wild boar on Mount Parnassus with his grandfather, and the boar gashed him with its tusk.
+
+As the old nurse ran her hands down his leg, she felt the scar and knew it at once. She let go of his foot in surprise, and it fell into the basin, which tipped over and spilled the water across the floor. With tears in her eyes, she touched his chin and whispered: “You are Odysseus, my dear child!” She turned to tell Penelope, but Odysseus quickly put his hand over her mouth and made her promise to keep the secret, until the time came for his revenge on the suitors.
+
+## penelope-bed | Myth | Penelope’s test | τὸ λέχος | Homer, Odyssey, book 23
+Odysseus had defeated the suitors, and at last he could reveal himself to his wife, Penelope. But after twenty years, Penelope was not sure. Many people had tried to trick her by pretending to have news of Odysseus. How could she be sure this man was really her husband, and not a god or a stranger in disguise? She sat opposite him in silence, looking at him.
+
+Her son, Telemachus, told her off for being so hard-hearted. But Penelope said that if this was really Odysseus, they had secret signs that only the two of them knew. Then she set a test. She told her servant to carry their bed out of the bedroom, so that the stranger could sleep outside.
+
+Odysseus was angry. “Who has moved my bed?” he demanded. He had built that bedroom himself, round a great olive tree growing in the courtyard. He had cut off the top of the tree and used the trunk as one of the bedposts, and built the bed round it, inlaid with gold, silver and ivory. The bed could not be moved without cutting down the tree. Only the real Odysseus could have known this secret. Penelope burst into tears, ran to him and threw her arms round his neck. At last they were together again.
+
+## sisyphus | Myth | Sisyphus cheats Death | Σίσυφος | Homer, Odyssey, book 11; later Greek writers
+Sisyphus, king of Corinth, was the most cunning man who ever lived. He was so clever, and so full of tricks, that later Greek writers told many stories about how he outwitted even the gods.
+
+The most famous story says that when Sisyphus’ time came to die, Zeus sent Thanatos, Death himself, to fetch him. But Sisyphus tricked Death into trying on a pair of handcuffs, and locked him up. While Death was a prisoner, nobody on earth could die. Battles went on with no one killed, and the gods were furious. Ares, the god of war, was particularly annoyed, because there was no point to wars if no one could die. He set Death free and handed Sisyphus over to him.
+
+But Sisyphus had another trick ready. Before he died, he told his wife not to give him a proper funeral. In the Underworld, he complained to Hades that his wife had not honoured him, and begged to be allowed back to the world above to punish her. Hades agreed, and Sisyphus went home, and lived to a ripe old age. When he finally died, the gods gave him a famous punishment. In the Odyssey, Odysseus sees him in the Underworld, pushing a huge boulder up a hill. Every time it nearly reaches the top, it rolls back down, and he must start again, for ever.
+
+## minos-shell | Myth | Daedalus and the seashell | Δαίδαλος καὶ ὁ κοχλίας | Apollodorus, Epitome
+After Daedalus escaped from Crete on wings, King Minos was determined to find him and bring him back. But Daedalus could be hiding anywhere in the world. So Minos thought of a clever plan to find him.
+
+Minos travelled from country to country, carrying a spiral seashell. Everywhere he went, he offered a large reward to anyone who could pass a thread right through the twisting inside of the shell, from one end to the other. He knew that only the cleverest inventor in the world could solve such a puzzle.
+
+At last Minos came to Camicus in Sicily, where King Cocalus was secretly sheltering Daedalus. Cocalus took the shell, promising to solve the puzzle, and gave it to Daedalus. Daedalus made a tiny hole in the tip of the shell, tied the thread to an ant, and let the ant crawl through the twisting passages until it came out at the other end, pulling the thread behind it. When Cocalus brought back the threaded shell, Minos knew at once that Daedalus must be there, and demanded that he be handed over. Cocalus pretended to agree, but the story says that his daughters killed Minos while he was taking a bath.
+
+## apollo-delphi | Myth | Apollo founds Delphi | Ἀπόλλων καὶ οἱ Δελφοί | Homeric Hymn to Apollo
+When Apollo was a young god, he went looking for a place to build his temple and give oracles to human beings. He chose a spot below Mount Parnassus, among cliffs and valleys. But nearby, by a spring, lived a huge female serpent, a dragon, which did terrible harm to people and their flocks. Apollo killed her with an arrow, and left her body to rot in the sun. The place was called Pytho, from the Greek word meaning “to rot”, and Apollo was called Pythian Apollo.
+
+Now Apollo needed priests for his new temple. Looking out to sea, he saw a ship full of sailors from Crete. Apollo turned himself into a huge dolphin and leapt on to their deck. The sailors were terrified. Every time they tried to steer the ship, the dolphin shook it, and the ship sailed on by itself, carried by a wind sent by the god, all round the Peloponnese and up into the Gulf of Corinth.
+
+When they reached the port below Pytho, Apollo leapt from the ship like a star at midday, with sparks flying from him, and went into his temple. Then he appeared to the sailors as a handsome young man, and told them that they would never go home, but would be his priests, guarding his temple and receiving rich gifts from visitors. Because he had come to them as a dolphin, delphis, they called him Apollo Delphinios, and the Greeks linked this with the name of the place, Delphi.
+
+## dionysus-pirates | Myth | Dionysus and the pirates | Διόνυσος καὶ οἱ λῃσταί | Homeric Hymn to Dionysus; Ovid, Metamorphoses, book 3
+One day the young god Dionysus was standing on a headland by the sea, looking like a young man in a purple cloak, with dark hair. Some pirates sailed past and saw him. They thought he must be the son of a king, who could be sold as a slave or held for a large ransom. They jumped ashore, seized him and dragged him on to their ship.
+
+They tried to tie him up, but the ropes kept falling off his hands and feet, and he sat there smiling. The helmsman realised that he must be a god, and begged the others to let him go. But the captain laughed at him, and the ship sailed out to sea.
+
+Then strange things began to happen. Sweet-smelling wine began to flow all over the ship. A vine grew up the sail, with bunches of grapes hanging from it, and ivy twisted round the mast. Dionysus turned into a roaring lion, and a shaggy bear appeared on the deck. The terrified pirates leapt overboard into the sea, and as they hit the water, they turned into dolphins. Only the helmsman, who had tried to help him, was spared. Dionysus told him not to be afraid, and revealed who he was. Some people say this is why dolphins are friendly to humans: they were once men.
+
+## hephaestus-throne | Myth | Hephaestus and the golden throne | Ἥφαιστος καὶ ὁ θρόνος | Homeric Hymn to Apollo; Pausanias, book 1; Greek vase paintings
+Hephaestus, the god of fire and metalwork, was the son of Hera. He was born lame, with twisted feet. According to one story in the Homeric Hymns, Hera was so ashamed of him that she threw him off Mount Olympus. He fell into the sea, where the sea goddesses Thetis and Eurynome rescued him and looked after him. In a cave under the sea, he grew up and learned to make beautiful things in metal.
+
+Hephaestus had not forgotten what his mother had done. Later stories say he made a magnificent golden throne and sent it to Olympus as a present for Hera. Delighted, she sat on it at once. But it was a trap. Invisible chains held her fast, and nobody could set her free. Only Hephaestus knew how to open it, and he refused to come back to Olympus.
+
+The other gods tried to persuade him, but with no success. At last Dionysus, the god of wine, went to visit him, made him drunk, put him on a donkey and led him back up to Olympus, in a merry procession. This scene was a favourite of Greek vase painters. Hephaestus released his mother, and in return he was given a wife, Aphrodite, and a place among the gods. He built them all palaces of bronze on Olympus, and made golden robots to help him in his workshop.
+
+## athena-birth | Myth | The birth of Athena | ἡ γένεσις τῆς Ἀθηνᾶς | Hesiod, Theogony; Homeric Hymn to Athena; Pindar
+Zeus’ first wife was Metis, a goddess whose name means “cleverness” or “cunning”. Zeus was warned that Metis would have very powerful children, and that a son of hers would one day overthrow him. So, Hesiod says, when Metis was expecting a baby, Zeus tricked her, and swallowed her whole.
+
+Some time later, Zeus had a terrible headache, the worst ever known. His head throbbed and ached so much that he could not bear it. Later writers say that he called for the smith god Hephaestus (or, in another version, Prometheus) and ordered him to split his head open with an axe.
+
+Hephaestus swung his axe and struck Zeus’ head. Out sprang a goddess, fully grown and dressed in shining armour, holding a spear and shouting a war cry. It was Athena, the daughter of Metis and Zeus. The Homeric Hymn says that Olympus shook, the earth cried out, the sea heaved, and the sun stopped his horses in the sky to watch. Athena became Zeus’ favourite child: the goddess of wisdom like her mother, and of war, crafts and weaving. The sculptures in the pediment at the east end of the Parthenon in Athens showed her birth.
+
+## castor-pollux | Myth | The heavenly twins | Κάστωρ καὶ Πολυδεύκης | Pindar, Nemean Ode 10; Homer, Odyssey, book 11
+Castor and Polydeuces (called Pollux by the Romans) were twin brothers, the brothers of Helen of Troy. Castor was a famous horseman, and Polydeuces was a champion boxer. They sailed with Jason on the Argo, and they were always together. But although they were twins, they had different fathers. Polydeuces was the son of Zeus, and so he was immortal, but Castor was the son of a mortal king, Tyndareus, and he could die.
+
+The twins quarrelled with two other brothers, their cousins, over some cattle. In the fight that followed, Castor was killed with a spear. Polydeuces killed the cousins, with the help of Zeus’ thunderbolt, and then ran back to his brother. He found Castor dying.
+
+Weeping, Polydeuces prayed to his father Zeus to let him die too, as he did not want to live for ever without his brother. Zeus gave him a choice. He could live on Olympus as an immortal god, without his brother, or he could share his immortality with Castor. Polydeuces chose to share. So the twins spent one day among the gods, and the next day under the earth, taking turns for ever. They became the constellation Gemini, and sailors prayed to them for help in storms.
+
+## alcestis | Myth | Alcestis and Death | Ἄλκηστις | Euripides, Alcestis
+Admetus, king of Pherae, was a kind man. Once, when the god Apollo was punished by Zeus and had to serve a mortal for a year, he worked as Admetus’ herdsman, and Admetus treated him well. In return, Apollo persuaded the Fates to make an unusual promise: when it was time for Admetus to die, he could escape death if someone else agreed to die in his place.
+
+When the day came, Admetus asked his friends and family, but no one would die for him, not even his elderly father and mother. Only his young wife, Alcestis, offered to give up her life for him. She said goodbye to her children, made Admetus promise never to marry again, and died. The palace was full of mourning.
+
+Just then, the hero Heracles arrived at the palace, on his way to one of his labours. Admetus did not want to turn away a guest, so he welcomed him without saying who had died. Heracles ate and drank cheerfully, until a servant told him the truth. Heracles was ashamed, and decided to repay Admetus’ kindness. He went to the tomb, waited for Death to come to collect Alcestis, and wrestled with him until he let her go. Then he brought Alcestis back, veiled, to her astonished husband.
+
+## talos | Myth | Talos, the bronze giant | Τάλως | Apollonius of Rhodes, Argonautica, book 4; Apollodorus
+On their way home from Colchis with the Golden Fleece, Jason and the Argonauts tried to land on the island of Crete to get fresh water. But Crete was guarded by Talos, a giant man made of bronze. Some said he was the last of an ancient bronze race of men; others said he was made by Hephaestus. Three times a day he marched round the whole island, and he hurled huge rocks at any ship that came near.
+
+As the Argonauts approached, Talos began to break pieces off the cliffs and throw them at the Argo. The heroes rowed away in fear. Talos seemed impossible to beat. But he had one weakness. A single vein ran from his neck to his ankle, filled with his life-blood, called ichor, and it was closed at the ankle by a bronze nail, or a thin skin.
+
+The enchantress Medea, who had sailed with Jason, said she could defeat him. She stood on the deck and cast a spell, with the evil eye, filling his mind with terrible visions. Talos staggered, and as he lifted a rock, he grazed his ankle on a sharp point of stone. The ichor poured out like molten lead, and the giant swayed like a great pine tree and crashed to the ground. The Argonauts landed safely.
+
+## phineus-rocks | Myth | Phineus and the Clashing Rocks | Φινεὺς καὶ αἱ Συμπληγάδες | Apollonius of Rhodes, Argonautica, book 2
+On their way to Colchis, Jason and the Argonauts met Phineus, an old blind prophet. The gods had punished him for telling people too much about the future. Every time he sat down to eat, the Harpies, horrible winged monsters, swooped down and snatched his food, and left the rest stinking and covered in filth. Phineus was starving and as thin as a skeleton.
+
+Among the Argonauts were Zetes and Calais, the winged sons of the North Wind. When the Harpies next swooped down, the brothers drew their swords and chased them far away through the sky, until the goddess Iris promised that the Harpies would never trouble Phineus again. In gratitude, the old prophet told the Argonauts how to pass the next great danger: the Clashing Rocks.
+
+These two huge rocks stood at the entrance to the Black Sea, and they crashed together whenever anything tried to pass between them. Phineus told them to release a dove first. If the dove got through, they should row with all their strength. The Argonauts let the dove fly. The rocks slammed together, but the dove got through, losing only the tips of its tail feathers. As the rocks moved apart, the heroes rowed for their lives. A great wave held them back, until the goddess Athena gave the ship a push, and the Argo shot through, losing only the tip of its stern. After that, the rocks were fixed in place for ever.
+
+## leto-delos | Myth | Leto and the floating island | Λητὼ καὶ ἡ Δῆλος | Homeric Hymn to Apollo; Callimachus, Hymn to Delos
+Leto was going to have twin babies, a son and a daughter, whose father was Zeus. Zeus’ wife Hera was so jealous that she tried to make sure that Leto could find nowhere to give birth. Every land she came to refused to let her stay, afraid of Hera’s anger, or afraid that the powerful god who was to be born would despise them.
+
+At last Leto came to Delos, a small, rocky island. In some versions it was not fixed to the sea bed at all, but floated about on the waves. Leto promised the island that if it welcomed her, her son would build a great temple there, and people would bring it rich gifts. Delos gladly agreed.
+
+But Hera kept Eileithyia, the goddess of childbirth, on Olympus, so Leto suffered for nine days and nights. The other goddesses who were with her sent the messenger Iris to fetch Eileithyia, offering her a necklace of gold. At last the twins were born: first Artemis, and then Apollo, by a palm tree on the island. The Homeric Hymn says that the whole island of Delos blossomed with gold. Callimachus says that from then on, the floating island was fixed in place on pillars. Delos became one of the holiest places in Greece.
+
+## solon-salamis | History | Solon pretends to be mad | Σόλων καὶ ἡ Σαλαμίς | Plutarch, Life of Solon
+The island of Salamis lies just off the coast of Athens. In the early 6th century BC, Athens and its neighbour Megara fought a long war over it, and the Athenians kept losing. At last, Plutarch says, they grew so tired of the war that they passed a law: anyone who ever again proposed fighting for Salamis would be put to death.
+
+Solon, a wise young Athenian, thought this was shameful. He could not openly speak against the law, or he would be executed. So he pretended to have gone mad. His family spread the news that he had lost his mind. Meanwhile, he secretly wrote a poem about Salamis and learned it by heart.
+
+One day, Solon rushed into the Agora wearing a little felt cap, as sick people did, climbed on to the herald’s stone and recited his poem to the crowd. It began: “I have come as a herald from lovely Salamis.” In the poem he said that he would rather be from some unknown little island than be an Athenian, if people said: “This is one of the Athenians who gave up Salamis.” The crowd was stirred. The law was cancelled, the Athenians went to war again, and Salamis was won. Solon later became the great lawgiver of Athens.
+
+## histiaeus | History | The message on the slave’s head | Ἱστιαῖος | Herodotus, book 5
+In about 499 BC, Histiaeus, the former ruler of the Greek city of Miletus, was living at the court of the Persian king Darius at Susa. Darius would not let him go home. Histiaeus wanted to send a secret message to his son-in-law Aristagoras, who now ruled Miletus, telling him to rebel against the Persians. But the roads were all guarded, and any letter might be found and read.
+
+Histiaeus came up with an ingenious plan. He took his most trusted slave and shaved his head. Then he wrote the message on the slave’s bald scalp, or tattooed it there. He waited until the hair had grown back, hiding the message completely.
+
+Then he sent the slave to Miletus, with only one instruction: when he arrived, he should ask Aristagoras to shave his head and look at it. The guards on the road searched the slave, but found nothing. In Miletus, Aristagoras shaved the slave’s head and read the message: “Revolt.” Aristagoras was already thinking of rebelling, and this decided him. The Ionian Greeks rose up against Persia. Herodotus says this revolt led in the end to the great Persian Wars against Greece.
+
+## demaratus | History | The blank writing tablet | Δημάρατος καὶ ἡ δέλτος | Herodotus, book 7
+Demaratus had once been a king of Sparta, but he had been forced out, and he went to live at the court of the Persian kings. In about 481 BC, he learned that King Xerxes was preparing a vast army to invade Greece. Herodotus says that Demaratus decided to warn the Spartans, though some people thought he did it to gloat rather than out of loyalty.
+
+The danger was that his message would be discovered on the way. In those days, people wrote on wooden tablets covered with a layer of wax, scratching the letters into the wax with a pointed stick. Demaratus took a folding tablet and scraped off all the wax. Then he wrote his message directly on the wood underneath, and covered it with fresh wax again, so that it looked like a blank tablet. He sent it to Sparta, and the guards on the roads let it through.
+
+When it arrived, the Spartans were puzzled. Why would anyone send them a blank tablet? Nobody could understand it. Then, Herodotus says, Gorgo, the daughter of King Cleomenes and wife of King Leonidas, worked it out. She told them to scrape off the wax, and they would find writing on the wood. They did so, read the warning, and passed it on to the other Greeks.
+
+## laurium | History | The silver of Laurium | τὸ ἀργύριον τοῦ Λαυρίου | Herodotus, book 7; Aristotle, Constitution of the Athenians
+In 483 BC, miners at Laurium, in the south of Attica, struck a huge new vein of silver. Suddenly Athens was rich. Many people thought the silver should be shared out among the citizens, so that each one would receive ten drachmas.
+
+But Themistocles, a clever and far-sighted Athenian politician, had a different idea. He persuaded the Assembly to use the money to build a fleet of two hundred warships, triremes. He told the Athenians that the ships were for their war against the nearby island of Aegina, but he was really thinking of a much more dangerous enemy: Persia. The Persians had been defeated at Marathon in 490 BC, but Themistocles was sure they would be back.
+
+He was right. In 480 BC, the Persian king Xerxes invaded Greece with an enormous army and navy. Athens’ new fleet saved Greece at the battle of Salamis. Herodotus says that the war against Aegina saved Greece, by forcing Athens to become a sea power. Later, the silver of Laurium paid for many of Athens’ great buildings, and was made into the famous Athenian coins with an owl on them. The ancient mine shafts and galleries can still be seen at Laurium today.
+
+## xerxes-hellespont | History | Xerxes whips the sea | Ξέρξης καὶ ὁ Ἑλλήσποντος | Herodotus, book 7
+In 480 BC, the Persian king Xerxes set out to conquer Greece with the largest army the world had ever seen. To get his army from Asia to Europe, he had to cross the Hellespont, the narrow strip of sea that separates the two continents. Xerxes ordered his engineers to build two bridges across it, made of ships tied together side by side, with planks laid across them.
+
+But as soon as the bridges were finished, a violent storm blew up and smashed them to pieces. Xerxes was furious. Herodotus says that he ordered the sea to be given three hundred lashes with a whip, and a pair of iron shackles to be thrown into it. He even sent men to brand it with hot irons. As they whipped the water, they had to shout: “You bitter water, our master punishes you because you wronged him, though he had done you no wrong. King Xerxes will cross you, whether you like it or not!” He also had the engineers who built the bridges beheaded.
+
+New engineers built stronger bridges, using hundreds of ships held in place by anchors and huge cables of flax and papyrus. Herodotus says the army took seven days and seven nights to cross, without a break, while soldiers whipped them on. The Greeks thought Xerxes’ treatment of the sea showed his pride and arrogance, which the gods would punish.
+
+## skyllis | History | Scyllis the diver | Σκυλλίας | Herodotus, book 8; Pausanias, book 10
+Before the great sea battles of 480 BC, the Persian fleet was anchored off the coast of Greece. Among the Persian forces was a Greek from the town of Scione, a famous diver called Scyllis. Herodotus says he was the best diver of his day. When some Persian ships had been wrecked in a storm, he had dived down and saved a great deal of treasure for the Persians, and kept a good deal for himself.
+
+Scyllis wanted to desert the Persians and join the Greeks. Herodotus heard a story that he dived into the sea at a place called Aphetae, and swam under water without coming up once, all the way to the Greek fleet at Artemisium, about 80 stades, or around 15 kilometres. Herodotus himself says he did not believe this, and thinks Scyllis probably came by boat. But either way, Scyllis told the Greeks all about the Persian fleet and their plans.
+
+A later writer, Pausanias, tells another story. Scyllis and his daughter Hydna, whom he had taught to dive, swam out during a storm and cut the anchor cables of the Persian ships, so that they drifted and were wrecked. The Greeks were so grateful that they put up statues of father and daughter at Delphi.
+
+## pausanias-meal | History | The two dinners | τὰ δύο δεῖπνα | Herodotus, book 9
+In 479 BC, at the battle of Plataea, the Greeks defeated the Persian army that Xerxes had left behind in Greece. The Persian general, Mardonius, was killed, and the Greeks captured his camp, which was full of treasure: gold and silver cups and bowls, beautiful furniture and fine clothes.
+
+The Greek army was commanded by the Spartan general Pausanias. Herodotus tells a story about what he did when he saw the luxurious tent where Xerxes had stayed, which was full of gold and silver furniture and embroidered hangings. Pausanias ordered Mardonius’ cooks to prepare a dinner just as they would have done for Mardonius. They laid out a magnificent feast on gold and silver tables, with rich food and fine couches. Then he told his own servants to prepare an ordinary Spartan dinner.
+
+Pausanias laughed when he saw the difference between the two meals. He called the other Greek generals to come and see. Pointing at the two dinners, he said: “Men of Greece, I have brought you here to show you how foolish the Persian leader was. He had food like this every day, and yet he came all this way to rob us of our poor food!”
+
+## aristides-ostrakon | History | Aristides and the ostrakon | Ἀριστείδης καὶ τὸ ὄστρακον | Plutarch, Life of Aristides
+In Athens, citizens had a strange way of getting rid of a politician they thought had become too powerful. Once a year, they could hold an ostracism. Each citizen scratched the name of the man he wanted to send away on a broken piece of pottery, called an ostrakon. If there were enough votes, the man with the most votes had to leave Athens for ten years. He did not lose his property, and he could come back afterwards.
+
+Aristides was famous for being so honest and fair that he was nicknamed “the Just”. In 482 BC, he and his rival Themistocles disagreed bitterly, and the Athenians held an ostracism to decide between them. Plutarch tells a story about the voting.
+
+A farmer who could not write came up to Aristides, not recognising him, and handed him his ostrakon. He asked him to write “Aristides” on it. Surprised, Aristides asked whether Aristides had ever done him any harm. “No,” said the man. “I don’t even know him. I’m just tired of hearing him called ‘the Just’ everywhere.” Aristides said nothing, wrote his own name on the ostrakon, and handed it back. Aristides was ostracised, but he was called back two years later to help fight the Persians. Thousands of ostraka have been found in Athens, including some with Themistocles’ and Aristides’ names.
+
+## pericles-funeral | History | Pericles’ funeral speech | ὁ ἐπιτάφιος λόγος | Thucydides, book 2
+Every year during a war, the Athenians held a public funeral for the citizens who had died fighting for the city. The bones of the dead were brought into the city in coffins of cypress wood, one for each tribe, with one empty coffin for those whose bodies could not be found. A leading citizen was chosen to make a speech in their honour.
+
+In the winter of 431 BC, after the first year of the Peloponnesian War against Sparta, the speaker chosen was Pericles, the most powerful man in Athens. The historian Thucydides wrote a version of his speech, which became one of the most famous speeches in history.
+
+Pericles spoke less about the dead men than about the city they had died for. He praised the democracy of Athens, where power was in the hands of the many, not the few, and where everyone was equal before the law. He said that in Athens a poor man could serve his city, that the Athenians loved beauty without extravagance and wisdom without softness, and that the whole city was “an education to Greece”. The dead, he said, had given their lives for a city worth dying for. People have quoted from this speech ever since, when they want to explain what democracy means.
+
+## plague-athens | History | The plague of Athens | ὁ λοιμός | Thucydides, book 2
+In 430 BC, during the war against Sparta, all the people of the countryside of Attica crowded inside the walls of Athens for safety, while the Spartan army destroyed their farms outside. Athens was terribly overcrowded. Then a disease broke out. It had begun in Ethiopia, Thucydides says, and spread through Egypt and Persia before arriving at the port of Athens, Piraeus.
+
+The historian Thucydides caught the disease himself and recovered. He described it in great detail, so that if it ever happened again, people would recognise it. Victims had burning fevers, red eyes, a rash and a terrible thirst; some threw themselves into water tanks to cool down. Doctors could do nothing, and many of them caught it and died. Thucydides noticed that people who had recovered did not catch it a second time, and so were able to look after the sick.
+
+The plague killed perhaps a quarter or even a third of the people of Athens, including the great leader Pericles in 429 BC. Thucydides describes how people lost hope and stopped respecting the laws and the gods, because they thought they might die tomorrow. Even today, doctors and scientists argue about what the disease actually was. Recently, scientists studying bones from a mass grave in Athens have suggested it may have been a form of typhoid fever.
+
+## mytilene | History | The race to save Mytilene | ἡ Μυτιλήνη | Thucydides, book 3
+In 428 BC, during the war with Sparta, the city of Mytilene on the island of Lesbos rebelled against Athens, its ally. The Athenians crushed the revolt. They were so angry that the Assembly voted to put to death all the men of Mytilene, not just the leaders of the revolt, and to sell all the women and children as slaves. A trireme was sent off at once to carry the order to the Athenian general on Lesbos.
+
+The next day, many Athenians felt that their decision had been cruel and unfair, as most of the people of Mytilene had not wanted to rebel. The Assembly met again. A politician called Cleon argued fiercely that they should stick to their decision, to frighten other allies. But another speaker, Diodotus, argued that mercy would be wiser: if rebels knew they would die anyway, they would fight to the end. The Assembly voted, narrowly, to change its mind.
+
+But the first ship had a day’s start. A second trireme was sent off at once. The envoys from Mytilene promised the crew a big reward if they got there in time. The rowers ate barley mixed with wine and oil as they rowed, and took turns to sleep, rowing without stopping. The first ship, carrying such a terrible message, had gone slowly. Thucydides says that the second ship arrived just as the general had read the first order and was about to carry it out. Mytilene had been saved by the narrowest of margins.
+
+## sphacteria | History | The Spartans surrender at Sphacteria | Σφακτηρία | Thucydides, book 4
+Everyone in Greece knew that Spartans never surrendered. At Thermopylae, the three hundred had fought to the last man. Spartan mothers were said to tell their sons to come home with their shield or on it. So what happened at Sphacteria in 425 BC shocked the whole Greek world.
+
+The Athenians had built a fort at Pylos, on the coast of Spartan territory. To attack it, the Spartans landed 420 soldiers on the small island of Sphacteria, just offshore. But the Athenian fleet then cut them off. For over two months, the Spartans on the island were trapped, kept alive by helots who swam across with food, pulling skins full of poppy seed mixed with honey behind them.
+
+At last the Athenians landed on the island with a much larger force, including many lightly armed soldiers with bows, slings and javelins. They did not fight the Spartans hand to hand, but surrounded them, and kept shooting from a distance, while dust and ash from burned undergrowth blinded the Spartans. Driven to the end of the island and surrounded, the 292 surviving Spartans laid down their weapons and surrendered. Thucydides says that nothing in the war surprised the Greeks more. When an Athenian later mocked one of the prisoners, asking whether the Spartans who died had been the brave ones, he replied that an arrow would be worth a lot if it could tell brave men from cowards.
+
+## herms | History | The mutilation of the Herms | οἱ Ἑρμαῖ | Thucydides, book 6
+All over Athens, at the doors of houses and temples and at crossroads, stood stone pillars called herms. Each had the carved head of the god Hermes on top, and they were thought to bring good luck and protect the household.
+
+In 415 BC, Athens was about to send a huge fleet to attack Sicily. It was led by three generals, one of them the brilliant and popular young Alcibiades. But one morning, shortly before the fleet set sail, the Athenians woke up to find that almost all the herms in the city had been smashed in a single night, their faces broken. Nobody knew who had done it.
+
+The city was in uproar. People thought it was a terrible omen for the expedition, and perhaps part of a plot to overthrow the democracy. Rewards were offered for information. Alcibiades’ enemies accused him of being involved, and of making fun of the sacred Mysteries of Eleusis at private parties. He asked to be put on trial straight away, but the fleet sailed with him on board. Soon afterwards, a ship was sent to bring him home for trial. Instead, Alcibiades escaped and fled to Sparta, where he helped the enemy. The expedition to Sicily ended in disaster for Athens, and we still do not know for certain who broke the herms.
+
+## kyniska | History | Kyniska, the first woman Olympic champion | Κυνίσκα | Pausanias, books 3 and 6; the Kyniska inscription
+Women were not allowed to compete in the Olympic Games, and married women were not even allowed to watch. But there was one way a woman could win. In the chariot race, the prize did not go to the charioteer who drove the horses, but to the owner of the horses and chariot.
+
+Kyniska was a Spartan princess, the daughter of one king and the sister of another, King Agesilaus. She was rich, and she was passionate about horses. She bred and trained her own team of horses, and entered them in the four-horse chariot race at Olympia. In 396 BC, her team won, and she won again in 392 BC. She was the first woman ever to be an Olympic champion.
+
+Kyniska was very proud of her victories. She set up a bronze statue at Olympia of herself with a chariot, horses and charioteer. Part of the stone base has been found, with a poem inscribed on it: “Kings of Sparta were my fathers and brothers. I, Kyniska, winning with a chariot of swift-footed horses, set up this statue. I say that I am the only woman in all Greece to have won this crown.” After her, Pausanias says, other women, especially from Macedonia, also won Olympic victories in the horse races.
+
+## porus | History | Alexander and King Porus | Ἀλέξανδρος καὶ Πῶρος | Arrian, Anabasis, book 5; Plutarch, Life of Alexander
+In 326 BC, Alexander the Great and his army reached the River Hydaspes, in what is now Pakistan. On the other side waited King Porus, an Indian king, with a large army and about two hundred war elephants. Porus himself was said to be a giant of a man, riding the largest elephant.
+
+The river was deep and swollen with rain, and Porus guarded the crossing. For many nights Alexander made noise and moved his troops up and down the bank, as if about to cross, until Porus stopped taking the alarms seriously. Then one stormy night, Alexander secretly crossed the river further upstream. In the fierce battle that followed, the Macedonian soldiers attacked the elephants with long spears and axes, and the panicking animals trampled friend and foe alike. Porus fought bravely to the end, even though he was wounded.
+
+At last Porus was captured and brought before Alexander. Alexander, admiring his courage, asked him how he wished to be treated. “Like a king,” said Porus. Alexander asked if there was anything else. Porus said that everything was included in that one request. Alexander was so impressed that he gave Porus his kingdom back, and added more land to it. Porus became his loyal ally. Alexander’s famous horse, Bucephalas, died after this battle.
+
+## alexander-water | History | Alexander pours away the water | Ἀλέξανδρος καὶ τὸ ὕδωρ | Arrian, Anabasis, book 6
+On the way back from India, in 325 BC, Alexander the Great decided to march his army through the Gedrosian desert, in what is now southern Pakistan and Iran. It was a terrible mistake. The heat was scorching, there was almost no water, and many soldiers, animals and camp followers died of thirst and exhaustion.
+
+Arrian tells a story of this march. Alexander was marching on foot at the head of his army, suffering just like his men, though he was dreadfully thirsty. Some of his light-armed soldiers went searching for water, and found a little trickle in a shallow stream bed. With great difficulty, they scooped up a small amount in a helmet, and hurried back to bring it to Alexander, as if it were a precious gift.
+
+Alexander thanked them for it. Then, in full view of the whole army, he poured it out on the ground. He would not drink when his men could not. Arrian says that the whole army was so encouraged by this action that it was as if every man had had a drink. Arrian admits that some say this happened elsewhere, in another part of the journey, but he says that it was one of Alexander’s finest deeds, showing his self-control and his good leadership.
+
+## pheidias-shield | History | Pheidias and the shield of Athena | Φειδίας | Plutarch, Life of Pericles
+Pheidias was the greatest sculptor of ancient Athens, and a close friend of Pericles. When the Parthenon was built, Pheidias was in charge of its decoration, and he made the enormous statue of Athena that stood inside it, about 12 metres high. Her skin was made of ivory and her clothes of pure gold.
+
+Pericles had many enemies, and they attacked his friends to get at him. Plutarch says that one of Pheidias’ assistants accused him of stealing some of the gold meant for the statue. But Pericles had foreseen this. On his advice, Pheidias had made the gold robes in removable sections. They were taken off the statue and weighed, and it was proved that none of the gold was missing.
+
+Then Pheidias’ enemies tried another accusation. On the outside of Athena’s great shield, Pheidias had carved a battle between the Greeks and the Amazons. Among the figures, his enemies said, he had put a portrait of himself, as a bald old man lifting a stone, and a fine portrait of Pericles fighting an Amazon, with his hand held up in front of his face to hide it a little. To put the faces of real people on a statue of a goddess seemed disrespectful. Plutarch says Pheidias was thrown into prison and died there, but other ancient writers say that he went to Olympia, where he made the huge gold and ivory statue of Zeus, one of the Seven Wonders of the World.
+
+## euclid | History | “There is no royal road to geometry” | Εὐκλείδης | Proclus, Commentary on Euclid; Stobaeus
+Euclid lived in Alexandria, in Egypt, in about 300 BC. He wrote the Elements, a book in thirteen parts that brought together all the mathematics the Greeks knew about geometry and numbers. He started from a few simple definitions and rules, and step by step proved hundreds of new facts from them. The Elements was used to teach mathematics for more than two thousand years, and some say it has been printed more often than any other book except the Bible.
+
+We know very little about Euclid’s life, but two stories are told about him. The first, told by a later writer, Proclus, is about King Ptolemy I of Egypt. The king was trying to learn geometry, and found the Elements long and difficult. He asked Euclid whether there was a quicker, easier way to learn it. Euclid replied: “There is no royal road to geometry.” In other words, even a king must work hard to learn.
+
+The second story is about one of Euclid’s students. When he had learned the first proof, he asked Euclid: “But what will I gain from learning these things?” Euclid called his slave and said: “Give him a coin, since he must make a profit from what he learns.” Euclid thought that knowledge was worth having for its own sake.
+
+## eratosthenes | History | Measuring the Earth | Ἐρατοσθένης | Cleomedes, On the Heavens
+Eratosthenes was the head of the great Library of Alexandria, in about 240 BC. He was interested in everything: geography, mathematics, astronomy, poetry and history. He was so good at so many things, but not the very best at any of them, that his friends nicknamed him “Beta”, the second letter of the alphabet.
+
+Eratosthenes heard that in the town of Syene (modern Aswan), far to the south in Egypt, on midsummer’s day at noon, the sun shone straight down to the bottom of a deep well, and upright posts cast no shadow at all. The sun was directly overhead. But in Alexandria, on the same day at the same time, he noticed that an upright pole did cast a short shadow. He measured the angle of the shadow, and found it was about one fiftieth of a full circle.
+
+Eratosthenes realised that this was because the Earth is round. If the angle was one fiftieth of a circle, then the distance from Alexandria to Syene must be one fiftieth of the distance all the way round the Earth. People who walked between the towns reckoned the distance at about 5,000 stades. So the circumference of the Earth must be about 250,000 stades. Scholars still argue about exactly how long his stade was, but his answer was remarkably close to the real figure of about 40,000 kilometres.
+
+## pythagoras-hammers | Legend | Pythagoras and the hammers | Πυθαγόρας καὶ αἱ σφῦραι | Nicomachus, Handbook of Harmonics
+Pythagoras lived in the 6th century BC, and his followers believed that numbers were the key to understanding the whole universe. A later writer, Nicomachus, tells a famous story about how Pythagoras discovered that music, too, was based on numbers.
+
+One day, Pythagoras was walking past a blacksmith’s workshop. He heard the hammers beating on the anvil, and noticed that some of the sounds rang together pleasantly, while others clashed. Curious, he went inside to find out why. He found that the sound did not depend on the strength of the blacksmiths, but on the weight of the hammers. He weighed them. One hammer weighed twice as much as another, and they rang out an octave apart. Others, whose weights were in the ratio of 3 to 2, or 4 to 3, also made pleasing sounds together.
+
+Pythagoras went home and did experiments with strings of different lengths, and with weights hung on strings. He discovered that the notes that sound good together have lengths in simple whole-number ratios. Modern scientists point out that the story cannot be quite true, because hammers of different weights do not ring at notes in those simple ratios. But the discovery about strings is real, and the Pythagoreans built their idea of the “music of the spheres” on it.
+
+## alexandria-books | History | How the Library of Alexandria got its books | ἡ βιβλιοθήκη τῆς Ἀλεξανδρείας | Galen, Commentary on Hippocrates’ Epidemics
+The kings of Egypt who ruled from Alexandria, the Ptolemies, wanted their great Library to own a copy of every book ever written in Greek. It may eventually have held hundreds of thousands of scrolls. But in those days, every book had to be copied out by hand. How could they collect so many?
+
+The doctor Galen tells two stories. The first is that King Ptolemy III gave orders that every ship that came into the harbour at Alexandria should be searched for books. Any books found on board were taken to the Library and copied. Then the library kept the original scrolls, and gave the owners the new copies. The books taken from ships were labelled “from the ships”.
+
+The second story is even cheekier. Ptolemy III wanted the official copies of the plays of the great Athenian playwrights Aeschylus, Sophocles and Euripides, which were kept in Athens. He asked to borrow them so that they could be copied, and he left a deposit of fifteen talents of silver, an enormous sum, to guarantee that he would give them back. But when the scrolls arrived, he kept the originals, sent back beautiful new copies, and told the Athenians they could keep the silver. The Athenians had to accept.
+
+## pharos | History | The Lighthouse of Alexandria | ὁ Φάρος | Strabo, book 17; Lucian, How to Write History
+On the island of Pharos, at the entrance to the harbour of Alexandria, stood one of the Seven Wonders of the Ancient World: a huge lighthouse, built in the early 3rd century BC under the first Ptolemies. It was probably over 100 metres tall, built in three stages, and at night a great fire burned at the top to guide ships safely past the dangerous rocks and sandbanks. It was so famous that the word “pharos” came to mean “lighthouse” in Greek, Latin and many other languages.
+
+The lighthouse was designed by an architect called Sostratus of Cnidus. The writer Lucian tells a story about him. The king wanted only his own name to be carved on the lighthouse. But Sostratus wanted to be remembered too.
+
+So Sostratus carved his own name into the stone of the building: “Sostratus, son of Dexiphanes, of Cnidus, to the Saviour Gods, for the sake of those who sail the sea.” Then he covered it with a layer of plaster, and on the plaster he wrote the king’s name. In time, the plaster weathered and fell away, and the king’s name disappeared with it, leaving Sostratus’ name for everyone to see. The lighthouse stood for more than 1,500 years, until it was finally destroyed by earthquakes. Divers have found huge blocks and statues from it in the harbour.
+
+## colossus | History | The Colossus of Rhodes | ὁ Κολοσσὸς τῆς Ῥόδου | Pliny the Elder, Natural History, book 34; Diodorus Siculus
+In 305 BC, the island of Rhodes was besieged by Demetrius, a Macedonian king whose nickname was Poliorcetes, “the Besieger”. He attacked the city with enormous siege machines, including a giant tower called the Helepolis, “the city-taker”, nine storeys high, covered in iron plates and pushed by hundreds of men. But the Rhodians defended their city bravely for a whole year, and in the end Demetrius gave up and sailed away.
+
+He left behind his siege engines. The Rhodians sold them, and used the money to build a statue to give thanks to their protector, Helios, the sun god. The sculptor Chares of Lindos took twelve years to make it. It was a gigantic bronze figure, about 33 metres high, roughly the height of the Statue of Liberty from its feet to its crown. It became one of the Seven Wonders of the Ancient World. Pictures often show it standing with its legs astride the harbour entrance, but that is very unlikely: it probably stood on land, near the harbour.
+
+Only about 54 years after it was finished, an earthquake struck Rhodes and the Colossus snapped at the knees and fell. Pliny the Elder says that even lying on the ground it was a wonder: few people could get their arms round its thumb, and its broken limbs were like caves, with great rocks inside that had been used to weigh it down. Today, a very large statue or anything enormous can be called “colossal”.
+
+## archimedes-lever | History | “Give me a place to stand” | Ἀρχιμήδης καὶ ὁ μοχλός | Plutarch, Life of Marcellus; Pappus
+Archimedes of Syracuse, the great mathematician and inventor, studied how levers and pulleys work. He discovered that with a long enough lever, a small force could move an enormous weight. He was so excited by this that, according to later writers, he declared: “Give me a place to stand, and I will move the Earth.”
+
+King Hiero of Syracuse, his friend and relative, was amazed by this boast, and asked him to prove it by moving something really heavy. Plutarch says that Archimedes chose a large cargo ship from the royal fleet, which had been dragged up on to the shore with huge effort, by many men. He had it loaded with passengers and its usual cargo.
+
+Archimedes sat down at a distance from the ship. He had set up a system of pulleys, a compound pulley. Then, quietly, without any great effort, he pulled the end of the rope with his hand, and the ship glided smoothly and evenly towards him, as if it were moving through the sea. Hiero was so impressed that he asked Archimedes to design machines for the defence of the city. Many years later, those machines held off the Roman army for two years.
+
+## cleopatra-pearl | Legend | Cleopatra’s pearl | ὁ μαργαρίτης τῆς Κλεοπάτρας | Pliny the Elder, Natural History, book 9
+Cleopatra VII, the last queen of Egypt, and the Roman general Mark Antony loved to impress each other with luxurious dinners. Pliny the Elder tells a story about a bet between them.
+
+Antony boasted about the splendid feasts he gave. Cleopatra laughed, and said that she could spend ten million sesterces, a vast fortune, on a single dinner. Antony did not believe it was possible, and they made a bet. The next day, Cleopatra served Antony a dinner that was magnificent, but no more than usual. Antony laughed and asked how much it had cost.
+
+Then Cleopatra ordered the second course. Her servants placed in front of her a single cup of strong vinegar. She was wearing two enormous pearls as earrings, the largest in the world, worth ten million sesterces each. She took one off, dropped it into the vinegar, waited for it to dissolve, and drank it. The judge of the bet stopped her before she could do the same with the second pearl, and declared that Antony had lost. Scientists have tested the story: a pearl will dissolve in vinegar, but only slowly, so Cleopatra may have crushed it first, or simply swallowed it. Pliny says that the other pearl was later cut in two and made into earrings for the statue of Venus in the Pantheon in Rome.
+
+## antikythera | History | The Antikythera mechanism | ὁ μηχανισμὸς τῶν Ἀντικυθήρων | Archaeology
+In 1900, a group of sponge divers from the island of Symi were sheltering from a storm near the small Greek island of Antikythera. When they dived down, they found an ancient shipwreck on the sea bed, about 45 metres down, full of bronze and marble statues, glassware, pottery and coins. The ship had sunk in the 1st century BC, probably carrying treasures from Greece to Rome.
+
+Among the finds was a shapeless lump of corroded bronze and wood, which nobody took much notice of at first. But in 1902 an archaeologist saw that it contained a gearwheel. Over the following century, scientists studied it with X-rays and, more recently, with powerful 3D scans. They discovered that it was a mechanism with at least thirty interlocking bronze gearwheels, and tiny Greek writing engraved all over it.
+
+The Antikythera mechanism was a kind of ancient computer. By turning a handle, the user could see the positions of the sun and moon, the phase of the moon, the dates of eclipses, and probably the movements of the planets. It even showed the four-yearly cycle of the Olympic Games. Nothing as complicated was made again for more than a thousand years. You can see it in the National Archaeological Museum in Athens.
+
+## pytheas | History | Pytheas sails to Britain | Πυθέας | Strabo; Pliny the Elder; Diodorus Siculus
+In about 325 BC, a Greek explorer called Pytheas set out from his home town, Massalia (modern Marseille), on an amazing voyage. He sailed through the Strait of Gibraltar, out of the Mediterranean, and northwards up the Atlantic coast of Europe, into seas that no Greek had ever described before.
+
+Pytheas reached Britain, which he called Prettanike, and he seems to have sailed or travelled all round it. He described the Britons growing grain, which they stored in covered barns because there was so little sunshine, and visiting the tin mines of Cornwall. He was one of the first people to notice that the tides were caused by the moon. He also measured the position of the sun to work out how far north he had come.
+
+Pytheas also wrote about a land called Thule, six days’ sail north of Britain, where in summer the sun hardly set, and beyond it a strange sea that was like a mixture of sea, air and jelly, through which ships could not sail. Nobody knows where Thule was: perhaps Iceland or Norway. His book, On the Ocean, is lost, and we know it only from later writers. Some of them, like Strabo, thought he was a liar, but many of his observations have turned out to be true.
+
+## lycurgus-dogs | Legend | Lycurgus and the two puppies | Λυκοῦργος καὶ οἱ σκύλακες | Plutarch, Sayings of Spartans
+Lycurgus was the legendary lawgiver of Sparta. He believed that what made people good was not their birth, but their training. Plutarch tells a story of how he proved this to the Spartans.
+
+Lycurgus took two puppies from the same litter, with the same mother and father. He brought them up in completely different ways. One he kept at home, and let it lie around and eat tasty scraps from the kitchen. The other he trained to hunt, taking it out every day to chase hares in the hills.
+
+Then he called the Spartans to a meeting. He set down a dish of tasty food in front of them, and at the same time let a hare go. He then released both dogs. The dog that had been trained to hunt ignored the food and chased after the hare. The lazy dog went straight for the dish. “You see, Spartans,” said Lycurgus, “these two dogs are brothers. But because they were brought up differently, one is greedy and the other a hunter. In the same way, it is training, not birth, that makes people brave and good.”
+
+## draco-cloaks | Legend | How Draco died | ὁ θάνατος τοῦ Δράκοντος | the Suda (a Byzantine encyclopaedia)
+Draco was the first person to write down the laws of Athens, in about 621 BC. His laws were very harsh. Even small crimes were punished by death, and a later Athenian said his laws were written not in ink, but in blood. That is why we still call harsh rules “draconian”.
+
+But a very strange story is told about Draco’s death. It comes from the Suda, a Byzantine encyclopaedia written about 1,500 years later, so it may well not be true. Draco, it says, was a popular man, and one day he went to the theatre on the island of Aegina.
+
+When Draco appeared, the audience greeted him with enthusiasm. In those days, one way of showing admiration was to throw your hat, cloak or tunic at the person you were cheering. So many people threw their cloaks at Draco, all at once, that he was buried under them, and was smothered to death. He was buried in the theatre. Historians do not believe this story, but it is certainly one of the oddest deaths in Greek history.
+
+## epaminondas | History | “Is my shield safe?” | Ἐπαμεινώνδας | Diodorus Siculus, book 15; Cornelius Nepos, Epaminondas
+Epaminondas was the greatest general of Thebes. At the battle of Leuctra in 371 BC, he used a new tactic, making one wing of his army fifty men deep, and smashed the Spartan army, which had seemed unbeatable for centuries. Afterwards he marched into the Spartans’ own land and freed the Messenians, whom the Spartans had ruled as slaves for hundreds of years.
+
+In 362 BC, Epaminondas led his army against the Spartans and their allies at Mantinea. Thebes was winning, but in the thick of the fighting, Epaminondas was struck in the chest by a spear, and its iron point broke off inside him. He was carried to his tent. The doctors said that as soon as the spearhead was pulled out, he would die.
+
+Epaminondas first asked his shield-bearer: “Is my shield safe?” To lose one’s shield was a great disgrace for a Greek soldier. When he was shown his shield, he asked who had won the battle. Told that Thebes had won, he said, “Then it is time to die,” and ordered the spearhead to be pulled out. His friends wept that he would die without children to carry on his name. Diodorus says that he replied that he was leaving behind two daughters: his two great victories, Leuctra and Mantinea. Without him, the power of Thebes soon faded.
+
+## pelopidas | History | The plot of the women’s dresses | Πελοπίδας | Xenophon, Hellenica, book 5; Plutarch, Life of Pelopidas
+In 382 BC, a Spartan army seized the citadel of Thebes, and put a small group of Thebans who supported Sparta in charge of the city. Many patriotic Thebans fled into exile in Athens. Among them was a bold young man called Pelopidas. Three years later, in the winter of 379 BC, he and his friends made a daring plan to free their city.
+
+Pelopidas and a few companions crept back into Thebes disguised as farmers coming home from the fields, and hid in a friend’s house. One of their friends inside the city, Phillidas, was secretary to the rulers. He invited the rulers to a dinner party, promising that some beautiful, high-born women would join them later. During the dinner, a messenger brought one of the rulers a letter revealing the plot. But he pushed it under his cushion, saying: “Serious business tomorrow.” This became a Greek proverb.
+
+When the rulers had drunk plenty of wine, they called for the women. In came the plotters, dressed in women’s clothes and wearing veils, with garlands on their heads. As soon as they sat down beside the rulers, they threw off their veils, drew daggers and killed them. Then they freed the political prisoners and called the citizens to arms. The Spartans in the citadel surrendered and left. Thebes was free, and in the following years it became the most powerful city in Greece.
 `;
 })(typeof window !== 'undefined' ? window : this);
