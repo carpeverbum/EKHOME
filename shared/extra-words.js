@@ -11,5 +11,6 @@ window.EXTRA_WORDS = [
   {"pos":"verb","dict":"revenio, revenire, reveni, reventum","en":"I go back, I come back, I return"},
   {"pos":"interjection","dict":"eheu!","en":"alas!, oh no!"},
   {"pos":"verb","dict":"circumspecto, circumspectare, circumspectavi, circumspectatum","en":"I look around"},
-  {"pos":"preposition","dict":"inter + acc.","en":"between"}
+  {"pos":"preposition","dict":"inter + acc.","en":"between"},
+  {"pos":"verb","dict":"inspicio, inspicere, inspexi, inspectum","en":"I inspect, I examine"}
 ];
