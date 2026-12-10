@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>λέξεις συγκεχυμέναι · Easily confused words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/lookup.css">
+<link rel="stylesheet" href="../../shared/scenes/academy.css">
+<link rel="stylesheet" href="../../shared/confusa.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-greek.js"></script>
+<script src="../shared/confusa.js"></script>
+<script src="../../shared/confusa-game.js"></script>
+<script src="../../shared/confusa-editor.js"></script>
+<script>
+/* λέξεις συγκεχυμέναι (teacher only): the list of easily confused words for Οἱ Πέρσαι */
+ConfusaEditor({
+  engine: GL, lang: 'Greek', title: 'λέξεις συγκεχυμέναι', sub: 'Easily confused words · teachers only', rank: 'Strategos', latClass: 'lat',
+  gameName: 'Οἱ Πέρσαι', game: '../persai/?from=teacher', verbaNova: '../verba-nova/?from=teacher', verbaNovaName: 'λέξεις καιναί',
+  example: 'λέγω', slashExample: 'ἔχω/ἕξω',
+  sets: window.CONFUSA_SETS_GREEK || [], falsi: window.CONFUSA_FALSI_GREEK || [], storeKey: 'greekGames-confusa',
+  varSets: 'window.CONFUSA_SETS_GREEK', varFalsi: 'window.CONFUSA_FALSI_GREEK', file: 'greek/shared/confusa.js',
+  github: 'https://github.com/carpeverbum/EKHOME/edit/main/greek/shared/confusa.js',
+  setupInput: (q, holder) => UI.greekInput(q, holder ? { after: holder } : { keyboard: false }),
+  fileHead: "/* =====================================================================\n   EASILY CONFUSED WORDS (Greek). A starter list drawn from the CE Greek\n   vocabulary (Level 1 and Level 2): words that look alike, or that pupils\n   often mix up. Used by Οἱ Πέρσαι (greek/persai/). A teacher can change this\n   list on the λέξεις συγκεχυμέναι page (greek/verba-confusa/, in the teacher's\n   area), which publishes this file itself once it has a GitHub key (the same\n   key as Verba Nova), or press \"Copy for the website\" there and paste it over\n   this file on GitHub.\n     window.CONFUSA_SETS_GREEK:  each set is a list of 2 or 3 words that look alike:\n       { w: [{ lat: 'Greek word', en: 'meaning' }, ...] }\n     window.CONFUSA_FALSI_GREEK: false friends: { lat, en: 'the real meaning', not: 'what it does NOT mean' }\n   ===================================================================== */\n"
+});
+</script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

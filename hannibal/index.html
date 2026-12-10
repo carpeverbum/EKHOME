@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hannibal ad portas! · Easily confused words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/scenes/castra.css">
+<link rel="stylesheet" href="../shared/confusa.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<!-- HANNIBAL AD PORTAS!: a battle game on the easily confused words list.
+     The words are in ../shared/confusa.js (the teacher edits them on verba-confusa/).
+     The game itself is in ../shared/confusa-game.js. -->
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-latin.js"></script>
+<script src="../shared/confusa.js"></script>
+<script src="../shared/confusa-game.js"></script>
+<script>
+ConfusaGame({
+  engine: LL, sets: window.CONFUSA_SETS || [], falsi: window.CONFUSA_FALSI || [], unknownTier: 3,
+  title: 'Hannibal ad portas!', sub: 'Easily confused words · defend Italy from Hannibal',
+  storeKey: 'latinGames-hannibal', latClass: 'lat', dictOf: h => h.dict,
+  levels: [
+    { id: 'y5', name: 'Year 5', tier: 0, tenses: ['pres'], cases: ['nominative', 'accusative'] },
+    { id: 'y6', name: 'Year 6', tier: 2, tenses: ['pres'] },
+    { id: 'ce1', name: 'CE Level 1', tier: 2, tenses: ['pres', 'impf', 'perf'] },
+    { id: 'ce2', name: 'CE Level 2 and beyond (the whole list)', tier: 99, tenses: ['pres', 'impf', 'fut', 'perf', 'plup'] }
+  ],
+  levelFromYear: { year5: 'y5', year6: 'y6', year7: 'ce1', year8: 'ce2' },
+  tiers: [
+    { id: 'easy', name: 'Velites', en: 'skirmishers', short: 'Easy: tell the two look-alikes apart', about: 'a word from the list: which of the pair is it?', dmg: 15, pts: 10 },
+    { id: 'medium', name: 'Hastati', en: 'the front line', short: 'Medium: the pair plus other look-alikes', about: 'more look-alike words to choose from, and the false friends (amici falsi)', dmg: 25, pts: 20 },
+    { id: 'hard', name: 'Triarii', en: 'the veterans', short: 'Hard: a different form of the word', about: 'the word in another form (cepimus, libros, montium…): what does it mean, or which word is it from?', dmg: 40, pts: 30 }
+  ],
+  player: { name: 'The Roman legions', art: 'legionary', hp: 100, heal: 35, troops: 'legions' },
+  introTitle: 'Hannibal is coming!',
+  introHTML: `<p>It is 218 BC. Hannibal, the great general of Carthage, has marched from Spain, over the Pyrenees and across the snowy Alps, with an army of Africans, Spaniards, Numidian horsemen and war elephants. Now he is in Italy, and Rome must stop him.</p>
+    <p>You command the legions. Win each battle by telling apart the <b>easily confused words</b>: every right answer strikes the enemy, every wrong one lets them strike you. Can you do better than the Romans really did?</p>`,
+  stages: [
+    { place: 'The River Ticinus', short: 'Ticinus', year: '218 BC', enemy: 'Numidian cavalry', art: 'numidian', scene: 'alps', hp: 60, atk: 12,
+      story: 'Hannibal has come down from the Alps. The consul Publius Scipio rides out to meet him, but the fast Numidian horsemen are already galloping towards you.',
+      history: 'The Numidian cavalry surrounded the Romans and the consul Scipio was badly wounded. Livy says his seventeen-year-old son, also called Publius Scipio, rescued him. Remember that son: he comes back at the end.' },
+    { place: 'The River Trebia', short: 'Trebia', year: '218 BC', enemy: 'Gallic warriors', art: 'gaul', scene: 'river', hp: 70, atk: 14,
+      story: 'It is a freezing December morning. The Gauls of northern Italy have joined Hannibal. The consul Sempronius orders the legions across the icy river before they have even had breakfast.',
+      history: 'The Romans, cold, wet and hungry, were ambushed from behind by Hannibal’s brother Mago, who had hidden his men in a stream bed. It was a heavy Roman defeat, and more Gauls joined Hannibal afterwards.' },
+    { place: 'Lake Trasimene', short: 'Trasimene', year: '217 BC', enemy: 'Balearic slingers', art: 'slinger', scene: 'lake', hp: 80, atk: 16,
+      story: 'The consul Flaminius marches along the shore of the lake in thick morning mist. Stones whistle out of the fog: Hannibal’s slingers from the Balearic Islands are hidden on the hills.',
+      history: 'It was one of the biggest ambushes in history. Trapped between the hills and the lake, about 15,000 Romans were killed, Flaminius among them. Hannibal had lost the sight of one eye that spring, crossing flooded marshes.' },
+    { place: 'Cannae', short: 'Cannae', year: '216 BC', enemy: 'African veterans', art: 'african', scene: 'plain', hp: 100, atk: 20,
+      story: 'Rome has raised the biggest army in its history. The consuls Varro and Paullus face Hannibal on a hot, dusty plain. His African veterans wear armour taken from the Romans they have already beaten.',
+      history: 'Hannibal let the Roman centre push forward, then his Africans closed in from both sides and his cavalry attacked from behind. The Romans were surrounded and tens of thousands died, including the consul Paullus. It was Rome’s worst defeat.' },
+    { place: 'The gates of Rome', short: 'Rome', year: '211 BC', enemy: 'Iberian swordsmen', art: 'iberian', scene: 'plain cf-walls', hp: 90, atk: 16,
+      story: '“Hannibal ad portas!” Hannibal has marched right up to Rome itself, hoping the legions besieging his ally Capua will rush home to defend the city.',
+      history: 'Rome kept calm. The legions stayed at Capua, which surrendered, and Hannibal had to march away. Livy says that while he was camped outside, the very field his camp stood on was sold in Rome for its full price.' },
+    { place: 'The River Metaurus', short: 'Metaurus', year: '207 BC', enemy: 'Hasdrubal’s elephants', art: 'elephant', scene: 'river', hp: 100, atk: 18,
+      story: 'Hannibal’s brother Hasdrubal has crossed the Alps too, with a new army and elephants. If the brothers join forces, Rome is lost. The consul Nero marches north in secret, day and night, to help his colleague.',
+      history: 'A real Roman victory. Hasdrubal was defeated and killed. Nero marched back south, and Hannibal learnt of the disaster when his brother’s head was thrown into his camp.' },
+    { place: 'Zama', short: 'Zama', year: '202 BC', enemy: 'Hannibal himself', art: 'hannibal', scene: 'plain', hp: 130, atk: 22,
+      story: 'Scipio, the son who saved his father at the Ticinus, has taken the war to Africa, and Hannibal has been called home to defend Carthage. Now the two great generals meet at last.',
+      history: 'Scipio’s men opened lanes in their lines so Hannibal’s elephants ran straight through, and the Roman and Numidian cavalry won the day. Carthage made peace, and Scipio was given the name Africanus.' }
+  ],
+  triumphHTML: '<p>Hannibal is beaten! Scipio returns to Rome to ride in a triumph through the streets, and you march behind him. Italy is safe, and you have mastered the easily confused words.</p>',
+  t: {
+    vs: 'contra', begin: 'Ad arma! (To arms!)', fight: 'Into battle!', choose: 'Choose your attack', nextBtn: 'Next attack',
+    victory: 'Victoria!', victoryBtn: 'Victoria!', marchOn: 'March on', defeat: 'Clades!', defeatLine: 'Your legions are beaten and must retreat. Learn from the words that caught you out and try again.',
+    triumph: 'Io triumphe!',
+    praise: ['Optime!', 'Euge!', 'Bene!', 'Macte virtute!'], ouch: ['Eheu!', 'Vae!', 'Ouch!'],
+    whatMeans: 'What does this mean?', whichWord: 'Which Latin word means this?', falseFriend: 'False friend! What does it really mean?', doesNotMean: 'does not mean',
+    whatForm: 'What does this form mean?', fromWhich: 'Which word is this a form of?'
+  }
+});
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
