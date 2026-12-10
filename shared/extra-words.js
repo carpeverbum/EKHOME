@@ -8,5 +8,6 @@
    ===================================================================== */
 window.EXTRA_WORDS = [
   {"pos":"noun","dict":"paedagogus, paedagogi, m","en":"tutor"},
-  {"pos":"verb","dict":"revenio, revenire, reveni, reventum","en":"I go back, I come back, I return"}
+  {"pos":"verb","dict":"revenio, revenire, reveni, reventum","en":"I go back, I come back, I return"},
+  {"pos":"interjection","dict":"eheu!","en":"alas!, oh no!"}
 ];
