@@ -138,6 +138,8 @@ html.ek-nox .bigrank .rn { color: #9cc8ff; }
 <script src="../shared/ui.js"></script>
 <script src="../../shared/progress.js"></script>
 <script src="../../shared/famous.js"></script>
+<script src="../../shared/myth-stories.js"></script>
+<script src="../../shared/myths.js"></script>
 <script src="../../shared/fact-files.js"></script>
 <script src="../../shared/medal.js"></script>
 <script>
@@ -216,6 +218,9 @@ const PLACES = [
   { id: 'statuae', name: 'Ἐπώνυμοι', en: 'Monument of the Eponymous Heroes', what: 'Your collection of famous Greeks',
     history: 'On this long base in the Agora stood bronze statues of the ten heroes who gave their names to the ten tribes of Athens. Notices were pinned up on it for every citizen to read. Here stand the famous Greeks you have collected.',
     flag: () => { const F = window.Famous; return F ? [Object.keys(F.load()).filter(id => F.PEOPLE.some(p => p.id === id)).length + '/' + F.PEOPLE.length, 'collected'] : null; } },
+  { id: 'bibliotheca', name: 'Βιβλιοθήκη', en: 'Library of Pantainos', what: 'Your collection of myths and stories from Greek history',
+    history: 'In about AD 100, a man called Pantainos gave Athens a library beside the Agora. An inscription from it survives, with the library rules: “No book is to be taken out, since we have sworn an oath. Open from the first hour until the sixth.” Here are kept the stories you have collected.',
+    flag: () => { const M = window.Myths; return M ? [M.count() + '/' + M.STORIES.length, 'collected'] : null; } },
   { id: 'avatar', name: 'Ἡ εἰκών μου', en: 'Your avatar', what: 'Choose who stands in your Agora',
     history: 'Bronze statues of heroes stood in the Agora, such as Harmodios and Aristogeiton, the tyrant-slayers. Here is yours: its kit gets finer as your rank rises.',
     flag: () => null }
@@ -295,6 +300,18 @@ const DRAW = {
     <path d="M348 580l22 4M520 576l26-6M352 604l30-2M510 600l34 4" stroke="#9a876a" stroke-width="2" fill="none"/>
     <g transform="translate(450 504)"><circle cx="0" cy="0" r="9" fill="#f3dcb4" stroke="${INK}" stroke-width="2"/><path d="M-6-4q6-10 12 0" fill="#6b4a26"/><path d="M-12 42l4-32h16l4 32z" fill="#fbf6ea" stroke="${INK}" stroke-width="2"/><path d="M-8 12l18 26" stroke="#2f6fb0" stroke-width="3"/><path d="M8 14l16-10" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g></g>
     ${flagSVG(250, 486, 620, ...cur.flags.rostra)}`,
+  bibliotheca: () => {
+    /* a little library, with a scroll on its shelves for each story collected */
+    const M = window.Myths, n = M ? M.count() : 0, tot = M ? M.STORIES.length : 1, full = Math.min(14, Math.ceil(n * 14 / tot));
+    const ends = Array.from({ length: 14 }, (_, k) => `<circle cx="${77 + (k % 7) * 7.7}" cy="${k < 7 ? 600.5 : 610.5}" r="3" fill="${k < full ? '#fbf1d4' : '#6b4a26'}" stroke="${k < full ? '#b08a4a' : '#5a3a1a'}" stroke-width="1.2"/>`).join('');
+    return `<g class="body"><ellipse cx="100" cy="630" rx="78" ry="7" fill="#cdb07a" opacity=".6"/>
+      <rect x="32" y="616" width="136" height="12" fill="#e2c995" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="38" y="592" width="124" height="24" fill="#f3e6c8" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="70" y="595" width="60" height="21" fill="#8a6a44" stroke="${INK}" stroke-width="2"/><path d="M70 605h60" stroke="${INK}" stroke-width="1.5"/>${ends}
+      ${[44, 56, 136, 148].map(x => `<rect x="${x}" y="594" width="7" height="22" fill="#fbf6ea" stroke="${INK}" stroke-width="1.5"/>`).join('')}
+      <path d="M30 592L100 576L170 592z" fill="#fbf6ea" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M58 589L100 581L142 589" fill="none" stroke="#e2d4b4" stroke-width="2"/></g>
+    ${cur.flags.bibliotheca ? flagSVG(100, 490, 576, ...cur.flags.bibliotheca) : ''}`;
+  },
   statuae: () => {
     const F = window.Famous, c = F ? F.load() : {};
     const got = F ? F.PEOPLE.filter(p => c[p.id]).sort((a, b) => c[a.id] < c[b.id] ? 1 : -1).slice(0, 3) : [];
@@ -314,7 +331,7 @@ const DRAW = {
       ${av ? '' : '<g><rect x="826" y="470" width="132" height="44" rx="10" fill="#fffdf7" stroke="#f2a93b" stroke-width="2.5"/><path d="M826 492l-12 6 12 2z" fill="#fffdf7" stroke="#f2a93b" stroke-width="2.5"/><text x="892" y="489" font-size="13" text-anchor="middle" fill="#7a5a32" font-family="Alegreya Sans,sans-serif" font-weight="700">Click to choose</text><text x="892" y="505" font-size="13" text-anchor="middle" fill="#7a5a32" font-family="Alegreya Sans,sans-serif" font-weight="700">your avatar</text></g>'}</g>`;
   }
 };
-const HIT = { tabularium: [10, 140, 254, 304], saturn: [256, 98, 210, 346], vesta: [460, 130, 140, 314], basilica: [598, 142, 294, 300], curia: [892, 102, 180, 340], arcus: [1060, 150, 140, 292], rostra: [180, 474, 396, 180], avatar: [712, 448, 252, 156], statuae: [990, 472, 204, 186] };
+const HIT = { tabularium: [10, 140, 254, 304], saturn: [256, 98, 210, 346], vesta: [460, 130, 140, 314], basilica: [598, 142, 294, 300], curia: [892, 102, 180, 340], arcus: [1060, 150, 140, 292], rostra: [180, 474, 396, 180], avatar: [712, 448, 252, 156], statuae: [990, 472, 204, 186], bibliotheca: [22, 474, 156, 184] };
 
 function sceneSVG() {
   const sky = `<defs><linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop class="sky0" offset="0" stop-color="#9fd8ff"/><stop class="sky1" offset="1" stop-color="#e4f5ff"/></linearGradient>
@@ -326,11 +343,11 @@ function sceneSVG() {
     ${[[30, 300], [560, 262], [880, 250], [1190, 280]].map(([x, y]) => `<path d="M${x} ${y + 140}c-10-40-6-110 0-140 6 30 10 100 0 140z" fill="#3f7a3a" stroke="#2f5a2a" stroke-width="2"/>`).join('')}
     <rect y="440" width="1200" height="220" fill="url(#fstones)"/><path d="M0 440h1200" stroke="#cdb07a" stroke-width="3"/>
     <path d="M560 660Q600 520 620 440h120Q760 520 840 660z" fill="#e2cf9f" opacity=".6"/>`;
-  const order = ['tabularium', 'saturn', 'vesta', 'basilica', 'curia', 'arcus', 'rostra', 'avatar', 'statuae'];
+  const order = ['tabularium', 'saturn', 'vesta', 'basilica', 'curia', 'arcus', 'rostra', 'avatar', 'statuae', 'bibliotheca'];
   const blds = order.map(id => { const p = PLACES.find(x => x.id === id), h = HIT[id], fl = cur.flags[id];
     return `<g class="bld" data-place="${id}" role="button" tabindex="0" aria-label="${esc(p.name)}, ${esc(p.en)}: ${esc(p.what)}${fl ? '. ' + esc(fl.join(' ')) : ''}">
       <rect class="hit" x="${h[0]}" y="${h[1]}" width="${h[2]}" height="${h[3]}" rx="10"/>${DRAW[id]()}</g>`; }).join('');
-  const names = [['Μητρῷον', 137, 470], ['Παρθενών', 360, 466], ['Θόλος', 530, 466], ['Στοὰ Ἀττάλου', 745, 466], ['Βουλευτήριον', 982, 466], ['Ποικίλη Στοά', 1131, 466], ['Βῆμα', 446, 644]]
+  const names = [['Μητρῷον', 137, 470], ['Παρθενών', 360, 466], ['Θόλος', 530, 466], ['Στοὰ Ἀττάλου', 745, 466], ['Βουλευτήριον', 982, 466], ['Ποικίλη Στοά', 1131, 466], ['Βῆμα', 446, 644], ['Βιβλιοθήκη', 100, 644]]
     .map(([t, x, y]) => `<rect x="${x - t.length * 5.6 - 8}" y="${y - 15}" width="${t.length * 11.2 + 16}" height="22" rx="6" fill="#fff8e8" opacity=".9" stroke="#e3c88e"/>${label(x, y + 1, t)}`).join('');
   return `<svg class="fsc" viewBox="0 0 1200 660" role="group" aria-label="The Agora of Athens: click a building to see what it holds">${sky}${blds}<g pointer-events="none">${names}</g></svg>`;
 }
@@ -406,6 +423,9 @@ const INSIDE = {
     const EK = window.EK, n = f.tops.length || f.B.STANDARDS.length;
     return `<p>A city of the Greek world lights up on the map for each grammar point you master. <b>${f.won.length} of ${n}</b> lit so far.</p>${EK && EK.map ? EK.map(f.lit) : ''}`;
   },
+  bibliotheca() {
+    return window.Myths ? '<div class="my-collwrap">' + window.Myths.collectionHTML() + '</div>' : '<p class="empty">The library could not be loaded.</p>';
+  },
   statuae() {
     return window.Famous ? '<div class="fx-collwrap">' + window.Famous.collectionHTML() + '</div>' : '<p class="empty">The collection could not be loaded.</p>';
   },
@@ -457,6 +477,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && ov) { closePlace(); return; }
   const b = e.target.closest && e.target.closest('.bld[data-place]');
   if (b && !ov && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPlace(b.getAttribute('data-place')); }
+});
+/* a story collected: refresh the library, and its shelves if they are open */
+document.addEventListener('my-collected', () => {
+  cur.flags.bibliotheca = PLACES.find(p => p.id === 'bibliotheca').flag(cur.f);
+  const sc = document.querySelector('.scene-wrap'); if (sc) sc.innerHTML = sceneSVG();
+  const body = ov && ov.querySelector('.my-collwrap'); if (body) body.outerHTML = INSIDE.bibliotheca(cur.f);
+  const pv = document.querySelector('.place[data-place="bibliotheca"] .pv'); if (pv) { const fl = cur.flags.bibliotheca; pv.innerHTML = `${esc(fl[0])}<small>${esc(fl[1])}</small>`; }
 });
 /* a famous person collected: refresh the statues, and the collection if it is open */
 document.addEventListener('fx-collected', () => {

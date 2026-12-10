@@ -133,6 +133,8 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 <script src="../shared/visuals.js"></script>
 <script src="../shared/feriae.js"></script>
 <script src="../shared/famous.js"></script>
+<script src="../shared/myth-stories.js"></script>
+<script src="../shared/myths.js"></script>
 </head>
 <body>
 <header>
@@ -308,6 +310,7 @@ function viewHome() {
     ${window.Famous ? Famous.stoneHTML() : ''}
     <a class="door pontes" href="gephyrai/"><span class="icon">${ICONS.pontes}</span><span class="name">Γέφυραι</span><span class="latin">bridges</span><span class="year">Other subjects · Years 5–8</span><span class="count">Greek in maths, science, music and more</span></a>
     ${window.Famous ? Famous.seasonHTML() : ''}
+    ${window.Myths ? Myths.tileHTML() : ''}
   </div>`;
 }
 function viewYear(n) {
