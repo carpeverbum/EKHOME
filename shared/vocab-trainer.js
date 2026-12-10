@@ -51,11 +51,17 @@ function loadSt() {
   if (!MODES.some(m => m[0] === s.mode)) s.mode = 'steps';
   if (!DIRS.some(d => d[0] === s.dir)) s.dir = 'both';
   if (![10, 20, 30].includes(s.n)) s.n = 20;
+  if (s.src !== 'mine') s.src = 'lists';
   return s;
 }
 let st = loadSt();
 const saveSt = () => write(SKEY, st);
 let boxes = read(BKEY, {});
+const MKEY = TL.storeKey('vocabTrainer-mine');
+let mine = read(MKEY, null) || {};
+if (typeof mine.text !== 'string') mine.text = '';
+if (!Array.isArray(mine.ids)) mine.ids = [];
+const saveMine = () => write(MKEY, mine);
 const saveBoxes = () => write(BKEY, boxes);
 
 /* ---------------- a link from the teacher ---------------- */
@@ -67,7 +73,7 @@ const TOPIC_POS = G ? { voc_noun: ['noun'], voc_verb: ['verb'], voc_adj: ['adjec
   if (lv && LC.LEVEL[lv]) { setLevel(lv); st.lv = lv; st.lists = TL.listsFor(lv); }
   let set = false;
   if (u.get('vt')) {
-    set = true;
+    set = true; st.src = 'lists';
     const L = (u.get('lists') || '').split(',').map(Number).filter(n => TL.LISTS.some(l => l.tier === n));
     if (L.length) st.lists = L;
     st.pos = (u.get('pos') || '').split(',').filter(p => TL.POS_OF[p]);
@@ -78,7 +84,7 @@ const TOPIC_POS = G ? { voc_noun: ['noun'], voc_verb: ['verb'], voc_adj: ['adjec
     if ([10, 20, 30].includes(+u.get('n'))) st.n = +u.get('n');
   } else if (u.get('t')) {
     const ts = u.get('t').split(',').filter(t => TOPIC_POS[t]);
-    if (ts.length) { set = true; st.pos = [...new Set(ts.flatMap(t => TOPIC_POS[t]))]; st.subs = {}; if (ts.includes('voc_gcse')) st.lists = TL.LISTS.map(l => l.tier); }
+    if (ts.length) { set = true; st.src = 'lists'; st.pos = [...new Set(ts.flatMap(t => TOPIC_POS[t]))]; st.subs = {}; if (ts.includes('voc_gcse')) st.lists = TL.LISTS.map(l => l.tier); }
   }
   saveSt();
   if (set) { try { sessionStorage.setItem(SETKEY, '1'); } catch (e) {} }
@@ -88,6 +94,7 @@ const teacherSet = () => { try { return sessionStorage.getItem(SETKEY) === '1'; 
 /* ---------------- the words chosen ---------------- */
 const listsShown = () => TL.LISTS.filter(l => !l.teacher || TL.isTeacher() || level() === 'gcse' || st.lists.includes(l.tier));
 function chosen() {
+  if (st.src === 'mine') return myWords();
   return TL.words().filter(w => st.lists.includes(w.tier) && (!st.pos.length || st.pos.includes(w.pos)) && TL.fitsSub(w, subsFor(w.pos)));
 }
 /* sub-group filters only apply to the part of speech they belong to */
@@ -98,6 +105,86 @@ const isDue = (w, now) => boxes[w.id] && boxes[w.id].due <= now;
 const weak = list => list.filter(w => boxes[w.id] && boxes[w.id].w > 0 && boxes[w.id].b <= 2).sort((a, b) => (boxes[b.id].w - boxes[b.id].r) - (boxes[a.id].w - boxes[a.id].r));
 /* the start of tomorrow, so a word learnt at 4 pm is due again in the morning */
 function dueAfter(days) { if (!days) return Date.now(); const d = new Date(); d.setHours(4, 0, 0, 0); return d.getTime() + days * DAY; }
+
+/* ---------------- my own words: a pupil types a list, the trainer finds them ---------------- */
+/* every spelling a pupil might type for a word: the headword, its principal parts,
+   a noun's genitive, an adjective's other endings; Greek with or without the article */
+const ARTS = ['ο', 'η', 'το', 'οι', 'αι', 'τα'];
+let INDEX = null;
+function index() {
+  if (INDEX) return INDEX;
+  INDEX = new Map();
+  const add = (k, w, main) => {
+    k = TL.normT(k); if (!k) return;
+    const keys = [k]; const sp = k.split(' ');
+    if (G && sp.length > 1 && ARTS.includes(sp[0])) keys.push(sp.slice(1).join(' '));
+    keys.forEach(x => { if (!INDEX.has(x)) INDEX.set(x, []); const a = INDEX.get(x); if (!a.some(e => e.w === w)) a.push({ w, main }); });
+  };
+  TL.words().forEach(w => {
+    add(w.head, w, true);
+    w.ans.forEach(a => String(a).split(/\s*\/\s*|,\s*/).forEach(x => add(x, w, true)));
+    String(w.pp).split(/,\s*/).forEach(x => add(x.replace(/\s+sum$/, ''), w, false));
+    String(w.dict).split(/,\s*/).forEach(x => { if (/\.$|\+|^-|\(irregular\)/.test(x.trim())) return; add(x.replace(/\(.*?\)/g, ''), w, false); });
+  });
+  return INDEX;
+}
+/* the words typed: split at commas, semicolons and new lines (and spaces, if a group is not a word) */
+function findWords(text) {
+  const I = index(), found = [], missing = [], seen = new Set();
+  const take = list => list.forEach(e => { if (!seen.has(e.w.id)) { seen.add(e.w.id); found.push(e.w); } });
+  /* a headword beats a principal part ("vici" is not the same as "vinco" if vicus is meant), but both are kept when nothing else fits */
+  const look = t => { const k = TL.normT(t); if (!k || !I.has(k)) return null; const L = I.get(k), m = L.filter(e => e.main); return m.length ? m : L; };
+  text.split(/[,;\n\r]+/).map(x => x.trim()).filter(Boolean).forEach(chunk => {
+    let bits = chunk.split(/\s+/).filter(Boolean);
+    /* Greek: "ὁ ἄνθρωπος" or "ἄνθρωπος, ὁ": the article is not a word to learn here */
+    if (G && bits.length > 1) bits = bits.filter(x => !ARTS.includes(TL.normT(x)));
+    const whole = look(chunk) || look(bits.join(' '));
+    if (whole) return take(whole);
+    if (bits.length > 1) bits.forEach(b => { const r = look(b); if (r) take(r); else if (TL.normT(b)) missing.push(b); });
+    else if (TL.normT(chunk)) missing.push(chunk);
+  });
+  return { found, missing: [...new Set(missing)] };
+}
+/* "did you mean...?" for a word that is not on the lists: the nearest headwords */
+function suggest(t) {
+  const k = TL.normT(t); if (!k) return [];
+  const max = k.length >= 7 ? 2 : 1, out = [];
+  index().forEach((L, key) => { const d = TL.lev(key, k); if (d <= max) L.forEach(e => out.push([d, e.main ? 0 : 1, e.w.head])); });
+  return [...new Set(out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(o => o[2]))].slice(0, 3);
+}
+const byId = () => new Map(TL.words().map(w => [w.id, w]));
+function myWords() { const M = byId(); return mine.ids.map(id => M.get(id)).filter(Boolean); }
+function saveTyped(text) {
+  const r = findWords(text);
+  mine.text = text; mine.ids = r.found.map(w => w.id); mine.missing = r.missing; saveMine();
+  return r;
+}
+function minePanel() {
+  const list = myWords(), missing = Array.isArray(mine.missing) ? mine.missing : [];
+  const eg = G ? 'λύω, ἡ κώμη, καλός' : 'porto, rego, mulier';
+  return `<section class="panel vt-mine"><h2>My own words <span>type the words you want to practise</span></h2>
+    <p class="small">Type the ${TL.LANG} words, with a comma or a new line between them, like this: <span class="lat">${esc(eg)}</span>. Just the word is enough: the trainer finds the meaning and everything else.</p>
+    <textarea id="mineText" class="vt-mine-text" rows="4" aria-label="My own words" placeholder="${esc(eg)}">${esc(mine.text)}</textarea>
+    <div class="row end" style="margin-top:8px">${list.length ? '<button class="btn" id="mineClear">Clear my list</button>' : ''}<button class="btn primary" id="mineFind">Find my words</button></div>
+    ${missing.length ? `<div class="vt-notfound"><p><b>Not found${missing.length > 1 ? ` (${missing.length})` : ''}:</b> these are not on the word lists. Check the spelling, or leave them out.</p>
+      <ul>${missing.map(m => { const sg = suggest(m); return `<li><span class="lat">${esc(m)}</span>${sg.length ? ` · did you mean ${sg.map(x => `<button class="chip vt-sugg" data-from="${esc(m)}" data-to="${esc(x)}">${esc(x)}</button>`).join(' ')}?` : ''}</li>`; }).join('')}</ul></div>` : ''}
+    ${list.length ? `<div class="label">Found ${list.length} word${list.length === 1 ? '' : 's'}</div><ul class="vt-found">${list.map(w => `<li><span class="lat">${esc(w.dict)}</span> <span class="muted">${esc(w.en)}</span></li>`).join('')}</ul>` : ''}
+  </section>`;
+}
+function mineWire() {
+  const ta = $('mineText'); if (!ta) return;
+  if (G && UI.greekInput) UI.greekInput(ta);
+  $('mineFind').onclick = () => { saveTyped(ta.value); setup(); const t = $('mineText'); if (t) t.focus(); };
+  if ($('mineClear')) $('mineClear').onclick = () => { mine = { text: '', ids: [], missing: [] }; saveMine(); setup(); };
+  app.querySelectorAll('.vt-sugg').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const from = b.dataset.from, to = b.dataset.to;
+    const parts = ta.value.split(/([,;\n\r]+)/).map(p => p.trim() === from ? p.replace(from, to) : p);
+    let text = parts.join('');
+    if (text === ta.value) text = ta.value.split(/(\s+)/).map(p => p === from ? to : p).join('');
+    saveTyped(text); setup();
+  });
+}
 
 /* ---------------- the setup page ---------------- */
 function chipRow(name, opts, on, multi) {
@@ -118,16 +205,18 @@ function setup() {
     const present = sb.opts.filter(o => TL.words().some(w => w.pos === p.id && st.lists.includes(w.tier) && String(w.sub[sb.key] || '').includes(o[0])));
     return present.length > 1 ? `<div class="vt-sub"><span class="label">${esc(p.label)}: ${esc(sb.label.toLowerCase())}</span>${chipRow('sub-' + sb.key, present, st.subs[sb.key] || [], true)}</div>` : '';
   }).join('')).join('');
-  app.innerHTML = `${teacherSet() ? `<div class="vt-set">📌 Your teacher has chosen these words. You can still change them below.</div>` : ''}
-    <section class="panel"><h2>Level <span>sets the word lists below to everything up to that level</span></h2>
+  const M = st.src === 'mine';
+  app.innerHTML = `${teacherSet() && !M ? `<div class="vt-set">📌 Your teacher has chosen these words. You can still change them below.</div>` : ''}
+    <div class="vt-src">${chipRow('src', [['lists', 'The word lists', 'Choose by level, word list and part of speech'], ['mine', 'My own words', 'Type in the words you want to practise']], st.src)}</div>
+    ${M ? minePanel() : `<section class="panel"><h2>Level <span>sets the word lists below to everything up to that level</span></h2>
       ${chipRow('lv', (LC.levelsFor ? LC.levelsFor(lv) : LC.LEVELS).map(l => [l.id, l.name]), lv)}
       <div class="label">Word lists</div>${chipRow('list', listsShown().map(l => [String(l.tier), l.label]), st.lists.map(String), true)}
       <div class="label">Parts of speech <span class="muted small" style="text-transform:none;letter-spacing:0">(none chosen = all of them)</span></div>
       ${chipRow('pos', posOpts, st.pos, true)}
       ${subRows ? `<div class="vt-subs">${subRows}<p class="muted small">Choose none in a row to have all of them.</p></div>` : ''}
-    </section>
+    </section>`}
     <section class="panel"><h2>Your words <span>${list.length} word${list.length === 1 ? '' : 's'} chosen</span></h2>
-      ${list.length ? statusBar(list) : '<p class="muted">No words match. Choose another word list or part of speech.</p>'}
+      ${list.length ? statusBar(list) : `<p class="muted">${M ? 'No words yet. Type some in the box above and press “Find my words”.' : 'No words match. Choose another word list or part of speech.'}</p>`}
       <p class="muted small">${due ? `<b>${due}</b> word${due === 1 ? ' is' : 's are'} due for revision today. ` : 'Nothing is due for revision today. '}${fresh ? `${fresh} word${fresh === 1 ? '' : 's'} you have not met yet.` : 'You have met every word here.'}</p>
       <div class="label">How to answer</div>${chipRow('mode', MODES, st.mode)}
       <p class="muted small" id="modeAbout">${esc(MODES.find(m => m[0] === st.mode)[2])}.</p>
@@ -138,7 +227,8 @@ function setup() {
         <button class="btn" id="weakGo"${wk ? '' : ' disabled'} title="Words you have got wrong and do not know yet">Practise my weak words${wk ? ` (${wk})` : ''}</button>
         <button class="btn primary big" id="go"${list.length ? '' : ' disabled'}>Start</button></div>
     </section>
-    ${TL.isTeacher() ? teacherPanel() : ''}`;
+    ${TL.isTeacher() && !M ? teacherPanel() : ''}`;
+  mineWire();
   app.onclick = onSetupClick;
   $('go') && ($('go').onclick = () => start('due'));
   $('weakGo') && ($('weakGo').onclick = () => start('weak'));
@@ -146,10 +236,11 @@ function setup() {
   if ($('tcopy')) $('tcopy').onclick = () => { const i = $('tlink'); i.select(); try { navigator.clipboard.writeText(i.value); } catch (e) { document.execCommand('copy'); } $('tcopy').textContent = 'Copied'; };
 }
 function onSetupClick(e) {
-  const b = e.target.closest('.chip'); if (!b) return;
+  const b = e.target.closest('.chip'); if (!b || b.classList.contains('vt-sugg')) return;
   const d = b.dataset;
   const toggle = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat([v]);
-  if (d.lv) { setLevel(d.lv); st.lv = d.lv; st.lists = TL.listsFor(d.lv); }
+  if (d.src) { st.src = d.src; }
+  else if (d.lv) { setLevel(d.lv); st.lv = d.lv; st.lists = TL.listsFor(d.lv); }
   else if (d.list != null) { const n = +d.list, L = toggle(st.lists, n); if (L.length) st.lists = L.sort((a, b) => a - b); }
   else if (d.pos) { st.pos = toggle(st.pos, d.pos); }
   else if (d.mode) st.mode = d.mode;
