@@ -69,7 +69,7 @@ details.more { margin-top: 10px; } details.more summary { cursor: pointer; color
 <script>
 /* The games the teacher can set. levelled: the game reads the level and grammar
    points from the link. To add a game, add a line here as well as on the homepage. */
-window.MAGISTER = { greek: false, games: [
+window.MAGISTER = { greek: false, confusa: { editor: '../verba-confusa/?from=teacher', game: 'Hannibal ad portas!' }, games: [
 {
 "href": "oh-no/",
 "title": "Oh No!",
@@ -175,6 +175,13 @@ window.MAGISTER = { greek: false, games: [
 "sub": "Ludus Grammaticus",
 "cat": "pupil",
 "levelled": true
+},
+{
+"href": "hannibal/",
+"title": "Hannibal ad portas!",
+"sub": "Easily confused words",
+"cat": "pupil",
+"levelled": false
 },
 {
 "href": "whack-a-mole/",

@@ -70,7 +70,7 @@ details.more { margin-top: 10px; } details.more summary { cursor: pointer; color
 <script>
 /* The games the teacher can set. levelled: the game reads the level and grammar
    points from the link. To add a game, add a line here as well as on the Greek homepage. */
-window.MAGISTER = { greek: true, games: [
+window.MAGISTER = { greek: true, confusa: { editor: '../verba-confusa/?from=teacher', game: 'Οἱ Πέρσαι (The Persian Wars)' }, games: [
 {
 "href": "oh-no/",
 "title": "Oh No!",
@@ -126,6 +126,13 @@ window.MAGISTER = { greek: true, games: [
 "sub": "λέξεις ταχεῖαι",
 "cat": "pupil",
 "levelled": true
+},
+{
+"href": "persai/",
+"title": "The Persian Wars",
+"sub": "Οἱ Πέρσαι",
+"cat": "pupil",
+"levelled": false
 },
 {
 "href": "vocab-trainer/",

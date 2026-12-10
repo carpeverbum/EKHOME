@@ -101,11 +101,19 @@ function render() {
     <div class="row" style="margin-top:14px"><button class="btn primary big" data-act="print">🖨 Print the worksheet</button><button class="btn" data-act="preview">New questions</button></div>
     <div id="preview" class="preview" aria-label="Worksheet preview"></div>
   </section>
-  ${badgesPanel()}`;
+  ${confusaPanel()}${badgesPanel()}`;
   makeSheet();
 }
 function defaultTitle() { const g = game(); return `${g && g.href ? g.title + ': ' : ''}${LC.LEVEL[st.level].name} worksheet`; }
 
+
+/* the list of easily confused words, edited on its own page (verba-confusa/) */
+function confusaPanel() {
+  const C = M.confusa; if (!C) return '';
+  return `<section class="panel"><h2>Easily confused words <span>the list used in ${esc(C.game)}</span></h2>
+    <p>Add, change or remove the pairs of easily confused words and the false friends. When you publish, every pupil gets the new list.</p>
+    <div class="row"><a class="btn primary" href="${esc(C.editor)}">Edit the list</a></div></section>`;
+}
 
 /* every badge a pupil can win, and how (the badges themselves live in progress.js) */
 function badgesPanel() {

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verba Confusa · Easily confused words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/lookup.css">
+<link rel="stylesheet" href="../shared/scenes/library-roman.css">
+<link rel="stylesheet" href="../shared/confusa.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-latin.js"></script>
+<script src="../shared/confusa.js"></script>
+<script src="../shared/confusa-game.js"></script>
+<script src="../shared/confusa-editor.js"></script>
+<script>
+/* VERBA CONFUSA (teacher only): the list of easily confused words for Hannibal ad portas! */
+ConfusaEditor({
+  engine: LL, lang: 'Latin', title: 'Verba Confusa', sub: 'Easily confused words · teachers only', rank: 'Legatus', latClass: 'lat',
+  gameName: 'Hannibal ad portas!', game: '../hannibal/?from=teacher', verbaNova: '../verba-nova/?from=teacher', verbaNovaName: 'Verba Nova',
+  example: 'capio', slashExample: 'mons/montis',
+  sets: window.CONFUSA_SETS || [], falsi: window.CONFUSA_FALSI || [], storeKey: 'latinGames-confusa',
+  varSets: 'window.CONFUSA_SETS', varFalsi: 'window.CONFUSA_FALSI', file: 'shared/confusa.js',
+  github: 'https://github.com/carpeverbum/EKHOME/edit/main/shared/confusa.js',
+  fileHead: "/* =====================================================================\n   EASILY CONFUSED WORDS (Latin), from the CE Level 2 revision booklet.\n   Used by Hannibal ad portas! (hannibal/). A teacher can change this list on\n   the Verba Confusa page (verba-confusa/, in the teacher's area), which\n   publishes this file itself once it has a GitHub key (the same key as\n   Verba Nova), or press \"Copy for the website\" there and paste it over\n   this file on GitHub.\n     window.CONFUSA_SETS:  each set is a list of 2 or 3 words that look alike:\n       { w: [{ lat: 'Latin as in the booklet', en: 'meaning' }, ...] }\n     window.CONFUSA_FALSI: false friends: { lat, en: 'the real meaning', not: 'what it does NOT mean' }\n   ===================================================================== */\n"
+});
+</script>
+<script src="../shared/redi.js" data-default="teacher"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Οἱ Πέρσαι · Easily confused words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/scenes/marathon.css">
+<link rel="stylesheet" href="../../shared/confusa.css">
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<!-- ΟΙ ΠΕΡΣΑΙ: a battle game on the easily confused words list (Greek).
+     The words are in ../shared/confusa.js (the teacher edits them on ../verba-confusa/).
+     The game itself is in ../../shared/confusa-game.js, shared with the Latin Hannibal ad portas!. -->
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-greek.js"></script>
+<script src="../shared/confusa.js"></script>
+<script src="../../shared/confusa-game.js"></script>
+<script>
+ConfusaGame({
+  engine: GL, sets: window.CONFUSA_SETS_GREEK || [], falsi: window.CONFUSA_FALSI_GREEK || [], unknownTier: 2,
+  title: 'Οἱ Πέρσαι', sub: 'Easily confused words · drive back the Persians',
+  storeKey: 'greekGames-persai', latClass: 'lat', dictOf: h => h.dict,
+  /* Level 1 is shown without accents, as in the syllabus */
+  show: (s, lv) => lv && lv.id === 'l1' ? GK.noAccents(s) : s,
+  levels: [
+    { id: 'l1', name: 'Level 1', tier: 1, tenses: ['pres', 'impf', 'fut'] },
+    { id: 'l2', name: 'Level 2 and beyond (the whole list)', tier: 99, tenses: ['pres', 'impf', 'fut', 'aor'] }
+  ],
+  levelFromYear: { year7: 'l1', year8: 'l2' },
+  tiers: [
+    { id: 'easy', name: 'Ψιλοί', en: 'light-armed troops', short: 'Easy: tell the two look-alikes apart', about: 'a word from the list: which of the pair is it?', dmg: 15, pts: 10 },
+    { id: 'medium', name: 'Ὁπλῖται', en: 'the hoplites', short: 'Medium: the pair plus other look-alikes', about: 'more look-alike words to choose from', dmg: 25, pts: 20 },
+    { id: 'hard', name: 'Φάλαγξ', en: 'the phalanx charges', short: 'Hard: a different form of the word', about: 'the word in another form (ἔπεμπον, στρατηγοῖς, θεαί…): what does it mean, or which word is it from?', dmg: 40, pts: 30 }
+  ],
+  player: { name: 'The Greek hoplites', art: 'hoplite', hp: 100, heal: 35, troops: 'hoplites' },
+  introFoe: 'xerxes',
+  introTitle: 'The Persians are coming!',
+  introHTML: `<p>It is 490 BC. Darius, the Great King of Persia, rules the largest empire the world has ever seen. He has sent a fleet across the Aegean to punish Athens, and ten years later his son Xerxes will follow with an even greater army and navy.</p>
+    <p>You command the Greeks. Win each battle by telling apart the <b>easily confused words</b>: every right answer strikes the enemy, every wrong one lets them strike you. Can you save Greece?</p>`,
+  stages: [
+    { place: 'Marathon', short: 'Marathon', year: '490 BC', enemy: 'Persian archers', art: 'archer', scene: 'plain', hp: 60, atk: 12,
+      story: 'The Persians have landed on the plain of Marathon, not far from Athens. The Athenians and their friends from Plataea are outnumbered, and the Persian archers are drawing their bows.',
+      history: 'The Greeks charged at a run, so that the arrows did little harm, and won a famous victory. A later story says a runner carried the news all the way to Athens, which is where the marathon race gets its name.' },
+    { place: 'Thermopylae', short: 'Thermopylae', year: '480 BC', enemy: 'The Immortals', art: 'immortal', scene: 'pass', hp: 80, atk: 15,
+      story: 'Xerxes has invaded with a vast army. King Leonidas of Sparta holds the narrow pass of Thermopylae, between the mountains and the sea. Xerxes sends in his finest soldiers, the Immortals.',
+      history: 'The Greeks held the pass for two days. Then a local man showed the Persians a path over the mountain, and they came round behind. Leonidas sent most of the army away, and he and his 300 Spartans, with some allies, fought to the death.' },
+    { place: 'Artemisium', short: 'Artemisium', year: '480 BC', enemy: 'Phoenician marines', art: 'marine', scene: 'sea', hp: 80, atk: 15,
+      story: 'At the same time, out at sea, the Greek triremes face the Persian fleet. Phoenician marines stand ready to leap aboard your ships.',
+      history: 'The two fleets fought for three days, and storms wrecked many Persian ships. Neither side won, and when the news of Thermopylae arrived the Greek fleet sailed south to Salamis.' },
+    { place: 'Salamis', short: 'Salamis', year: '480 BC', enemy: 'Xerxes’ fleet', art: 'persianship', scene: 'sea', hp: 100, atk: 18,
+      story: 'Athens has been abandoned and burnt. Themistocles has tricked Xerxes into attacking the Greek fleet in the narrow straits of Salamis. Xerxes sits on a golden throne on the shore to watch.',
+      history: 'In the narrow water the big Persian fleet could not turn, and the Greek triremes rammed ship after ship. It was a great Greek victory, and Xerxes hurried home to Persia.' },
+    { place: 'Plataea', short: 'Plataea', year: '479 BC', enemy: 'Mardonius and the Persian cavalry', art: 'cavalry', scene: 'plain', hp: 130, atk: 22,
+      story: 'Xerxes has left his general Mardonius in Greece with the best of the army. The largest Greek army ever gathered, led by Pausanias of Sparta, marches out to meet him.',
+      history: 'The Spartans and the other Greeks broke the Persian army and Mardonius was killed. The Persians never invaded Greece again.' }
+  ],
+  triumphHTML: '<p>Greece is free! The Greeks dedicate a share of the spoils to the gods at Delphi and Olympia, and you have mastered the easily confused words.</p>',
+  t: {
+    vs: 'v.', begin: 'Εἰς μάχην! (Into battle!)', fight: 'Into battle!', choose: 'Choose your attack', nextBtn: 'Next attack',
+    victory: 'Νίκη!', victoryBtn: 'Νίκη!', marchOn: 'March on', defeat: 'Ἧττα!', defeatLine: 'Your hoplites are beaten and must retreat. Learn from the words that caught you out and try again.',
+    triumph: 'Νενικήκαμεν! We have won!',
+    praise: ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!'], ouch: ['Οἴμοι!', 'Φεῦ!'],
+    whatMeans: 'What does this mean?', whichWord: 'Which Greek word means this?', falseFriend: 'False friend! What does it really mean?', doesNotMean: 'does not mean',
+    whatForm: 'What does this form mean?', fromWhich: 'Which word is this a form of?'
+  }
+});
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
