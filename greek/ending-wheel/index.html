@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ending Wheel · Τροχός</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/ending-wheel.css">
+<link rel="stylesheet" href="../../shared/scenes/pottery.css">
+<style>.gkb { margin: 10px auto 0; }</style>
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../../shared/derivations.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-greek.js"></script>
+<script src="../../shared/ending-wheel.js"></script>
+<script>
+/* ENDING WHEEL (Greek): turn a noun through its cases and numbers, or a verb
+   through its persons, numbers, tenses and voices, like a potter's wheel
+   (τροχός). All the code is in ../../shared/ending-wheel.js.
+   Levels: l1 0, l2 1, gcse 2, following the grammar points in greek-core.js. */
+const TENSE_FROM = { pres: 0, impf: 0, fut: 0, aor: 1 };
+EndingWheel({
+  engine: GL, lang: 'Greek', langCode: 'el', title: 'Ending Wheel', sub: 'Τροχός · turn the endings',
+  placeholder: 'or type any form, e.g. λόγοις, ἔλυσαν',
+  start: { noun: 'λόγος', verb: 'λύω' },
+  voiceNames: { pass: 'middle or passive' },
+  rules: i => ({
+    cases: ['nom', 'voc', 'acc', 'gen', 'dat'],
+    noun: h => /^[12]\w\w declension/.test(h.cls || '') || i >= 1,
+    verb: () => true,
+    cell: (mood, voice, t) => (voice !== 'pass' || i >= 2) && i >= (TENSE_FROM[t] ?? 9)
+  }),
+  levelNote: i => [
+    'Level 1: the present, future and imperfect tenses, εἰμί, and the 1st and 2nd declensions.',
+    'Level 2: adds the aorist and the 3rd declension.',
+    'GCSE: adds the present and imperfect middle and passive.'][i] || '',
+  findOpen: false,
+  setupInput: (q, holder) => UI.greekInput(q, { after: holder })
+});
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
