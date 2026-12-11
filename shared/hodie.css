@@ -68,3 +68,34 @@ html.ek-nox header .scene { filter: brightness(.85) saturate(.85) !important; }
   html.ek-nox .scene .sc-stars path:nth-child(3n+1) { animation-delay: -2s; }
 }
 @keyframes sc-twinkle { from { opacity: 1; } to { opacity: .35; } }
+
+/* =====================================================================
+   The year pages: the tiles under four headings (Learn, Practise,
+   Translate, Play together), with the translation tools numbered in the
+   order to try them. Teachers also see the level tags (.tag.lvl).
+   ===================================================================== */
+.ygroup { margin: 0 0 30px; }
+.ygroup-h { font-family: var(--f-display, Georgia, serif); color: var(--brass-2, #b35a00); font-size: 1.25rem; letter-spacing: .06em; margin: 0 0 4px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ygroup-h small { font-family: var(--f-latin, Georgia, serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--muted, #6b604c); font-size: 1rem; }
+.ygroup-p { margin: 0 0 12px; color: var(--muted, #6b604c); font-size: .98rem; }
+.ygroup-p b { color: var(--text, #3b2f1e); font-weight: 700; }
+.tile .step { align-self: flex-start; font-family: var(--f-display, Georgia, serif); font-weight: 700; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: #b8741a; border-radius: 999px; padding: 2px 10px; margin-bottom: -2px; }
+.tag.lvl { border-style: dashed; }
+html.ek-nox .tile .step { background: #8a5a14; color: #fff3d6; }
+html.ek-nox .ygroup-p b { color: var(--text); }
+
+/* the strip's cards: what is on them sits in the middle, so short cards do not look half empty */
+.hodie-row .door.hd-daily { justify-content: center; }
+.hd-famous .pm-home.fx-famous { justify-content: center; }
+
+/* phones: two doors to a row, so the homepage is half as long */
+@media (max-width: 640px) {
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px !important; }
+  .doors .door { padding: 16px 8px 14px; gap: 4px; }
+  .doors .door .icon { width: 52px; height: 52px; }
+  .doors .door .name { font-size: 1.1rem; }
+  .doors .door .latin { font-size: .9rem; line-height: 1.25; }
+  .doors .door .year { font-size: .68rem; padding: 1px 7px; letter-spacing: .05em; }
+  .doors .door .count { font-size: .8rem; line-height: 1.3; }
+  .hodie-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

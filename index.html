@@ -160,7 +160,6 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
   </div>
 </header>
 <main id="app"></main>
-<footer>More activities will appear here as they are made.</footer>
 <script>
 /* =====================================================================
    TO ADD A NEW ACTIVITY: add one entry to GAMES below.
@@ -169,6 +168,11 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
      type    - any of 'solo', 'multi', 'teacher'.
                'teacher' activities appear ONLY in the locked Teacher section.
      tags    - extra labels shown on the tile
+     group   - where it sits on the year pages: 'learn', 'practise', 'translate'
+               or 'together' (see GROUPS below); 'home' keeps it off the year pages
+               because the homepage already has a place for it (Daily Challenge,
+               Word Lookup, Derivatives). Teacher-led activities need no group.
+     step    - (translation only) the order to try them in: 1, 2, 3
    Every activity must also have a "Domum" button (villa icon) linking to "../",
    and load ../shared/redi.js, which adds a "Redi" button after Domum that goes
    back to the year-group or Teacher page the pupil came from,
@@ -177,49 +181,49 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
    from roman-roads/index.html.
    ===================================================================== */
 const GAMES = [
-  { href: 'picture-flashcards/', emoji: '🃏', title: 'Picture Flashcards', latin: 'Imagines', years: [5], type: ['solo'], tags: ['Vocabulary'],
+  { href: 'picture-flashcards/', group: 'learn', emoji: '🃏', title: 'Picture Flashcards', latin: 'Imagines', years: [5], type: ['solo'], tags: ['Vocabulary'],
     about: 'Flip picture cards to learn the Year 5 words: verbs, sum and nouns. Cards you know leave the pile.' },
-  { href: 'vocab-quiz/', emoji: '⚡', title: 'Vocab Quiz', latin: 'Verba Celeria', years: [5], type: ['solo'], tags: ['Vocabulary'],
+  { href: 'vocab-quiz/', group: 'learn', emoji: '⚡', title: 'Vocab Quiz', latin: 'Verba Celeria', years: [5], type: ['solo'], tags: ['Vocabulary'],
     about: 'Quick-fire multiple choice: Latin to English, English to Latin, or picture to Latin.' },
-  { href: 'verb-endings/', emoji: '🔨', title: 'Verb Endings', latin: 'Fabrica Verborum', years: [5], type: ['solo'], tags: ['Grammar'],
+  { href: 'verb-endings/', group: 'learn', emoji: '🔨', title: 'Verb Endings', latin: 'Fabrica Verborum', years: [5], type: ['solo'], tags: ['Grammar'],
     about: 'Present tense of 1st and 2nd conjugation verbs and sum: translate the form, or build it from the stem and ending.' },
-  { href: 'noun-endings/', emoji: '📜', title: 'Nouns and Sentences', latin: 'Quis quid facit?', years: [5], type: ['solo'], tags: ['Grammar'],
+  { href: 'noun-endings/', group: 'learn', emoji: '📜', title: 'Nouns and Sentences', latin: 'Quis quid facit?', years: [5], type: ['solo'], tags: ['Grammar'],
     about: 'Spot subject and object from the noun endings, make the right case, and translate short sentences.' },
-  { href: 'memory-pairs/', emoji: '🎴', title: 'Memory Pairs', latin: 'Par Pari', years: [5], type: ['solo', 'multi'], players: '2 players', tags: ['Vocabulary'],
+  { href: 'memory-pairs/', group: 'together', emoji: '🎴', title: 'Memory Pairs', latin: 'Par Pari', years: [5], type: ['solo', 'multi'], players: '2 players', tags: ['Vocabulary'],
     about: 'Turn over tiles to match each Latin word to its picture. Play alone or against a friend.' },
-  { href: 'roman-roads/', emoji: '🛣️', title: 'Roman Roads', latin: 'Viae Britanniae', years: [6, 7, 8], type: ['solo', 'multi'], players: '1–5 players', tags: ['All levels'],
+  { href: 'roman-roads/', group: 'together', emoji: '🛣️', title: 'Roman Roads', latin: 'Viae Britanniae', years: [6, 7, 8], type: ['solo', 'multi'], players: '1–5 players', tags: ['All levels'],
     about: 'Build roads across Roman Britain by identifying Latin word forms. Each player chooses their own level, so mixed classes can play together.' },
-  { href: 'parse-first/', emoji: '📜', title: 'Parse First', latin: 'Latin exam trainer', years: [7, 8], type: ['solo'], tags: ['Exam practice'],
+  { href: 'parse-first/', group: 'translate', step: 3, emoji: '📜', title: 'Parse First', latin: 'Latin exam trainer', years: [7, 8], type: ['solo'], tags: ['Exam practice'],
     about: 'Practise Common Entrance papers the careful way: parse each word first, then translate. Choose your level from the menu.' },
-  { href: 'dice/', emoji: '🎲', title: 'Verb and Noun Dice', latin: 'Tali', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['All levels', 'Grammar'],
+  { href: 'dice/', group: 'together', emoji: '🎲', title: 'Verb and Noun Dice', latin: 'Tali', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['All levels', 'Grammar'],
     about: 'Roll a word, a person or case, and a tense or number. Then make the Latin form.' },
-  { href: 'whack-a-mole/', emoji: '🔨', title: 'Whack-a-Mole', latin: 'Talpae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
+  { href: 'whack-a-mole/', group: 'practise', emoji: '🔨', title: 'Whack-a-Mole', latin: 'Talpae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
     about: 'Moles pop up holding Latin words. Hit only the ones that fit the target, such as every ablative.' },
-  { href: 'nonsense-words/', emoji: '🤪', title: 'Nonsense Words', latin: 'Nugae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
+  { href: 'nonsense-words/', group: 'practise', emoji: '🤪', title: 'Nonsense Words', latin: 'Nugae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
     about: 'Made-up words with real Latin endings. Parse them, build them and pick apart nonsense sentences, using nothing but the endings.' },
-  { href: 'quinque/', emoji: '🟩', title: 'Quinque Litterae', latin: 'Five Letters', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
+  { href: 'quinque/', group: 'practise', emoji: '🟩', title: 'Quinque Litterae', latin: 'Five Letters', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
     about: 'Guess the hidden Latin word in six tries. A new word every day for each level.' },
-  { href: 'vocab-trainer/', emoji: '🧠', title: 'Vocab Trainer', latin: 'Verba Discenda', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
+  { href: 'vocab-trainer/', group: 'learn', emoji: '🧠', title: 'Vocab Trainer', latin: 'Verba Discenda', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
     about: 'Learn the word lists with spaced repetition: words you know come back less often, words you get wrong come back sooner. Choose your level, the parts of speech, declensions and conjugations.' },
-  { href: 'grammar-trainer/', emoji: '🏋️', title: 'Grammar Trainer', latin: 'Ludus Grammaticus', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
+  { href: 'grammar-trainer/', group: 'learn', emoji: '🏋️', title: 'Grammar Trainer', latin: 'Ludus Grammaticus', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
     about: 'One grammar point at a time: fill in the table, parse the forms, then translate. Master each point over several sessions. Also sort words into parts of speech and learn the grammar terms.' },
-  { href: 'hannibal/', emoji: '🐘', title: 'Hannibal ad portas!', latin: 'Verba Confusa', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
+  { href: 'hannibal/', group: 'practise', emoji: '🐘', title: 'Hannibal ad portas!', latin: 'Verba Confusa', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
     about: 'Defend Italy from Hannibal by telling apart the easily confused words. Choose an easy, medium or hard question each turn: harder ones hit the enemy harder.' },
-  { href: 'lookup/', emoji: '🔍', title: 'Word Lookup', latin: 'Quaere Verbum', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
+  { href: 'lookup/', group: 'home', emoji: '🔍', title: 'Word Lookup', latin: 'Quaere Verbum', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
     about: 'Type any Latin word, in any form, to see every way it could be parsed, the dictionary word it comes from and what it means. Or type an English word to find the Latin.' },
-  { href: 'derivatives/', emoji: '🌳', title: 'Derivatives', latin: 'Origines', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
+  { href: 'derivatives/', group: 'home', emoji: '🌳', title: 'Derivatives', latin: 'Origines', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
     about: 'Type English words that come from Latin words, and find the Latin behind English words. Any real derivative counts.' },
-  { href: 'unseen/', emoji: '🧩', title: 'Unseen Builder', latin: 'Interpres', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
+  { href: 'unseen/', group: 'translate', step: 1, emoji: '🧩', title: 'Unseen Builder', latin: 'Interpres', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
-  { href: 'translation/', emoji: '✍️', title: 'Translation Practice', latin: 'Versio', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
+  { href: 'translation/', group: 'translate', step: 2, emoji: '✍️', title: 'Translation Practice', latin: 'Versio', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
     about: 'Translate a short passage yourself, then mark it like a Common Entrance examiner, phrase by phrase, with the grammar each mark is for.' },
-  { href: 'daily/', emoji: '☀️', title: 'Daily Challenge', latin: 'Certamen Hodiernum', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels'],
+  { href: 'daily/', group: 'home', emoji: '☀️', title: 'Daily Challenge', latin: 'Certamen Hodiernum', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels'],
     about: 'Five quick questions, the same for everyone today: a word, a form, a derivation, a sentence and a fact about Roman life.' },
-  { href: 'battleships/', emoji: '🚢', title: 'Battleships', latin: 'Proelium Navale', years: [5, 6, 7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All levels', 'Grammar'],
+  { href: 'battleships/', group: 'together', emoji: '🚢', title: 'Battleships', latin: 'Proelium Navale', years: [5, 6, 7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All levels', 'Grammar'],
     about: 'The sea is a verb or noun table. To fire at a square, give the right Latin form.' },
-  { href: 'trapdoor/', emoji: '🚪', title: 'Trapdoor', latin: 'Fovea', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['All levels'],
+  { href: 'trapdoor/', group: 'together', emoji: '🚪', title: 'Trapdoor', latin: 'Fovea', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['All levels'],
     about: 'Climb the tower by choosing doors and translating the Latin on them. One wrong step and down you fall.' },
-  { href: 'chariot-race/', emoji: '🐎', title: 'Chariot Race', latin: 'Circus Maximus', years: [5, 6, 7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All levels'],
+  { href: 'chariot-race/', group: 'together', emoji: '🐎', title: 'Chariot Race', latin: 'Circus Maximus', years: [5, 6, 7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All levels'],
     about: 'Two drivers answer side by side on one screen. Right answers drive your chariot to the finish.' },
   { href: 'oh-no/', emoji: '😱', title: 'Oh No!', latin: 'Eheu!', years: [5, 6, 7, 8], type: ['teacher'], players: '2–4 teams', tags: ['All levels'],
     about: 'Pick a numbered square and answer the question behind it. Then see your reward: points, Double, Swap, or Eheu!, which wipes out your score.' },
@@ -264,7 +268,8 @@ const ROOMS = [
 /* the tile's picture: a drawn scene from shared/visuals.js, or the emoji if that has not loaded */
 function artHTML(g) { const a = window.EK && EK.tile ? EK.tile(g.href) : ''; return a ? `<div class="art ek-has" aria-hidden="true">${a}</div>` : `<div class="art" aria-hidden="true">${g.emoji}</div>`; }
 function roomTile(r, from) {
-  const tags = ['<span class="tag solo">Solo</span>', '<span class="tag">Year 5 to Scholarship</span>'].concat(r.tags.map(t => `<span class="tag">${esc(t)}</span>`));
+  const teacher = isTeacher();
+  const tags = ['<span class="tag solo">Solo</span>'].concat(teacher ? ['<span class="tag lvl">Year 5 to Scholarship</span>'] : [], r.tags.filter(t => teacher || !isLevelTag(t)).map(t => `<span class="tag${isLevelTag(t) ? ' lvl' : ''}">${esc(t)}</span>`));
   return `<a class="tile" href="${r.href}?from=${from}">
     ${artHTML(r)}
     <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.latin)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
@@ -297,19 +302,35 @@ const TEACHER_KEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.includes('teacher'));
+const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.includes('teacher') && g.group !== 'home');
+
+/* The year pages put the tiles under four headings, in this order. */
+const GROUPS = [
+  { id: 'learn', title: 'Learn', sub: 'Disce', about: 'Learn the words and the grammar, a little at a time.' },
+  { id: 'practise', title: 'Practise', sub: 'Exerce', about: 'Quick games to sharpen what you know.' },
+  { id: 'translate', title: 'Translate', sub: 'Verte', about: '' },
+  { id: 'together', title: 'Play together', sub: 'Ludite ūnā', about: 'Games for two or more players, or against the computer.' },
+];
+/* the translation steps, said the same way on the tiles and in the line above them */
+const STEP_HINT = { 1: 'one sentence at a time, chunk by chunk', 2: 'a whole passage, marked like an exam', 3: 'full Common Entrance papers' };
+/* Pupils see only who can play and what it practises; teachers (once the
+   password is in) also see the year groups and levels each activity suits. */
+const LEVEL_TAGS = ['All levels', 'Any grammar', 'All grammar', 'Any topic'];
+const isLevelTag = t => LEVEL_TAGS.includes(t);
 
 function tile(g, from) {
   const tags = [];
   if (g.type.includes('teacher')) tags.push('<span class="tag teacher">Teacher-led</span>');
   if (g.type.includes('solo')) tags.push('<span class="tag solo">Solo</span>');
   if (g.players) tags.push(`<span class="tag multi">${esc(g.players)}</span>`);
+  const teacher = isTeacher();
   const yrs = g.years.length > 1 ? `Years ${g.years[0]}–${g.years[g.years.length - 1]}` : `Year ${g.years[0]}`;
-  tags.push(`<span class="tag">${yrs}</span>`);
-  g.tags.forEach(t => tags.push(`<span class="tag">${esc(t)}</span>`));
-  return `<a class="tile" href="${g.href}?from=${from}">
+  if (teacher) tags.push(`<span class="tag lvl">${yrs}</span>`);
+  g.tags.forEach(t => { if (!isLevelTag(t)) tags.push(`<span class="tag">${esc(t)}</span>`); else if (teacher) tags.push(`<span class="tag lvl">${esc(t)}</span>`); });
+  const step = g.step ? `<span class="step">Step ${g.step}</span>` : '';
+  return `<a class="tile${g.step ? ' has-step' : ''}" href="${g.href}?from=${from}">
     ${artHTML(g)}
-    <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.latin)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
+    <div class="body">${step}<h3>${esc(g.title)}</h3><div class="latin">${esc(g.latin)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
 }
 
@@ -337,8 +358,17 @@ function viewHome() {
 function viewYear(n) {
   const list = pupilGames(n);
   const y = YEARS.find(x => x.n === n);
+  const sections = GROUPS.map(gr => {
+    const l = list.filter(g => (g.group || 'practise') === gr.id).sort((a, b) => (a.step || 0) - (b.step || 0));
+    if (!l.length) return '';
+    const about = gr.id === 'translate'
+      ? (l.length > 1 ? 'Try them in this order: ' + l.map(g => `<b>${esc(g.title)}</b> (${STEP_HINT[g.step] || ''})`).join(', then ') + '.' : '')
+      : gr.about;
+    return `<section class="ygroup ygroup-${gr.id}"><h3 class="ygroup-h">${gr.title} <small>${gr.sub}</small></h3>${about ? `<p class="ygroup-p">${about}</p>` : ''}
+      <div class="grid">${l.map(g => tile(g, 'year' + n)).join('')}</div></section>`;
+  }).join('');
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n}</small></h2></div>
-    ${list.length ? `<div class="grid">${list.map(g => tile(g, 'year' + n)).join('')}</div>` : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
+    ${list.length ? sections : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
 }
 
 function viewEffuge() {
