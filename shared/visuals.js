@@ -1023,10 +1023,13 @@ function homeGuide() {
     box.innerHTML = '<button type="button" class="ek-gfig" title="Tap for a tip from ' + esc(GUIDE.en) + '" aria-label="A tip from ' + esc(GUIDE.en) + '">' + GUIDE.svg + '</button><div class="ek-bubble" aria-live="polite"></div>';
     app.parentNode.insertBefore(box, app);
     box.querySelector('.ek-gfig').addEventListener('click', function () {
-      box.querySelector('.ek-gtip').textContent = GUIDE.name + ' says: ' + nextTip();
+      box.querySelector('.ek-gtip').textContent = (box.classList.contains('ek-short') ? '' : GUIDE.name + ' says: ') + nextTip();
     });
   }
-  box.querySelector('.ek-bubble').innerHTML = (h ? '' : '<b>' + esc(GUIDE.hello) + '</b> ') + esc(text) + '<span class="ek-gtip">' + esc(GUIDE.name) + ' says: ' + esc(TIPS[tipAt]) + '</span>';
+  /* on the homepage itself the guide says one line: a greeting and a tip */
+  box.classList.toggle('ek-short', !h);
+  box.querySelector('.ek-bubble').innerHTML = h ? esc(text) + '<span class="ek-gtip">' + esc(GUIDE.name) + ' says: ' + esc(TIPS[tipAt]) + '</span>'
+    : '<b>' + esc(GUIDE.hello.split(' ')[0]) + '</b> <span class="ek-gtip">' + esc(TIPS[tipAt]) + '</span>';
 }
 
 
