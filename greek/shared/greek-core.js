@@ -290,7 +290,7 @@ const TOPICS = [
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
 const LEVEL_ORDER = ALL_LEVELS.map(l => l.id);
 const lvIndex = id => LEVEL_ORDER.indexOf(id);
-function defaultTopics(level) { if (level === 'gcse') return ['voc_noun', 'voc_verb', 'voc_adj', 'voc_other', 'voc_gcse', 'v_pres', 'v_impf', 'v_aor', 'v_mid', 'n3', 'pron']; const li = lvIndex(level); return TOPICS.filter(t => lvIndex(t.from) <= li).map(t => t.id); }
+function defaultTopics(level) { if (level === 'gcse') return ['voc_noun', 'voc_verb', 'voc_adj', 'voc_other', 'voc_gcse', 'v_pres', 'v_impf', 'v_aor', 'v_mid', 'n3', 'pron']; const li = lvIndex(level); return TOPICS.filter(t => !t.extra && lvIndex(t.from) <= li).map(t => t.id); }
 function extensionTopics() { return []; }
 const on = (cfg, id) => cfg.topics.includes(id);
 /* which word lists are in use */
@@ -917,6 +917,13 @@ const GEN = {
   adj: adjQuestion, comp: compQuestion, pron: pronQuestion, tis: tisQuestion, num: numQuestion, prep: prepQuestion,
   s_svo: sentenceQuestion, s_imp: sentenceQuestion, s_dpos: sentenceQuestion, s_inf: sentenceQuestion, s_comp: sentenceQuestion, s_time: sentenceQuestion
 };
+/* More grammar points from other files (shared/grammar-kinds.js): they go at the end of the
+   list, so the standards of the grammar points above keep their names. extra: true = not
+   switched on by default, so the games play as before until a teacher or pupil chooses them. */
+function addTopics(list, gens) {
+  list.forEach(t => { if (TOPIC[t.id]) return; TOPICS.push(t); TOPIC[t.id] = t; });
+  Object.assign(GEN, gens || {});
+}
 /* opts: { topic, dir: 'toEn' | 'toLat' (to Greek) | 'parse', noSentences: true, shortOnly: true } */
 /* opts.seen: a Set kept for one game. Questions whose prompt is already in it
    are skipped, so nothing repeats in that game (unless the pool runs dry). */
@@ -1113,7 +1120,9 @@ function dictionary() {
 function wordleWords(cfg, len) {
   len = len || 5;
   const out = [];
-  const vocTopics = cfg.topics.filter(t => t.startsWith('voc_') && t !== 'voc_pp');
+  /* vocabulary in groups (grammar-kinds.js: voc_n1, voc_v3, voc_adj3…) uses the whole list of its part of speech here */
+  const base = t => /^voc_n\d/.test(t) ? 'voc_noun' : /^voc_v(\d|dep)/.test(t) ? 'voc_verb' : /^voc_adj\d/.test(t) ? 'voc_adj' : t;
+  const vocTopics = uniq(cfg.topics.filter(t => t.startsWith('voc_') && t !== 'voc_pp').map(base));
   (vocTopics.length ? vocTopics : ['voc_noun', 'voc_verb', 'voc_adj']).forEach(t => vocabList(t, cfg).forEach(w => {
     const p = plain(w.gk.split(',')[0]); if ([...p].length === len && /^[α-ω]+$/.test(p)) out.push({ word: p, shown: w.gk.split(',')[0], clue: `${w.dict}: ${w.en}` }); }));
   const seen = new Set();
@@ -1142,7 +1151,7 @@ root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defa
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, rnd, pick, shuffle, uniq, cap };
 root.GK = { recessive, persistent, accentOf, putAccent, accentAt, gravify, sentenceOf, noAccents, bare, bareH, ALPHABET, transliterate, latinish, greekNumeral, olympiad, greekDate,
   tenseForms, imperatives, presInf, decline, nounDict, adjForms, adjDict, ART, CASES, CASE_NAME, VERBS, NOUNS, ADJ, vocabList, tiers, enTense, timeQuestion };
-root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
+root.LC.addTopics = addTopics; root.LC.questionOfKind = questionOfKind; root.LC.kindOf = kindOf;
 /* the sentence setting: [value, label, description] */
 root.LC.SENSES = SENSES; root.LC.senseOf = senseOf; root.LC.fits = fits; root.LC.clashes = clashes; root.LC.adjFits = adjFits;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -124,7 +124,7 @@ function badgesPanel() {
   return `<section class="panel" id="badges"><h2>4. Badges <span>what pupils can win in ${esc(GREEK ? 'Ἡ προκοπή μου' : 'Progressus meus')}</span></h2>
     <p>Pupils earn points as they play: <b>${B.XP_RIGHT}</b> for each right answer, <b>${B.XP_SECURE}</b> more when a word or form becomes secure (right four times in a row), and <b>${B.XP_STANDARD}</b> more for each ${GREEK ? 'city' : 'standard'} won. Points raise their rank. Everything is kept on the pupil’s own computer or tablet, so pupils should use the same device (and browser) to keep climbing.</p>
     <details open><summary><b>Ranks</b> (${B.RANKS.length})</summary><table class="btable"><thead><tr><th></th><th>Rank</th><th class="num">Points</th><th>Ladder</th></tr></thead><tbody>${ranks}</tbody></table></details>
-    <details><summary><b>${GREEK ? 'Cities' : 'Legion standards'}</b> (${B.standardTopics().length}): one for each grammar point mastered, which means at least 20 answers on it, with 80% right in the most recent 20 or so</summary>
+    <details><summary><b>${GREEK ? 'Cities' : 'Legion standards'}</b> (${B.standardTopics().length}): one for each language point mastered, which means at least 20 answers on it, with 80% right in the most recent 20 or so</summary>
     <table class="btable"><thead><tr><th></th><th>${GREEK ? 'City' : 'Standard'}</th><th>Grammar point</th><th>First taught</th></tr></thead><tbody>${stds}</tbody></table></details>
   </section>`;
 }

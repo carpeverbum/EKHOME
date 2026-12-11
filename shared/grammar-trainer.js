@@ -15,8 +15,12 @@
    different days. Every answer goes to Progressus meus, so mistakes feed
    Errata crebra / Ἁμαρτήματα συχνά.
 
-   Two more activities: sorting words into parts of speech, and grammar
-   terms (what "accusative", "conjunction" or "ablative absolute" mean).
+   Sorting games (shared/grammar-kinds.js builds what to sort): parts of
+   speech, declensions, genders, conjugations (Greek: kinds of aorist),
+   tenses, persons, and case endings that look the same (a form goes in
+   every box it could be). And grammar terms (what "accusative",
+   "conjunction" or "ablative absolute" mean). They are the "g_" grammar
+   points, so the teacher-led games can ask the same things.
 
    A teacher (password entered) can choose grammar points and make a link
    for a class; links from the Teacher's Desk (?lv=…&t=…) work too.
@@ -42,13 +46,26 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 const sense = () => (UI.senseNow ? UI.senseNow() : 'serious');
 
 /* ======================= which grammar points ======================= */
-const SKIP = G ? /^(wl_|voc_(noun|verb|adj|other|gcse)$)/ : /^voc_(?!pp$)/;
-const SPECIAL = [
-  { id: 'x_sort', label: 'Sort the words: parts of speech', icon: '🗂️', about: 'Put each word in the right box: noun, verb, adjective, adverb and so on.' },
-  { id: 'x_terms', label: 'Grammar terms', icon: '📖', about: 'What do “accusative”, “conjunction” and “subjunctive” mean? Learn the words for talking about grammar.' }
+const SKIP = G ? /^(wl_|g_|voc_(?!pp$))/ : /^(g_|voc_(?!pp$))/;
+const GKS = root.GKinds;
+const SPECIAL_ALL = [
+  { id: 'g_pos', label: 'Sort the words: parts of speech', icon: '🗂️', about: 'Put each word in the right box: noun, verb, adjective, adverb and so on.' },
+  { id: 'g_decl', label: 'Sort by declension', icon: '📦', about: G ? 'Nouns and adjectives into their declensions. An adjective like καλός, -ή, -όν goes in two boxes.' : 'Nouns and adjectives into their declensions. An adjective like bonus, -a, -um goes in two boxes.' },
+  { id: 'g_gender', label: 'Sort by gender', icon: '⚖️', about: 'Nouns into masculine, feminine and neuter.' },
+  G ? { id: 'g_conj', label: 'Sort the aorists', icon: '🔧', about: 'Verbs with a weak aorist (ἔλυσα) and verbs with a strong aorist (ἔλαβον).' }
+    : { id: 'g_conj', label: 'Sort by conjugation', icon: '🔧', about: 'Verbs into their conjugations, from their principal parts.' },
+  { id: 'g_tense', label: 'Sort by tense', icon: '⏳', about: G ? 'Verb forms into present, imperfect, future and aorist.' : 'Verb forms into present, imperfect, perfect and the other tenses.' },
+  { id: 'g_person', label: 'Sort by person', icon: '👥', about: 'Verb forms by their personal endings: I, you, he, she or it, we, you, they.' },
+  { id: 'g_case', label: 'Case endings that look the same', icon: '🔍', about: G ? 'Put each form in every box it could be: χώρας can be genitive singular or accusative plural.' : 'Put each form in every box it could be: puellae can be genitive singular, dative singular or nominative plural.' },
+  { id: 'g_terms', label: 'Grammar terms', icon: '📖', about: 'What do “accusative”, “conjunction” and “subjunctive” mean? Learn the words for talking about grammar.' }
 ];
+/* the sorting games of this level */
+const specialsHere = () => SPECIAL_ALL.filter(s => LC.TOPIC[s.id] && LC.lvIndex(LC.TOPIC[s.id].from) <= LC.lvIndex(level()));
+const isSpecial = id => SPECIAL_ALL.some(s => s.id === id);
+/* the old names of the first two (before they were grammar points of their own) */
+const OLD_ID = { x_sort: 'g_pos', x_terms: 'g_terms' };
 const topicsAll = () => (LC.topicsFor ? LC.topicsFor(level()) : LC.TOPICS).filter(t => !SKIP.test(t.id) && (TABLE[t.id] || LC.TOPIC[t.id]));
-const label = id => (SPECIAL.find(s => s.id === id) || LC.TOPIC[id] || { label: id }).label;
+const label = id => (SPECIAL_ALL.find(s => s.id === id) || LC.TOPIC[id] || { label: id }).label;
 /* sentence points have no table of their own: practise the forms they are built on */
 const SUPPORT = G ? { s_svo: 'n2', s_imp: 'v_imper', s_dpos: 'n1f', s_inf: 'v_inf', s_comp: 'comp', s_time: 'n3' }
   : { s_svo: null, s_purp: 'v_subj1', s_indcom: 'v_subj1', s_ablabs: 'v_part', s_indst: 'v_infall', s_cum: 'v_subj2', s_indq: 'v_subj3', s_result: 'v_subj3', s_fear: 'v_subj3', s_gerv: null };
@@ -62,9 +79,7 @@ function supportOf(t) {
 (function fromLink() {
   const u = TL.freshLink(); if (!u) return;
   const lv = u.get('lv'); if (lv && LC.LEVEL[lv]) setLevel(lv);
-  const t = (u.get('t') || '').split(',').filter(x => LC.TOPIC[x] || SPECIAL.some(s => s.id === x));
-  /* the Teacher's Desk does not know about sorting and grammar terms: keep them */
-  if (t.length && !u.get('gt')) SPECIAL.forEach(s => t.push(s.id));
+  const t = uniq((u.get('t') || '').split(',').map(x => OLD_ID[x] || x).filter(x => LC.TOPIC[x] || isSpecial(x)));
   try { if (t.length) sessionStorage.setItem(SETKEY, JSON.stringify(t)); } catch (e) {}
 })();
 const teacherSet = () => { try { const t = JSON.parse(sessionStorage.getItem(SETKEY) || 'null'); return Array.isArray(t) && t.length ? t : null; } catch (e) { return null; } };
@@ -72,6 +87,7 @@ let showAll = false;
 
 /* ======================= mastery ======================= */
 let M = read(MKEY, {});
+Object.entries(OLD_ID).forEach(([o, n]) => { if (M[o] && !M[n]) { M[n] = M[o]; delete M[o]; write(MKEY, M); } });
 const rec = id => M[id] || { s: [] };
 function goodDays(id) { const s = rec(id).s.filter(x => x.p >= 80); return { n: s.length, days: uniq(s.map(x => x.d)).length }; }
 const mastered = id => !!rec(id).m;
@@ -100,13 +116,13 @@ function home() {
   const row = t => { const p = lastScore(t.id); return `<button class="gt-topic${mastered(t.id) ? ' won' : ''}" data-topic="${t.id}"><span class="gt-tl">${esc(t.label)}</span>
     ${LC.lvIndex(t.from) > li ? `<span class="later">${esc(LC.LEVEL[t.from].short)}</span>` : ''}${p != null ? `<span class="muted small">last time ${p}%</span>` : ''}${stars(t.id)}</button>`; };
   const block = list => groups.map(g => { const ts = list.filter(t => t.group === g); return ts.length ? `<div class="gt-group"><h3>${esc(g)}</h3>${ts.map(row).join('')}</div>` : ''; }).join('');
-  const specials = SPECIAL.filter(s => !limit || limit.includes(s.id));
+  const specials = (limit ? SPECIAL_ALL.filter(s => LC.TOPIC[s.id] && limit.includes(s.id)) : specialsHere());
   app.innerHTML = `${set ? `<div class="vt-set">📌 Your teacher has chosen ${set.length === 1 ? 'this' : 'these'} for you. <button class="btn sm" id="showall">${showAll ? 'Show only my teacher’s choice' : 'Show everything'}</button></div>` : ''}
     <section class="panel"><h2>Level</h2>
       <div class="chips" role="group" aria-label="Level">${(LC.levelsFor ? LC.levelsFor(lv) : LC.LEVELS).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === lv}">${esc(l.name)}</button>`).join('')}</div>
       <p class="lv-about">${esc(LC.LEVEL[lv].about)}</p>
       <p class="muted small">Choose a grammar point. Each session has three steps: <b>${STEP_NAMES[0]}</b> (fill in a table), <b>${STEP_NAMES[1]}</b> (what form is it?) and <b>${STEP_NAMES[2]}</b> (translate). Score 80% or more in three sessions, on at least two different days, to master it.</p></section>
-    ${specials.length ? `<section class="panel"><h2>Words and terms</h2><div class="gt-specials">${specials.map(s => `<button class="gt-special" data-topic="${s.id}"><span class="gt-icon" aria-hidden="true">${s.icon}</span><span><b>${esc(s.label)}</b><small>${esc(s.about)}</small></span>${stars(s.id)}</button>`).join('')}</div></section>` : ''}
+    ${specials.length ? `<section class="panel"><h2>Sorting games and grammar terms</h2><div class="gt-specials">${specials.map(s => `<button class="gt-special" data-topic="${s.id}"><span class="gt-icon" aria-hidden="true">${s.icon}</span><span><b>${esc(s.label)}</b><small>${esc(s.about)}</small></span>${stars(s.id)}</button>`).join('')}</div></section>` : ''}
     <section class="panel"><h2>Grammar points <span>${now.filter(t => mastered(t.id)).length} of ${now.length} mastered at this level</span></h2>
       ${now.length ? block(now) : '<p class="muted">None at this level.</p>'}
       ${later.length ? `<details class="more"><summary>Grammar points from later levels</summary>${block(later)}</details>` : ''}</section>
@@ -121,7 +137,7 @@ function home() {
 }
 function teacherPanelHTML() {
   const li = LC.lvIndex(level());
-  const list = SPECIAL.concat(topicsAll().filter(t => LC.lvIndex(t.from) <= li));
+  const list = specialsHere().concat(topicsAll().filter(t => LC.lvIndex(t.from) <= li));
   return `<section class="panel vt-teacher"><h2>For your class <span>teachers only</span></h2>
     <p class="small">Tick what the class should practise, then send the link or put it on the board. Pupils who open it see only these, at this level (they can still show everything). Each pupil’s mastery is their own.</p>
     <div class="gt-pick" id="tpick">${list.map(t => `<label><input type="checkbox" value="${t.id}"> ${esc(t.label)}</label>`).join('')}</div>
@@ -344,8 +360,10 @@ function transQ(topic, seen) {
 /* ======================= a session on one grammar point ======================= */
 let S = null;
 function openTopic(id) {
-  if (id === 'x_sort') return sortStart();
-  if (id === 'x_terms') return termsHome();
+  id = OLD_ID[id] || id;
+  if (id === 'g_pos') return sortStart();
+  if (id === 'g_terms') return termsHome();
+  if (isSpecial(id)) return binSortStart(id);
   const sentence = /^s_/.test(id);
   const T = tableFor(id);
   S = { id, kind: 'topic', T, seen: new Set(), steps: [], res: {} };
@@ -488,7 +506,7 @@ function sortStart() {
     return { w, text, done: false, tries: 0 };
   });
   S.bins = bins; S.sel = null; S.first = 0; S.wrongs = 0;
-  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(SPECIAL[0].label)}</span><button class="btn sm" id="quit">Stop</button></div>
+  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(label('g_pos'))}</span><button class="btn sm" id="quit">Stop</button></div>
     <section class="panel"><p class="muted small" style="margin-top:0">Pick a word, then the box it belongs in (or drag it there).${canForms ? '' : ''}</p>
     ${canForms ? `<label class="small gt-formsopt"><input type="checkbox" id="forms"${sortSt.forms ? ' checked' : ''}> Harder: words in different forms (ducebat, puellas…), not just as they are listed</label>` : ''}
     <div class="gt-tray" id="tray"></div>
@@ -514,7 +532,7 @@ function drop(k, bin) {
   const it = S.items[k]; if (!it || it.done) return;
   const ok = it.w.pos === bin, w = it.w, name = (TL.POS_OF[w.pos] || {}).one || w.pos;
   const from = it.text !== w.head ? ` (a form of ${w.dict})` : '';
-  if (it.tries === 0 && root.Progress) Progress.record({ ok, ask: 'Which part of speech is this word?', prompt: it.text, answer: name, given: bin, lat: true, topic: 'gt_sort', topicLabel: 'Sorting words into parts of speech',
+  if (it.tries === 0 && root.Progress) Progress.record({ ok, ask: 'Which part of speech is this word?', prompt: it.text, answer: name, given: bin, lat: true, topic: 'g_pos', topicLabel: (LC.TOPIC.g_pos || {}).label || 'Parts of speech',
     explain: `${it.text}${from}: ${w.en}. It is ${aOrAn(name)}.` });
   it.tries++;
   if (ok) {
@@ -531,13 +549,108 @@ function drop(k, bin) {
 }
 function sortEnd() {
   const pct = Math.round(S.first / S.items.length * 100);
-  saveSession('x_sort', pct);
+  saveSession('g_pos', pct);
   const missed = S.items.filter(x => x.tries > 1);
-  app.innerHTML = `<section class="panel result" id="res"><h2>${esc(SPECIAL[0].label)}</h2><div class="score">${S.first} / ${S.items.length}</div><p>right first time</p><p>${stars('x_sort')}</p>
+  app.innerHTML = `<section class="panel result" id="res"><h2>${esc(label('g_pos'))}</h2><div class="score">${S.first} / ${S.items.length}</div><p>right first time</p><p>${stars('g_pos')}</p>
     ${missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${missed.map(x => `<li><span class="lat">${esc(x.text)}</span>${x.text !== x.w.head ? ` (from <span class="lat">${esc(x.w.dict)}</span>)` : ''}: ${esc(x.w.en)} · <b>${esc((TL.POS_OF[x.w.pos] || {}).one || x.w.pos)}</b></li>`).join('')}</ul></div>` : ''}
     <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="home">Back to the Grammar Trainer</button></div></section>`;
   if (pct >= 80) UI.confetti();
   $('again').onclick = sortStart; $('home').onclick = home;
+  try { if (root.Progress && Progress.gameOver) Progress.gameOver($('res')); } catch (e) {}
+}
+
+/* ======================= sorting games: declension, gender, conjugation, tense, person, case ======================= */
+/* GKinds (grammar-kinds.js) makes the things to sort. A thing can belong in more than one box
+   (bonus: 1st and 2nd declension; puellae: genitive singular, dative singular, nominative plural);
+   it stays in the tray until it is in every box it belongs in. */
+const HOW = {
+  g_decl: G ? 'Put each noun or adjective in its declension. Look at the genitive! An adjective like καλός, -ή, -όν goes in two boxes.' : 'Put each noun or adjective in its declension. Look at the genitive! An adjective like bonus, -a, -um goes in two boxes.',
+  g_gender: G ? 'Put each noun in its gender. A noun that can be either (like παῖς, child) goes in both boxes.' : 'Put each noun in its gender.',
+  g_conj: G ? 'Put each verb in the box for its kind of aorist. The last principal part tells you.' : 'Put each verb in its conjugation. The first two principal parts tell you.',
+  g_tense: 'Put each verb in the box for its tense.',
+  g_person: G ? 'Put each verb in the box for its person. Some forms (like ἔλυον) could be two persons: put them in both boxes.' : 'Put each verb in the box for its person: who is doing the action?',
+  g_case: 'Put each form in every box it could be. Some endings look the same, so some forms go in two or three boxes. (The vocative is left out here.)'
+};
+const SUBLINE = { g_gender: it => it.from, g_conj: it => it.from, g_tense: it => 'from ' + it.from, g_person: it => 'from ' + it.from, g_case: it => 'from ' + it.from };
+function binItems(id, cfg, n) {
+  const K = GKS.KINDS[id], keys = K.bins(cfg).map(b => b[0]), out = [];
+  /* case endings: the forms of a few nouns, so that the look-alikes can be compared */
+  const nouns = id === 'g_case' ? shuffle(GKS.poolOf(GKS.NOUNS, cfg, x => GKS.declsAt(cfg).includes(G ? x.t[0] : String(x.decl)))).slice(0, 3) : null;
+  for (let i = 0; i < 300 && out.length < n; i++) {
+    const it = nouns ? K.item(cfg, { noun: nouns[i % nouns.length] }) : K.item(cfg);
+    if (!it || !it.keys.length || !it.keys.every(k => keys.includes(k))) continue;
+    if (out.some(x => x.text === it.text)) continue;
+    out.push(it);
+  }
+  return out;
+}
+function binSortStart(id) {
+  const K = GKS.KINDS[id], cfg = cfgOf([id]);
+  S = { kind: 'bins', id, sel: null, first: 0 };
+  app.onclick = null;
+  UI.topbar(TITLE, SUB, { level: level() });
+  const bins = K.bins(cfg), grid = K.grid ? K.grid(cfg) : null;
+  S.bins = bins;
+  S.items = binItems(id, cfg, id === 'g_case' ? 10 : 12).map(it => Object.assign(it, { sub: SUBLINE[id] ? SUBLINE[id](it) : '', placed: [], wrong: 0, done: false }));
+  const binHTML = (k, l, short) => `<button class="gt-bin${grid ? ' gt-cell' : ''}" data-bin="${k}" aria-label="${esc(l)}">${short ? '' : `<b>${esc(l)}</b>`}<span class="gt-binwords"></span></button>`;
+  const binsHTML = grid
+    ? `<div class="gt-grid" id="bins" style="grid-template-columns:auto repeat(${grid.cols.length}, minmax(0, 1fr))"><span></span>${grid.cols.map(c => `<b class="gt-gh">${esc(c[1])}</b>`).join('')}
+        ${grid.rows.map(r => `<b class="gt-gr">${esc(r[1])}</b>${grid.cols.map(c => binHTML(r[0] + '_' + c[0], `${r[1]} ${c[1]}`, true)).join('')}`).join('')}</div>`
+    : `<div class="gt-bins" id="bins">${bins.map(b => binHTML(b[0], b[1])).join('')}</div>`;
+  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(label(id))}</span><button class="btn sm" id="quit">Stop</button></div>
+    <section class="panel"><p class="muted small" style="margin-top:0">${esc(HOW[id] || '')} Pick one, then the box (or drag it there).</p>
+    <div class="gt-tray" id="tray"></div>${binsHTML}
+    <div class="feedback" id="fb" role="status"></div></section>`;
+  bindQuit();
+  binTray();
+  const B = $('bins');
+  B.onclick = e => { const b = e.target.closest('[data-bin]'); if (b && S.sel != null) binDrop(S.sel, b.dataset.bin); };
+  B.addEventListener('dragover', e => { if (e.target.closest('[data-bin]')) e.preventDefault(); });
+  B.addEventListener('drop', e => { const b = e.target.closest('[data-bin]'); if (!b) return; e.preventDefault(); binDrop(+e.dataTransfer.getData('text/plain'), b.dataset.bin); });
+}
+function binTray() {
+  const tray = $('tray');
+  tray.innerHTML = S.items.map((it, k) => it.done ? '' : `<button class="gt-word${S.sel === k ? ' sel' : ''}${it.placed.length ? ' part' : ''}" draggable="true" data-k="${k}"><span class="lat">${esc(it.text)}</span>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</button>`).join('') || '<span class="muted">All sorted!</span>';
+  tray.querySelectorAll('.gt-word').forEach(b => {
+    b.onclick = () => { S.sel = +b.dataset.k; binTray(); };
+    b.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', b.dataset.k); S.sel = +b.dataset.k; });
+  });
+}
+const binName = k => { const b = S.bins.find(x => x[0] === k); return b ? b[1] : k; };
+function binDrop(k, bin) {
+  const it = S.items[k]; if (!it || it.done) return;
+  const el = () => $('tray').querySelector(`[data-k="${k}"]`);
+  if (it.placed.includes(bin)) { UI.say($('fb'), `<span class="lat">${esc(it.text)}</span> is already in that box.`, true); return; }
+  if (it.keys.includes(bin)) {
+    it.placed.push(bin);
+    $('bins').querySelector(`[data-bin="${bin}"] .gt-binwords`).insertAdjacentHTML('beforeend', `<span class="lat">${esc(it.text)}</span>`);
+    if (it.placed.length === it.keys.length) {
+      it.done = true; S.sel = null;
+      if (!it.wrong) S.first++;
+      if (root.Progress) Progress.record({ ok: !it.wrong, ask: (LC.TOPIC[S.id] || {}).label || '', prompt: it.text, answer: it.keys.map(binName).join(', '), given: it.wrong ? it.lastWrong : it.keys.map(binName).join(', '), lat: true, topic: S.id, topicLabel: (LC.TOPIC[S.id] || {}).label || '', explain: it.why });
+      UI.say($('fb'), `✓ ${esc(it.why)}`, true);
+    } else {
+      S.sel = k;
+      UI.say($('fb'), `✓ Yes! <span class="lat">${esc(it.text)}</span> goes in another box too. Can you find it?`, true);
+    }
+  } else {
+    it.wrong++; it.lastWrong = binName(bin);
+    UI.say($('fb'), `✗ <span class="lat">${esc(it.text)}</span>${it.sub ? ` (${esc(it.sub)})` : ''} does not go in “${esc(binName(bin))}”. Try again.`, false);
+    const e = el(); if (e) { e.classList.add('shake'); setTimeout(() => e.classList.remove('shake'), 500); }
+    S.sel = k;
+  }
+  binTray();
+  if (S.items.every(x => x.done)) setTimeout(binEnd, 900);
+}
+function binEnd() {
+  const n = S.items.length, pct = n ? Math.round(S.first / n * 100) : 0, id = S.id;
+  saveSession(id, pct);
+  const missed = S.items.filter(x => x.wrong);
+  app.innerHTML = `<section class="panel result" id="res"><h2>${esc(label(id))}</h2><div class="score">${S.first} / ${n}</div><p>right first time</p><p>${stars(id)}</p>
+    ${missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${missed.map(x => `<li>${esc(x.why)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="home">Back to the Grammar Trainer</button></div></section>`;
+  if (pct >= 80) UI.confetti();
+  $('again').onclick = () => binSortStart(id); $('home').onclick = home;
   try { if (root.Progress && Progress.gameOver) Progress.gameOver($('res')); } catch (e) {}
 }
 
@@ -550,8 +663,8 @@ function termsHome() {
   const list = termsHere(), fams = uniq(list.map(t => t.f));
   const FAM = { class: 'Kinds of word', role: 'Jobs in a sentence', nounbits: 'Nouns and adjectives', case: 'Cases', number: 'Number', verbbits: 'Verbs', tense: 'Tenses', mood: 'Moods and verb forms',
     voice: 'Voice', compare: 'Comparison', clause: 'Clauses', construction: 'Constructions', writing: 'Writing Greek', other: 'Other terms' };
-  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(SPECIAL[1].label)}</span><button class="btn sm" id="quit">Back</button></div>
-    <section class="panel"><h2>${esc(SPECIAL[1].label)} <span>${list.length} terms at this level</span></h2>
+  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(label('g_terms'))}</span><button class="btn sm" id="quit">Back</button></div>
+    <section class="panel"><h2>${esc(label('g_terms'))} <span>${list.length} terms at this level</span></h2>
     <p class="muted small">Read through the terms, then test yourself. The quiz asks what terms mean, which term fits a description, and which word in a sentence is the noun, the adverb, the subject and so on.</p>
     <div class="row end"><button class="btn primary big" id="quiz">Test me</button></div></section>
     <section class="panel"><dl class="gt-gloss">${fams.map(f => `<div class="gt-fam"><h3>${esc(FAM[f] || f)}</h3>${list.filter(t => t.f === f).map(t => `<dt>${esc(t.t)}</dt><dd>${esc(t.d)}</dd>`).join('')}</div>`).join('')}</dl></section>`;
@@ -559,27 +672,7 @@ function termsHome() {
   bindQuit();
   $('quiz').onclick = termsQuiz;
 }
-function termQ() {
-  const list = termsHere(), spots = spotsHere(), kind = pick(['def', 'term', 'term', 'spot']);
-  if (kind === 'spot' && spots.length) {
-    const s = pick(spots), lang = (G ? GT.spot.greek : GT.spot.latin).includes(s) ? TL.LANG : 'English';
-    const opts = s.tags.map((t, i) => [t, s.words[i].replace(/[.,!?;]$/, '')]).filter(x => x[0] !== '-');
-    const asks = uniq(opts.flatMap(([t]) => { const [c, r] = t.split(':'); return [c].concat(r ? [r] : []); })).filter(a => { const ws = opts.filter(([t]) => t.split(':').includes(a)); return ws.length === 1; });
-    if (asks.length) {
-      const a = pick(asks), right = opts.find(([t]) => t.split(':').includes(a))[1];
-      const name = GT.TAG_NAME[a] || GT.ROLE_NAME[a];
-      const wrong = shuffle(opts.filter(([t]) => !t.split(':').includes(a)).map(x => x[1]));
-      const isRole = !!GT.ROLE_NAME[a];
-      return { topic: 'gt_terms', topicLabel: 'Grammar terms', ask: `Which word in this ${lang} sentence is ${isRole ? 'the ' + name : aOrAn(name)}?`, prompt: s.words.join(' ') + (s.en ? ` (${s.en})` : ''), lat: lang !== 'English' || undefined,
-        answer: right, options: shuffle([right].concat(uniq(wrong).slice(0, 3))), explain: `${right} is ${isRole ? 'the ' + name : aOrAn(name)}.` };
-    }
-  }
-  const t = pick(list);
-  const same = shuffle(list.filter(x => x !== t && x.f === t.f)), other = shuffle(list.filter(x => x !== t && x.f !== t.f));
-  const wrong = same.concat(other).slice(0, 3);
-  if (kind === 'def') return { topic: 'gt_terms', topicLabel: 'Grammar terms', ask: 'Which grammar term is this?', prompt: t.d, answer: t.t, options: shuffle([t.t].concat(wrong.map(x => x.t))), explain: `${t.t}: ${t.d}`, long: true };
-  return { topic: 'gt_terms', topicLabel: 'Grammar terms', ask: 'What does this grammar term mean?', prompt: t.t, answer: t.d, options: shuffle([t.d].concat(wrong.map(x => x.d))), explain: `${t.t}: ${t.d}`, long: true };
-}
+function termQ() { return GKS.termQ(cfgOf(['g_terms']), 'g_terms'); }
 function termsQuiz() {
   S = { kind: 'terms', qi: 0, n: 10, right: 0, seen: new Set() };
   termAsk();
@@ -588,7 +681,7 @@ function termAsk() {
   if (S.qi >= S.n) return termsEnd();
   let q; for (let i = 0; i < 20; i++) { q = termQ(); if (!S.seen.has(q.prompt)) break; }
   S.seen.add(q.prompt); S.q = q; S.answered = false;
-  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(SPECIAL[1].label)}</span><button class="btn sm" id="quit">Stop</button></div>
+  app.innerHTML = `<div class="gt-steps"><span class="on">${esc(label('g_terms'))}</span><button class="btn sm" id="quit">Stop</button></div>
     <section class="panel"><div class="muted small" style="text-align:center">Question ${S.qi + 1} of ${S.n}</div>${UI.questionHTML(q)}
     <div class="row" style="justify-content:center;margin-top:8px"><button class="btn primary" id="nx" hidden>Next <span class="k">(Enter)</span></button></div></section>`;
   app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -601,8 +694,8 @@ function termAsk() {
 }
 function termsEnd() {
   const pct = Math.round(S.right / S.n * 100);
-  saveSession('x_terms', pct);
-  app.innerHTML = `<section class="panel result" id="res"><h2>${esc(SPECIAL[1].label)}</h2><div class="score">${S.right} / ${S.n}</div><p>${stars('x_terms')}</p>
+  saveSession('g_terms', pct);
+  app.innerHTML = `<section class="panel result" id="res"><h2>${esc(label('g_terms'))}</h2><div class="score">${S.right} / ${S.n}</div><p>${stars('g_terms')}</p>
     <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="list">See the terms</button><button class="btn" id="home">Back to the Grammar Trainer</button></div></section>`;
   if (pct >= 80) UI.confetti();
   $('again').onclick = termsQuiz; $('list').onclick = termsHome; $('home').onclick = home;
