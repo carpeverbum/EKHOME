@@ -719,6 +719,636 @@ The emperor Trajan, who ruled from AD 98 to 117, was remembered as one of Rome�
 One day, the story goes, Trajan was riding out of Rome at the head of his army, on his way to a war. A poor widow ran out and grabbed the bridle of his horse. Her son had been killed, she cried, and she demanded justice for him. Trajan told her he would deal with it when he came back from the war. “But what if you do not come back?” she asked. “Then my successor will do it,” said Trajan. “What good will another man’s goodness do you,” said the widow, “if you neglect your own duty?”
 
 Trajan was moved. He got down from his horse, there and then, and did not set off until he had found the man responsible and given the widow justice. The story is almost certainly not true, but people loved it. The Italian poet Dante put it into his great poem, the Divine Comedy, as an example of humility, carved in marble on the mountain of Purgatory.
+
+## pyramus-thisbe | Myth | Pyramus and Thisbe | Pyramus et Thisbē | Ovid, Metamorphoses, book 4
+In the city of Babylon lived Pyramus and Thisbe, next-door neighbours who had loved each other since they were children. Their parents forbade them to marry, but the two houses shared a wall, and in that wall was a tiny crack. Every day the pair whispered to each other through it, and every night they kissed the wall goodbye.
+
+At last they agreed to slip out of the city at night and meet at the tomb of King Ninus, under a mulberry tree covered in white berries. Thisbe arrived first. But a lioness, her jaws bloody from a kill, came to drink at a nearby spring. Thisbe fled into a cave, dropping her veil, which the lioness tore with her bloody mouth.
+
+When Pyramus arrived and found the torn, bloodstained veil, he believed Thisbe was dead and, in his grief, took his own life with his sword. Thisbe came back to find him dying, and chose to die beside him. The gods heard her last prayer: ever since, ripe mulberries have been dark red, in memory of the two lovers. Shakespeare liked the story so much that the workmen in “A Midsummer Night’s Dream” act it out, very badly.
+
+## vertumnus-pomona | Myth | Vertumnus and Pomona | Vertumnus et Pōmōna | Ovid, Metamorphoses, book 14
+Pomona was a Roman nymph who cared for nothing but fruit trees. Her name comes from “pomum”, fruit. All day she pruned, grafted and watered her orchards, and she kept the gate locked against the many country gods who wanted to marry her.
+
+Vertumnus, the god of the changing seasons, loved her most of all, and he could change his shape. He visited her disguised as a reaper with a basket of corn, as a farmer with an ox-goad, as a soldier, as a fisherman and as a man pruning vines. Each time he was only allowed to look at her for a moment.
+
+At last he came as a kind old woman, praised her apples and sat down beside her. Pointing to an elm tree with a vine growing round it, the old woman said that the vine would lie on the ground without the elm, and that Pomona should choose a husband. Then Vertumnus threw off his disguise and stood before her as a handsome young god. Pomona fell in love with him at once, and the two looked after the orchards together.
+
+## picus | Myth | King Picus and the woodpecker | Pīcus | Ovid, Metamorphoses, book 14
+Long before Rome was founded, Picus was king of Latium. He was young and handsome, a fine horseman, and he loved his wife, the nymph Canens, whose singing could move rocks and make rivers stand still.
+
+One day, while Picus was hunting wild boar in the woods, the witch Circe saw him and fell in love. She conjured up a phantom boar to lead him away from his companions, then wrapped the forest in fog and showed herself to him. Picus told her plainly that he loved only Canens.
+
+In her fury Circe struck him three times with her wand and chanted her spells. Picus found himself flying through the trees: he had become a woodpecker, with the purple of his royal cloak on his feathers and the gold of his brooch at his neck. He still hammers angrily at the oak trees. In Latin, “picus” means woodpecker, and the bird was sacred to Mars.
+
+## cipus | Legend | Cipus and the horns | Cipus | Ovid, Metamorphoses, book 15
+Cipus was a Roman general returning home from a victorious war. As he stopped by a river, he saw his reflection in the water and got a terrible shock: two horns were growing from his forehead.
+
+He offered a sacrifice and asked a soothsayer what it meant. The answer came: “Hail, king! If you enter Rome with those horns, you will be its king for ever.” But Romans hated the idea of kings. Cipus stepped back from the city walls and said: “May the gods keep such a fate far from Rome!”
+
+He called the people and the senate together outside the walls, wearing a laurel wreath to hide his horns, and told them that a man with horns must be banished, or he would become king. When the people pulled off his wreath and saw the horns, they groaned, and instead of punishing him they gave him as much land as he could plough in a day. Bronze horns were carved over the city gate in his honour.
+
+## aesculapius-snake | Legend | The snake god comes to Rome | Aesculāpius Rōmam venit | Livy, book 10; Ovid, Metamorphoses, book 15
+In 293 BC a terrible plague struck Rome, and no medicine could stop it. The Romans consulted their holy books, which told them to fetch the god of healing, Asclepius (in Latin, Aesculapius), from his great sanctuary at Epidaurus in Greece.
+
+Roman envoys sailed to Epidaurus. According to the story, the god appeared in the form of a huge golden-crested snake, slid down through the town to the harbour and climbed aboard the Roman ship, where he coiled himself up in the cabin of the leader.
+
+When the ship rowed up the River Tiber into Rome, the snake slipped over the side and swam to an island in the middle of the river. There the Romans built a temple to Aesculapius, and the plague ended. The Tiber Island was even shaped with stone to look like a ship. It has had a hospital on it ever since, and still does today.
+
+## ceres-proserpina | Myth | Ceres searches for her daughter | Cerēs et Prōserpina | Ovid, Fasti, book 4; Metamorphoses, book 5
+Ceres, goddess of corn and harvest, had one daughter, Proserpina. One spring day in Sicily, Proserpina was picking flowers in a meadow with her friends when the ground split open. Dis, the god of the Underworld, burst out in his black chariot, seized her and carried her down to his kingdom.
+
+Ceres searched the whole world for her daughter, carrying torches lit from the fires of Mount Etna so she could search by night as well as by day. While she grieved, nothing would grow: the fields stayed bare and people began to starve. At last the nymph Arethusa told her she had seen Proserpina in the Underworld, sad but now its queen.
+
+Jupiter agreed that Proserpina could return, as long as she had eaten nothing below. But she had eaten six pomegranate seeds. So Jupiter decided that she would spend half of every year with her mother and half with her husband. When Proserpina returns, Ceres is happy and the crops grow; when she goes below, it is winter. Our word “cereal” comes from Ceres.
+
+## lycaon | Myth | Lycaon the wolf-king | Lycāōn | Ovid, Metamorphoses, book 1
+Long ago, Jupiter heard that people on earth had become wicked, and he came down from Olympus in human form to see for himself. He arrived in Arcadia, at the palace of King Lycaon, and showed signs that he was a god. The ordinary people began to pray, but Lycaon laughed and decided to test whether his guest was really immortal.
+
+First he planned to murder Jupiter in his sleep. Then, to test him, he served him a dreadful meal of human flesh. Jupiter knew at once. With his thunderbolt he brought the palace crashing down on its wicked king.
+
+Lycaon fled into the silent countryside. As he ran, he tried to speak but could only howl. His clothes became shaggy fur, his arms became legs, and his old love of killing turned into a hunger for the blood of sheep. He had become a wolf, with the same grey hair and fierce eyes as before. It was because of crimes like his that Jupiter decided to send the great flood.
+
+## callisto | Myth | Callisto and the Great Bear | Callistō | Ovid, Metamorphoses, book 2
+Callisto was a huntress and one of the favourite companions of Diana, goddess of hunting. Jupiter fell in love with her, and Callisto had a son, Arcas. Jupiter’s wife Juno was furious, and she turned Callisto into a bear.
+
+Callisto still had a human mind inside the bear’s body. She was frightened of the wolves and bears in the forest, and she could only growl when she tried to pray. Many years later her son Arcas, now a young hunter, met a bear in the woods that stood and stared at him. He did not know it was his mother, and raised his spear.
+
+Jupiter stopped him just in time. He snatched mother and son up into the sky in a whirlwind and made them into stars: Callisto became the Great Bear, Ursa Major, and Arcas became the nearby Bear-keeper, whose brightest star is Arcturus, which means “bear-guard”. Juno was still angry, so she asked the sea gods never to let the Bear bathe in the ocean. That is why, seen from Italy and Greece, the Great Bear never sets below the horizon.
+
+## raven-coronis | Myth | Why the raven is black | Corvus et Corōnis | Ovid, Metamorphoses, book 2
+Once upon a time the raven was as white as a dove or a swan. He was the favourite bird of Apollo, and Apollo loved a girl called Coronis.
+
+One day the raven saw Coronis with another young man, and flew off to tell Apollo. On the way a crow warned him: “Don’t do it. I was punished for telling tales, and you will be too.” The raven laughed at the warning and told Apollo everything.
+
+Apollo was so angry that he shot Coronis with an arrow, and at once he was sorry. He saved her baby son, Aesculapius, who grew up to be the god of medicine. Then he turned on the raven who had brought the news. He took away its white feathers and made it black for ever, as a punishment for being a tell-tale.
+
+## arethusa | Myth | Arethusa, the spring that crossed the sea | Arethūsa | Ovid, Metamorphoses, book 5
+Arethusa was a nymph of Greece who loved hunting in the woods. One hot day she went to bathe in a cool, clear river. But the river belonged to the god Alpheus, who rose up out of the water and chased her.
+
+Arethusa ran across fields and mountains, with Alpheus close behind, until she was exhausted. She prayed to the goddess Diana, who hid her in a cloud. Alpheus circled the cloud, calling her name. Arethusa was so frightened that she broke out in a cold sweat, and soon she was turning into water.
+
+Alpheus saw it and became a river again to mix his waters with hers. But Diana split the earth open, and Arethusa flowed down through dark caverns under the sea, all the way to Sicily. She came up as a spring on the little island of Ortygia in Syracuse, which still flows today. The Greeks believed the river Alpheus still followed her under the sea.
+
+## perdix | Myth | Perdix and the partridge | Perdīx | Ovid, Metamorphoses, book 8
+Daedalus was the cleverest inventor in Athens. His sister sent her son, Perdix, to learn from him. The boy was only twelve, but he was brilliant.
+
+Perdix noticed the spine of a fish and copied its sharp bones in iron, and so invented the saw. He also joined two iron arms together at one end, keeping one still while the other drew a circle: he had invented the compasses. Daedalus became bitterly jealous of his young pupil.
+
+One day, on the Acropolis, Daedalus pushed Perdix off the edge. But the goddess Minerva, who loves clever people, caught the boy as he fell and turned him into a bird: the partridge, which in Latin is called “perdix”. Ever since, the partridge has been afraid of heights. It does not fly high or nest in trees, but lays its eggs in hedges on the ground.
+
+## calydonian-boar | Myth | The hunt for the Calydonian Boar | Aper Calydōnius | Ovid, Metamorphoses, book 8
+King Oeneus of Calydon thanked all the gods with offerings after the harvest, but he forgot the goddess Diana. In revenge, she sent a gigantic boar to ravage his land. Its bristles stood up like spears and its tusks were as long as an elephant’s. It trampled the crops and killed the cattle.
+
+Oeneus’ son Meleager called the greatest heroes of Greece to hunt it. Castor and Pollux came, and Theseus, Jason and Nestor, and also the swift huntress Atalanta. Some of the men grumbled at hunting with a woman, but it was Atalanta’s arrow that first drew the boar’s blood.
+
+At last Meleager killed the boar with his spear. He gave the head and hide to Atalanta, saying she deserved the honour. His uncles were angry that a woman had been given the prize and snatched it from her, and the hunt ended in a bitter quarrel. The boar’s tusks were later shown in a temple at Tegea, and the Emperor Augustus took them to Rome.
+
+## achelous-horn | Myth | Hercules and the river god | Herculēs et Achelōus | Ovid, Metamorphoses, book 9
+Hercules wanted to marry Deianira, a princess of Calydon. But another suitor wanted her too: Achelous, the god of the largest river in Greece. Her father could not choose, so the two had to wrestle for her.
+
+Achelous was a dangerous opponent because he could change his shape. When Hercules pinned him down, he slipped away as a long snake. Hercules laughed and said he had been strangling snakes since he was in his cradle, and grabbed him by the throat. Then Achelous turned into a raging bull.
+
+Hercules seized the bull by the horns, forced its head to the ground and tore off one of its horns. The river god gave up, and Hercules won Deianira. The water nymphs took the broken horn, filled it with fruit and flowers, and made it sacred. It became the Cornucopia, the Horn of Plenty, which you can still see in pictures and on coins as a sign of good harvests.
+
+## hercules-pyre | Myth | Hercules becomes a god | Herculēs deus fit | Ovid, Metamorphoses, book 9
+Hercules was crossing a river with his wife Deianira when a centaur called Nessus offered to carry her across. Halfway over, Nessus tried to gallop off with her, and Hercules shot him with an arrow dipped in the poison of the Hydra. As he died, Nessus tricked Deianira. He told her that if Hercules ever stopped loving her, his blood would win him back.
+
+Years later Deianira heard that Hercules loved someone else. She soaked a fine tunic in the centaur’s blood and sent it to him. As soon as Hercules put it on, the Hydra’s poison began to burn him like fire. He could not tear it off, and he knew he was dying.
+
+Hercules built a huge funeral pyre on Mount Oeta, spread his lion skin on top and lay down on it with his club as a pillow, as calm as a guest at a feast. As the flames rose, Jupiter told the gods that only the mortal part of Hercules would burn. His immortal part rose to Olympus in a chariot, and he became a god. Juno, his old enemy, was at last made his friend.
+
+## arms-achilles | Myth | The contest for Achilles’ armour | Arma Achillis | Ovid, Metamorphoses, book 13
+After Achilles was killed at Troy, the Greek chiefs had to decide who should have his wonderful armour, made by the god Vulcan. Two heroes claimed it: Ajax, the strongest Greek warrior, and Ulysses, the cleverest. Each had to make a speech to the army.
+
+Ajax spoke first, bluntly. He reminded them how he had defended the Greek ships when Hector tried to burn them, and how he had carried Achilles’ body from the battlefield. “Ulysses fights by night and with tricks,” he said. “Let the armour be thrown among the enemy, and let us see which of us brings it back.”
+
+Ulysses spoke calmly, his eyes on the ground at first. He argued that brains win wars, not muscles. It was he who had found Achilles hiding and brought him to Troy, and he who had stolen the sacred statue of Minerva. The chiefs were won over by his words and gave him the armour. Ajax could not bear the shame. Ovid says a purple flower grew where he fell, marked with the letters of a cry of grief.
+
+## acis-galatea | Myth | Acis, Galatea and the Cyclops | Ācis et Galatēa | Ovid, Metamorphoses, book 13
+Galatea was a sea nymph who loved a handsome young shepherd called Acis, the son of a river nymph. But the one-eyed giant Polyphemus loved Galatea too. He combed his shaggy hair with a rake and trimmed his beard with a sickle to look his best for her.
+
+Sitting on a hill above the sea, Polyphemus played on a huge pipe made of a hundred reeds and sang her a love song. He praised her as whiter than snow and brighter than glass, then grumbled that she was harder than an oak and wilder than the sea. He offered her his caves, his apples and his sheep.
+
+Then he saw Galatea with Acis. Roaring with jealousy, he tore a lump of rock from the mountain and hurled it at the shepherd. Acis was crushed beneath it, but Galatea used her power to save him in another form. Red blood trickled from under the rock, then turned clear, and Acis became a river god, flowing down to the sea to meet her. A river near Mount Etna was named after him.
+
+## glaucus-scylla | Myth | How Scylla became a monster | Glaucus et Scylla | Ovid, Metamorphoses, books 13–14
+Glaucus was once a fisherman. One day he laid his catch on a grassy bank, and the fish began to twitch, flapped back to life and leapt into the sea. Glaucus chewed some of the grass himself and felt a sudden longing for the water. He dived in, and the sea gods made him one of them, with a green beard and a fish’s tail.
+
+Glaucus fell in love with a beautiful girl called Scylla, but she ran away from him in horror. So Glaucus went to the witch Circe and asked for a love potion. Instead, Circe fell in love with him herself. When he refused her, she turned her anger on Scylla.
+
+Circe poisoned the little bay where Scylla liked to bathe. When Scylla waded in, she found her legs had turned into barking dogs. She became a monster, rooted to a rock in the narrow strait between Italy and Sicily, snatching sailors from passing ships. Later she was turned into a rock, which sailors still feared.
+
+## sibyl-years | Myth | The Sibyl who wished for long life | Sibylla Cūmāna | Ovid, Metamorphoses, book 14
+The Sibyl of Cumae was a prophetess who lived in a cave near Naples. Aeneas visited her before he went down to the Underworld. As they climbed back up, he promised to build her a temple, but she told him she was not a goddess, and explained why.
+
+When she was young, the god Apollo loved her and promised her anything she wished. She picked up a handful of sand and asked to live as many years as there were grains in her hand. But she forgot to ask to stay young. Apollo offered her youth too, if she would love him, but she refused.
+
+So the Sibyl lived on and on, and grew older and smaller. She told Aeneas she had already lived seven hundred years and still had three hundred to go. In the end, she said, she would shrink so much that no one would see her, and only her voice would be left. The Roman writer Petronius tells how boys asked her, hanging in a bottle, “Sibyl, what do you want?”, and she answered, “I want to die.”
+
+## ships-nymphs | Myth | The ships that became sea nymphs | Nāvēs in nymphās versae | Virgil, Aeneid, book 9; Ovid, Metamorphoses, book 14
+The ships in which Aeneas sailed from Troy were built from pine trees on Mount Ida, a forest sacred to Cybele, the mother of the gods. Cybele asked Jupiter to protect them, and Jupiter promised that one day they would become goddesses of the sea.
+
+In Italy, while Aeneas was away, his enemy Turnus attacked the Trojan camp. He could not break in, so he ran to the ships pulled up on the shore, with a blazing torch in his hand, to set them on fire.
+
+Suddenly a strange light blazed across the sky and a voice boomed: “Trojans, do not trouble to defend my ships. Turnus will burn the sea before he burns these sacred pines.” The ships broke their ropes, dived under the water like dolphins, and rose again as sea nymphs, as many as there had been ships. They swam out into the sea, and later helped guide Aeneas back to his men.
+
+## ascanius-stag | Myth | Ascanius and the tame stag | Ascanius et cervus | Virgil, Aeneid, book 7
+When the Trojans arrived in Italy, King Latinus welcomed them, and peace seemed possible. But the goddess Juno hated the Trojans, and she sent the Fury Allecto to stir up war.
+
+Near the Trojan camp lived a farmer’s daughter, Silvia, who had a pet stag. She tamed it, decorated its antlers with garlands, combed it and washed it in a spring. It wandered through the woods by day and came home every evening to her family’s table.
+
+Allecto set Ascanius’ hunting dogs on the stag’s trail. Ascanius, Aeneas’ young son, eager for glory, shot an arrow and wounded it. The stag limped home, bleeding and crying like a person asking for help, and Silvia called the farmers together. They grabbed clubs and axes and rushed at the Trojans, and the first blood of the war was spilled. Virgil uses this small, sad story to show how wars can start from something quite small.
+
+## evander | Legend | Aeneas visits the site of Rome | Aenēās apud Evandrum | Virgil, Aeneid, book 8
+Aeneas needed allies for his war in Italy. The river god Tiber appeared to him in a dream and told him to go upstream to a small town called Pallanteum, ruled by an old Greek king called Evander.
+
+Aeneas rowed up the river and found Evander and his son Pallas holding a feast for Hercules, who had saved them from the monster Cacus. Evander welcomed him gladly and then took him on a walk around his little town.
+
+This is one of Virgil’s cleverest scenes, because the town stood exactly where Rome would one day be. Evander showed Aeneas the cave of the Lupercal, a wooded hill that would one day be the Capitol, crowned with a golden temple, and cattle lowing in the place that would become the grand Forum. Evander’s palace was just a humble house, and he invited Aeneas to sleep on a bed of leaves under a bearskin. The next day he sent his son Pallas to fight beside Aeneas.
+
+## aeneas-shield | Myth | The shield of Aeneas | Clipeus Aenēae | Virgil, Aeneid, book 8
+Venus was worried about her son Aeneas, who was about to fight a war in Italy. She went to her husband, Vulcan, the blacksmith god, and asked him to make Aeneas new armour.
+
+Vulcan went to his forge in a volcano, where the one-eyed Cyclopes were hammering out thunderbolts for Jupiter. He told them to stop and help him. Together they made a helmet that blazed with fire, a sword, a bronze breastplate and, best of all, a great shield.
+
+On the shield Vulcan carved the whole future history of Rome, which Aeneas could not understand. There was the she-wolf feeding Romulus and Remus, the geese cackling on the Capitol to warn of the Gauls, Horatius at the bridge and Cloelia swimming the Tiber. In the centre was the battle of Actium, with Augustus leading the Romans to victory. Aeneas did not know what any of it meant, but he admired the pictures and lifted on to his shoulder the fame and fortune of his descendants.
+
+## aeneas-sow | Legend | The white sow and her piglets | Sūs alba | Virgil, Aeneid, books 3 and 8
+On his long voyage from Troy, Aeneas was given a strange prophecy. He would know he had reached the place for his new city when he found a huge white sow lying under some oak trees by a river, with thirty white piglets feeding from her.
+
+After Aeneas reached Italy, the river god Tiber repeated the prophecy in a dream, and the very next morning Aeneas saw a white sow with thirty piglets on the river bank. He sacrificed them to Juno, hoping to calm her anger.
+
+The thirty piglets stood for thirty years. Aeneas’ son Ascanius would found a new city after thirty years, and it would be called Alba Longa, “the long white city”, after the white sow. Romulus and Remus were born in Alba Longa centuries later. The Roman writer Varro says that the sow’s body was kept in salt water and shown to visitors.
+
+## palinurus | Myth | Palinurus the helmsman | Palinūrus | Virgil, Aeneid, books 5 and 6
+Palinurus was Aeneas’ helmsman, the sailor who steered the leading ship on the long voyage from Troy. On the last night of the journey to Italy, the sea was calm and the crew were asleep at their oars. Only Palinurus stayed awake at the tiller, watching the stars.
+
+The god of Sleep came down from the sky, disguised as one of his shipmates. “Rest a while,” he said. “I will steer for you.” Palinurus refused: he did not trust the calm sea. So Sleep shook a branch dripping with the water of the river Lethe over his head, and Palinurus’ eyes closed. Sleep pushed him overboard, still holding a piece of the tiller.
+
+Aeneas woke to find the ship drifting and steered it himself, sadly blaming his friend for trusting the calm sea. Later, in the Underworld, he met Palinurus’ ghost and learned the truth: he had swum to Italy, only to be attacked on the shore. The Sibyl promised that the place would bear his name for ever, and Cape Palinuro in southern Italy is still called after him.
+
+## aeneas-turnus | Myth | Aeneas and Turnus | Aenēās et Turnus | Virgil, Aeneid, book 12
+The war in Italy between the Trojans and the Latins had cost many lives. At last Aeneas and Turnus, the leader of the Latins, agreed to settle it in single combat. The armies stood back to watch.
+
+Turnus’ sister, the water nymph Juturna, tried to save him. She stirred up the armies to break the truce, and disguised herself as his charioteer to keep him away from Aeneas. But in the end Jupiter sent a Fury in the shape of an owl to beat its wings in Turnus’ face, and Juturna fled in despair.
+
+Turnus picked up a huge boundary stone to throw, but his strength failed. Aeneas’ spear struck him, and he fell. Turnus begged for mercy, and Aeneas hesitated. Then he saw that Turnus was wearing the belt of young Pallas, whom he had killed. Filled with anger, Aeneas struck the final blow. The Aeneid ends there, suddenly, leaving readers to argue ever since about whether Aeneas was right.
+
+## saturn-latium | Myth | Saturn and the Golden Age | Sāturnus in Latiō | Virgil, Aeneid, book 8; Ovid, Fasti, book 1
+The Romans told how Saturn, the father of Jupiter, was driven from the sky by his son. He fled to Italy and hid in the land that came to be called Latium, which the Romans said came from “latere”, to hide.
+
+Saturn taught the wild people of Italy how to farm, how to plant vines and how to live by laws. His reign was the Golden Age: there was no war, no locks on doors and no slavery, and the earth gave food freely. Saturn was usually shown holding a curved sickle for harvesting.
+
+Every December the Romans remembered the Golden Age with the Saturnalia, the merriest festival of the year. Schools and law courts closed, people gave each other presents, wore the soft felt cap of freed slaves, and played games with dice. Masters even served dinner to their slaves. The poet Catullus called it “the best of days”. Our word Saturday comes from Saturn.
+
+## lupercalia | Legend | The Lupercalia | Lupercālia | Ovid, Fasti, book 2; Plutarch, Romulus
+Every year on 15 February, the Romans held one of their strangest festivals, the Lupercalia. It began at the Lupercal, the cave at the foot of the Palatine Hill where the she-wolf was said to have fed Romulus and Remus.
+
+There the priests, called Luperci, sacrificed goats and a dog. Two young men of noble family had their foreheads touched with the bloody knife, which was then wiped clean with wool soaked in milk, and then the young men had to laugh. The Luperci cut strips from the goatskins and ran around the Palatine wearing nothing but goatskin belts.
+
+As they ran, they playfully whipped the people they met with the goatskin strips, called “februa”, and women crowded forward because they believed it would bring them babies. The name of the month February comes from these “februa”, things for purifying. In 44 BC, at the Lupercalia, Mark Antony offered Julius Caesar a king’s crown three times, and three times Caesar pushed it away, a month before he was murdered.
+
+## lemuria | Legend | Chasing away the ghosts | Lemūria | Ovid, Fasti, book 5
+In May, the Romans held a festival called the Lemuria, when they believed the restless ghosts of the dead, called lemures, came back to wander around their old homes. The head of each family had to drive them out.
+
+At midnight he got up barefoot and made a special sign with his thumb between his fingers to keep the ghosts away. He washed his hands in spring water, then took black beans in his mouth and threw them behind him without looking, saying nine times: “With these beans I redeem myself and my family.” The ghosts were thought to follow him and pick up the beans.
+
+Then he washed his hands again, banged bronze pots, and said nine more times: “Ghosts of my fathers, go out!” Only then could he look behind him. Ovid explains all this in his poem about the Roman calendar, and he says that people thought May an unlucky month for weddings because of it.
+
+## tanaquil-eagle | Legend | Tanaquil and the eagle | Tanaquil et aquila | Livy, book 1
+Lucumo was a rich young man living in the Etruscan city of Tarquinii. His father was a Greek, so the Etruscans would never let him hold power there. His wife, Tanaquil, a proud Etruscan noblewoman, persuaded him to move to Rome, where newcomers could rise to the top.
+
+As they drove in their cart towards Rome, an eagle swooped down, lifted the cap off Lucumo’s head, circled above them with a great noise, and then dropped it neatly back on his head. Tanaquil, who knew how to read signs from the gods, embraced her husband joyfully. This, she said, meant he was going to be great.
+
+In Rome, Lucumo changed his name to Lucius Tarquinius Priscus. He made friends with the king, Ancus Marcius, and became guardian of his sons. When Ancus died, Tarquinius sent the boys out hunting and persuaded the people to choose him as king. He became Rome’s fifth king, and he is said to have begun the great drain, the Cloaca Maxima, and the Circus Maximus.
+
+## servius-flame | Legend | The boy whose head was on fire | Servius Tullius | Livy, book 1
+In the palace of King Tarquinius Priscus there lived a boy called Servius Tullius, the son of a captive woman. One day, as he lay asleep, his head burst into flames in front of many people. A servant rushed to fetch water.
+
+But Queen Tanaquil stopped him. She told everyone to leave the boy alone until he woke up by himself. When he did, the flames disappeared. Tanaquil told her husband that this was a sign from the gods: this boy would one day be a light to them in danger and a protection to the royal house. From then on they brought him up as their own son.
+
+Years later, Tarquinius was murdered. Tanaquil acted quickly. She shut the palace doors and told the crowd from a window that the king was only wounded and that Servius would rule for him until he recovered. By the time the truth came out, Servius was already in charge. He became the sixth king of Rome, divided the citizens into classes, held Rome’s first census and is said to have built a wall around the city.
+
+## tarquin-poppies | Legend | Tarquin and the poppies | Tarquinius et papāvera | Livy, book 1
+Tarquin the Proud, the last king of Rome, wanted to capture the town of Gabii. His youngest son, Sextus, pretended to quarrel with his father and ran away to Gabii, showing his wounds and complaining about how cruelly he had been treated. The people of Gabii believed him, and in time they made him their commander.
+
+Sextus then sent a secret messenger to his father to ask what he should do next. Tarquin said nothing. He walked out into his garden, with the messenger following, and as he walked he silently knocked off the heads of the tallest poppies with his stick.
+
+The messenger went back to Sextus puzzled, and reported that the king had not said a word. But Sextus understood. He had the leading men of Gabii put to death or sent away, and the town fell into Tarquin’s hands without a battle. Herodotus tells a very similar story about Greek tyrants and ears of corn, so Livy may have borrowed it.
+
+## brutus-kiss | Legend | Brutus kisses the earth | Brūtus terram ōsculātur | Livy, book 1
+Tarquin the Proud saw a frightening sign: a snake slid out of a wooden pillar in his palace. He sent two of his sons to Delphi in Greece to ask Apollo what it meant. With them went their cousin Lucius Junius Brutus.
+
+Brutus had seen Tarquin kill many leading Romans, including his own brother. To stay safe, he pretended to be stupid, and even let people call him Brutus, which means “dim-witted”. At Delphi he gave Apollo a strange gift, a wooden walking stick. But he had hollowed it out and hidden a rod of gold inside, a picture of his own hidden cleverness.
+
+The two princes then asked the oracle which of them would rule Rome next. The answer came: “Whichever of you is the first to kiss his mother.” The princes drew lots to decide which of them would kiss their mother first when they got home. But Brutus pretended to slip and fall, and kissed the ground, because the earth is the mother of everyone. A few years later he drove the kings out of Rome and became one of its first two consuls.
+
+## terminus | Legend | The god who would not move | Terminus | Livy, book 1; Ovid, Fasti, book 2
+Terminus was the Roman god of boundaries. He lived in the boundary stones that marked the edges of fields, and every February farmers held a festival, the Terminalia, when neighbours met at the stones, put garlands on them and shared a feast.
+
+When Tarquin the Proud began building a great temple to Jupiter on the Capitol, he first had to clear the hill of older shrines. The priests asked each god, by watching the birds, whether it would agree to move. All the gods agreed, except one: Terminus refused to leave.
+
+So the Romans built the new temple around him. Terminus’ stone stayed inside, under a hole in the roof, because he had to be worshipped under the open sky. The Romans took this as a wonderful sign: just as Terminus would not move, Rome’s boundaries would never be pushed back. Ovid tells Terminus never to give way, even if Jupiter himself asks him.
+
+## capitol-head | Legend | The head on the Capitol | Caput in Capitōliō | Livy, book 1
+When Tarquin the Proud’s workmen were digging the foundations for the great temple of Jupiter, they made a strange discovery. Deep in the ground they found a human head, with its face complete, as if it had only just been buried.
+
+Everyone wondered what it could mean. Soothsayers were called in, even from Etruria, and they agreed: this was a sign that the place would become the head of the whole world.
+
+That is why, the Romans said, the hill was called the Capitolium, from “caput”, the Latin for “head”. The temple of Jupiter Best and Greatest on the Capitol became the most important temple in Rome. Generals celebrating a triumph ended their procession there. Our word “capital”, for the chief city of a country, comes from the same root.
+
+## lake-regillus | Legend | The twins at Lake Regillus | Pugna ad lacum Rēgillum | Livy, book 2; Dionysius of Halicarnassus
+A few years after the kings were driven out of Rome, the Latin cities went to war against the young Roman republic. Old King Tarquin the Proud, hoping to win back his throne, rode with them. In about 496 BC the two armies met beside Lake Regillus, not far from Rome.
+
+The battle was fierce, and at one point the Romans began to give way. Their commander, Aulus Postumius, vowed a temple to Castor and Pollux, the heavenly twins, if Rome won. According to the legend, two tall young horsemen on white horses then appeared at the front of the Roman army and led the charge that won the day.
+
+That same evening, two young men on white horses, still dusty from battle, were seen in the Forum in Rome, watering their horses at the spring of Juturna. They announced the victory and then vanished. The Romans built the temple of Castor beside that spring, and three of its tall columns still stand in the Forum today.
+
+## twelve-tables | History | The Twelve Tables | Duodecim Tabulae | Livy, book 3
+In the early republic, only the patricians, the noble families, knew exactly what the laws were. The ordinary people, the plebeians, complained that judges could make the law up as they went along, so they demanded that the laws be written down for all to see.
+
+In 451 BC, the Romans appointed ten men, the decemviri, to write the laws. Livy says some Romans even went to Athens to study the laws of Solon. The laws were carved on twelve bronze tablets and set up in the Forum, so that everyone could read them.
+
+The Twelve Tables were short and blunt. They said what to do if someone would not come to court, how to treat debtors, and what the punishment was for stealing crops by night. Cicero says that when he was a boy, schoolchildren had to learn the Twelve Tables by heart, like a song. The original tablets were lost, perhaps when the Gauls burned Rome, but parts survive in quotations by later writers.
+
+## veii-tunnel | Legend | The tunnel into Veii | Cunīculus Veientānus | Livy, book 5
+Veii was a rich Etruscan city only about fifteen kilometres from Rome, and the two were bitter rivals. The Romans besieged it for ten years, as long as the Greeks besieged Troy. Then, in 396 BC, they chose Camillus as dictator to finish the job.
+
+Camillus had his soldiers dig a tunnel under the walls, right up to the citadel, where the temple of Juno stood. Livy tells a story that, just above the tunnel, the king of Veii was offering a sacrifice, and a soothsayer announced that whoever cut up the sacrifice would win the war. The Roman soldiers heard him through the ground, burst up through the floor, and carried the offering to Camillus.
+
+Veii was captured. Camillus then asked the statue of Juno whether she wished to come to Rome. Livy says some Romans claimed the statue nodded and said, “I do.” She was carried to the Aventine Hill, where the Romans built her a new temple.
+
+## gallic-elders | Legend | The old men in the Forum | Senēs in Forō | Livy, book 5
+In 390 BC an army of Gauls defeated the Romans by the River Allia and marched on Rome. The young men took up positions on the Capitol with weapons and food, ready to defend the citadel. Many other people fled the city.
+
+But a group of old men, who had been consuls and generals and were too old to fight, decided to stay in their homes and face death. They put on their finest robes and the decorations they had won, and sat in their ivory chairs in the entrance halls of their houses, waiting.
+
+When the Gauls entered the silent city, they found these old men sitting perfectly still, with calm faces, and thought they were statues or gods. One Gaul gently stroked the long white beard of a man called Marcus Papirius. Papirius hit him on the head with his ivory staff. The angry Gaul killed him, and the others were killed too. But the Romans never forgot their courage.
+
+## fabius-dorsuo | Legend | Fabius walks through the enemy | Gaius Fabius Dorsuō | Livy, book 5
+While the Gauls occupied Rome and besieged the Capitol, the Romans trapped on the hill were cut off from everything. One of them, a young man called Gaius Fabius Dorsuo, had a problem. His family, the Fabii, had a sacred duty to offer a sacrifice every year on the Quirinal Hill, which was held by the Gauls.
+
+Fabius was determined not to break his promise to the gods. He dressed in his priestly toga, picked up the sacred objects, and walked down from the Capitol, straight through the Gaulish army, to the Quirinal.
+
+The Gauls were so astonished by his calm courage, or so impressed by the holy objects he carried, that not one of them touched him. He performed the sacrifice and then walked back through their ranks to the Capitol in the same calm way. Livy says that the gods, pleased by his loyalty, let him pass.
+
+## appius-claudius | History | Appius Claudius builds a road | Via Appia | Livy, book 9; Cicero
+In 312 BC, Appius Claudius was elected censor, one of the officials who looked after public works. He used his power to build two great projects that changed Rome for ever.
+
+The first was the Via Appia, a paved road running south from Rome to Capua, which made it much quicker to move armies. It was later extended to Brundisium in the heel of Italy, and the Romans called it the “queen of roads”. Parts of it, with its original paving stones, can still be walked on today. The second was the Aqua Appia, Rome’s first aqueduct, which brought clean water into the city, mostly through underground channels.
+
+In old age Appius went blind and was nicknamed Caecus, “the Blind”. In 280 BC, when the senate was thinking of making peace with King Pyrrhus, his sons carried him into the senate house. He made such a powerful speech that the senators changed their minds and refused. It was one of the first Roman speeches to be written down.
+
+## cineas | History | “A council of kings” | Cīneās et senātus | Plutarch, Pyrrhus
+After King Pyrrhus had beaten the Romans in battle, he sent his trusted adviser Cineas to Rome to make peace. Cineas was a famous speaker, and Pyrrhus said Cineas had won him more cities with words than he had won with weapons.
+
+Cineas brought presents for the senators and their wives, but no one would take them. He spoke cleverly to the senate, and many senators were tempted to accept his terms, until blind old Appius Claudius was carried in and made them reject peace while Pyrrhus was still in Italy.
+
+When Cineas returned to Pyrrhus, the king asked him what he thought of Rome. Cineas replied that the senate had seemed to him like a council of many kings. He added that fighting the Romans was like fighting the Hydra, because they could raise two new armies for every one that was destroyed.
+
+## curius-turnips | Legend | The general and his turnips | Curius et rāpa | Cicero, On Old Age; Plutarch, Cato the Elder
+Manius Curius Dentatus was one of the great heroes of the early republic. He defeated the Samnites, the Sabines and finally King Pyrrhus himself in 275 BC, and he celebrated several triumphs.
+
+Yet Curius lived like a poor farmer, in a small cottage on his little farm in the Sabine hills. One day, ambassadors from the Samnites came to visit him with a large heap of gold to win his friendship. They found the great general sitting by his fire, cooking turnips for his supper in an earthenware pot.
+
+Curius refused the gold at once. He told them that he did not think it glorious to have gold, but to rule over those who had it. Many years later, Cato the Elder used to visit Curius’ old cottage and think about his simple life, and it inspired him to live simply too.
+
+## claudius-chickens | History | “Let them drink!” | Pullī sacrī | Cicero, On the Nature of the Gods; Suetonius, Tiberius
+Before a battle, Roman commanders consulted the sacred chickens. A special keeper, the pullarius, threw grain in front of them. If the chickens ate greedily, it was a good sign; if they refused to eat, the gods were against the battle.
+
+In 249 BC, during the First Punic War, the consul Publius Claudius Pulcher was about to attack the Carthaginian fleet at Drepana in Sicily. The keeper reported that the chickens would not eat. Claudius flew into a rage and had the chickens thrown into the sea, shouting: “If they won’t eat, let them drink!”
+
+Then he attacked anyway, and was badly defeated. Most of his fleet was lost. Back in Rome he was put on trial for disobeying the gods and fined. His sister made things worse. Years later, held up by a crowd in the street, she wished out loud that her brother were alive to lose another fleet and thin out the crowds, and she too was fined.
+
+## hannibal-oxen | History | Hannibal’s trick with the oxen | Hannibal et bovēs | Livy, book 22; Polybius, book 3
+In 217 BC, Hannibal’s army was rampaging through the rich farmland of Campania in southern Italy. The Roman commander, Fabius Maximus, was very careful not to fight a battle he might lose. Instead he followed Hannibal around and waited for a chance to trap him.
+
+Fabius saw his chance. Hannibal had led his army into a valley, and the only way out was a narrow pass. Fabius put four thousand men to guard the pass and camped his main army on the hills nearby. It seemed that Hannibal was trapped.
+
+But Hannibal had an idea. He had his men tie bundles of dry sticks to the horns of two thousand oxen, set them alight in the night, and drive the oxen up a hill near the pass. The guards saw the swaying lights and thought the whole Carthaginian army was escaping that way. They rushed off to stop it, and Hannibal’s real army slipped quietly through the pass they had left unguarded.
+
+## zama | History | The battle of Zama | Pugna ad Zamam | Livy, book 30; Polybius, book 15
+For sixteen years Hannibal had fought in Italy, and the Romans had never managed to drive him out. Then the young Roman general Publius Cornelius Scipio took a different approach: he sailed to Africa and attacked Carthage itself. Hannibal was called home to defend his city.
+
+The two great generals met before the battle and talked face to face, but they could not agree on peace. In 202 BC their armies met near a place called Zama. Hannibal began by charging his eighty war elephants at the Roman lines. But Scipio had arranged his soldiers in columns with gaps between them, and many of the elephants ran harmlessly through the gaps.
+
+The battle was long and hard, but in the end the Roman and Numidian cavalry crashed into the back of Hannibal’s army and the Carthaginians were beaten. Carthage had to make peace, give up its fleet and pay huge amounts of money. Scipio was given the name “Africanus” in honour of his victory.
+
+## perseus-puppy | Legend | The little dog called Perseus | Catellus Perseus | Cicero, On Divination
+In 168 BC the consul Lucius Aemilius Paullus was chosen to lead the Roman army against King Perseus of Macedonia, a powerful Greek kingdom. It was a dangerous war, and the Romans had already lost some battles.
+
+On the day he was elected, Aemilius came home and kissed his little daughter, Tertia. He noticed she looked sad and asked her why. “Father,” she said, “Perseus is dead.” She meant her pet puppy, which was called Perseus. Aemilius hugged her and cried: “I accept the omen!”
+
+The Romans believed in signs like this, and Aemilius took it to mean that the war would go well. He was right. In the same year he crushed King Perseus at the battle of Pydna, and Macedonia was conquered. Perseus was led through Rome in Aemilius’ triumph, and the riches he brought back were so great that Roman citizens stopped paying direct taxes for over a century.
+
+## carthage-falls | History | Scipio weeps for Carthage | Carthāgō dēlēta | Polybius, book 38; Appian
+In 149 BC Rome went to war with Carthage for the third and last time. The Carthaginians fought desperately. They made new weapons from everything they had, and women are said to have cut off their hair to make ropes for the catapults.
+
+The siege lasted three years. In 146 BC the Roman general Scipio Aemilianus, the adopted grandson of Scipio Africanus, broke into the city. The fighting went on street by street for six days, and then Carthage was set on fire and destroyed.
+
+The Greek historian Polybius was standing beside Scipio as they watched the city burn. He saw that Scipio was weeping. Scipio said that one day the same fate might come to Rome, and he quoted a line from Homer about the fall of Troy: “A day will come when holy Troy shall perish.” A hundred years later, Julius Caesar planned a new Roman city on the same spot, and it became one of the great cities of Roman Africa.
+
+## jugurtha | History | “A city for sale” | Iugurtha | Sallust, The Jugurthine War
+Jugurtha was a clever, ambitious prince of Numidia, a kingdom in North Africa that was a friend of Rome. He had fought bravely beside the Romans in Spain, and he learned there how much some Roman nobles loved money.
+
+When the old king of Numidia died, Jugurtha murdered one of his cousins and went to war with the other, so that he could rule the whole kingdom himself. Again and again, when the Romans sent officials to deal with him, he bribed them to look the other way. He was even summoned to Rome to give evidence, and he bribed a tribune to stop him from speaking.
+
+As he left Rome, Sallust says, Jugurtha looked back and said: “A city for sale, and soon to perish, if it finds a buyer!” At last the Romans sent honest generals, Metellus and then Marius. Jugurtha was betrayed to Marius’ young officer Sulla in 105 BC, and led through Rome in chains.
+
+## marius-mules | History | Marius’ mules | Mūlī Mariānī | Plutarch, Marius; Frontinus
+In the 100s BC Rome faced a terrible danger: huge tribes from the north, the Cimbri and the Teutones, had wiped out several Roman armies. The Romans turned to Gaius Marius, a tough soldier from a small town who had risen to be consul.
+
+Marius changed the Roman army. Before, only men who owned property could join. Marius let poor men join as well, and they made the army their career. He trained them hard, made them march long distances and dig ditches and build roads.
+
+He also made every soldier carry his own kit on a pole over his shoulder: his armour, food, cooking pot and tools for digging. This meant the army needed far fewer baggage carts and could move much faster. The soldiers called themselves “Marius’ mules”. In 102 and 101 BC, Marius’ army destroyed the Teutones and the Cimbri, and he was hailed as the third founder of Rome.
+
+## sertorius-fawn | History | Sertorius and the white fawn | Sertōrius et cerva alba | Plutarch, Sertorius
+Quintus Sertorius was a Roman general who refused to accept the rule of the dictator Sulla. He fled to Spain, where he became the leader of the Spanish tribes, and for years he beat every army that Rome sent against him.
+
+A Spanish farmer once gave Sertorius a pure white fawn, which became so tame that it followed him everywhere, even when he was speaking to his troops. Sertorius told the Spanish that it was a gift from the goddess Diana, and that it told him secrets. When he received good news by messenger, he hid it and appeared with the fawn wearing a garland, saying it had brought good news from the goddess.
+
+Sertorius also taught his Spanish soldiers a lesson with two horses. He told a strong young man to pull out a weak horse’s tail all at once; the man pulled and pulled and failed. Then he told a weak old man to pull out a strong horse’s tail one hair at a time, which he soon did. “You see,” said Sertorius, “patience is stronger than force.”
+
+## crassus-carrhae | History | The lost eagles of Carrhae | Crassus et Parthī | Plutarch, Crassus; Augustus, Res Gestae
+Marcus Licinius Crassus was the richest man in Rome, and he wanted military glory to match that of his partners Pompey and Caesar. In 53 BC he led a huge army east to attack the Parthian empire, Rome’s great rival beyond the River Euphrates.
+
+Near the town of Carrhae, in what is now Turkey, the Romans met the Parthian army. The Parthians had heavily armoured cavalry and thousands of mounted archers. They rode round and round the Romans, shooting arrows, and were kept supplied by a long line of camels carrying more arrows. They would pretend to ride away, then turn and shoot behind them, the famous “Parthian shot”.
+
+The Roman army was destroyed, Crassus was killed, and the Parthians captured the legions’ eagle standards, a terrible disgrace. More than thirty years later, in 20 BC, Augustus got the eagles back by talking, not fighting. He was so proud of it that he put it on coins and on the breastplate of his famous statue from Prima Porta.
+
+## archimedes-tomb | History | Cicero finds Archimedes’ tomb | Sepulcrum Archimēdis | Cicero, Tusculan Disputations, book 5
+In 75 BC, Cicero was a young official in Sicily. He knew that Archimedes, the greatest mathematician of the ancient world, had been killed when the Romans captured Syracuse in 212 BC. He also knew that Archimedes had asked for his tomb to be marked with a sphere inside a cylinder, because he had worked out how their sizes are related.
+
+When Cicero asked the people of Syracuse where the tomb was, they said they had never heard of it. So Cicero went searching himself, outside one of the city gates, among a crowd of graves overgrown with brambles and thorns.
+
+At last he saw the top of a small column sticking out of the bushes, with a sphere and a cylinder carved on it. “That’s it!” he cried. Workmen cleared away the brambles, and they found the verses written on the tomb, half worn away. Cicero was proud that a man from Arpinum had to show the Syracusans the tomb of their own greatest citizen.
+
+## caesar-rhine-bridge | History | Caesar bridges the Rhine | Pōns in Rhēnō | Caesar, Gallic War, book 4
+In 55 BC two German tribes crossed the River Rhine into Gaul. Julius Caesar defeated them and decided to show the Germans that Rome could cross the Rhine too. But he did not think it safe or dignified to cross in boats. He would build a bridge.
+
+The Rhine is wide, deep and fast-flowing, and nobody had ever bridged it. Caesar’s engineers drove pairs of wooden piles into the river bed, sloping with and against the current, and joined them with beams. They put more posts upstream to protect the bridge from tree trunks and boats sent down by the enemy.
+
+The whole bridge was finished in just ten days. Caesar marched his army across, burned some villages, and when the Germans retreated into the forests, he marched back after eighteen days and destroyed the bridge behind him. Caesar describes it so carefully in his Gallic War that people still build models of it today.
+
+## caesar-swim | History | Caesar swims for it | Caesar natat | Suetonius, Julius; Plutarch, Caesar
+In 48 BC Julius Caesar was in Alexandria in Egypt, caught up in a civil war between the young Cleopatra and her brother Ptolemy XIII. Caesar had only a small army, and he was besieged in the city.
+
+During the fighting around the harbour, Caesar was cut off on a causeway. He jumped into a crowded boat to escape, but it was so overloaded that it was likely to sink. Caesar leapt into the sea and swam about two hundred paces to the nearest Roman ship.
+
+He was over fifty years old, and he swam with only one arm, because with his left hand he held up some important papers to keep them dry. Some writers say he was also dragging his general’s cloak behind him in his teeth, so the enemy would not capture it, though they got it in the end. He reached safety, and in a few months he had won the war.
+
+## veni-vidi-vici | History | “I came, I saw, I conquered” | Vēnī, vīdī, vīcī | Suetonius, Julius; Plutarch, Caesar
+While Julius Caesar was busy in Egypt, Pharnaces, king of Pontus on the Black Sea, took the chance to attack Roman lands in Asia Minor. He beat a Roman army and treated the Roman citizens he captured very cruelly.
+
+In 47 BC Caesar marched to deal with him. At a place called Zela, in what is now Turkey, Pharnaces attacked the Romans while they were still building their camp on a hill. It was a mistake: Caesar’s veterans fought back and beat him in about four hours.
+
+Caesar sent a letter to a friend in Rome describing the campaign in just three words: “Veni, vidi, vici”, “I came, I saw, I conquered.” In his triumph in Rome, instead of pictures of the battle, he had a placard carried along with just those three words. They are still among the most famous Latin words ever written.
+
+## julian-calendar | History | Caesar fixes the calendar | Annus Iūliānus | Suetonius, Julius; Macrobius
+The old Roman calendar had only 355 days, so every few years the priests had to add an extra month to keep it in step with the seasons. But they did it carelessly, or added months to help their friends stay in office longer. By Caesar’s time, the calendar was about three months out: festivals of the harvest were falling in the wrong season.
+
+Julius Caesar, who was chief priest as well as dictator, asked the astronomer Sosigenes of Alexandria for help. They worked out a calendar of 365 days, with an extra day every four years, a leap year.
+
+First, though, they had to get back in step with the sun. So the year 46 BC was made 445 days long, and the Romans called it “the year of confusion”. The new calendar began on 1 January 45 BC. Later, the month Quintilis was renamed Julius, July, in Caesar’s honour, and Sextilis became Augustus. With one small change made in 1582, it is the calendar we still use.
+
+## antony-fishing | History | Antony goes fishing | Antōnius piscātur | Plutarch, Antony
+When Mark Antony was in Alexandria with Cleopatra, the two spent their time in feasts, games and jokes. One day Antony went fishing with Cleopatra and her court, but he caught nothing, which was embarrassing with the queen watching.
+
+So he secretly told some fishermen to dive under the water and fix fish on his hook that had already been caught. He then pulled up two or three fish in a row. But Cleopatra saw through the trick.
+
+She praised Antony’s skill and invited her friends to come and watch the next day. When Antony let down his line, one of her servants swam under the boat first and fastened a salted fish from the Black Sea to his hook. Antony pulled it up to roars of laughter. Cleopatra said: “General, leave the fishing rod to us. Your catch is cities, kingdoms and continents.”
+
+## triumph-slave | History | “Remember you are mortal” | Mementō tē mortālem esse | Tertullian; Pliny the Elder; Livy
+The greatest honour a Roman general could receive was a triumph. After a great victory, the senate might allow him to lead his army in a procession through the streets of Rome. There were carts of treasure, paintings of the battles, captured enemy leaders in chains, and the soldiers singing rude songs about their general.
+
+The general himself rode in a chariot drawn by four horses. He wore a purple toga embroidered with gold, and his face was painted red, like the statue of Jupiter. For one day he was almost a god.
+
+Later writers say that behind him in the chariot stood a slave, holding a golden crown over his head. The slave’s job was to keep whispering in his ear: “Look behind you. Remember you are only a man.” The procession ended at the temple of Jupiter on the Capitol, where the general offered thanks to the gods.
+
+## augustus-marble | History | A city of marble | Urbs marmorea | Suetonius, Augustus
+When Augustus became the first emperor, Rome was large and crowded, but it was not very grand. Most of its buildings were made of brick and plain stone, and the city often suffered from floods and fires.
+
+Augustus set out to make Rome a capital fit for an empire. He built a new forum with a temple of Mars the Avenger, and he restored eighty-two temples in a single year. He encouraged rich friends to build too: his friend Agrippa built baths, aqueducts and the first Pantheon.
+
+He also organised the city into districts and created a fire brigade, the vigiles, and a police force. At the end of his life, Suetonius says, Augustus boasted that he had found Rome a city of brick and left it a city of marble. Much of the marble came from new quarries at Luna, now Carrara, which is still famous for its white marble.
+
+## ovid-exile | History | Ovid is banished | Ovidius relēgātus | Ovid, Tristia
+Ovid was the most popular poet in Rome. He wrote funny, clever poems about love, and his great poem the Metamorphoses, full of myths about people turning into animals, trees and stars. Then, in AD 8, everything changed.
+
+The emperor Augustus suddenly banished Ovid to Tomis, a small town on the shore of the Black Sea, at the very edge of the empire. It is now Constanța in Romania. Ovid only ever said that the reasons were “a poem and a mistake”. The poem was his “Art of Love”, which Augustus thought shocking; nobody knows what the mistake was.
+
+Ovid was miserable in Tomis. He wrote poems complaining about the freezing winters, when wine froze into the shape of the jar, and about the wild tribes who raided across the frozen river. He begged again and again to be allowed home, but neither Augustus nor the next emperor, Tiberius, would let him return. He died in Tomis about ten years later.
+
+## virgil-aeneid | History | Save the Aeneid! | Aenēis servāta | Suetonius, Life of Virgil; Pliny the Elder
+Virgil spent the last ten years of his life writing the Aeneid, the great poem about Aeneas and the beginnings of Rome. The emperor Augustus was so eager to read it that he wrote to Virgil from Spain, asking for even a rough draft. Later, Virgil read three books aloud to Augustus and his sister Octavia.
+
+Virgil was a perfectionist who wrote very slowly. He said he licked his poems into shape the way a mother bear licks her cubs. In 19 BC he set off to Greece to spend three more years revising the Aeneid, but he fell ill and died at Brundisium, in the heel of Italy.
+
+Before he died, Virgil asked for the Aeneid to be burned, because it was not finished. Some lines were still incomplete. But Augustus refused to let his wish be carried out. He told Virgil’s friends to publish the poem exactly as it was. Ever since, it has been one of the most read and loved books in the world.
+
+## germanicus | History | Germanicus and the lost legions | Germānicus in saltū Teutoburgiēnsī | Tacitus, Annals, book 1
+In AD 9, three Roman legions under Varus had been wiped out by the German leader Arminius in the Teutoburg Forest. Six years later, in AD 15, the emperor’s popular young nephew Germanicus led a Roman army deep into Germany to take revenge.
+
+Tacitus describes how Germanicus’ army came to the place of the disaster. They found the remains of Varus’ camp, white bones lying in the open, broken weapons and horses’ skulls nailed to tree trunks. Survivors who had escaped showed them where the officers had fallen and where the eagles had been captured.
+
+Germanicus’ soldiers buried the remains of their fellow Romans, not knowing whether they were burying strangers or relatives, and Germanicus himself laid the first turf on the burial mound. Over the next two years his army recovered two of the three lost eagles. Today archaeologists believe the battle took place at Kalkriese in Germany, where they have found coins, weapons and even a Roman cavalry mask.
+
+## unbreakable-glass | Legend | The unbreakable glass | Vitrum flexibile | Pliny the Elder, Natural History, book 36; Petronius
+The Romans were skilled glassmakers. Glass-blowing had been invented not long before, and glass cups, bottles and windows were becoming common. But glass, then as now, broke easily.
+
+The story goes that a craftsman came to the emperor Tiberius with a wonderful drinking bowl made of glass. He handed it to the emperor, then took it back and threw it hard onto the floor. Instead of shattering, the bowl was only dented, like bronze. The craftsman took out a little hammer and calmly tapped it back into shape.
+
+Tiberius asked whether anyone else knew how to make such glass. The craftsman proudly said no. At this, the emperor had him put to death and his workshop destroyed. Tiberius feared that if glass could not break, gold and silver would become worthless. Pliny says the story was told often, but he was not sure if it was true.
+
+## incitatus | History | The emperor’s horse | Incitātus | Suetonius, Caligula; Cassius Dio
+The emperor Caligula loved chariot racing and always supported the Greens, one of the four racing teams. His favourite racehorse was called Incitatus, which means “Speedy”.
+
+Suetonius says that Caligula gave Incitatus a stable made of marble and a manger of ivory, purple blankets and a jewelled collar. He even gave the horse a house, slaves and furniture, so that guests invited in the horse’s name could be entertained properly. The night before a race, soldiers were sent round to make the neighbourhood keep quiet so that Incitatus could sleep.
+
+Most famously, it was said that Caligula planned to make Incitatus a consul, one of the two most important officials in Rome. Historians still argue whether he really meant it, or whether he was mocking the senators by suggesting that a horse could do their job just as well.
+
+## claudius-britain | History | Claudius conquers Britain | Claudius in Britanniā | Suetonius, Claudius; Cassius Dio, book 60
+Julius Caesar had visited Britain twice, but he had not stayed. Almost a hundred years later, in AD 43, the emperor Claudius decided to make it part of the empire. He needed a great victory, because many Romans thought he was a fool.
+
+Four legions, about forty thousand men, crossed the Channel under a general called Aulus Plautius. At first the soldiers refused to go, because they were afraid of sailing beyond the edge of the known world. They fought their way across Kent and over the rivers Medway and Thames.
+
+Then Plautius stopped and sent for the emperor. Claudius came all the way from Rome, bringing war elephants with him, and led the army into Camulodunum, now Colchester, the capital of the strongest British tribe. He stayed in Britain for only sixteen days. Back in Rome he celebrated a magnificent triumph and named his son Britannicus.
+
+## mona-druids | History | The attack on Mona | Mona īnsula | Tacitus, Annals, book 14
+The druids were the priests of the Britons and Gauls. They were teachers, judges and keepers of sacred knowledge, which they learned by heart and never wrote down. The Romans feared them because they could unite the tribes against Rome.
+
+In AD 60 or 61 the Roman governor of Britain, Suetonius Paulinus, attacked the island of Mona, now Anglesey, in north Wales, where many druids and refugees had gathered. His infantry crossed the narrow strait in flat-bottomed boats, and the cavalry swam across beside their horses.
+
+Tacitus describes the scene on the shore. The British warriors were lined up, and among them ran women dressed in black like Furies, with wild hair and flaming torches. The druids stood around them raising their hands to the sky and calling down curses. At first the Roman soldiers froze in fear. Then they charged and captured the island, and cut down its sacred groves. But at that very moment news came that Boudica had risen in revolt in the east.
+
+## nero-singing | History | Nero the performer | Nerō cantat | Suetonius, Nero
+The emperor Nero believed he was a great singer and lyre-player, and he longed to perform in public. Most Romans thought this was shameful for an emperor. Nero did not care.
+
+In AD 66 he toured Greece, competing in all the great festivals, including the Olympic Games, which were moved specially so that he could take part. He even drove a ten-horse chariot at Olympia. He was thrown out of it and failed to finish the race, but the judges still gave him the crown. In all he brought home 1,808 victory crowns.
+
+While Nero was singing, nobody was allowed to leave the theatre, for any reason at all. Suetonius says some people climbed down over the back wall, and some even pretended to be dead so that they would be carried out. When Nero died two years later, his last words are said to have been: “What an artist dies with me!”
+
+## titus-day | History | “I have lost a day” | Diem perdidī | Suetonius, Titus
+Titus was the son of the emperor Vespasian and became emperor himself in AD 79. As a young man he had a reputation for wild living, and people feared that he would be another Nero. But as emperor he surprised everyone with his kindness.
+
+Titus believed that no one should leave the emperor’s presence disappointed. One evening at dinner he realised that he had not done a kind deed or granted anyone a favour all day. He sighed and said to his friends: “Friends, I have lost a day.”
+
+His short reign was full of disasters. Vesuvius erupted and buried Pompeii, and then a great fire burned Rome for three days, followed by a plague. Titus helped the victims with his own money and went to Campania himself. He also opened the Colosseum with a hundred days of games. He died after only two years, in AD 81, and was mourned as “the darling of the human race”.
+
+## agricola-fleet | History | Agricola sails round Britain | Agricola Britanniam circumnāvigat | Tacitus, Agricola
+Gnaeus Julius Agricola was governor of Britain from AD 77 to about 84, longer than almost anyone else. We know a lot about him because his son-in-law was the historian Tacitus, who wrote his life story.
+
+Agricola pushed the Roman armies further north than ever before, deep into Scotland, which the Romans called Caledonia. In AD 83 or 84 he defeated the Caledonians at a great battle at Mons Graupius, somewhere in the Highlands.
+
+After the battle, Agricola ordered his fleet to sail round the north of Scotland. The ships discovered and conquered the Orkney Islands, and saw Thule in the distance, perhaps Shetland. This proved for the first time that Britain really was an island. Tacitus also says that Agricola encouraged the Britons to build towns, temples and houses, to wear the toga and learn Latin, and so become more Roman.
+
+## pompeii-graffiti | History | The walls of Pompeii | Inscrīptiōnēs Pompēiānae | Graffiti from Pompeii
+When Vesuvius buried Pompeii in AD 79, it preserved the town’s walls, and with them thousands of messages that ordinary people had painted or scratched on them. They are like a Roman social media feed.
+
+Some are election notices, painted in large red letters: “The fruit-sellers ask you to elect Marcus Holconius Priscus.” Some advertise gladiator shows. Others are personal: “Gaius Pumidius Dipilus was here”, or a list of what someone spent on bread, cheese and oil. One person wrote: “I am amazed, O wall, that you have not collapsed under the weight of so much rubbish written on you.”
+
+Children left their mark too. Low down on walls there are scratched drawings of gladiators and animals, and lines from Virgil’s Aeneid copied out, sometimes with spelling mistakes, as if from school. One house has the words “Cave canem”, “Beware of the dog”, in a mosaic at the front door.
+
+## trajan-column | History | Trajan’s Column | Columna Trāiāna | The Column itself; Cassius Dio, book 68
+The emperor Trajan fought two great wars, in AD 101–102 and 105–106, against the Dacians, who lived across the River Danube in what is now Romania. In the end he conquered Dacia, and its gold mines made Rome rich.
+
+To celebrate, Trajan built a huge new forum in Rome, with libraries, a great hall and markets. In the middle he set up a column almost 30 metres high, made of drums of white marble. A spiral staircase of 185 steps runs up inside it to a viewing platform at the top.
+
+Around the outside winds a carved band of pictures about 200 metres long, telling the story of the wars like a comic strip. It shows more than 2,500 figures: soldiers marching, building forts and bridges, crossing rivers, fighting battles, and Trajan himself giving speeches. A statue of Trajan once stood on top, but since the 1580s it has been St Peter. Trajan’s ashes were buried in the base.
+
+## trajan-firemen | History | No fire brigade for Nicomedia | Plīnius et Trāiānus | Pliny the Younger, Letters, book 10
+Pliny the Younger was sent by the emperor Trajan to govern Bithynia, a province in what is now Turkey. He wrote to Trajan about all kinds of problems, and we still have their letters, with Trajan’s replies.
+
+In one letter, Pliny reported a great fire in the city of Nicomedia. A strong wind had spread it, and people had just stood and watched, because there was no fire brigade and no equipment such as buckets or pumps. Pliny asked if he could set up a fire brigade of 150 men.
+
+Trajan said no. He was worried that any club or society could become a political group and cause trouble. Instead, he told Pliny to provide fire-fighting equipment and to encourage house-owners to put out fires themselves, calling on the crowd to help. The letters show how the emperor worried about even small things in faraway cities.
+
+## hadrian-woman | History | “Then stop being emperor!” | Hadriānus et mulier | Cassius Dio, book 69
+The emperor Hadrian spent more than half his reign travelling around his empire, from Britain to Egypt. Wherever he went, people crowded round him with requests and complaints.
+
+One day, as Hadrian was setting off on a journey, a woman came up to him with a petition. Hadrian was in a hurry, and he said to her: “I haven’t got time.”
+
+The woman shouted after him: “Then stop being emperor!” Hadrian turned around, came back and listened to her. Cassius Dio tells this story to show that Hadrian accepted that being emperor meant listening to ordinary people as well as giving orders.
+
+## marcus-meditations | History | The emperor’s notebook | Mārcus Aurēlius et Meditātiōnēs | Marcus Aurelius, Meditations
+Marcus Aurelius became emperor in AD 161. He would rather have been a philosopher, but he spent much of his reign fighting German tribes along the River Danube and dealing with a terrible plague.
+
+At night, in his tent in the army camps, Marcus wrote notes to himself in Greek. He did not mean anyone else to read them. They were reminders about how to live well: to be patient, fair and kind, not to waste time, and not to be upset by things he could not control.
+
+He told himself that every morning he should expect to meet people who were rude, ungrateful and selfish, and remember that none of them could really harm him. After his death his notes were saved and copied, and we call them the Meditations. Presidents, generals and sports coaches still read them today.
+
+## pantheon | History | The Pantheon | Pantheon | Cassius Dio, book 53; the building itself
+The Pantheon in Rome is the best-preserved building from the whole of ancient Rome. Across the front, in big bronze letters, it says that Marcus Agrippa built it. But Agrippa’s temple burned down. The building we see today was built by the emperor Hadrian in about AD 125, and he generously kept Agrippa’s name on it.
+
+Inside is a huge round hall covered by a dome made of concrete. It is 43 metres across, exactly the same as its height from the floor, so a giant ball would fit perfectly inside. For over 1,300 years it was the largest dome in the world. The Romans made the concrete lighter towards the top by mixing in light volcanic stone.
+
+At the very top of the dome is a round hole, the oculus, about eight metres wide and open to the sky. It is the only window. When it rains, the rain falls straight in and drains away through small holes in the floor. The Pantheon survived because it became a church in AD 609, and it is still used today.
+
+## circus-maximus | History | A day at the races | Circus Maximus | Pliny the Elder; Juvenal; inscriptions
+The Circus Maximus was the biggest stadium in Rome, and perhaps in the whole world. It lay in the valley between the Palatine and Aventine hills, and it held around 150,000 people.
+
+Chariots raced seven laps around a long central barrier called the spina, decorated with statues and an Egyptian obelisk. Seven huge wooden eggs, and later bronze dolphins, were used to count down the laps. The most dangerous moments came at the turning posts, where chariots often crashed.
+
+The four teams were the Reds, Whites, Greens and Blues, and fans were as passionate as football supporters today. Charioteers were often slaves, but the best ones became rich and famous. An inscription tells us that a charioteer called Diocles won 1,462 races in his 24-year career. The poet Juvenal grumbled that all the Roman people wanted was “bread and circuses”.
+
+## frontinus-water | History | The water commissioner | Frontīnus et aquae | Frontinus, On the Aqueducts of Rome
+In AD 97, an experienced general and governor of Britain called Sextus Julius Frontinus was given a new job: he became the curator of Rome’s water supply. He took it very seriously and wrote a book about it, which still survives.
+
+At that time Rome had nine aqueducts, bringing water from springs and rivers in the hills, sometimes from over 80 kilometres away. Frontinus measured them all, and found that much less water reached the city than should have done. People were tapping the pipes in secret to water their gardens, and some of the water men were taking bribes.
+
+Frontinus stopped the cheats and repaired the channels, and made the water cleaner. He was very proud of the aqueducts. “Compare these with the idle pyramids,” he wrote, “or the useless, though famous, works of the Greeks.” Parts of Rome’s aqueducts still carry water to its fountains today.
+
+## caracalla-citizens | History | Everyone becomes a Roman citizen | Cōnstitūtiō Antōniniāna | Cassius Dio, book 78; a papyrus from Egypt
+Being a Roman citizen was a great privilege. Citizens had special rights in law, could not be flogged without trial, and could appeal to the emperor, as St Paul famously did. For centuries, citizenship was given to people only slowly, as a reward.
+
+In AD 212, the emperor Caracalla made a surprising announcement. Almost every free person living in the Roman empire would become a Roman citizen, from Britain to Syria. Millions of people became Romans overnight.
+
+Many of them showed their gratitude by taking his family name, Aurelius. Cassius Dio, who disliked Caracalla, said that the real reason was money, because citizens had to pay certain taxes, such as a tax on inheritances. Whatever the reason, it helped people across the empire think of themselves as Romans. Caracalla is also remembered for building huge baths in Rome, whose ruins are now used for open-air operas.
+
+## zenobia | History | Zenobia, queen of Palmyra | Zēnobia | The Historia Augusta; Zosimus
+Palmyra was a rich city in the Syrian desert, where camel caravans stopped on the trade routes between Rome and the East. In the AD 260s, the Roman empire was in chaos, and Palmyra’s ruler Odaenathus defended the eastern provinces for Rome. When he was murdered, his wife Zenobia took charge for their young son.
+
+Zenobia was clever and ambitious. She spoke several languages, gathered scholars at her court and claimed to be descended from Cleopatra. Ancient writers say she marched on foot with her soldiers and rode with them in her armour. Her armies conquered Egypt and much of Asia Minor, and she called her son emperor.
+
+In AD 272 the emperor Aurelian marched east and defeated her. Zenobia tried to escape to Persia on a fast camel but was caught at the River Euphrates. She was taken to Rome and led in Aurelian’s triumph, weighed down by gold chains. Some writers say that Aurelian then gave her a villa near Tivoli, where she lived quietly as a Roman lady.
+
+## diocletian-cabbages | History | The emperor and his cabbages | Diocletiānus et brassicae | The Epitome de Caesaribus
+Diocletian was born into a humble family in Dalmatia, on the Adriatic coast, and rose through the army to become emperor in AD 284. He reorganised the whole empire, dividing it between four rulers, two senior and two junior.
+
+Then, in AD 305, he did something that no Roman emperor had ever done. Feeling old and unwell, he retired. He went back to Dalmatia and lived in a vast palace he had built beside the sea at Split, in modern Croatia.
+
+A few years later, when the empire fell into civil war, some of his old colleagues begged him to come back and take power again. Diocletian refused. He replied that if they could see the cabbages he had grown with his own hands, they would never suggest such a thing. His palace still stands, and part of the town of Split is built inside its walls.
+
+## constantinople | History | Constantine’s new Rome | Cōnstantīnopolis | Philostorgius; Zosimus
+In AD 324 the emperor Constantine became sole ruler of the whole Roman empire. He decided to build a new capital in the East, closer to the dangerous frontiers on the Danube and in Persia. He chose the old Greek city of Byzantium, on the narrow strait between Europe and Asia.
+
+A legend says that Constantine marked out the line of the new walls himself, walking with a spear in his hand. When his companions said he had gone far enough, he answered: “I shall go on until he who walks ahead of me stops.” He meant God.
+
+Constantine filled the new city with treasures and statues brought from all over the empire, and built a senate house, forum and a great racecourse. He dedicated it on 11 May AD 330 and named it Constantinople, “the city of Constantine”. It was the capital of the Eastern Roman empire for over a thousand years, and today it is Istanbul.
+
+## alaric-rome | History | The Goths capture Rome | Alaricus Rōmam capit | Zosimus; St Jerome; St Augustine
+Alaric was king of the Visigoths, a Germanic people who had moved into the Roman empire. He wanted land for his people and a high post in the Roman army, but the emperor Honorius, safe in Ravenna, kept refusing him.
+
+Alaric besieged Rome three times. The first time, the Romans paid him to go away with 5,000 pounds of gold, 30,000 pounds of silver and 3,000 pounds of pepper. But in August AD 410, someone opened the Salarian Gate at night, and the Goths poured into the city.
+
+For three days they plundered Rome. It was the first time in 800 years that the city had fallen to a foreign enemy, and people across the empire were shocked. In Bethlehem, St Jerome wrote: “The city that captured the whole world has itself been captured.” St Augustine wrote his great book “The City of God” partly to answer people who blamed the Christians for the disaster.
+
+## attila-leo | Legend | Pope Leo meets Attila | Leō et Attila | Prosper of Aquitaine; later legends
+Attila was king of the Huns, fierce horsemen from the steppes of Asia. In AD 452 he invaded Italy, destroyed the city of Aquileia and marched towards Rome. The Romans called him “the Scourge of God”.
+
+The Western emperor, Valentinian III, had no army that could stop him. So he sent an embassy to meet Attila near the River Mincio in northern Italy. Its most important member was Pope Leo I, the bishop of Rome.
+
+Nobody knows what was said. But after the meeting Attila turned around and went home. Perhaps his army was suffering from hunger and disease, or perhaps he was paid. Later legends said that St Peter and St Paul appeared in the sky beside Leo, holding swords and threatening Attila. The great painter Raphael painted the scene on a wall in the Vatican. Attila died the next year.
+
+## romulus-augustulus | History | The last emperor of the West | Rōmulus Augustulus | Jordanes; Anonymus Valesianus
+By the AD 470s, the Western Roman empire was only a shadow of what it had been. Britain, Spain, Gaul and Africa had been lost to Germanic peoples. Real power lay with the generals, most of whom were Germanic themselves.
+
+In AD 475 a general called Orestes rebelled and made his son emperor. The boy was only about fifteen. His name was Romulus Augustus, the names of Rome’s founder and its first emperor. People mockingly called him Romulus Augustulus, “little Augustus”.
+
+The next year, in AD 476, a Germanic general called Odoacer overthrew Orestes. He sent the young emperor to live in a villa near Naples, with a pension. Then he sent the emperor’s purple robes and crown to Constantinople, saying that the West did not need an emperor of its own. Historians often use this date as the end of the Western Roman empire, though the Eastern empire lasted almost another thousand years.
+
+## antonine-wall | History | The Antonine Wall | Vallum Antōnīnī | The Historia Augusta; inscriptions
+Hadrian’s Wall was built across northern England in the AD 120s. But just after Hadrian died, the new emperor, Antoninus Pius, decided to push the frontier further north into Scotland.
+
+In about AD 142 his soldiers began a new wall between the Firth of Forth and the Firth of Clyde, about 60 kilometres long. It was made of turf on a stone base, with a deep ditch in front and forts along its length. It was only half as long as Hadrian’s Wall and could be built more quickly.
+
+The soldiers who built it set up carved stone slabs, called distance slabs, recording how much each legion had built. The slabs are decorated with pictures of Roman victories, eagles and captured Britons, and many can be seen in the Hunterian Museum in Glasgow. The Antonine Wall was abandoned after only about twenty years, and the army moved back to Hadrian’s Wall.
+
+## hoxne-hoard | History | The Hoxne treasure | Thēsaurus Hoxnēnsis | Archaeology
+In November 1992, a farmer in Hoxne, in Suffolk, lost a hammer in his field. He asked a friend with a metal detector to help him find it. Instead, the detector found silver spoons and gold coins.
+
+The two men stopped digging and called in the archaeologists, which meant the treasure could be studied properly. In all, the hoard contained over 15,000 Roman coins, mostly silver and gold, as well as gold jewellery, silver spoons and pepper pots. One pepper pot is shaped like an empress. It had been buried in a wooden chest in the early AD 400s, when Roman rule in Britain was ending.
+
+Perhaps a rich family hid their valuables during a time of danger and never came back for them. One gold bracelet has the words “UTERE FELIX DOMINA IULIANE”, “Use this happily, Lady Juliane.” The treasure is now in the British Museum. And yes, the hammer was found too, and it is in the museum as well.
+
+## ninth-legion | Legend | The mystery of the Ninth Legion | Legiō Nōna Hispāna | Inscriptions; modern stories
+The Ninth Legion, called Hispana, was one of the legions that invaded Britain in AD 43. It nearly perished in Boudica’s revolt in AD 60, and it later helped build the fortress at York. An inscription at York shows that the legion was there in about AD 108.
+
+After that, the Ninth Legion seems to vanish from British records. By about AD 165, when the Romans made a list of their legions, it was no longer on it.
+
+In 1954 Rosemary Sutcliff wrote a famous children’s novel, “The Eagle of the Ninth”, imagining that the legion had marched into Scotland and disappeared in the mist. Historians are less sure. Some think the Ninth was destroyed in a war in Britain or in the East, perhaps against the Parthians or in a Jewish revolt. Others think it was simply moved. Tiles stamped with its name have been found at Nijmegen in the Netherlands, so it may have been there after leaving York. The mystery has not been solved.
+
+## constantine-york | History | Constantine is proclaimed at York | Cōnstantīnus Eborācī | Eusebius; Lactantius
+In AD 306, the emperor Constantius, one of the four rulers of the empire, came to Britain to fight the Picts in the north. His son, Constantine, joined him. Constantine had been kept at the court of another emperor in the East, almost as a hostage, but had escaped and ridden across Europe to reach his father.
+
+Constantius won his campaign but fell ill, and on 25 July AD 306 he died at Eboracum, which we call York. The soldiers there, who loved Constantius, immediately proclaimed his son Constantine emperor.
+
+It was the start of a long struggle. Constantine had to fight several rivals before he became sole ruler of the empire in AD 324. He became the first Christian emperor and founded Constantinople. Today a bronze statue of Constantine sits outside York Minster, near where he was first hailed as emperor.
+
+## st-alban | Legend | Alban, the first British martyr | Albānus | Bede, Ecclesiastical History, book 1
+In Roman times, the town of Verulamium stood near where St Albans is today. Christians there were sometimes persecuted. Bede tells how a Christian priest, fleeing from soldiers, was given shelter in the house of a man called Alban, who was not a Christian.
+
+Alban was so impressed by the priest’s goodness and prayers that he became a Christian himself. When soldiers came to search the house, Alban put on the priest’s cloak and gave himself up in his place, so that the priest could escape.
+
+The judge was furious and ordered Alban to sacrifice to the Roman gods. Alban refused and said: “I worship the true and living God, who created all things.” He was taken out of the town and put to death on a hill. A church was built on the hill, and later a great abbey. The date is uncertain, perhaps in the 200s or early 300s AD. The town of St Albans is named after him.
+
+## severus-york | History | An emperor dies at York | Sevērus Eborācī | Cassius Dio, book 77
+In AD 208, the emperor Septimius Severus came to Britain with his two sons, Caracalla and Geta, and a large army. He planned to conquer Scotland, and he also wanted to get his quarrelling sons away from the comforts of Rome.
+
+Severus was over sixty and suffered so badly from gout that he often had to be carried on a litter. Yet he led his armies deep into Scotland, cutting down forests and building causeways across marshes. The Caledonians would not fight a pitched battle, and the Romans lost many men.
+
+Severus fell ill and died at York in February AD 211. Cassius Dio says his last advice to his sons was: “Get on with each other, make the soldiers rich, and ignore everyone else.” They followed only part of the advice. Within a year, Caracalla had murdered his brother Geta. York was briefly the centre of the whole Roman empire.
 `;
 
 root.MYTHS_GREEK = `
