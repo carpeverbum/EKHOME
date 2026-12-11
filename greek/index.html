@@ -180,7 +180,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
      years   - which year groups see it: [7], [8] or [7, 8]
      type    - any of 'solo', 'multi', 'teacher'.
                'teacher' activities appear ONLY in the locked Teacher section.
-     group   - where it sits on the year pages: 'learn', 'practise', 'translate'
+     group   - where it sits on the year pages: 'learn', 'practise', 'translate', 'help'
                or 'together' (see GROUPS below); 'home' keeps it off the year pages
                because the homepage already has a place for it (Daily Challenge,
                Word Lookup, Derivatives). Teacher-led activities need no group.
@@ -230,6 +230,12 @@ const GAMES = [
     about: 'Type any Greek word, in any form, to see every way it could be parsed, the dictionary word it comes from and what it means. Or type an English word to find the Greek.' },
   { href: 'derivatives/', group: 'home', emoji: '🌳', title: 'Derivatives', greek: 'ῥίζαι', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
     about: 'Type English words that come from Greek words, and find the Greek behind English words. Practise for Question 3: any real derivative counts.' },
+  { href: 'sentence-colourer/', group: 'help', emoji: '🖍️', title: 'Sentence Colourer', greek: 'χρώματα', years: [7, 8], type: ['solo'], tags: ['Translation'],
+    about: 'Type or paste a Greek sentence and colour each word by its job (subject, verb, object) or its case. Check your colours, then write the translation underneath.' },
+  { href: 'principal-parts/', group: 'help', emoji: '🗂️', title: 'Principal Parts', greek: 'κύρια μέρη', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
+    about: 'Type a verb and flip through its principal parts (present, future, aorist), with the English and what each part is used for. Test yourself by hiding all but the first.' },
+  { href: 'derivation-tree/', group: 'help', emoji: '🌳', title: 'Derivation Tree', greek: 'δένδρον', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
+    about: 'Type a Greek word and watch the English words that come from it grow on a tree. Tap a leaf to split it into prefix, root and ending.' },
   { href: 'unseen/', gf: 'all', group: 'translate', step: 1, emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
   { href: 'translation/', group: 'translate', step: 2, emoji: '✍️', title: 'Translation Practice', greek: 'μετάφρασις', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
@@ -319,6 +325,7 @@ const GROUPS = [
   { id: 'learn', title: 'Learn', sub: 'μάνθανε', about: 'Learn the alphabet, the words and the grammar, a little at a time.' },
   { id: 'practise', title: 'Practise', sub: 'ἄσκει', about: 'Quick games to sharpen what you know.' },
   { id: 'translate', title: 'Translate', sub: 'μετάφραζε', about: '' },
+  { id: 'help', title: 'Helpers', sub: 'βοηθήματα', about: 'Tools to keep open while you learn words and translate.' },
   { id: 'together', title: 'Play together', sub: 'παίζετε ὁμοῦ', about: 'Games for two players, or against the computer.' },
 ];
 /* the translation steps, said the same way on the tiles and in the line above them */

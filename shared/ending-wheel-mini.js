@@ -1,7 +1,9 @@
 /* =====================================================================
    THE SMALL ENDING WHEEL on the homepages, inside the Word Lookup box
    (Quaere verbum / λεξικόν). It is hidden until a pupil types  help!
-   (with the exclamation mark) into the Word Lookup box and presses Enter.
+   (with the exclamation mark) into the Word Lookup box and presses Enter;
+   on the Greek site, where the box types Greek letters, ηελπ (with or
+   without !) works too.
    Then it stays for the rest of the day, or until the site is closed
    (sessionStorage, holding today's date). It is one line (a box to type a
    word in) until a word is entered; then it opens out into a small wheel
@@ -36,11 +38,15 @@ function load() {
   return loading;
 }
 
-/* "help!" unlocks it for today (on the Greek site the box turns the letters into ηελπ!) */
+/* "help!" unlocks it for today (on the Greek site the box turns the letters into ηελπ) */
 const HELP_KEY = 'classicsGames-endingWheelHelp';
 const today = () => new Date().toDateString();
 const unlocked = () => { try { return sessionStorage.getItem(HELP_KEY) === today(); } catch (e) { return false; } };
-const isHelp = v => /^\s*(help|ηελπ)\s*!\s*$/i.test(String(v || ''));
+/* Latin: help!   Greek: help!, ηελπ! or ηελπ (accents and breathings ignored; ηελπ is not a Greek word) */
+const isHelp = v => {
+  const t = String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, '');
+  return t === 'help!' || (GREEK && (t === 'ηελπ!' || t === 'ηελπ'));
+};
 
 function mount(look) {
   if (look.querySelector('.ewm')) return;

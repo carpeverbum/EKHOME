@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Principal Parts · κύρια μέρη</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/helpers.css">
+<link rel="stylesheet" href="../../shared/scenes/greek-school.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../../shared/derivations.js"></script>
+<script src="../shared/extra-words.js"></script>
+<script src="../shared/lookup-greek.js"></script>
+<script src="../../shared/principal-parts.js"></script>
+<script>
+/* PRINCIPAL PARTS FLIPPER (Greek): type a verb (any form) and flip through its
+   principal parts, as the word lists give them (present, future, aorist).
+   All the code is in ../../shared/principal-parts.js. */
+/* the Greek keyboard shows only while the box is in use */
+const KBD = (q, holder) => {
+  UI.greekInput(q, { after: holder });
+  const kb = document.querySelector('.gkb'); if (!kb) return;
+  kb.hidden = true;
+  q.addEventListener('focus', () => { kb.hidden = false; });
+  if (q.form) q.form.addEventListener('submit', () => { kb.hidden = true; q.blur(); });
+  document.addEventListener('pointerdown', e => { if (!kb.contains(e.target) && e.target !== q) kb.hidden = true; });
+};
+PartsFlipper({
+  engine: GL, lang: 'el', langCode: 'el', title: 'Principal Parts', sub: 'κύρια μέρη · flip through a verb',
+  placeholder: 'Type a verb and press Enter',
+  start: 'λύω', examples: ['λύω', 'πέμπω', 'γράφω', 'λείπω', 'εὑρίσκω', 'ἀποθνῄσκω', 'ἔπεμψε'],
+  setupInput: KBD
+});
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
