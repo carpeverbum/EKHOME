@@ -116,11 +116,12 @@ function ownerTry(v) { if (!pwIs('owner', v)) return false; try { localStorage.s
 function relock() { try { localStorage.removeItem(OWNER_KEY); } catch (er) {} }
 /* In the teacher area (already unlocked): a box for the owner's password, to open every seasonal game */
 function ownerPanelHTML() {
-  return `<div class="fe-own" id="feOwnBox">${isOwner()
-    ? '<p><b>🔓 Every seasonal game is open on this computer.</b> <button type="button" class="fe-btn" id="feRelock">Lock the seasonal games again</button></p>'
-    : `<form id="feOwn" autocomplete="off"><label for="feOwnIn"><b>Unlock more:</b> type the owner’s password to open every seasonal game on this computer, at any time of year.</label>
-        <span class="fe-own-row"><input id="feOwnIn" type="password" placeholder="Owner’s password" aria-label="Owner’s password"><button type="submit">Unlock</button></span>
-        <span class="fe-own-err" id="feOwnErr" role="alert"></span></form>`}</div>`;
+  /* discreet: a small link at the foot of the teacher page, which opens to show the box */
+  return `<details class="fe-own" id="feOwnBox"${isOwner() ? ' open' : ''}><summary>Unlock more</summary>${isOwner()
+    ? '<p>Every seasonal game is open on this computer. <button type="button" class="fe-btn" id="feRelock">Lock them again</button></p>'
+    : `<form id="feOwn" autocomplete="off"><label for="feOwnIn">Owner’s password: opens every seasonal game on this computer.</label>
+        <span class="fe-own-row"><input id="feOwnIn" type="password" aria-label="Owner’s password"><button type="submit">Unlock</button></span>
+        <span class="fe-own-err" id="feOwnErr" role="alert"></span></form>`}</details>`;
 }
 document.addEventListener('submit', e => {
   if (!e.target || e.target.id !== 'feOwn') return;

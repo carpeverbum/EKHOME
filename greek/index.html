@@ -379,7 +379,7 @@ function viewTeacher() {
     <form id="tform"><input type="password" id="tpw" placeholder="Teacher password" autocomplete="off" aria-label="Teacher password"><button type="submit">Enter</button></form>
     <p class="err" id="terr" role="alert"></p></div>`;
   const tGames = GAMES.filter(g => g.type.includes('teacher')), others = GAMES.filter(g => !g.type.includes('teacher'));
-  return head + `${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}<h3 class="section-title">Teacher’s desk</h3>
+  return head + `<h3 class="section-title">Teacher’s desk</h3>
     <div class="grid"><a class="tile desk" href="magister/?from=teacher">${artHTML({ href: 'magister/', emoji: '📋' })}<div class="body"><h3>Teacher’s Desk</h3><div class="latin">Ἡ τοῦ διδασκάλου τράπεζα</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a>
       <a class="tile desk" href="magister/?from=teacher&amp;lv=gcse">${artHTML({ href: 'gcse/', emoji: '🎓' })}<div class="body"><h3>GCSE Greek language</h3><div class="latin">GCSE</div><p>The GCSE level (OCR J292 language): the rest of the GCSE vocabulary and the present and imperfect middle and passive, in the same games and worksheets. Teachers only for now: pupils cannot choose it.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">GCSE</span><span class="tag">OCR vocabulary</span></div></div></a>
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">λέξεις καιναί</div><p>Add words that are not on the syllabus (a passage you are reading, a word from a myth) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
@@ -391,7 +391,8 @@ function viewTeacher() {
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
     <h3 class="section-title">Οἱ πρέσβεις: Latin and Greek together</h3><div class="grid"><a class="tile" href="presbeis/?from=teacher">${artHTML({ href: 'presbeis/', emoji: '📜' })}<div class="body"><h3>The Diplomats</h3><div class="latin">Οἱ πρέσβεις</div><p>Six missions for pupils who learn both languages: Roman and Greek gods, word cousins, word for word, form for form, comparing the grammar, and translating sentences between Latin and Greek. Novice to Scholarship.</p><div class="tags"><span class="tag solo">Solo</span><span class="tag">Years 5–8</span><span class="tag">Latin + Greek</span></div></div></a></div>
     ${window.Feriae ? `<h3 class="section-title">Ἑορταί: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
-    <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>`;
+    <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>
+    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}`;
 }
 function route() {
   const h = location.hash.slice(1), app = document.getElementById('app');

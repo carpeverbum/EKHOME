@@ -117,15 +117,17 @@ html.ek-sub main { padding-top: 22px; }
 /* the space the story of the day fills once it has loaded */
 .hodie-row .hd-myth-slot { min-height: 150px; border: 1px dashed var(--line, #e3c88e); border-radius: 14px; opacity: .5; }
 
-/* the teacher area: unlock every seasonal game with the owner's password */
-.fe-own { margin: 0 0 8px; padding: 10px 14px; border: 2px dashed var(--teacher, #e09a6f); border-radius: 14px; background: rgba(255, 253, 247, .8); font-size: .95rem; }
-.fe-own p, .fe-own form { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+/* the teacher area: "Unlock more", a small link at the foot of the page (the owner's password) */
+.fe-own { margin: 30px 0 0; font-size: .85rem; color: var(--muted); }
+.fe-own summary { cursor: pointer; display: inline-block; opacity: .6; list-style: none; }
+.fe-own summary::-webkit-details-marker { display: none; }
+.fe-own summary:hover, .fe-own[open] summary { opacity: 1; text-decoration: underline; }
+.fe-own p, .fe-own form { margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .fe-own-row { display: inline-flex; gap: 6px; }
-.fe-own input { font: inherit; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); min-width: 180px; background: #fff; color: inherit; }
-.fe-own button { font: inherit; font-weight: 700; padding: 5px 14px; border-radius: 8px; border: 1px solid var(--brass); background: var(--brass); color: #1b1408; cursor: pointer; }
-.fe-own-err { color: var(--bad, #c0392b); font-weight: 700; }
-html.ek-nox .fe-own { background: rgba(30, 26, 18, .7); }
-html.ek-nox .fe-own input { background: #1c1610; }
+.fe-own input { font: inherit; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); min-width: 150px; background: #fff; color: inherit; }
+.fe-own button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: inherit; cursor: pointer; }
+.fe-own-err { color: var(--bad, #c0392b); }
+html.ek-nox .fe-own input, html.ek-nox .fe-own button { background: #1c1610; }
 
 /* "Practise one grammar point" (shared/grammar-filter.js) */
 .gfilter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0 0 22px; padding: 10px 14px; border: 2px solid #f0dcae; border-radius: 14px; background: rgba(255, 253, 247, .85); }
