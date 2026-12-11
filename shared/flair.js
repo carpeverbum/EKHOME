@@ -218,7 +218,7 @@
     if (!window.EK || !EK.guide) { window.addEventListener('ek-ready', function h() { window.removeEventListener('ek-ready', h); hello(); }); return; }
     var t = document.querySelector('.topbar .brand, header.top h1');
     var name = '';
-    if (t) { var c = t.cloneNode(true); [].forEach.call(c.querySelectorAll('small, .lvbadge, svg'), function (x) { x.remove(); }); name = c.textContent.replace(/[^A-Za-z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\s’'!?-]/g, '').replace(/\s+/g, ' ').trim(); }
+    if (t) { var c = t.cloneNode(true); [].forEach.call(c.querySelectorAll('small, .lvbadge, svg'), function (x) { x.remove(); }); name = c.textContent.replace(/[^A-Za-z\u00C0-\u024F\u0370-\u03FF\u1F00-\u1FFF\s’',!?-]/g, '').replace(/\s+/g, ' ').trim(); }
     asked = true; placePal();
     if (pal.classList.contains('show')) feel('happy', 4200, EK.guide.hello + (name ? ' Let’s play ' + name + '.' : '') + ' Tap me for a tip.');
   }

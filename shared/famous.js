@@ -160,7 +160,8 @@ html.ek-nox .fx-diei p { color: #ece6d6; } html.ek-nox .fx-diei h3 small { color
 .fx-lrow button { font-size: 1rem; border: 0; border-radius: 10px; background: #f2a93b; padding: 0 12px; cursor: pointer; box-shadow: 0 2px 0 #d0851e; }
 .fx-lrow button:hover, .fx-lrow button:focus-visible { background: #ffbf55; outline: none; }
 .fx-look p { font-size: .8rem; color: #6b604c; }
-html.ek-nox .fx-lrow input { background: #1e1a12; color: #ece6d6; border-color: #5a4a2a; } html.ek-nox .fx-look p { color: #c8bca4; }
+.fx-look .fx-ref { display: block; margin-top: 6px; font-size: .82rem; font-weight: 700; color: #b35a00; text-decoration: none; } .fx-look .fx-ref:hover { text-decoration: underline; }
+html.ek-nox .fx-lrow input { background: #1e1a12; color: #ece6d6; border-color: #5a4a2a; } html.ek-nox .fx-look p { color: #c8bca4; } html.ek-nox .fx-look .fx-ref { color: #f2a93b; }
 /* the Greek site: a pop-up Greek keyboard under the lookup box */
 .fx-gkb { position: absolute; top: calc(100% + 6px); right: 0; width: 300px; z-index: 5; background: #fffdf7; border: 2px solid #f0dcae; border-radius: 12px; padding: 7px; box-shadow: 0 6px 18px rgba(120, 90, 30, .2); display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; user-select: none; }
 .fx-gkb[hidden] { display: none; }
@@ -363,7 +364,8 @@ function mountHeader() {
     const d = document.createElement('form'); d.className = 'fx-diei fx-look'; d.action = 'lookup/'; d.method = 'get'; d.setAttribute('role', 'search');
     d.innerHTML = `<h3><a href="lookup/">${esc(HEAD.look)}</a> <small>Word Lookup</small></h3>
       <div class="fx-lrow"><input name="q" type="search" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="${esc(HEAD.ph)}" aria-label="Word to look up" required><button type="submit" aria-label="Look it up">🔍</button></div>
-      <p>${esc(HEAD.lookHelp)}</p>`;
+      <p>${esc(HEAD.lookHelp)}</p>
+      <a class="fx-ref" href="reference/">📚 Words, tables and grammar for your level →</a>`;
     if (GREEK) greekKeys(d);
     const nav = pm.parentNode.querySelector('.sitenav');
     (nav || pm).insertAdjacentElement('afterend', d);

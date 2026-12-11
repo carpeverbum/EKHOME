@@ -1,0 +1,83 @@
+/* Words, Tables and Grammar (reference/ and greek/reference/): see shared/reference-page.js */
+.rf-head { padding-bottom: 12px; }
+.rf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rf-lab { font: 700 .78rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.rf-levels { margin: 0; }
+.rf-about { margin: 8px 0 14px; max-width: 60em; }
+.rf-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.rf-tabs [role=tab] { font: 700 1.15rem var(--f-display); letter-spacing: .03em; padding: 12px 10px; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--brass-2); cursor: pointer; }
+.rf-tabs [role=tab] small { display: block; font: italic 400 .85rem var(--f-latin); color: var(--muted); letter-spacing: 0; margin-top: 2px; }
+.rf-tabs [role=tab][aria-selected=true] { background: var(--brass); border-color: #e0952a; color: #2a1800; box-shadow: 0 3px 0 #d0851e; }
+.rf-tabs [role=tab][aria-selected=true] small { color: #4a2c00; }
+.rf-tools { justify-content: space-between; }
+.rf-scope { margin: 0; }
+.rf-new { display: inline-block; font: 700 .68rem var(--f-body); text-transform: uppercase; letter-spacing: .06em; background: #e5f6dc; color: #2f6b1a; border: 1px solid #9ccf86; border-radius: 99px; padding: 0 7px; vertical-align: middle; }
+.rf-from { font: 400 .78rem var(--f-body); color: var(--muted); margin-left: 6px; white-space: nowrap; }
+.rf-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.rf-jump a { font-size: .88rem; text-decoration: none; color: var(--brass-2); background: var(--ink-3); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; }
+.rf-jump a small { color: var(--muted); }
+.rf-pos { margin: 22px 0 8px; color: var(--brass-2); font-family: var(--f-display); font-size: 1.25rem; border-bottom: 2px solid var(--line); padding-bottom: 4px; scroll-margin-top: 90px; }
+.rf-pos small { font: 400 .9rem var(--f-body); color: var(--muted); }
+
+/* the word list */
+.rf-wtop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.rf-wtop h2 { margin: 0; }
+.rf-search { font: 1.05rem var(--f-body); padding: 8px 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); width: min(340px, 100%); }
+.rf-vocab { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.rf-vocab th { text-align: left; font: 700 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 4px 8px; border-bottom: 2px solid var(--line); }
+.rf-vocab td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rf-vocab td.lat { font-weight: 700; width: 34%; }
+.rf-vocab td.lat a { color: var(--brass-2); text-decoration: none; }
+.rf-vocab td.lat a:hover { text-decoration: underline; }
+.rf-vocab .rf-cls { color: var(--muted); font-size: .88rem; font-style: italic; width: 24%; }
+.rf-vocab .rf-lvl { color: var(--muted); font-size: .85rem; white-space: nowrap; width: 1%; }
+.rf-vocab tr.rf-isnew td { background: #f3fbef; }
+@media (max-width: 700px) { .rf-vocab .rf-cls, .rf-vocab .rf-lvl { display: none; } .rf-tabs [role=tab] { font-size: 1rem; padding: 10px 4px; } }
+
+/* the tables */
+.rf-key { margin-top: 0; }
+.rf-table { margin: 14px 0 22px; scroll-margin-top: 90px; border-radius: 12px; transition: box-shadow .4s; }
+.rf-table h4, .rf-point h4 { margin: 0 0 6px; font-size: 1.08rem; color: var(--text); }
+.rf-note { margin: 0 0 8px; font-size: .95rem; color: var(--muted); max-width: 60em; }
+.rf-note i, .rf-point i { font-family: var(--f-latin); color: var(--brass-2); }
+.rf-grid { border-collapse: collapse; font-size: 1rem; background: var(--tablet); color: var(--tablet-ink); }
+.rf-grid th, .rf-grid td { border: 1px solid var(--line); padding: 5px 12px; text-align: left; }
+.rf-grid thead th { background: var(--ink-3); white-space: nowrap; vertical-align: bottom; }
+.rf-grid thead th .lat { font-size: 1.08rem; }
+.rf-grid thead th small { display: block; font-weight: 400; font-size: .8rem; color: var(--muted); }
+.rf-grid tbody th { background: var(--ink-3); font-weight: 400; white-space: nowrap; }
+.rf-grid tr.rf-grp th { background: transparent; font: 700 .72rem var(--f-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding-top: 8px; border-left: 0; border-right: 0; }
+.rf-grid td { white-space: nowrap; }
+.rf-grid .rf-newcol { background: #f3fbef; }
+.rf-grid thead th.rf-newcol { background: #e5f6dc; }
+.rf-none { color: var(--muted); }
+.rf-flash { box-shadow: 0 0 0 4px var(--brass); }
+.rf-preps { display: flex; flex-wrap: wrap; gap: 24px; }
+.rf-prepcol { flex: 1 1 260px; }
+.rf-prepcol h4 { margin: 0 0 4px; color: var(--brass-2); font-family: var(--f-display); }
+.rf-prepcol .rf-vocab td.lat { width: 40%; }
+
+/* the grammar points */
+.rf-points { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.rf-point { border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--tablet); color: var(--tablet-ink); }
+.rf-point.rf-tnew { border-color: #9ccf86; }
+.rf-point p { margin: 0 0 6px; line-height: 1.45; }
+.rf-see { font-size: .9rem; }
+.rf-see a { color: var(--brass-2); margin-right: 10px; }
+
+html.ek-nox .rf-tabs [role=tab] { background: var(--ink-2); }
+html.ek-nox .rf-tabs [role=tab][aria-selected=true] { background: var(--brass); color: #2a1800; }
+html.ek-nox .rf-search { background: var(--ink-2); }
+html.ek-nox .rf-new { background: #1f3a17; color: #b8e6a3; border-color: #4f8a3a; }
+html.ek-nox .rf-vocab tr.rf-isnew td, html.ek-nox .rf-grid .rf-newcol { background: rgba(120, 200, 90, .12); }
+
+/* printing: just the list, tables or grammar, black on white */
+@media print {
+  .topbar, .rf-tools, .rf-levels, .rf-tabs, .rf-jump, .rf-search, .rf-lab, .rf-about, .rf-see, .rf-count, .redi, #paedagogus, .paed, .scene, .ek-scene { display: none !important; }
+  body, main, .panel { background: #fff !important; box-shadow: none !important; border: 0 !important; }
+  .rf-head { padding: 0; margin: 0; }
+  .rf-table, .rf-point { break-inside: avoid; }
+  .rf-points { grid-template-columns: 1fr 1fr; }
+  .rf-grid, .rf-point { background: #fff !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+}
