@@ -527,7 +527,7 @@ function path(pts) { return 'M' + pts.map(function (p) { return px(p).join(' ');
 function mapSVG(won, labels) {
   /* won: { placeName: 'grammar point label' } */
   var W = +px([VIEW.lon1, 0])[0], H = +px([0, VIEW.lat1])[1];
-  var s = '<svg class="ek-map" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (GREEK ? 'Map of the Greek world: a city lights up for each grammar point you master' : 'Map of the Roman Empire: a legion’s fortress lights up for each grammar point you master') + '">' +
+  var s = '<svg class="ek-map" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + (GREEK ? 'Map of the Greek world: a city lights up for each language point you master' : 'Map of the Roman Empire: a legion’s fortress lights up for each language point you master') + '">' +
     '<defs><radialGradient id="ek-glow"><stop offset="0" stop-color="#ffe27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffb13b" stop-opacity="0"/></radialGradient><pattern id="ek-waves" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 6q6-5 12 0t12 0" fill="none" stroke="#9cc8e4" stroke-width="1"/></pattern></defs>' +
     '<rect width="' + W + '" height="' + H + '" fill="#e9d7ab"/>';
   Object.keys(SEAS).forEach(function (k) { s += '<path d="' + path(SEAS[k]) + '" fill="#a9d3ee"/><path d="' + path(SEAS[k]) + '" fill="url(#ek-waves)" stroke="#7aa9c8" stroke-width="' + (GREEK ? 1.2 : 1) + '"/>'; });

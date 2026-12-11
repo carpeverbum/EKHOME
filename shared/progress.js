@@ -163,8 +163,8 @@ const STANDARDS = GREEK ? ['Ἀθῆναι', 'Σπάρτη', 'Κόρινθος',
     'XII Fulminata', 'XIII Gemina', 'XV Apollinaris', 'XV Primigenia', 'XVI Flavia Firma', 'XVI Gallica', 'XXI Rapax', 'XXII Deiotariana', 'XXII Primigenia', 'XXX Ulpia Victrix', 'IV Italica', 'VI Hispana', 'I Macriana', 'XVII', 'XVIII', 'XIX'];
 function rankOf(xp) { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const r = RANKS[i], nx = RANKS[i + 1]; return { i, name: r[1], en: r[2], kind: r[3], at: r[0], next: nx ? { name: nx[1], en: nx[2], at: nx[0] } : null }; }
 /* grammar points that can win a standard: every grammar point of the site's question maker */
-/* (the teacher-only GCSE grammar points win no standards for now) */
-const standardTopics = () => (root.LC && root.LC.TOPICS) ? root.LC.TOPICS.filter(t => t.from !== 'gcse') : [];
+/* (the teacher-only GCSE grammar points, and the extra ones from grammar-kinds.js, win no standards for now) */
+const standardTopics = () => (root.LC && root.LC.TOPICS) ? root.LC.TOPICS.filter(t => t.from !== 'gcse' && !t.extra) : [];
 function standardFor(topicId) {
   const i = Math.max(0, standardTopics().findIndex(t => t.id === topicId));
   const name = STANDARDS[i % STANDARDS.length];
@@ -201,7 +201,7 @@ function toast(b, what) {
     const el = document.createElement('div'); el.className = 'pg-toast'; el.setAttribute('role', 'status');
     el.innerHTML = what === 'rank'
       ? `${rankSVG(b.i, b.kind, true)}<div><b>${esc(GREEK ? 'Εὖ γε! Νῦν εἶ ' + b.name : 'Promotus es! Nunc es ' + b.name)}</b><span>New rank: ${esc(b.name)}, ${esc(b.en)}</span></div>`
-      : `${stdSVG(b, true)}<div><b>${esc(GREEK ? 'Νέα πόλις: ' + b.name : 'Signum novum: ' + b.name)}</b><span>${GREEK ? 'A new city for mastering a grammar point' : 'A new legion standard for mastering a grammar point'}</span></div>`;
+      : `${stdSVG(b, true)}<div><b>${esc(GREEK ? 'Νέα πόλις: ' + b.name : 'Signum novum: ' + b.name)}</b><span>${GREEK ? 'A new city for mastering a language point' : 'A new legion standard for mastering a language point'}</span></div>`;
     el.addEventListener('click', () => {
       el.remove();
       const FF = root.FactFiles;
@@ -225,7 +225,7 @@ function badgesHTML(s) {
   const lit = {};
   if (all.length) all.forEach(t => { if (std[t.id]) lit[standardFor(t.id).short] = t.label; });
   else won.forEach(([, e]) => { lit[String(e.name).replace(/^Legio /, '')] = e.label; });
-  const mapHTML = EK && EK.map ? `<h3>${GREEK ? 'Ὁ χάρτης' : 'Tabula orbis'} <small>${GREEK ? 'a city of the Greek world lights up for each grammar point you master' : 'a legion’s fortress lights up for each grammar point you master'}</small></h3>
+  const mapHTML = EK && EK.map ? `<h3>${GREEK ? 'Ὁ χάρτης' : 'Tabula orbis'} <small>${GREEK ? 'a city of the Greek world lights up for each language point you master' : 'a legion’s fortress lights up for each language point you master'}</small></h3>
     <div class="ek-mapwrap">${EK.map(lit)}<span class="ek-mapcap">${Object.keys(lit).length} of ${GREEK ? (all.length || STANDARDS.length) + ' cities' : (all.length || STANDARDS.length) + ' fortresses'} lit</span></div>` : '';
   const avHTML = EK && EK.avatarPanelHTML ? `<h3>${GREEK ? 'Ἡ εἰκών μου' : 'Imago mea'} <small>your avatar</small></h3>${EK.avatarPanelHTML(r.i, RANKS.length, RANKS.map(x => x[1]))}` : '';
   return `<div class="pg-rank">${me || rankSVG(r.i, r.kind, true)}<div style="flex:1"><div class="pg-note">${GREEK ? 'Your rank' : 'Your rank'}</div><b class="pg-rname">${esc(r.name)}</b> <span class="pg-note">${esc(r.en)}</span>
@@ -234,7 +234,7 @@ function badgesHTML(s) {
     ${avHTML}${mapHTML}
     <p class="pg-note">Points: 1 for each right answer, 8 more when a word or form becomes secure, 25 more for each ${GREEK ? 'city' : 'standard'} won.</p>
     <h3>${GREEK ? 'Τάξεις' : 'Gradus'} <small>${GREEK ? 'the ranks, from light-armed soldier to general, then the offices of Athens' : 'the ranks, from recruit to legate, then the cursus honorum'}</small></h3><ol class="pg-ladder">${ladder}</ol>
-    <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each grammar point you master: at least 20 answers, with 80% right in your most recent 20</small></h3>
+    <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each language point you master: at least 20 answers, with 80% right in your most recent 20</small></h3>
     ${grid ? `<ul class="pg-stds">${grid}</ul>` : '<p class="pg-empty">None yet.</p>'}`;
 }
 

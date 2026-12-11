@@ -380,7 +380,7 @@ const INSIDE = {
     const stds = f.won.map(w => `<li class="won" data-ff="${esc(f.B.standardFor(w.id).short)}" data-ff-for="${esc(w.label)}" title="Click to read its fact file">${EK.std(f.B.standardFor(w.id), true, w.idx)}<div><b>${esc(w.name)}</b><span>For mastering <b style="display:inline;font-size:.88rem">${esc(w.label)}</b>, won on ${enDate(w.d)}</span></div></li>`).join('');
     const near = f.near.map(t => `<li class="locked" data-ff="${esc(f.B.standardFor(t.id).short)}">${EK.std(f.B.standardFor(t.id), false, Math.max(0, f.tops.findIndex(x => x.id === t.id)))}<div><b>${esc(t.label)}</b><span>${t.n < 20 ? `${t.n} of 20 answers so far` : '20 answers done'} · ${t.recent}% right recently${t.recent < 80 ? ' (you need 80%)' : ''}</span></div></li>`).join('');
     return `<h3>Gradus <small>${plural(f.r.i + 1, 'rank')} reached</small></h3><ul class="blist">${ranks}</ul>
-      <h3>Signa legionum <small>${plural(f.won.length, 'legion standard')} won, one for each grammar point you master</small></h3>
+      <h3>Signa legionum <small>${plural(f.won.length, 'legion standard')} won, one for each language point you master</small></h3>
       ${stds ? `<ul class="blist">${stds}</ul>` : '<p class="empty">No standards yet. Win one by answering at least 20 questions on a grammar point and getting 80% of your most recent 20 right.</p>'}
       ${near ? `<h3>Nearly there <small>the standards you are closest to winning</small></h3><ul class="blist">${near}</ul>` : ''}
       <p style="color:#6b604c;font-size:.9rem;margin-top:14px">${f.tops.length - f.won.length} more standards are waiting to be won, one for every grammar point on the site.</p>`;
@@ -415,7 +415,7 @@ const INSIDE = {
   },
   arcus(f) {
     const EK = window.EK, n = f.tops.length || f.B.STANDARDS.length;
-    return `<p>A legion’s fortress lights up on the map for each grammar point you master. <b>${f.won.length} of ${n}</b> lit so far.</p>${EK && EK.map ? EK.map(f.lit) : ''}`;
+    return `<p>A legion’s fortress lights up on the map for each language point you master. <b>${f.won.length} of ${n}</b> lit so far.</p>${EK && EK.map ? EK.map(f.lit) : ''}`;
   },
   bibliotheca() {
     return window.Myths ? '<div class="my-collwrap">' + window.Myths.collectionHTML() + '</div>' : '<p class="empty">The library could not be loaded.</p>';

@@ -125,7 +125,7 @@ const GCSE_DEFAULT = ['voc_noun', 'voc_verb', 'voc_adj', 'voc_adv', 'voc_conj', 
 function defaultTopics(level) {
   if (level === 'gcse') return GCSE_DEFAULT.slice();
   const li = lvIndex(level);
-  return TOPICS.filter(t => lvIndex(t.from) <= li && !(DEFAULT_OFF[level] || []).includes(t.id)).map(t => t.id);
+  return TOPICS.filter(t => !t.extra && lvIndex(t.from) <= li && !(DEFAULT_OFF[level] || []).includes(t.id)).map(t => t.id);
 }
 /* Topics offered as "extensions" for a level: Year 5 extras + Year 6 tenses */
 function extensionTopics(level) {
@@ -1092,6 +1092,13 @@ const GEN = {
   adj12: adjQuestion, adj3: adjQuestion, comp: compQuestion, pron1: pronQuestion, pron2: pronQuestion, pron3: pronQuestion, prep: prepQuestion, num: numQuestion,
   s_svo: sentenceQuestion, s_purp: sentenceQuestion, s_indcom: sentenceQuestion, s_ablabs: sentenceQuestion, s_indst: sentenceQuestion, s_cum: sentenceQuestion
 };
+/* More grammar points from other files (shared/grammar-kinds.js): they go at the end of the
+   list, so the standards of the grammar points above keep their names. extra: true = not
+   switched on by default, so the games play as before until a teacher or pupil chooses them. */
+function addTopics(list, gens) {
+  list.forEach(t => { if (TOPIC[t.id]) return; TOPICS.push(t); TOPIC[t.id] = t; });
+  Object.assign(GEN, gens || {});
+}
 /* opts: { topic, dir: 'toEn' | 'toLat' | 'parse', noSentences: true, shortOnly: true } */
 /* opts.seen: a Set kept for one game. Questions whose prompt is already in it
    are skipped, so nothing repeats in that game (unless the pool runs dry). */
@@ -1304,7 +1311,9 @@ function dictionary() {
 function wordleWords(cfg, len) {
   len = len || 5;
   const tier = tierOf(cfg), out = [];
-  const vocTopics = cfg.topics.filter(t => t.startsWith('voc_') && t !== 'voc_pp');
+  /* vocabulary in groups (grammar-kinds.js: voc_n1, voc_v3, voc_adj3…) uses the whole list of its part of speech here */
+  const base = t => /^voc_n\d/.test(t) ? 'voc_noun' : /^voc_v(\d|dep)/.test(t) ? 'voc_verb' : /^voc_adj\d/.test(t) ? 'voc_adj' : t;
+  const vocTopics = uniq(cfg.topics.filter(t => t.startsWith('voc_') && t !== 'voc_pp').map(base));
   (vocTopics.length ? vocTopics : ['voc_noun', 'voc_verb', 'voc_adj']).forEach(t => vocabList(t, tier).forEach(w => {
     const lat = w.lat.replace(/[?\s/-]/g, ''); if (lat.length === len && /^[a-z]+$/.test(lat)) out.push({ word: lat, clue: `${w.dict || w.lat}: ${w.en}` }); }));
   if (tier >= 3 && cfg.wordleForms) {
@@ -1337,7 +1346,7 @@ function derivativeQuestion(cfg) {
 
 root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, IRR, rnd, pick, shuffle, uniq, cap, _enVerb: enVerb };
-root.LC.questionOfKind = questionOfKind; root.LC.verbDict = verbDict; root.LC.conjLabel = conjLabel; root.LC.kindOf = kindOf;
+root.LC.addTopics = addTopics; root.LC.questionOfKind = questionOfKind; root.LC.verbDict = verbDict; root.LC.conjLabel = conjLabel; root.LC.kindOf = kindOf;
 /* the building blocks the Word Lookup (shared/lookup-latin.js) uses to list every form of every word */
 root.LC.kit = { subjCells, imperatives, presPart, presPartStem, infPas, presSubjStem, PRON, CASES, CASE_NAME, CASE_ORDER, ADJ, enPlural, enVerb, enTense, iForm, PERS, SUBJ, TENSE_NAME, SUM, PERF_SUBJ, SUM_PRES_SUBJ, ACT, PAS };
 /* the sentence setting: [value, label, description] */
