@@ -16,7 +16,7 @@ const FIVE = ['amo', 'moneo', 'rego', 'audio', 'capio'];
 const ACT = /^Indicative( active)?$/, SUBJ = /^Subjunctive( active)?$/;
 const N = 'Nouns', A = 'Adjectives', PR = 'Pronouns and numbers', PP = 'Prepositions', V = 'Verbs';
 /* tenses all learnt together at one level (irregular verbs, the passive, deponents) */
-const SAME = (from, extra) => ['Present', 'Imperfect', 'Future', 'Perfect', 'Pluperfect'].map(c => [c, from]).concat(extra === false ? [] : [['Future perfect', 'gcse']]);
+const SAME = (from, extra) => ['Present', 'Imperfect', 'Future', 'Perfect', 'Pluperfect'].map(c => [c, from]).concat(extra === false ? [] : [['Future perfect', 'sch']]);
 
 const TABLES = [
   /* ---------- nouns ---------- */
@@ -59,7 +59,7 @@ const TABLES = [
   { id: 'pres', group: V, from: 'y5', kind: 'verbs', title: 'Present tense: the five conjugations', short: 'Present tense', words: FIVE, sec: ACT, tense: 'Present',
     note: '1st <i>amo</i> (love), 2nd <i>moneo</i> (warn), 3rd <i>rego</i> (rule), 4th <i>audio</i> (hear), mixed <i>capio</i> (take). The endings are <i>-o, -s, -t, -mus, -tis, -nt</i>.' },
   { id: 'sum', group: V, from: 'y5', kind: 'tenses', word: 'sum', sec: 'Indicative', title: 'sum (I am)', short: 'sum',
-    cols: [['Present', 'y5'], ['Imperfect', 'ce1'], ['Future', 'ce2'], ['Perfect', 'ce1'], ['Pluperfect', 'ce2'], ['Future perfect', 'gcse']] },
+    cols: [['Present', 'y5'], ['Imperfect', 'ce1'], ['Future', 'ce2'], ['Perfect', 'ce1'], ['Pluperfect', 'ce2'], ['Future perfect', 'sch']] },
   { id: 'imper', group: V, from: 'y6', kind: 'items', title: 'Imperatives (commands)', short: 'Imperatives', words: FIVE.concat('sum'), sec: 'Imperative',
     rows: [['To one person', /imperative singular/], ['To more than one', /imperative plural/]],
     note: '“Don’t …!” is <i>noli</i> (to one person) or <i>nolite</i> (to more than one) with an infinitive: <i>noli currere!</i> “don’t run!”' },
@@ -67,13 +67,15 @@ const TABLES = [
     rows: [['Present active', /^present infinitive( active)?$/], ['Present passive', /^present infinitive passive/, 'sch'], ['Perfect active', /^perfect infinitive( active)?$/, 'sch'],
       ['Perfect passive', /^perfect infinitive passive/, 'sch'], ['Future active', /^future infinitive/, 'sch']] },
   { id: 'amo', group: V, from: 'ce1', kind: 'tenses', word: 'amo', sec: 'Indicative active', title: 'One verb, every tense: amo (I love)', short: 'amo: every tense',
-    cols: [['Present', 'ce1'], ['Imperfect', 'ce1'], ['Future', 'ce2'], ['Perfect', 'ce1'], ['Pluperfect', 'ce2'], ['Future perfect', 'gcse']],
+    cols: [['Present', 'ce1'], ['Imperfect', 'ce1'], ['Future', 'ce2'], ['Perfect', 'ce1'], ['Pluperfect', 'ce2'], ['Future perfect', 'sch']],
     note: 'The present, imperfect and future are made from the present stem (<i>ama-</i>); the perfect and pluperfect from the perfect stem (<i>amav-</i>), the third principal part.' },
   { id: 'impf', group: V, from: 'ce1', kind: 'verbs', title: 'Imperfect tense (“was …ing”)', short: 'Imperfect', words: FIVE, sec: ACT, tense: 'Imperfect' },
   { id: 'perf', group: V, from: 'ce1', kind: 'verbs', title: 'Perfect tense (“…ed”, “have …ed”)', short: 'Perfect', words: FIVE, sec: ACT, tense: 'Perfect' },
   { id: 'fut', group: V, from: 'ce2', kind: 'verbs', title: 'Future tense (“shall …”, “will …”)', short: 'Future', words: FIVE, sec: ACT, tense: 'Future',
     note: 'Two patterns: <i>-bo, -bis, -bit</i> for the 1st and 2nd conjugations; <i>-am, -es, -et</i> for the 3rd, 4th and mixed.' },
   { id: 'plup', group: V, from: 'ce2', kind: 'verbs', title: 'Pluperfect tense (“had …ed”)', short: 'Pluperfect', words: FIVE, sec: ACT, tense: 'Pluperfect' },
+  { id: 'futperf', group: V, from: 'sch', kind: 'verbs', title: 'Future perfect tense (“shall have …ed”)', short: 'Future perfect', words: FIVE, sec: ACT, tense: 'Future perfect',
+    note: 'The perfect stem + <i>-ero, -eris, -erit, -erimus, -eritis, -erint</i>. In English it is often best as a present: <i>si veneris, gaudebo</i>, “if you come, I shall be glad”.' },
   { id: 'possum', group: V, from: 'ce2', kind: 'tenses', word: 'possum', sec: 'Indicative', title: 'possum (I am able, I can)', short: 'possum', cols: SAME('ce2') },
   { id: 'eo', group: V, from: 'ce2', kind: 'tenses', word: 'eo', sec: 'Indicative', title: 'eo (I go)', short: 'eo', cols: SAME('ce2') },
   { id: 'passpres', group: V, from: 'ce3', kind: 'verbs', title: 'Present passive (“am being …ed”)', short: 'Present passive', words: FIVE, sec: 'Indicative passive', tense: 'Present' },
