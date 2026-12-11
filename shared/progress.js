@@ -1191,7 +1191,7 @@ function openProgress(tab) {
       <div class="pg-dlab">${days.map(k => `<span>${+k.slice(8)}</span>`).join('')}</div>
       <h3>Week by week</h3>${(() => { const out = []; for (let i = 7; i >= 0; i--) { const a = mondayKey(dayKey(new Date(Date.now() - i * 7 * 864e5))), b = mondayKey(dayKey(new Date(Date.now() - (i - 1) * 7 * 864e5))); const [r, n] = sumDays(s.days, a, i ? b : '9999'); if (n) out.push(`<div class="pg-skill"><div>Week of ${new Date(a + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} <span class="pg-note">(${n})</span></div><div class="pg-bar"><div style="width:${Math.round(r / n * 100)}%;background:${colour(r / n)}"></div></div><div class="pg-pct">${Math.round(r / n * 100)}%</div><div></div></div>`); } return out.join('') || '<p class="pg-empty">None yet.</p>'; })()}`;
   }
-  showDialog(`<header><h2>${esc(T.prog)}<small>My progress, kept on this computer only</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+  showDialog(`<header><h2>${esc(T.prog)}<small>My progress, kept on this computer only</small></h2><button type="button" class="pg-plain pg-showt" data-scope="week">👁 Show my teacher</button><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
     <div class="pg-body">
     <div class="pg-stats"><div class="pg-stat pg-stat-rank" data-act="tab" data-tab="badges" title="Badges">${rankSVG(rankOf(s.xp || 0).i, rankOf(s.xp || 0).kind, true)}<b>${esc(rankOf(s.xp || 0).name)}</b><span>${s.xp || 0} points</span></div><div class="pg-stat"><b>${nAll ? Math.round(rAll / nAll * 100) + '%' : '–'}</b><span>right overall (${nAll} answers)</span></div>
       <div class="pg-stat"><b>${nWeek}</b><span>answers in the last 7 days</span></div>
@@ -1218,6 +1218,61 @@ function printList() {
   w.document.close();
 }
 
+
+/* ---------------- "Show my teacher" ----------------
+   A clear screen a pupil can turn round to show the teacher: their name, the game just
+   played (score, grammar points, mistakes), today and this week, their rank, and the
+   mistakes they keep making. On screen only: nothing is printed or sent. */
+const NAME_KEY = 'classicsGames-pupilName';
+const getName = () => { try { return localStorage.getItem(NAME_KEY) || ''; } catch (e) { return ''; } };
+function openShow(scope) {
+  const s = load(), name = getName(), now = new Date();
+  const [rT, nT] = sumDays(s.days, today());
+  const [rW, nW] = sumDays(s.days, dayKey(new Date(Date.now() - 6 * 864e5)));
+  const pct = (r, n) => n ? Math.round(100 * r / n) + '%' : '–';
+  const rk = rankOf(s.xp || 0), ap = activePatterns(s).slice(0, 3);
+  const game = scope === 'game' && run.length ? run : null;
+  let gameHTML = '';
+  if (game) {
+    const right = game.filter(r => r.ok).length, tps = [...new Set(game.map(r => r.topicLabel).filter(Boolean))].slice(0, 6);
+    const seen = new Set(), errs = game.filter(r => !r.ok).filter(r => { const k = strip(r.prompt) + '|' + strip(r.answer); if (seen.has(k)) return false; seen.add(k); return true; });
+    gameHTML = `<div class="pg-show-game"><h3>${esc(pageGame())} <small>this game</small></h3>
+      <div class="pg-show-big"><b>${right}</b> right out of <b>${game.length}</b> <span>(${pct(right, game.length)})</span></div>
+      ${tps.length ? `<p class="pg-show-tp">${tps.map(t => `<span>${esc(t)}</span>`).join('')}</p>` : ''}
+      ${errs.length ? `<h3>Mistakes <small>${errs.length}</small></h3><ul class="pg-list pg-show-errs">${errs.slice(0, 8).map(r => itemHTML(r.prompt, r.answer, r.ask, r.given, '', r.html, '', '')).join('')}</ul>${errs.length > 8 ? `<p class="pg-note">and ${errs.length - 8} more</p>` : ''}` : '<p class="pg-show-ok">✓ No mistakes in this game.</p>'}</div>`;
+  }
+  showDialog(`<header><h2>Show my teacher<small>${esc(now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}, ${esc(now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }))}</small></h2><button type="button" class="pg-x" data-close>✕ ${esc(T.close)}</button></header>
+    <div class="pg-body pg-show">
+      <label class="pg-show-name">Name <input type="text" id="pgShowName" value="${esc(name)}" placeholder="Type your name" autocomplete="off" maxlength="40"></label>
+      ${gameHTML}
+      <div class="pg-stats">
+        <div class="pg-stat pg-stat-rank">${rankSVG(rk.i, rk.kind, true)}<b>${esc(rk.name)}</b><span>${s.xp || 0} points</span></div>
+        <div class="pg-stat"><b>${nT}</b><span>answers today · ${pct(rT, nT)} right</span></div>
+        <div class="pg-stat"><b>${nW}</b><span>answers this week · ${pct(rW, nW)} right</span></div>
+        <div class="pg-stat"><b>${Object.values(s.items).filter(isSecure).length}</b><span>words and forms secure</span></div>
+      </div>
+      ${ap.length ? `<h3>${esc(T.patterns)} <small>mistakes I keep making</small></h3><ul class="pg-show-pat">${ap.map(x => `<li><b>${x.word ? x.title : esc(x.title)}</b></li>`).join('')}</ul>` : ''}
+    </div>`, 'Show my teacher');
+  const inp = document.getElementById('pgShowName');
+  if (inp) inp.addEventListener('input', () => { try { localStorage.setItem(NAME_KEY, inp.value.trim()); } catch (e) {} });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pg-showt'); if (b) openShow(b.dataset.scope || 'game'); });
+(function () {
+  const st = document.createElement('style'); st.textContent = `
+.pg-show { font-size: 1.08rem; }
+.pg-show-name { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 12px; }
+.pg-show-name input { font: inherit; font-size: 1.25rem; font-weight: 700; padding: 6px 12px; border-radius: 10px; border: 2px solid #e2cc9c; flex: 1; max-width: 420px; background: #fff; color: inherit; }
+.pg-show-game { border: 2px solid #f2c46b; border-radius: 14px; padding: 6px 16px 12px; margin-bottom: 14px; background: #fffaf0; }
+.pg-show-big { font-size: 1.5rem; } .pg-show-big b { font-size: 2.2rem; color: #b35a00; } .pg-show-big span { color: #6b604c; }
+.pg-show-tp { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .pg-show-tp span { border: 1px solid #e2cc9c; border-radius: 999px; padding: 1px 10px; font-size: .9rem; }
+.pg-show-ok { font-weight: 700; color: #2e7d32; }
+.pg-show-pat { margin: 4px 0 0; padding-left: 20px; }
+.pg-showt { margin-left: 8px; }
+html.ek-nox .pg-show-game { background: #2a2018; border-color: #6c5236; } html.ek-nox .pg-show-name input { background: #1c1610; border-color: #6c5236; }
+html.ek-nox .pg-show-big b { color: #ffc766; } html.ek-nox .pg-show-big span { color: #cbb895; }`;
+  (document.head || document.documentElement).appendChild(st);
+})();
+
 /* ---------------- end of a game: the "review errors" button ---------------- */
 const END_RE = /^\s*(play again|race again|start again|try again|play another|new game|another game|sail again|let.s try level)/i;
 /* most games call their last button id="again": New board, New tower, More sentences, Another word... */
@@ -1225,8 +1280,9 @@ const AGAIN_RE = /^\s*(new|more|another|rob another|practise with)\b/i;
 const isEndButton = b => (b.id !== 'clear' && b.id !== 'menu' && END_RE.test(b.textContent || '')) || (b.id === 'again' && AGAIN_RE.test(b.textContent || ''));
 function reviewButtonHTML() {
   const n = run.filter(r => !r.ok).length;
-  return n ? `<button type="button" class="btn pg-review" title="${esc(T.reviewTitle)}">✎ ${esc(T.review)} (${n})</button>`
-    : `<span class="pg-noerr pg-review-none" title="${esc(T.noErrEn)}">✓ ${esc(T.noErr)}</span>`;
+  const show = `<button type="button" class="btn pg-showt" data-scope="game" title="A screen to show your teacher: your score, mistakes and progress">👁 Show my teacher</button>`;
+  return (n ? `<button type="button" class="btn pg-review" title="${esc(T.reviewTitle)}">✎ ${esc(T.review)} (${n})</button>`
+    : `<span class="pg-noerr pg-review-none" title="${esc(T.noErrEn)}">✓ ${esc(T.noErr)}</span>`) + show;
 }
 /* one review button per game: a game may announce its own end (gameOver) and also show a "Play again" button */
 const shownReview = () => [...document.querySelectorAll('.pg-review, .pg-review-none')].some(x => !x.closest('.pg-ov') && x.isConnected && (x.offsetParent !== null || x.getClientRects().length));
@@ -1235,13 +1291,13 @@ function addReviewNear(btn) {
   const box = btn.parentElement;
   if (!box || box.querySelector('.pg-review, .pg-review-none') || shownReview()) return;
   const tmp = document.createElement('span'); tmp.innerHTML = reviewButtonHTML();
-  btn.insertAdjacentElement('afterend', tmp.firstElementChild);
+  [...tmp.children].reverse().forEach(el => btn.insertAdjacentElement('afterend', el));
   ended = true; scrollsAfterGame();
 }
 /* a game has ended: unroll the scroll of any standard or city just won */
 function scrollsAfterGame() { const FF = root.FactFiles; if (FF && FF.pending().length) setTimeout(() => FF.needFamous(() => FF.showPending()), 900); }
 function hideReviewButtons() { /* a new game has started: take away any review button left from the last one */
-  document.querySelectorAll('.pg-review, .pg-review-none').forEach(x => { if (!x.closest('.pg-ov')) { const row = x.parentElement; x.remove(); if (row && row.classList.contains('pg-review-row') && !row.children.length) row.remove(); } });
+  document.querySelectorAll('.pg-review, .pg-review-none, .pg-showt[data-scope="game"]').forEach(x => { if (!x.closest('.pg-ov')) { const row = x.parentElement; x.remove(); if (row && row.classList.contains('pg-review-row') && !row.children.length) row.remove(); } });
 }
 function scanForEnd(root0) {
   if (!run.length) return;
