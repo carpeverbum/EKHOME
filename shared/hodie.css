@@ -114,3 +114,5 @@ html.ek-nox .ygroup-p b { color: var(--text); }
 .ek-subbar .ldate { font-family: var(--f-latin, Georgia, serif); font-style: italic; font-size: 1.05rem; padding-left: 12px; border-left: 1px solid var(--line); white-space: nowrap; margin: 0; }
 html.ek-sub main { padding-top: 22px; }
 @media (max-width: 640px) { .ek-subbar { gap: 8px 10px; padding: 8px 12px; } .ek-subbar .brand { font-size: 1.1rem; } .ek-subbar .spacer { display: none; } .ek-subbar .ldate { border-left: 0; padding-left: 0; } }
+/* the space the story of the day fills once it has loaded */
+.hodie-row .hd-myth-slot { min-height: 150px; border: 1px dashed var(--line, #e3c88e); border-radius: 14px; opacity: .5; }

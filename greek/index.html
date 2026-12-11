@@ -132,9 +132,8 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 </style>
 <script src="../shared/visuals.js"></script>
 <script src="../shared/feriae.js"></script>
+<script src="../shared/famous-greeks.js"></script>
 <script src="../shared/famous.js"></script>
-<script src="../shared/myth-stories.js"></script>
-<script src="../shared/myths.js"></script>
 <link rel="stylesheet" href="../shared/hodie.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#18201f">
@@ -340,7 +339,7 @@ function viewHome() {
     <a class="door hd-daily" href="daily/"><span class="icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="12" fill="#ffd23f" stroke="#f0a830"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7" stroke="#f7b733"/></svg></span><span class="name">Daily Challenge</span><span class="latin">Ὁ ἀγὼν τῆς ἡμέρας</span><span class="count">Five questions, new every day</span></a>
     <div class="hd-famous"></div>
     ${window.Famous ? Famous.stoneHTML() : ''}
-    ${window.Myths ? Myths.tileHTML() : ''}
+    ${window.Myths ? Myths.tileHTML() : '<div class="hd-myth-slot" aria-hidden="true"></div>'}
     ${window.Famous ? Famous.seasonHTML() : ''}
   </div></section>`;
   return today + `<div class="doors">${doors}
@@ -412,6 +411,16 @@ function route() {
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 route();
+/* The story of the day: its 190 stories are a big file, so it loads once the
+   page is showing, and its tile appears in the Hodie strip a moment later. */
+(function () {
+  const files = ['../shared/myth-stories-greek.js', '../shared/myths.js'];
+  const next = () => {
+    if (!files.length) { const slot = document.querySelector('.hd-myth-slot'); if (slot && window.Myths) slot.outerHTML = Myths.tileHTML(); return; }
+    const sc = document.createElement('script'); sc.src = files.shift(); sc.onload = next; document.body.appendChild(sc);
+  };
+  if (document.readyState === 'complete') next(); else window.addEventListener('load', next);
+})();
 /* Today's date the Greek way, counted in Olympiads */
 const ol = GK.olympiad(new Date()), ld = document.getElementById('ldate');
 ld.textContent = GK.greekDate(new Date());
