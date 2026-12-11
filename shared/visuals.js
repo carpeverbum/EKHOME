@@ -363,6 +363,7 @@ var TILES = {
   'grave-robbers': ['sand', [['pyramid', 130, 56, 76], ['scarab', 206, 74, 36]]],
   'mystery-box': ['night', [['box', 140, 62, 68], ['star', 196, 40, 24]]],
   'lost-kit': ['day', [['helmet', 118, 60, 56], ['scutum', 168, 60, 50], ['magpie', 222, 48, 40]]],
+  'gladiator': ['sand', [['scutum', 112, 62, 54], ['helmet', 168, 60, 52], ['sword', 222, 58, 46]]],
   'quiz-board': ['fresco', [['tessera', 128, 58, 62], ['question', 192, 58, 42]]],
   'honeycomb': ['meadow', [['hex', 140, 58, 66], ['bee', 204, 44, 34]]],
   'auction': ['fresco', [['coins', 128, 60, 60], ['hammergavel', 190, 58, 52]]],
@@ -389,7 +390,7 @@ var TILES = {
   'ekphyge-knossos': ['stone', [['labyrinth', 128, 56, 64], ['bull', 196, 58, 50]]],
   'ekphyge-marathon': ['day', [['runner', 150, 60, 66]]]
 };
-var GREEK_SWAP = { 'lost-kit': [['greekhelm', 118, 60, 56], ['aspis', 168, 62, 50], ['magpie', 222, 48, 40]], 'battleships': [['trireme', 100, 60, 64], ['trireme', 210, 62, 52]], 'auction': [['amphora', 128, 60, 56], ['coins', 190, 62, 46]], 'quinque': null, 'noun-endings': null, 'chariot-race': [['chariot', 120, 62, 64], ['horse', 190, 62, 56]], 'effuge-odysseus': [['trireme', 150, 58, 76]] };
+var GREEK_SWAP = { 'lost-kit': [['greekhelm', 118, 60, 56], ['aspis', 168, 62, 50], ['magpie', 222, 48, 40]], 'gladiator': [['aspis', 112, 62, 54], ['greekhelm', 168, 60, 52], ['spear', 222, 58, 46]], 'battleships': [['trireme', 100, 60, 64], ['trireme', 210, 62, 52]], 'auction': [['amphora', 128, 60, 56], ['coins', 190, 62, 46]], 'quinque': null, 'noun-endings': null, 'chariot-race': [['chariot', 120, 62, 64], ['horse', 190, 62, 56]], 'effuge-odysseus': [['trireme', 150, 58, 76]] };
 function tileArt(href) {
   var key = String(href || '').replace(/\?.*$/, '').replace(/\/$/, '').split('/').pop();
   var t = TILES[key]; if (!t) return '';
