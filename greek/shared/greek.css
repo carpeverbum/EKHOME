@@ -19,3 +19,6 @@ body::after {
 .gkk.wide { min-width: 90px; font-size: 1rem; }
 .gkk:hover { border-color: var(--brass); }
 .gkk:active { transform: translateY(2px); box-shadow: none; }
+/* "only these" beside a group of grammar points (e.g. vocabulary only) */
+.tgroup h4 .only { font-family: inherit; font-size: .72rem; font-weight: normal; letter-spacing: 0; text-transform: none; padding: 1px 8px; margin-left: 6px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; opacity: .8; vertical-align: middle; }
+.tgroup h4 .only:hover { border-color: var(--brass); color: var(--brass-2); opacity: 1; }

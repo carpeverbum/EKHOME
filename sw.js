@@ -83,6 +83,7 @@ const PRECACHE = [
   "greek/presbeis/",
   "greek/quiz-board/",
   "greek/shared/confusa.js",
+  "greek/shared/early-greek.js",
   "greek/shared/extra-words.js",
   "greek/shared/greek-core.js",
   "greek/shared/greek-data.js",
