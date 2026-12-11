@@ -9,6 +9,8 @@
    "stone" for the fact of the day and "myths" for the story of the day.
    A tile that is not in the list (a new game, say) goes after the others,
    in its usual place among them. A page with no list keeps the usual order.
+   On the year pages the tiles sit under headings (Learn, Practise, ...):
+   each tile moves only within its own heading.
 
    Like Verba Nova, this is a static website, so the teacher publishes the
    order by writing that file in the GitHub repository through the GitHub API,
@@ -42,7 +44,9 @@ root.TileArrange = function (o) {
 
   addCSS();
   const viewKey = () => { const h = location.hash.slice(1); return h === '' ? 'home' : o.views[h] ? h : null; };
-  const box = () => document.querySelector('#app .doors, #app .grid');
+  /* a page can have several boxes of tiles (the year pages have one under each heading);
+     tiles move only within their own box, and the saved order lists them all */
+  const boxes = () => Array.from(document.querySelectorAll('#app .doors, #app .grid'));
   function keyOf(el) {
     if (el.dataset.tile) return el.dataset.tile;
     const h = el.getAttribute('href');
@@ -52,44 +56,49 @@ root.TileArrange = function (o) {
     return '';
   }
   const tiles = b => Array.from(b.children).filter(el => !el.classList.contains('ta-bar'));
-  function sortBox(b, list) {
+  const allTiles = bs => bs.flatMap(tiles);
+  /* tiles in the list come first, in its order; the rest keep their usual order (nat) */
+  function sortBox(b, list, nat) {
     const all = tiles(b), pos = new Map((list || []).map((k, i) => [k, i]));
-    const ranked = all.map((el, i) => ({ el, i, p: pos.has(keyOf(el)) ? pos.get(keyOf(el)) : Infinity }));
+    const usual = k => { const j = (nat || []).indexOf(k); return j < 0 ? 1e6 : j; };
+    const ranked = all.map((el, i) => ({ el, i: usual(keyOf(el)) * 1000 + i, p: pos.has(keyOf(el)) ? pos.get(keyOf(el)) : Infinity }));
     ranked.sort((a, c) => a.p - c.p || a.i - c.i).forEach(x => b.appendChild(x.el));
   }
+  const sortAll = (bs, list) => bs.forEach((b, n) => sortBox(b, list, natural[n]));
 
   /* run after the homepage has drawn a page */
   function apply() {
     on = false;
-    const v = viewKey(), b = box();
+    const v = viewKey(), bs = boxes();
     document.querySelectorAll('.ta-bar').forEach(x => x.remove());
-    if (!v || !b) return;
-    natural = tiles(b).map(keyOf);
-    sortBox(b, orderNow()[v]);
+    if (!v || !bs.length) return;
+    natural = bs.map(b => tiles(b).map(keyOf));
+    sortAll(bs, orderNow()[v]);
     if (!isTeacher()) return;
     const bar = document.createElement('div'); bar.className = 'ta-bar'; bar.setAttribute('aria-live', 'polite');
-    b.parentNode.insertBefore(bar, b);
+    const anchor = bs[0].closest('.ygroup') || bs[0];
+    anchor.parentNode.insertBefore(bar, anchor);
     let start = false; try { start = sessionStorage.getItem(START) === '1'; sessionStorage.removeItem(START); } catch (e) {}
-    if (start && v === 'home') { on = true; b.classList.add('ta-on'); decorate(b); }
+    if (start && v === 'home') { on = true; bs.forEach(b => b.classList.add('ta-on')); decorate(bs); }
     showBar();
   }
 
-  function decorate(b) {
-    tiles(b).forEach((el, i, all) => {
+  function decorate(bs) {
+    bs.forEach(b => tiles(b).forEach((el, i, all) => {
       el.setAttribute('draggable', 'true');
       let c = el.querySelector(':scope > .ta-ctl');
       if (!c) { c = document.createElement('span'); c.className = 'ta-ctl'; el.appendChild(c); }
       /* spans, not buttons, because some tiles are buttons themselves */
       c.innerHTML = `<span role="button" tabindex="0" class="ta-mv" data-mv="-1" aria-label="Move earlier"${i ? '' : ' aria-disabled="true"'}>◀</span><span class="ta-n">${i + 1}</span><span role="button" tabindex="0" class="ta-mv" data-mv="1" aria-label="Move later"${i < all.length - 1 ? '' : ' aria-disabled="true"'}>▶</span>`;
-    });
+    }));
   }
-  function undecorate(b) { tiles(b).forEach(el => { el.removeAttribute('draggable'); const c = el.querySelector(':scope > .ta-ctl'); if (c) c.remove(); }); }
+  function undecorate(bs) { allTiles(bs).forEach(el => { el.removeAttribute('draggable'); const c = el.querySelector(':scope > .ta-ctl'); if (c) c.remove(); }); }
 
   function changed() {
-    const v = viewKey(), b = box(); if (!v || !b) return;
-    const now = tiles(b).map(keyOf).filter(Boolean);
-    if (same(now, sortedKeys(natural, published[v] || []))) delete draft[v]; else draft[v] = now;
-    saveDraft(); decorate(b); showBar();
+    const v = viewKey(), bs = boxes(); if (!v || !bs.length) return;
+    const now = allTiles(bs).map(keyOf).filter(Boolean);
+    if (same(now, natural.flatMap(k => sortedKeys(k, published[v] || [])))) delete draft[v]; else draft[v] = now;
+    saveDraft(); decorate(bs); showBar();
   }
   const same = (a, c) => JSON.stringify(a) === JSON.stringify(c);
   function sortedKeys(keys, list) { const pos = new Map(list.map((k, i) => [k, i])); return keys.filter(Boolean).map((k, i) => ({ k, i, p: pos.has(k) ? pos.get(k) : Infinity })).sort((a, c) => a.p - c.p || a.i - c.i).map(x => x.k); }
@@ -115,18 +124,18 @@ root.TileArrange = function (o) {
   document.addEventListener('click', e => {
     /* the "Arrange the tiles" tile in the teacher section opens the homepage ready to arrange */
     if (e.target.closest && e.target.closest('[data-ta-start]')) { try { sessionStorage.setItem(START, '1'); } catch (er) {} return; }
-    const b = box(); if (!b) return;
+    const bs = boxes(); if (!bs.length) return;
     const t = e.target.closest && e.target.closest('[data-ta]');
     if (t) {
       const a = t.dataset.ta;
-      if (a === 'start') { on = true; b.classList.add('ta-on'); decorate(b); showBar(); }
-      else if (a === 'done') { on = false; b.classList.remove('ta-on'); undecorate(b); showBar(); }
-      else if (a === 'default') { const v = viewKey(); sortBox(b, []); if (published[v]) draft[v] = null; else delete draft[v]; saveDraft(); decorate(b); showBar(); }
-      else if (a === 'undo') { draft = {}; saveDraft(); sortBox(b, published[viewKey()] || []); if (on) decorate(b); showBar(); }
+      if (a === 'start') { on = true; bs.forEach(b => b.classList.add('ta-on')); decorate(bs); showBar(); }
+      else if (a === 'done') { on = false; bs.forEach(b => b.classList.remove('ta-on')); undecorate(bs); showBar(); }
+      else if (a === 'default') { const v = viewKey(); sortAll(bs, []); if (published[v]) draft[v] = null; else delete draft[v]; saveDraft(); decorate(bs); showBar(); }
+      else if (a === 'undo') { draft = {}; saveDraft(); sortAll(bs, published[viewKey()] || []); if (on) decorate(bs); showBar(); }
       else if (a === 'publish') publish();
       return;
     }
-    if (!on || !b.contains(e.target)) return;
+    if (!on || !bs.some(b => b.contains(e.target))) return;
     /* while arranging, a click on a tile does not open it */
     e.preventDefault(); e.stopPropagation();
     const mv = e.target.closest('.ta-mv'); if (mv && mv.getAttribute('aria-disabled') !== 'true') move(mv.closest('.ta-ctl').parentNode, +mv.dataset.mv);
@@ -136,21 +145,21 @@ root.TileArrange = function (o) {
     if (mv && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); if (mv.getAttribute('aria-disabled') !== 'true') { const el = mv.closest('.ta-ctl').parentNode; move(el, +mv.dataset.mv); const n = el.querySelector(`.ta-mv[data-mv="${mv.dataset.mv}"]`); if (n) n.focus(); } }
   }, true);
   function move(el, d) {
-    const b = box(), all = tiles(b), i = all.indexOf(el), j = i + d;
+    const b = el.parentNode, all = tiles(b), i = all.indexOf(el), j = i + d;
     if (j < 0 || j >= all.length) return;
     if (d < 0) b.insertBefore(el, all[j]); else b.insertBefore(el, all[j].nextSibling);
     changed();
   }
   document.addEventListener('dragstart', e => {
-    const b = box(); if (!on || !b) return;
+    if (!on) return;
     const el = e.target.closest && e.target.closest('[draggable="true"]');
-    if (!el || el.parentNode !== b) return;
+    if (!el || !boxes().includes(el.parentNode)) return;
     dragged = el; el.classList.add('ta-drag');
     e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', keyOf(el)); } catch (er) {}
   });
   document.addEventListener('dragover', e => {
-    const b = box(); if (!dragged || !b) return;
-    const over = e.target.closest && e.target.closest('[draggable="true"]');
+    if (!dragged) return;
+    const b = dragged.parentNode, over = e.target.closest && e.target.closest('[draggable="true"]');
     e.preventDefault(); e.dataTransfer.dropEffect = 'move';
     if (!over || over === dragged || over.parentNode !== b) return;
     const r = over.getBoundingClientRect(), after = e.clientX > r.left + r.width / 2;

@@ -154,6 +154,27 @@ table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-a
 .kbhint{font-size:14px;color:var(--muted);margin:4px 0}
 .r-L .w{border-style:dashed;border-width:2px}
 .r-L.t-S .w{background:var(--subj)} .r-L.t-O .w{background:var(--obj)} .r-L.t-N .w{background:var(--noun)}
+/* night mode (Nox): the paper's own light colours, darkened to match the rest of the site.
+   The coloured parsing chips keep their colours, with dark writing on them. */
+html.ek-nox button{background:#382a1e;color:#f1e4c8;border-color:#6c5236}
+html.ek-nox header.top button,html.ek-nox header.top a.domum{background:#2a2018;color:#f1e4c8;border-color:#6c5236}
+html.ek-nox button.primary{background:#b8741a;color:#fff;border-color:#e09a3a}
+html.ek-nox button.on,html.ek-nox .stage.cur{background:#f2a93b;color:#1c1610;border-color:#f2a93b}
+html.ek-nox input[type=text],html.ek-nox textarea{background:#1c1610;color:#f1e4c8;border-color:#6c5236}
+html.ek-nox .tile,html.ek-nox .panel{background:#2a2018;color:#f1e4c8}
+html.ek-nox .stage.past,html.ek-nox .stagehelp,html.ek-nox .rvlat,html.ek-nox .marknote,html.ek-nox .helpbar{background:#3a2c1e;color:#f1e4c8;border-color:#6c5236}
+html.ek-nox .lookup{background:#1e2a3a;color:#e3eefc;border-color:#3d5a80}
+html.ek-nox .result.ok,html.ek-nox .mc button.right,html.ek-nox .slot.y,html.ek-nox .vocabgrid .good input{background:#1f3a24;color:#e3f3e1;border-color:#4f8a56}
+html.ek-nox .result.meh,html.ek-nox .slot.h{background:#3d3018;color:#fdf1db;border-color:#8a6a2a}
+html.ek-nox .result.no,html.ek-nox .mc button.wrongpick,html.ek-nox .slot.n,html.ek-nox .vocabgrid .bad input{background:#3d201c;color:#fbe5e2;border-color:#9a4a40}
+html.ek-nox .chip .w{color:#2a2116}
+html.ek-nox mark.keyw,html.ek-nox .rvlat span.lit,html.ek-nox .hlsrc.lit{color:#2a2116}
+/* the message that asks before clearing your answers (in place of a pop-up box) */
+.pf-ask{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(30,22,12,.45);padding:16px}
+.pf-ask>div{max-width:420px;background:#fffdf7;border:2px solid var(--brass);border-radius:14px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:17px}
+.pf-ask p{margin:0 0 14px}
+.pf-ask .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+html.ek-nox .pf-ask>div{background:#2a2018;color:#f1e4c8}
 @media print{header.top button, .noprint{display:none!important} body{background:#fff} .card{box-shadow:none}}
 </style>
 <link rel="stylesheet" href="../../shared/scenes/greek-school.css">
@@ -1487,7 +1508,8 @@ document.addEventListener('click', ev=>{
     case 'teacherunlock': if(teacherOK){ unlockAccel(); lockMsg='Accelerated mode unlocked on this device for today.'; } break;
     case 'showteacher': state.showTeacher = !state.showTeacher; break;
     case 'go': state.view=d.v; state.sel=null; window.scrollTo(0,0); break;
-    case 'reset': if(confirmReset()){ const nm=state.name, lv=state.level, pn=state.paper, ac=state.accel, df=state.diff; state=fresh(); state.name=nm; state.level=lv; state.paper=pn; state.accel=ac; state.diff=df; } break;
+    case 'reset': if(!d.ok){ askReset(); return; } closeAsk(); { const nm=state.name, lv=state.level, pn=state.paper, ac=state.accel, df=state.diff; state=fresh(); state.name=nm; state.level=lv; state.paper=pn; state.accel=ac; state.diff=df; } break;
+    case 'resetno': closeAsk(); return;
     case 'print': window.print(); return;
     case 'pick': {
       const tid = findTask(d.id); const t = state.tasks[tid];
@@ -1593,7 +1615,12 @@ function autoStop(sec){
 }
 function findTask(id){ return Object.keys(state.tasks).find(k=>{ const t=state.tasks[k]; return t.ids.includes(id) && (t.status==='parse'||t.status==='fix'); }); }
 function endsKeyFor(id){ return ['s1','s2','s3'].find(k=>P[k] && P[k].flat().includes(id)); }
-function confirmReset(){ return window.confirm('Start this paper again? All your answers will be cleared.'); }
+/* asks before clearing the answers: a message on the page, not a browser pop-up */
+function askReset(){ closeAsk(); const w=document.createElement('div'); w.className='pf-ask noprint'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true');
+  w.innerHTML='<div><p>Start this paper again? All your answers will be cleared.</p><div class="row"><button data-act="resetno">Keep my answers</button><button class="primary" data-act="reset" data-ok="1">Start again</button></div></div>';
+  w.addEventListener('click', e=>{ if(e.target===w) closeAsk(); }); document.body.appendChild(w); w.querySelector('button').focus(); }
+function closeAsk(){ document.querySelectorAll('.pf-ask').forEach(x=>x.remove()); }
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeAsk(); });
 render();
 </script>
 <script src="../../shared/progress.js"></script>

@@ -70,6 +70,7 @@
 <script src="../../shared/trainer-lang.js"></script>
 <script src="../../shared/grammar-terms.js"></script>
 <script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
 <script>
 /* OH NO! (Οἴμοι!): teacher-led team activity.
    A board of numbered squares. Each square hides a question AND a reward.
@@ -95,7 +96,7 @@ function setup() {
     </section>
     <div class="row end"><button class="btn primary big" id="go">Start</button></div>
     <section class="panel"><h2>How to play</h2>
-      <p>Teams take turns to pick a numbered square. Behind each square is a question: translate a word, name a form, say it in Greek, translate a sentence aloud, or put the English words in order.</p>
+      <p>Teams take turns to pick a numbered square. Behind each square is a question: translate a word, name a form, say it in Greek, translate a sentence aloud, or put the English words in order. (Sentences only come up when a sentence grammar point is switched on.)</p>
       <p>Answer correctly and the square turns over to show your reward: <b>1 to 5 points</b>, <b>Double</b> (double your score), <b>Swap</b> (swap scores with another team) or <b>Oh No!</b> (you lose all your points). There is also one <b>Zeus’s thunderbolt</b> square: it puts every team’s score back to zero. No question comes up twice in the same game. Answer wrongly and the question passes to the next team: if they get it right, the reward is theirs, and they still have their own turn afterwards. If they get it wrong too, the square goes back on the board with a new question.</p></section>`;
   UI.settingsPanel($('lv'));
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
@@ -107,9 +108,11 @@ function setup() {
 
 /* ---------- questions: a mix of kinds, like the slide version ---------- */
 const KINDS = ['mcq', 'mcq', 'mcq', 'say', 'translate', 'unscramble'];
+/* sentences only when a sentence grammar point is switched on, so a game on (say) the alphabet stays on the alphabet */
+const hasSentences = cfg => cfg.topics.some(t => t.startsWith('s_') && t !== 's_time');
 function makeQ(cfg, seen) {
   for (let i = 0; i < 30; i++) {
-    const kind = LC.pick(KINDS);
+    const kind = LC.pick(hasSentences(cfg) ? KINDS : KINDS.filter(k => k === 'mcq' || k === 'say'));
     let q;
     try {
       if (kind === 'mcq' || kind === 'say') {
