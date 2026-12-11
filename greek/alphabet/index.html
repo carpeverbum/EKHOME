@@ -92,6 +92,7 @@ main .panel:has(.qprompt)::before { content: ''; position: absolute; left: 0; ri
 <script src="../../shared/trainer-lang.js"></script>
 <script src="../../shared/grammar-terms.js"></script>
 <script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
 <script>
 /* THE ALPHABET (τὰ γράμματα) — learn the 24 letters, then test yourself:
    names, sounds, capitals and look-alike letters; race the clock to put the
@@ -113,10 +114,11 @@ function home() {
       <button class="mode" data-m="quiz"><span class="ic">❓</span><b>Letter quiz</b><span>Names, sounds, capitals and the letters that look like English ones but are not.</span></button>
       <button class="mode" data-m="race"><span class="ic">⏱️</span><b>Alphabet race</b><span>Tap the letters in order, from alpha to omega, as fast as you can.</span></button>
       <button class="mode" data-m="names"><span class="ic">🏛️</span><b>Read the names</b><span>Read Greek gods, heroes and places, and choose how they are written in English.</span></button>
+      ${GK.EARLY_TOPICS ? `<button class="mode" data-m="spell"><span class="ic">✒️</span><b>Breathings and spelling</b><span>Which breathing a word takes, the movable ν, σ and ς, iota subscript, diphthongs and Greek punctuation.</span></button>` : ''}
     </div></section>
     <section class="panel"><h2>Letters</h2><div class="chips" id="cp"><button class="chip" data-v="0" aria-pressed="${!opt.caps}">Small letters only</button><button class="chip" data-v="1" aria-pressed="${opt.caps}">Small letters and capitals</button></div></section>`;
   $('cp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.caps = c.dataset.v === '1'; saveOpt(); $('cp').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
-  app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ learn, quiz: startQuiz, race: startRace, names: startNames })[b.dataset.m]());
+  app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ learn, quiz: () => startQuiz(), race: startRace, names: startNames, spell: () => startQuiz('spell') })[b.dataset.m]());
 }
 const back = () => `<div class="row end" style="margin-top:14px"><button class="btn" id="bk">Back to the menu</button></div>`;
 const wireBack = () => { $('bk').onclick = () => { document.onkeydown = null; clearInterval(G && G.timer); home(); }; };
@@ -157,22 +159,28 @@ function letterQ() {
   }
   return { ask: `Which letter is ${l.name}?`, big: '', prompt: l.name, greekOpts: true, options: LC.shuffle([shown === l.C ? l.C : l.c, ...others.slice(0, 3).map(x => shown === l.C ? x.C : x.c)]), answer: shown === l.C ? l.C : l.c, explain: `${l.name} is ${l.C} ${l.c}.` };
 }
-function startQuiz() { G = { n: 0, of: 20, score: 0, streak: 0, best: 0, missed: [] }; nextQ(); }
+/* the spelling quiz uses the spelling grammar points (early-greek.js) */
+function spellQ() { return LC.question({ level: 'l1', topics: ['wl_a', 'wl_b', 'or_breath', 'or_breath', 'or_nu', 'or_spell'] }); }
+function startQuiz(mode) { G = { n: 0, of: mode === 'spell' ? 15 : 20, score: 0, streak: 0, best: 0, missed: [], mode, seen: new Set() }; nextQ(); }
 function nextQ() {
   UI.topbar('The Alphabet', SUB);
   if (G.n >= G.of) return endQuiz();
-  const q = letterQ(); G.q = q; G.n++;
+  let q = G.mode === 'spell' ? spellQ() : letterQ();
+  for (let i = 0; G.mode === 'spell' && i < 20 && G.seen.has(q.prompt + q.answer); i++) q = spellQ();
+  if (G.seen) G.seen.add(q.prompt + q.answer);
+  const gr = x => /[\u0370-\u03ff\u1f00-\u1fff]/.test(x), long = G.mode === 'spell' && q.options.some(o => o.length > 30);
+  G.q = q; G.n++;
   app.innerHTML = `<div class="stats"><span>Question <b>${G.n}</b> / ${G.of}</span><span>Score <b>${G.score}</b></span><span>Streak <b>${G.streak}</b></span></div>
     <section class="panel"><div class="qbox"><div class="qask">${UI.esc0(q.ask)}</div>
     <div class="qprompt">${q.big ? `<span class="big">${q.big}</span>` : `<b>${UI.esc0(q.prompt)}</b>`}</div>
-    <div class="opts">${q.options.map((o, i) => `<button class="opt${q.greekOpts ? ' lat' : ''}" data-i="${i}" style="${q.greekOpts ? 'font-size:1.8rem' : ''}"><span class="k">${i + 1}</span>${UI.esc0(o)}</button>`).join('')}</div>
+    <div class="opts${long ? ' long' : ''}">${q.options.map((o, i) => `<button class="opt${q.greekOpts || (G.mode === 'spell' && gr(o)) ? ' lat' : ''}" data-i="${i}" style="${q.greekOpts ? 'font-size:1.8rem' : ''}"><span class="k">${i + 1}</span>${G.mode === 'spell' ? UI.esc(o) : UI.esc0(o)}</button>`).join('')}</div>
     <div class="feedback" id="fb"></div><div class="row" style="justify-content:center" id="nx"></div></div></section>${back()}`;
   wireBack();
   const answer = i => {
     if (app.querySelector('.opt:disabled')) return;
     const ok = UI.markOptions(app, q, i);
     if (ok) { G.score++; G.streak++; G.best = Math.max(G.best, G.streak); } else { G.streak = 0; G.missed.push(q.explain); }
-    UI.say($('fb'), (ok ? 'Right! ' : 'Not quite. ') + UI.esc0(q.explain), ok);
+    UI.say($('fb'), (ok ? 'Right! ' : 'Not quite. ') + (G.mode === 'spell' ? UI.esc(q.explain) : UI.esc0(q.explain)), ok);
     $('nx').innerHTML = `<button class="btn primary big" id="go">${G.n < G.of ? 'Next' : 'See results'}</button>`; $('go').focus(); $('go').onclick = nextQ;
     document.onkeydown = e => { if (e.key === 'Enter') { document.onkeydown = null; nextQ(); } };
   };
@@ -184,8 +192,8 @@ function endQuiz() {
   app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2><div class="score">${G.score} / ${G.of}</div><p>Best streak: ${G.best}</p>
     ${G.missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${LC.uniq(G.missed).map(m => `<li>${UI.esc0(m)}</li>`).join('')}</ul></div>` : ''}
     <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="bk">Back to the menu</button></div></section>`;
-  if (G.score >= 17) UI.confetti();
-  $('again').onclick = startQuiz; wireBack();
+  if (G.score >= G.of * .85) UI.confetti();
+  const mode = G.mode; $('again').onclick = () => startQuiz(mode); wireBack();
 }
 
 /* ---------- alphabet race ---------- */
