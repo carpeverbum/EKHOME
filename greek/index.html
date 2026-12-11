@@ -131,6 +131,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 }
 </style>
 <script src="../shared/visuals.js"></script>
+<script src="../shared/pw.js"></script>
 <script src="../shared/feriae.js"></script>
 <script src="../shared/famous-greeks.js"></script>
 <script src="../shared/famous.js"></script>
@@ -183,6 +184,8 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
                because the homepage already has a place for it (Daily Challenge,
                Word Lookup, Derivatives). Teacher-led activities need no group.
      step    - (translation only) the order to try them in: 1, 2, 3
+     gf      - 'all' if the game can practise any one grammar point (it uses the level and
+               grammar-point chooser), 'voc' if only the vocabulary lists; see shared/grammar-filter.js
    Every Greek activity has an Οἴκαδε (home) button linking to "../" (this page),
    loads shared/redi.js for the Ὀπίσω (back) button, and shows the date the
    Greek way (by Olympiads). The shared/ui.js top bar does all three.
@@ -192,23 +195,23 @@ const GAMES = [
     about: 'Learn the 24 letters: their names, sounds and capitals. Then race the clock to put them in order and read Greek names.' },
   { href: 'transliteration/', group: 'learn', emoji: '✍️', title: 'Transliteration', greek: 'μεταγραφή', years: [7, 8], type: ['solo'], tags: ['CE Questions 1–2'],
     about: 'Write Greek names in English letters, and English names in Greek letters, just as in Questions 1 and 2 of the exam.' },
-  { href: 'vocab-quiz/', group: 'learn', emoji: '⚡', title: 'Vocab Quiz', greek: 'λέξεις ταχεῖαι', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
+  { href: 'vocab-quiz/', gf: 'voc', group: 'learn', emoji: '⚡', title: 'Vocab Quiz', greek: 'λέξεις ταχεῖαι', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
     about: 'Quick-fire vocabulary from the CE lists: Greek to English or English to Greek, by word list and part of speech.' },
-  { href: 'whack-a-mole/', group: 'practise', emoji: '🔨', title: 'Whack-a-Mole', greek: 'ἀσπάλακες', years: [7, 8], type: ['solo'], tags: ['Grammar'],
+  { href: 'whack-a-mole/', gf: 'all', group: 'practise', emoji: '🔨', title: 'Whack-a-Mole', greek: 'ἀσπάλακες', years: [7, 8], type: ['solo'], tags: ['Grammar'],
     about: 'Moles pop up holding Greek words. Hit only the ones that fit the target, such as every genitive or every aorist.' },
-  { href: 'chariot-race/', group: 'together', emoji: '🐎', title: 'Chariot Race', greek: 'ἱππόδρομος', years: [7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All grammar'],
+  { href: 'chariot-race/', gf: 'all', group: 'together', emoji: '🐎', title: 'Chariot Race', greek: 'ἱππόδρομος', years: [7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['All grammar'],
     about: 'Two drivers race round the hippodrome at Olympia. Right answers drive your chariot to the finish.' },
-  { href: 'battleships/', group: 'together', emoji: '⛵', title: 'Battleships', greek: 'ναυμαχία', years: [7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['Grammar'],
+  { href: 'battleships/', gf: 'all', group: 'together', emoji: '⛵', title: 'Battleships', greek: 'ναυμαχία', years: [7, 8], type: ['multi'], players: '2 players or vs computer', tags: ['Grammar'],
     about: 'Hide your triremes in a verb or noun table. To fire at a square, give the right Greek form.' },
-  { href: 'dice/', group: 'together', emoji: '🎲', title: 'Verb and Noun Dice', greek: 'κύβοι', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Grammar'],
+  { href: 'dice/', gf: 'all', group: 'together', emoji: '🎲', title: 'Verb and Noun Dice', greek: 'κύβοι', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Grammar'],
     about: 'Roll a word, a person or case, and a tense or number. Then make the Greek form.' },
-  { href: 'pente-grammata/', group: 'practise', emoji: '🟩', title: 'Pente Grammata', greek: 'πέντε γράμματα', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
+  { href: 'pente-grammata/', gf: 'voc', group: 'practise', emoji: '🟩', title: 'Pente Grammata', greek: 'πέντε γράμματα', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
     about: 'Guess the hidden Greek word in six tries, on a Greek keyboard. A new word every day for each level.' },
-  { href: 'vocab-trainer/', group: 'learn', emoji: '🧠', title: 'Vocab Trainer', greek: 'λέξεις μανθανόμεναι', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
+  { href: 'vocab-trainer/', gf: 'voc', group: 'learn', emoji: '🧠', title: 'Vocab Trainer', greek: 'λέξεις μανθανόμεναι', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
     about: 'Learn the word lists with spaced repetition: words you know come back less often, words you get wrong come back sooner. Choose the word lists, the parts of speech and the declensions.' },
   { href: 'persai/', group: 'practise', emoji: '🏺', title: 'The Persian Wars', greek: 'Οἱ Πέρσαι', years: [7, 8], type: ['solo'], tags: ['Vocabulary'],
     about: 'Drive back the Persian invasion by telling apart easily confused Greek words. Choose an easy, medium or hard question each turn: harder ones hit the enemy harder.' },
-  { href: 'grammar-trainer/', group: 'learn', emoji: '🏋️', title: 'Grammar Trainer', greek: 'γυμνάσιον γραμματικῆς', years: [7, 8], type: ['solo'], tags: ['Grammar'],
+  { href: 'grammar-trainer/', gf: 'all', group: 'learn', emoji: '🏋️', title: 'Grammar Trainer', greek: 'γυμνάσιον γραμματικῆς', years: [7, 8], type: ['solo'], tags: ['Grammar'],
     about: 'One grammar point at a time: fill in the table, parse the forms, then translate. Master each point over several sessions. Also sort words into parts of speech and learn the grammar terms.' },
   { href: 'parse-first/', group: 'translate', step: 3, emoji: '📜', title: 'Parse First', greek: 'ἐξέτασις', years: [7, 8], type: ['solo'], tags: ['Exam practice'],
     about: 'Practice exam papers for CE Level 1, Level 2 and Scholarship, told as Greek myths. Parse every word before you answer, then mark yourself like the real exam.' },
@@ -218,27 +221,27 @@ const GAMES = [
     about: 'Type any Greek word, in any form, to see every way it could be parsed, the dictionary word it comes from and what it means. Or type an English word to find the Greek.' },
   { href: 'derivatives/', group: 'home', emoji: '🌳', title: 'Derivatives', greek: 'ῥίζαι', years: [7, 8], type: ['solo'], tags: ['CE Question 3', 'Vocabulary'],
     about: 'Type English words that come from Greek words, and find the Greek behind English words. Practise for Question 3: any real derivative counts.' },
-  { href: 'unseen/', group: 'translate', step: 1, emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
+  { href: 'unseen/', gf: 'all', group: 'translate', step: 1, emoji: '🧩', title: 'Unseen Builder', greek: 'ἑρμηνεύς', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
   { href: 'translation/', group: 'translate', step: 2, emoji: '✍️', title: 'Translation Practice', greek: 'μετάφρασις', years: [7, 8], type: ['solo'], tags: ['Any grammar', 'Translation'],
     about: 'Translate a short passage yourself, then mark it like a Common Entrance examiner, phrase by phrase, with the grammar each mark is for.' },
   { href: 'daily/', group: 'home', emoji: '☀️', title: 'Daily Challenge', greek: 'ὁ ἀγὼν τῆς ἡμέρας', years: [7, 8], type: ['solo'], tags: ['Any grammar'],
     about: 'Five quick questions, the same for everyone today: a word, a form, a derivation, a sentence and a fact about Greek life.' },
-  { href: 'labyrinth/', group: 'together', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Any grammar', 'Translation'],
+  { href: 'labyrinth/', gf: 'all', group: 'together', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', years: [7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['Any grammar', 'Translation'],
     about: 'Lead Theseus through the Labyrinth by choosing doors and translating the Greek on them. One wrong turn and the Minotaur finds you.' },
-  { href: 'oh-no/', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
+  { href: 'oh-no/', gf: 'all', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
     about: 'Pick a numbered square and answer its question. Behind it may be points, a Double, a Swap, or an Οἴμοι! that wipes out your score.' },
-  { href: 'grave-robbers/', emoji: '🪲', title: 'Grammar Grave Robbers', greek: 'φεῦγε ἐκ τῆς πυραμίδος!', years: [7, 8], type: ['teacher'], players: 'Whole class', tags: ['Any topic'],
+  { href: 'grave-robbers/', gf: 'all', emoji: '🪲', title: 'Grammar Grave Robbers', greek: 'φεῦγε ἐκ τῆς πυραμίδος!', years: [7, 8], type: ['teacher'], players: 'Whole class', tags: ['Any topic'],
     about: 'The class has robbed the Pharaoh’s treasury, like the thieves in Herodotus. Answer the sphinx’s questions to escape the pyramid before the scarab beetles bite.' },
-  { href: 'pandoras-jar/', emoji: '🏺', title: 'Pandora’s Jar', greek: 'ὁ τῆς Πανδώρας πίθος', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
+  { href: 'pandoras-jar/', gf: 'all', emoji: '🏺', title: 'Pandora’s Jar', greek: 'ὁ τῆς Πανδώρας πίθος', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
     about: 'Pick a jar and answer its question. Then keep the jar or give it away, before you find out what is inside.' },
-  { href: 'lost-kit/', emoji: '🪖', title: 'Lost Kit', greek: 'ποῦ ἐστι τὰ ὅπλα;', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic', 'Own questions'],
+  { href: 'lost-kit/', gf: 'all', emoji: '🪖', title: 'Lost Kit', greek: 'ποῦ ἐστι τὰ ὅπλα;', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic', 'Own questions'],
     about: 'Nikias the hoplite has lost his kit before the procession. Answer questions to turn over tiles and find it, but watch out for magpies, the Persians and Zeus’s thunderbolt.' },
-  { href: 'quiz-board/', emoji: '🧮', title: 'Quiz Board', greek: 'πίναξ', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
+  { href: 'quiz-board/', gf: 'all', emoji: '🧮', title: 'Quiz Board', greek: 'πίναξ', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any topic'],
     about: 'A category board for either level: the categories are the grammar points you choose. Another team can steal any question answered wrongly.' },
-  { href: 'honeycomb/', emoji: '🐝', title: 'Honeycomb', greek: 'κηρίον', years: [7, 8], type: ['teacher'], players: '2 teams', tags: ['Vocabulary'],
+  { href: 'honeycomb/', gf: 'all', emoji: '🐝', title: 'Honeycomb', greek: 'κηρίον', years: [7, 8], type: ['teacher'], players: '2 teams', tags: ['Vocabulary'],
     about: 'Win hexagons by giving Greek answers that start with their letters. Make a path across the board to win.' },
-  { href: 'auction/', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any grammar', 'Translation'],
+  { href: 'auction/', gf: 'all', emoji: '💰', title: 'Agora Auction', greek: 'ἀγορά', years: [7, 8], type: ['teacher'], players: '2–4 teams', tags: ['Any grammar', 'Translation'],
     about: 'Teams bid their drachmas on Greek translations they believe are right. Only the true ones score.' },
 ];
 
@@ -292,10 +295,10 @@ const TEACHER = { rank: 'Στρατηγός', english: 'the general', icon: ICON
 /* Teacher lock: the same password, and the same unlock, as the Latin site.
    NB: this is a static website, so this only keeps the teacher activities
    out of pupils' way; it is not real security. */
-/* "know thyself", the saying carved at Delphi; γνῶθι σεαυτόν (with or without accents) and gnothi seauton work too */
-const TEACHER_PASSWORDS = ['know thyself', 'γνωθι σεαυτον', 'gnothi seauton'];
-const pwNorm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/[^a-zα-ω ]/g, '').replace(/\s+/g, ' ').trim();
-const pwOK = v => TEACHER_PASSWORDS.map(pwNorm).includes(pwNorm(v));
+/* The password is checked by shared/pw.js, which holds only a scrambled
+   fingerprint of it (three ways of writing it are accepted), so it cannot be
+   read in this page's code. */
+const pwOK = v => !!(window.EKPW && EKPW.ok('teacher', v));
 const TEACHER_KEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
 
@@ -326,7 +329,7 @@ function tile(g, from) {
   if (teacher) tags.push(`<span class="tag lvl">${yrs}</span>`);
   g.tags.forEach(t => { if (!isLevelTag(t)) tags.push(`<span class="tag">${esc(t)}</span>`); else if (teacher) tags.push(`<span class="tag lvl">${esc(t)}</span>`); });
   const step = g.step ? `<span class="step">Step ${g.step}</span>` : '';
-  return `<a class="tile${g.step ? ' has-step' : ''}" href="${g.href}?from=${from}">
+  return `<a class="tile${g.step ? ' has-step' : ''}" href="${g.href}?from=${from}"${g.gf ? ` data-gf="${g.gf}"` : ''}>
     ${artHTML(g)}
     <div class="body">${step}<h3>${esc(g.title)}</h3><div class="latin">${esc(g.greek)}</div><p>${esc(g.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
@@ -365,7 +368,7 @@ function viewYear(n) {
       <div class="grid">${l.map(g => tile(g, 'year' + n)).join('')}</div></section>`;
   }).join('');
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${y.icon}</span><h2>${y.rank}<small>Year ${n} · ${y.level}</small></h2></div>
-    ${list.length ? sections : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
+    ${list.length ? '<div class="gfilter"></div>' + sections : '<p class="empty">No activities for this year yet. More coming soon!</p>'}`;
 }
 function viewEkphyge() {
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${ICONS.ekphyge}</span><h2>ἔκφυγε!<small>escape rooms</small></h2></div>
@@ -384,12 +387,14 @@ function viewTeacher() {
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">λέξεις καιναί</div><p>Add words that are not on the syllabus (a passage you are reading, a word from a myth) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
       <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">λέξεις συγκεχυμέναι</div><p>Change the list of easily confused Greek words that pupils practise in Οἱ Πέρσαι (The Persian Wars). It starts with a list drawn from the CE vocabulary. Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a>
       <a class="tile desk" href="#" data-ta-start>${artHTML({ href: 'arrange/', emoji: '✥' })}<div class="body"><h3>Arrange the tiles</h3><div class="latin">ἡ τάξις</div><p>Put the tiles on the homepage, the year-group pages and the escape-room page in the order you want. Drag them, or use the arrows, then publish: every pupil sees your order. Look for <b>✥ Arrange these tiles</b> above the tiles on any of those pages.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Homepage</span></div></div></a></div>
+    <div class="gfilter"></div>
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
     <h3 class="section-title">Οἱ πρέσβεις: Latin and Greek together</h3><div class="grid"><a class="tile" href="presbeis/?from=teacher">${artHTML({ href: 'presbeis/', emoji: '📜' })}<div class="body"><h3>The Diplomats</h3><div class="latin">Οἱ πρέσβεις</div><p>Six missions for pupils who learn both languages: Roman and Greek gods, word cousins, word for word, form for form, comparing the grammar, and translating sentences between Latin and Greek. Novice to Scholarship.</p><div class="tags"><span class="tag solo">Solo</span><span class="tag">Years 5–8</span><span class="tag">Latin + Greek</span></div></div></a></div>
     ${window.Feriae ? `<h3 class="section-title">Ἑορταί: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
-    <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>`;
+    <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>
+    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}`;
 }
 function route() {
   const h = location.hash.slice(1), app = document.getElementById('app');
@@ -427,6 +432,11 @@ route();
 const ol = GK.olympiad(new Date()), ld = document.getElementById('ldate');
 ld.textContent = GK.greekDate(new Date());
 ld.title = `Today’s date the Greek way: year ${ol.yr} of Olympiad ${ol.ol} (the first Olympic Games were in 776 BC)`;
+</script>
+<script src="../shared/grammar-filter.js"></script>
+<script>
+/* "Practise one grammar point" on the year pages and the teacher page: see shared/grammar-filter.js */
+GrammarFilter({ levels: { year7: 'l1', year8: 'l2' }, teacherLevels: ['l1', 'l2', 'gcse'], load: done => done() });
 </script>
 <script src="../shared/home-subbar.js"></script>
 <script>
