@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hoplite Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<style>
+/* ---------- setup ---------- */
+.types { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.gtype { border: 2px solid var(--line); border-radius: 14px; background: var(--ink-2); padding: 8px 8px 10px; text-align: center; cursor: pointer; font: inherit; color: inherit; }
+.gtype[aria-pressed="true"] { border-color: var(--brass); box-shadow: 0 0 0 3px var(--brass) inset; background: var(--raised); }
+.gtype svg { width: 100%; height: 150px; display: block; }
+.gtype b { font-family: var(--f-display); display: block; color: var(--brass-2); }
+.gtype span { font-size: .85rem; color: var(--muted); display: block; }
+.skins { display: flex; gap: 8px; margin-top: 6px; }
+.skin { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; padding: 0; }
+.skin[aria-pressed="true"] { border-color: var(--brass-2); transform: scale(1.12); }
+.namein { font-family: var(--f-latin); font-size: 1.1rem; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--line); width: min(260px, 100%); }
+.players2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .players2 { grid-template-columns: 1fr; } }
+.ladder { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.rung { border: 2px solid var(--line); border-radius: 10px; padding: 4px 10px; font-size: .9rem; background: var(--ink-2); }
+.rung.done { border-color: var(--good); color: var(--good); }
+.rung.next { border-color: var(--brass); background: var(--raised); font-weight: 700; }
+
+/* ---------- the armoury ---------- */
+.armoury { display: grid; grid-template-columns: 220px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 700px) { .armoury { grid-template-columns: 1fr; } .armoury .fig { max-width: 200px; margin: 0 auto; } }
+.fig svg { width: 100%; height: auto; display: block; }
+.rack { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+.kit { border: 2px dashed var(--line); border-radius: 12px; padding: 6px 4px; text-align: center; background: var(--ink-2); transition: transform .2s; }
+.kit svg { width: 100%; height: 64px; display: block; }
+.kit .ln { font-family: var(--f-latin); font-weight: 700; font-size: .95rem; }
+.kit .en { font-size: .75rem; color: var(--muted); line-height: 1.15; }
+.kit.now { border-style: solid; border-color: var(--brass); background: var(--raised); transform: translateY(-3px); }
+.kit.won { border-style: solid; border-color: var(--good); }
+.kit.lost { opacity: .45; }
+.kit.lost svg { filter: grayscale(1); }
+@media (max-width: 520px) { .rack { grid-template-columns: repeat(5, 1fr); gap: 4px; } .kit .en { display: none; } .kit svg { height: 44px; } }
+
+/* ---------- the arena ---------- */
+.arena { position: relative; border-radius: 18px; overflow: hidden; border: 3px solid #9a6a3a; background: linear-gradient(180deg, #c98d55 0 22%, #e8c48c 22% 25%, #f1d6a3 25% 100%); max-width: 860px; margin: 0 auto 12px; }
+.crowd { height: 58px; display: block; width: 100%; }
+.crowd.cheer .heads { animation: bob .35s ease-in-out 3; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.shout { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-family: var(--f-display); font-size: 1.25rem; color: #fff; text-shadow: 0 2px 0 #6b3a12, 0 0 8px #6b3a12; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+.shout.on { opacity: 1; }
+.sandpit { display: grid; grid-template-columns: 1fr 1fr; align-items: end; padding: 4px 4% 10px; position: relative; }
+.side { text-align: center; position: relative; }
+.side .nm { font-family: var(--f-display); font-weight: 700; color: #4a2a0e; font-size: 1rem; }
+.side .sub { font-size: .8rem; color: #6b4a22; }
+.hp { height: 14px; border-radius: 8px; background: #6b3a12; border: 2px solid #4a2a0e; margin: 4px auto 6px; width: min(220px, 90%); overflow: hidden; }
+.hp i { display: block; height: 100%; background: linear-gradient(180deg, #7fd36b, #3f9e2f); transition: width .4s; }
+.hp.low i { background: linear-gradient(180deg, #ffb35a, #e0641e); }
+.side .gl { width: min(200px, 100%); margin: 0 auto; transition: transform .18s ease-out; }
+.side .gl svg { width: 100%; height: auto; display: block; }
+.side.right .gl svg { transform: scaleX(-1); }
+.side.lunge .gl { transform: translateX(34%); }
+.side.right.lunge .gl { transform: translateX(-34%); }
+.side.hit .gl { animation: shake .35s; }
+.side.hit .gl svg { filter: drop-shadow(0 0 10px #ff4b3a); }
+.side.blocked .gl svg { filter: drop-shadow(0 0 10px #ffe066); }
+.side.down .gl { transform: rotate(-80deg) translateY(30%); transition: transform .6s; }
+.side.right.down .gl { transform: rotate(80deg) translateY(30%); }
+@keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+.dmg { position: absolute; left: 50%; top: 24%; font-family: var(--f-display); font-weight: 700; font-size: 1.7rem; color: #c0241a; text-shadow: 0 2px 0 #fff; animation: rise 1s ease-out forwards; pointer-events: none; }
+.dmg.blk { color: #8a6500; font-size: 1.2rem; }
+@keyframes rise { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, -60px); opacity: 0; } }
+.turnflag { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); background: var(--brass); color: #2a1800; border-radius: 0 0 8px 8px; padding: 0 10px; font-size: .8rem; font-weight: 700; }
+@media (max-width: 560px) { .side .gl { width: 120px; } .shout { font-size: 1rem; } }
+
+/* ---------- the question ---------- */
+.qcard { max-width: 860px; margin: 0 auto; text-align: center; }
+.qcard .ask { color: var(--muted); }
+.qcard .prompt { font-family: var(--f-latin); font-size: 1.7rem; color: var(--brass-2); margin: 4px 0 10px; line-height: 1.2; }
+.qcard .prompt.en { font-family: inherit; }
+.timer { height: 8px; border-radius: 4px; background: var(--line); max-width: 420px; margin: 0 auto 10px; overflow: hidden; }
+.timer i { display: block; height: 100%; width: 100%; background: var(--brass); }
+.timer.hurry i { background: var(--bad); }
+.answerrow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.feedback { min-height: 1.6em; margin-top: 8px; }
+.note { font-size: .85rem; color: var(--muted); }
+.result .gl { width: 180px; margin: 0 auto; }
+.result .gl svg { width: 100%; height: auto; }
+@media (max-width: 560px) { .qcard .gkr { gap: 3px; } .qcard .gkk { min-width: 34px; padding: 3px 3px 1px; font-size: 1.1rem; } .qcard .gkk.wide { min-width: 70px; } }
+.review ul { list-style: none; padding: 0; } .review li.bad { color: var(--bad); }
+</style>
+<link rel="stylesheet" href="../../shared/scenes/hoplite-camp.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../../shared/gladiator.js"></script>
+<script src="../../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p><b>1. The armoury.</b> Your hoplite starts with only a wooden practice sword. Answer one question for each piece of armour: a right answer wins it, a wrong one leaves it on the rack.</p>
+<ul><li>Spear (<span class="lat">δόρυ</span>): your blows hit harder.</li>
+<li>Helmet (<span class="lat">κράνος</span>): blows hurt you less.</li>
+<li>Breastplate (<span class="lat">θώραξ</span>) and greaves (<span class="lat">κνημῖδες</span>): a little help each.</li>
+<li>Shield (<span class="lat">ἀσπίς</span>): stops the first blow of every fight.</li></ul>
+<p><b>2. The contest.</b> Type your answer and press Enter. A right answer strikes your opponent (faster answers strike harder). A wrong or late answer lets your opponent strike you. In a two-player duel, take turns: a wrong answer just misses.</p>
+<p>Type Greek with the ordinary keys (u = θ, j = ξ, c = ψ, v = ω, x = χ) or tap the letters on the screen. Accents are not needed.</p>
+<p>Beat all five opponents to win the first prize, a bronze tripod, as at the funeral games of Patroclus in the <i>Iliad</i>.</p>` });</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
