@@ -50,7 +50,7 @@ const MAX_ITEMS = 800;
 
 const T = GREEK ? {
   day: 'Ἡμέρα', night: 'Νύξ', dnTitle: 'Ἡμέρα / Νύξ: day or night. Night is a darker, lamplit look that is easier on the eyes in a dim room.',
-  font: 'Γράμματα σαφῆ', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
+  font: 'Γράμματα σαφῆ', fontTitle: 'Reading options: clearer letters, larger text, more space, a coloured tint and more',
   prog: 'Ἡ προκοπή μου', progTitle: 'My progress: words, forms and grammar to revise',
   review: 'Τὰ ἁμαρτήματα', reviewTitle: 'Review errors: look again at the questions you got wrong in this game',
   noErr: 'Οὐδὲν ἁμάρτημα!', noErrEn: 'No errors in this game',
@@ -59,7 +59,7 @@ const T = GREEK ? {
   close: 'Χαῖρε', well: 'Εὖ γε!', again: 'Πάλιν', patterns: 'Ἁμαρτήματα συχνά'
 } : {
   day: 'Dies', night: 'Nox', dnTitle: 'Dies / Nox: day or night. Night is a darker, lamplit look that is easier on the eyes in a dim room.',
-  font: 'Litterae clarae', fontTitle: 'Clearer letters: switch to a larger, easier-to-read font',
+  font: 'Litterae clarae', fontTitle: 'Reading options: clearer letters, larger text, more space, a coloured tint and more',
   prog: 'Progressus meus', progTitle: 'My progress: words, forms and grammar to revise',
   review: 'Errata recognosce', reviewTitle: 'Review errors: look again at the questions you got wrong in this game',
   noErr: 'Nullum erratum!', noErrEn: 'No errors in this game',
@@ -855,9 +855,106 @@ addStyle();
 
 /* ---------------- clearer letters ---------------- */
 const clearOn = () => { try { return localStorage.getItem(FONT_KEY) === '1'; } catch (e) { return false; } };
-function applyFont() { document.documentElement.classList.toggle('pg-clear', clearOn()); document.querySelectorAll('.pg-font').forEach(b => b.setAttribute('aria-pressed', String(clearOn()))); }
+function applyFont() { document.documentElement.classList.toggle('pg-clear', clearOn()); document.querySelectorAll('.pg-font').forEach(b => b.setAttribute('aria-pressed', String(clearOn()))); if (typeof applyAcc === 'function') try { applyAcc(); } catch (e) {} }
 applyFont();
 function toggleFont() { try { localStorage.setItem(FONT_KEY, clearOn() ? '0' : '1'); } catch (e) {} applyFont(); }
+
+/* ---------------- reading options (behind the Litterae clarae button) ----------------
+   The button opens a small panel: clearer letters (as before), larger text, more space
+   between lines and letters, a coloured tint over the page (some pupils with dyslexia or
+   visual stress read more easily on a tint), stronger contrast and less movement.
+   Kept in this browser, like Dies/Nox, and applied on every page. */
+const ACC_KEY = 'classicsGames-reading';
+const TINTS = { none: 'None', cream: 'Cream', yellow: 'Yellow', blue: 'Blue', green: 'Green', pink: 'Pink' };
+function accLoad() { try { return JSON.parse(localStorage.getItem(ACC_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function accSave(a) { try { localStorage.setItem(ACC_KEY, JSON.stringify(a)); } catch (e) {} }
+const accAny = a => clearOn() || a.big || a.space || a.contrast || a.still || (a.tint && a.tint !== 'none');
+function applyAcc() {
+  const a = accLoad(), h = document.documentElement;
+  h.classList.toggle('pg-big', !!a.big); h.classList.toggle('pg-space', !!a.space);
+  h.classList.toggle('pg-contrast', !!a.contrast); h.classList.toggle('pg-still', !!a.still);
+  Object.keys(TINTS).forEach(t => h.classList.toggle('pg-tint-' + t, a.tint === t && t !== 'none'));
+  document.querySelectorAll('.pg-font').forEach(b => b.setAttribute('aria-pressed', String(!!accAny(a))));
+  /* the tint is a see-through layer over the whole page */
+  const layer = () => { if (document.body && !document.querySelector('body > .pg-tintlayer')) { const d = document.createElement('div'); d.className = 'pg-tintlayer'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); } };
+  if (a.tint && a.tint !== 'none') { if (document.body) layer(); else document.addEventListener('DOMContentLoaded', layer); }
+}
+(function () {
+  const st = document.createElement('style'); st.id = 'pg-acc-style';
+  st.textContent = `
+html.pg-big { font-size: 125%; } html.pg-big body { font-size: 1.15em; }
+html.pg-space body p, html.pg-space body li, html.pg-space body label, html.pg-space body td, html.pg-space body .qask { line-height: 1.95 !important; letter-spacing: .05em !important; word-spacing: .22em !important; }
+html.pg-space .pg-acc * { letter-spacing: normal !important; word-spacing: normal !important; line-height: 1.4 !important; }
+html.pg-contrast { --muted: #2b2418; --line: #8a6a3a; }
+html.pg-contrast body { color: #000; }
+html.pg-contrast .muted, html.pg-contrast small, html.pg-contrast .latin, html.pg-contrast .tag, html.pg-contrast .count { color: #2b2418 !important; opacity: 1 !important; }
+html.pg-contrast.ek-nox { --muted: #f6ecd8; --line: #b08850; }
+html.pg-contrast.ek-nox body, html.pg-contrast.ek-nox .muted, html.pg-contrast.ek-nox small, html.pg-contrast.ek-nox .latin, html.pg-contrast.ek-nox .tag, html.pg-contrast.ek-nox .count { color: #fff8ea !important; }
+html.pg-still *, html.pg-still *::before, html.pg-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+.pg-tintlayer { display: none; } html[class*="pg-tint-"] .pg-tintlayer { display: block; position: fixed; inset: 0; pointer-events: none; z-index: 2147483000; mix-blend-mode: multiply; }
+html.pg-tint-cream .pg-tintlayer { background: rgba(255, 236, 190, .45); }
+html.pg-tint-yellow .pg-tintlayer { background: rgba(255, 240, 110, .35); }
+html.pg-tint-blue .pg-tintlayer { background: rgba(150, 200, 255, .35); }
+html.pg-tint-green .pg-tintlayer { background: rgba(170, 230, 170, .35); }
+html.pg-tint-pink .pg-tintlayer { background: rgba(255, 190, 215, .35); }
+@media print { html[class*="pg-tint-"] .pg-tintlayer { display: none; } .pg-acc { display: none !important; } }
+.pg-acc { position: fixed; z-index: 2147483100; width: min(340px, calc(100vw - 20px)); background: #fffdf7; color: #2b2418; border: 2px solid #e5cf9f; border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.28); padding: 12px 14px 14px; font: 16px/1.4 var(--f-body, system-ui, sans-serif); text-align: left; }
+.pg-acc h2 { margin: 0 0 8px; font: 700 1.05rem/1.2 var(--f-display, Georgia, serif); color: #b35a00; letter-spacing: .03em; display: flex; align-items: center; gap: 8px; }
+.pg-acc h2 span { flex: 1; }
+.pg-acc label.pg-row { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+.pg-acc label.pg-row:hover { background: #fbf1d4; }
+.pg-acc input[type=checkbox] { width: 20px; height: 20px; accent-color: #d0851e; flex: none; }
+.pg-acc .pg-row small { display: block; color: #6b604c; font-size: .82rem; }
+.pg-acc .pg-tints { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px 4px; }
+.pg-acc .pg-tints button { border: 2px solid #e2cc9c; border-radius: 999px; padding: 3px 11px; font: inherit; font-size: .88rem; cursor: pointer; color: #2b2418; }
+.pg-acc .pg-tints button[aria-pressed="true"] { border-color: #b35a00; box-shadow: 0 0 0 2px #f2c46b; font-weight: 700; }
+.pg-acc .pg-acc-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.pg-acc .pg-acc-foot button, .pg-acc h2 button { border: 1px solid #ead9b4; background: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: .9rem; color: #2b2418; }
+html.ek-nox .pg-acc { background: #2a2018; color: #f1e4c8; border-color: #6c5236; }
+html.ek-nox .pg-acc h2 { color: #ffc766; } html.ek-nox .pg-acc .pg-row small { color: #cbb895; }
+html.ek-nox .pg-acc label.pg-row:hover { background: #382a1e; }
+html.ek-nox .pg-acc .pg-acc-foot button, html.ek-nox .pg-acc h2 button { background: #382a1e; color: #f1e4c8; border-color: #6c5236; }
+html.ek-nox .pg-acc .pg-tints button { color: #2b2418; }`;
+  (document.head || document.documentElement).appendChild(st);
+})();
+applyAcc();
+const TINT_BG = { none: '#fff', cream: '#fff1cf', yellow: '#fff59a', blue: '#cfe6ff', green: '#d7f3d2', pink: '#ffd9e6' };
+function closeAcc() { const p = document.querySelector('.pg-acc'); if (p) { p.remove(); document.querySelectorAll('.pg-font').forEach(b => b.setAttribute('aria-expanded', 'false')); } }
+function openAcc(btn) {
+  if (document.querySelector('.pg-acc')) { closeAcc(); return; }
+  const a = accLoad(), row = (k, on, label, help) => `<label class="pg-row"><input type="checkbox" data-acc="${k}"${on ? ' checked' : ''}><span>${label}<small>${help}</small></span></label>`;
+  const p = document.createElement('div'); p.className = 'pg-acc'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Reading options');
+  p.innerHTML = `<h2><span>${esc(T.font)} <small style="font:400 .8rem var(--f-body,sans-serif);color:inherit;opacity:.75">reading options</small></span><button type="button" data-acc-x aria-label="Close">✕</button></h2>
+    ${row('clear', clearOn(), 'Clearer letters', 'a plain, larger font, with no italics')}
+    ${row('big', a.big, 'Larger text', 'everything a size bigger')}
+    ${row('space', a.space, 'More space', 'between lines, words and letters')}
+    ${row('contrast', a.contrast, 'Stronger contrast', 'darker writing (lighter at night)')}
+    ${row('still', a.still, 'Less movement', 'no animations')}
+    <div class="pg-row" style="padding:6px 4px 0"><span>Coloured tint<small>a colour over the page, which some readers find easier</small></span></div>
+    <div class="pg-tints">${Object.keys(TINTS).map(t => `<button type="button" data-tint="${t}" style="background:${TINT_BG[t]}" aria-pressed="${(a.tint || 'none') === t}">${TINTS[t]}</button>`).join('')}</div>
+    <div class="pg-acc-foot"><button type="button" data-acc-reset>Back to normal</button><button type="button" data-acc-x>Done</button></div>`;
+  document.body.appendChild(p);
+  const r = btn.getBoundingClientRect(), w = p.offsetWidth;
+  p.style.top = Math.min(r.bottom + 8, window.innerHeight - p.offsetHeight - 10) + 'px';
+  p.style.left = Math.max(10, Math.min(r.left, window.innerWidth - w - 10)) + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  const first = p.querySelector('input'); if (first) first.focus();
+}
+document.addEventListener('change', e => {
+  const k = e.target.closest && e.target.closest('.pg-acc [data-acc]') && e.target.dataset.acc; if (!k) return;
+  if (k === 'clear') { try { localStorage.setItem(FONT_KEY, e.target.checked ? '1' : '0'); } catch (er) {} applyFont(); }
+  else { const a = accLoad(); a[k] = e.target.checked; accSave(a); }
+  applyAcc();
+});
+document.addEventListener('click', e => {
+  const p = document.querySelector('.pg-acc'); if (!p) return;
+  const t = e.target;
+  if (t.closest('[data-tint]')) { const a = accLoad(); a.tint = t.closest('[data-tint]').dataset.tint; accSave(a); applyAcc(); p.querySelectorAll('[data-tint]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tint === a.tint))); return; }
+  if (t.closest('[data-acc-reset]')) { accSave({}); try { localStorage.setItem(FONT_KEY, '0'); } catch (er) {} applyFont(); applyAcc(); p.querySelectorAll('input[data-acc]').forEach(i => { i.checked = false; }); p.querySelectorAll('[data-tint]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tint === 'none'))); return; }
+  if (t.closest('[data-acc-x]')) { const b = document.querySelector('.pg-font'); closeAcc(); if (b) b.focus(); return; }
+  if (!p.contains(t) && !t.closest('.pg-font')) closeAcc();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.pg-acc')) { closeAcc(); const b = document.querySelector('.pg-font'); if (b) b.focus(); } });
 
 /* ---------------- dies / nox (lamplight mode) ---------------- */
 const noxOn = () => { try { return localStorage.getItem(NOX_KEY) === '1'; } catch (e) { return false; } };
@@ -876,7 +973,7 @@ const ICON_GLASS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 function toolsHTML() {
   const L = GREEK ? 'grc' : 'la';
   return `<button type="button" class="pg-btn pg-nox" aria-pressed="${noxOn()}" title="${esc(T.dnTitle)}">${ICON_DN}<span class="pg-lbl ek-dn"><i class="ek-d" lang="${L}">${esc(T.day)}</i>/<i class="ek-n" lang="${L}">${esc(T.night)}</i></span></button>` +
-    `<button type="button" class="pg-btn pg-font" aria-pressed="${clearOn()}" title="${esc(T.fontTitle)}">${ICON_STILUS}<span class="pg-lbl">${esc(T.font)}</span></button>` +
+    `<button type="button" class="pg-btn pg-font" aria-haspopup="dialog" aria-expanded="false" aria-pressed="${!!accAny(accLoad())}" title="${esc(T.fontTitle)}">${ICON_STILUS}<span class="pg-lbl">${esc(T.font)}</span></button>` +
     `<button type="button" class="pg-btn pg-prog" title="${esc(T.progTitle)}">${ICON_SCROLL}<span class="pg-lbl">${esc(T.prog)}</span></button>` +
     (timer.end ? `<span class="pg-btn pg-timer" role="timer" aria-live="off" title="Time left">${ICON_GLASS}<span class="pg-lbl">${timerText()}</span></span>` : '');
 }
@@ -895,7 +992,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.pg-nox, .pg-font, .pg-prog, .pg-review');
   if (!b) return;
   if (b.classList.contains('pg-nox')) toggleNox();
-  else if (b.classList.contains('pg-font')) toggleFont();
+  else if (b.classList.contains('pg-font')) openAcc(b);
   else if (b.classList.contains('pg-prog')) openProgress();
   else openReview();
 });
