@@ -229,7 +229,7 @@ const KINDS = {
   },
   /* case endings, mostly the ones that look the same */
   g_case: {
-    voc: false,
+    voc: true,   /* the vocative is always in (UK order: nom., voc., acc., gen., dat., abl.) */
     bins(cfg) { const cs = casesAt(cfg, this.voc); return ['sg', 'pl'].flatMap(num => cs.map(c => [c + '_' + num, `${CASE_NAME[c]} ${NUM_NAME[num]}`])); },
     grid(cfg) { return { rows: casesAt(cfg, this.voc).map(c => [c, CASE_NAME[c]]), cols: [['sg', 'singular'], ['pl', 'plural']] }; },
     item(cfg, opts) {

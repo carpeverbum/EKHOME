@@ -569,7 +569,7 @@ const HOW = {
   g_conj: G ? 'Put each verb in the box for its kind of aorist. The last principal part tells you.' : 'Put each verb in its conjugation. The first two principal parts tell you.',
   g_tense: 'Put each verb in the box for its tense.',
   g_person: G ? 'Put each verb in the box for its person. Some forms (like ἔλυον) could be two persons: put them in both boxes.' : 'Put each verb in the box for its person: who is doing the action?',
-  g_case: 'Put each form in every box it could be. Some endings look the same, so some forms go in two or three boxes. (The vocative is left out here.)'
+  g_case: 'Put each form in every box it could be. Some endings look the same, so some forms go in two, three or more boxes.'
 };
 const SUBLINE = { g_gender: it => it.from, g_conj: it => it.from, g_tense: it => 'from ' + it.from, g_person: it => 'from ' + it.from, g_case: it => 'from ' + it.from };
 function binItems(id, cfg, n) {
