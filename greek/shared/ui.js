@@ -109,7 +109,7 @@ function settingsPanel(el, opts) {
     const row = t => `<div class="trow"><input type="checkbox" id="tp-${t.id}" data-t="${t.id}"${cfg.topics.includes(t.id) ? ' checked' : ''}>
       <label for="tp-${t.id}">${esc0(t.label)}</label>${LC.lvIndex(t.from) > li ? `<span class="later">${esc0(LC.LEVEL[t.from].short)}</span>` : ''}
       ${ALWAYS(t) ? '' : `<button class="only" data-only="${t.id}" title="Practise only this">only this</button>`}</div>`;
-    const block = list => `<div class="tgroups">${groups.map(g => { const ts = list.filter(t => t.group === g); return ts.length ? `<div class="tgroup"><h4>${esc0(g)}</h4>${ts.map(row).join('')}</div>` : ''; }).join('')}</div>`;
+    const block = list => `<div class="tgroups">${groups.map(g => { const ts = list.filter(t => t.group === g); return ts.length ? `<div class="tgroup"><h4>${esc0(g)}${g === 'Word lists' || ts.length < 2 ? '' : ` <button class="only" data-group="${esc0(g)}" title="Switch on everything in this group, and nothing else">only these</button>`}</h4>${ts.map(row).join('')}</div>` : ''; }).join('')}</div>`;
     const n = cfg.topics.filter(id => usable.some(t => t.id === id && !ALWAYS(t))).length;
     el.innerHTML = `<h2>Level <span>choose a level, then switch grammar points on or off</span></h2>
       <div class="chips" role="group" aria-label="Level">${(LC.levelsFor ? LC.levelsFor(cfg.level) : LC.LEVELS).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cfg.level}">${esc0(l.name)} (Year ${l.year})</button>`).join('')}</div>
@@ -130,6 +130,14 @@ function settingsPanel(el, opts) {
     if (acc) { const s = loadSettings(); s.accents = acc.dataset.acc; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
     const sn = e.target.closest('[data-sense]');
     if (sn) { const s = loadSettings(); s.sense = sn.dataset.sense; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
+    const grp = e.target.closest('[data-group]');
+    if (grp) {
+      /* e.g. vocabulary only, with no grammar points: every grammar point in the group at this level */
+      const cfg = getCfg(), li = LC.lvIndex(cfg.level), usable = (LC.topicsFor ? LC.topicsFor(cfg.level) : LC.TOPICS).filter(filter);
+      const inG = usable.filter(t => t.group === grp.dataset.group), atLv = inG.filter(t => LC.lvIndex(t.from) <= li);
+      const keep = cfg.topics.filter(t => LC.TOPIC[t] && ALWAYS(LC.TOPIC[t]));
+      setTopics(keep.concat((atLv.length ? atLv : inG).map(t => t.id)));
+    }
     if (only) { const keep = getCfg().topics.filter(t => LC.TOPIC[t] && ALWAYS(LC.TOPIC[t])); setTopics(keep.concat([only.dataset.only])); }
     if (act) {
       const cfg = getCfg(), li = LC.lvIndex(cfg.level);
