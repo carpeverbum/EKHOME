@@ -143,6 +143,7 @@ const PRECACHE = [
   "shared/famous.js",
   "shared/feriae.js",
   "shared/flair.js",
+  "shared/grammar-filter.js",
   "shared/grammar-kinds.js",
   "shared/grammar-terms.js",
   "shared/grammar-trainer.js",
