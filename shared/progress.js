@@ -1053,6 +1053,7 @@ function act(what, el) {
   else if (what === 'clear1') { el.outerHTML = `<span class="pg-note">This deletes all of your progress on this computer.</span> <button type="button" class="pg-plain pg-danger" data-act="clear2">Yes, clear it</button> <button type="button" class="pg-plain" data-act="tab" data-tab="revise">No, keep it</button>`; }
   else if (what === 'clear2') { try { localStorage.removeItem(KEY); } catch (e) {} openProgress('revise'); }
   else if (what === 'print') printList();
+  else if (what === 'move-save') saveFile();
   else if (what === 'pick') practisePick(+el.dataset.i);
   else if (what === 'show') practiseShow();
   else if (what === 'self') practiseSelf(el.dataset.ok === '1');
@@ -1200,6 +1201,7 @@ function openProgress(tab) {
       <div class="pg-stat"><b>${streak}</b><span>day${streak === 1 ? '' : 's'} in a row</span></div></div>
     <div class="pg-tabs" role="tablist">${tabs.map(([id, l, en]) => `<button type="button" class="pg-tab" role="tab" aria-selected="${id === tab}" data-act="tab" data-tab="${id}" title="${esc(en)}">${esc(l)} <span class="pg-note">${esc(en)}</span></button>`).join('')}</div>
     ${body}
+    ${moveHTML()}
     <div class="pg-row" style="margin-top:22px;border-top:1px solid #f0e4c8;padding-top:12px"><span class="pg-note" style="flex:1">Saved in this browser only. Nothing is sent anywhere.</span>${nAll ? '<button type="button" class="pg-plain pg-danger" data-act="clear1">Clear my progress</button>' : ''}</div>
     </div>`, T.prog);
 }
@@ -1260,6 +1262,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 (function () {
   const st = document.createElement('style'); st.textContent = `
 .pg-show { font-size: 1.08rem; }
+.pg-move { margin-top: 18px; } .pg-file { display: inline-flex; align-items: center; cursor: pointer; } .pg-bad { color: #b3261e; }
 .pg-show-name { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 12px; }
 .pg-show-name input { font: inherit; font-size: 1.25rem; font-weight: 700; padding: 6px 12px; border-radius: 10px; border: 2px solid #e2cc9c; flex: 1; max-width: 420px; background: #fff; color: inherit; }
 .pg-show-game { border: 2px solid #f2c46b; border-radius: 14px; padding: 6px 16px 12px; margin-bottom: 14px; background: #fffaf0; }
@@ -1272,6 +1275,47 @@ html.ek-nox .pg-show-game { background: #2a2018; border-color: #6c5236; } html.e
 html.ek-nox .pg-show-big b { color: #ffc766; } html.ek-nox .pg-show-big span { color: #cbb895; }`;
   (document.head || document.documentElement).appendChild(st);
 })();
+
+
+/* ---------------- moving progress to another device ----------------
+   Everything is saved in this browser only, so a pupil who wants to carry on on another
+   device saves their progress to a file (both sites, Latin and Greek, in one file), sends
+   it to themselves (AirDrop, email, Teams, OneDrive...), and loads it on the other device.
+   A typed code would be far too long: progress holds hundreds of answers.
+   Teacher things (the GitHub key, unlocks, tile orders) are never put in the file. */
+const MOVE_PREFIX = ['latinGames-', 'greekGames-', 'classicsGames-', 'latinActivities-', 'greekActivities-', 'pontes-', 'gk-presbeis', 'feriae-', 'parseFirst-model-', 'parseFirstGreek-model-'];
+const MOVE_SKIP = /githubKey|tileOrder|-teacher$|^feriae-omnia$|^feriae-ante-|accel/;
+const moveKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (MOVE_PREFIX.some(p => k.startsWith(p)) && !MOVE_SKIP.test(k)) out.push(k); } } catch (e) {} return out; };
+function saveFile() {
+  const data = {}; moveKeys().forEach(k => { data[k] = localStorage.getItem(k); });
+  const name = (getName() || 'my').replace(/[^A-Za-z0-9 -]/g, '').trim().replace(/\s+/g, '-') || 'my';
+  const blob = new Blob([JSON.stringify({ ekhome: 1, saved: new Date().toISOString(), data })], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${name}-progress-${today()}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function loadFile(file, note) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let o = null; try { o = JSON.parse(rd.result); } catch (e) {}
+    if (!o || o.ekhome !== 1 || !o.data || typeof o.data !== 'object') { note.innerHTML = '<b class="pg-bad">That is not a progress file from this site.</b>'; return; }
+    const keys = Object.keys(o.data).filter(k => MOVE_PREFIX.some(p => k.startsWith(p)) && !MOVE_SKIP.test(k) && typeof o.data[k] === 'string');
+    note.innerHTML = `This file was saved on ${esc(new Date(o.saved).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}. Loading it <b>replaces the progress on this device</b>. <button type="button" class="pg-go" id="pgMoveYes">Load it</button> <button type="button" class="pg-plain" id="pgMoveNo">Cancel</button>`;
+    note.querySelector('#pgMoveNo').onclick = () => { note.textContent = ''; };
+    note.querySelector('#pgMoveYes').onclick = () => {
+      try { moveKeys().forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, o.data[k])); } catch (e) { note.innerHTML = '<b class="pg-bad">This device would not save the progress (it may be full or in private browsing).</b>'; return; }
+      location.reload();
+    };
+  };
+  rd.readAsText(file);
+}
+function moveHTML() {
+  return `<div class="pg-move"><h3>Another device? <small>take your progress with you (Latin and Greek together)</small></h3>
+    <div class="pg-row"><button type="button" class="pg-plain" data-act="move-save">⬇ Save my progress to a file</button>
+    <label class="pg-plain pg-file">⬆ Load progress from a file<input type="file" accept=".json,application/json" id="pgMoveIn" hidden></label></div>
+    <p class="pg-note">Save the file, send it to yourself (AirDrop, email, Teams…), then open Progressus meus on the other device and load it there.</p>
+    <p class="pg-note" id="pgMoveNote" aria-live="polite"></p></div>`;
+}
+document.addEventListener('change', e => { if (e.target && e.target.id === 'pgMoveIn' && e.target.files[0]) loadFile(e.target.files[0], document.getElementById('pgMoveNote')); });
 
 /* ---------------- end of a game: the "review errors" button ---------------- */
 const END_RE = /^\s*(play again|race again|start again|try again|play another|new game|another game|sail again|let.s try level)/i;
