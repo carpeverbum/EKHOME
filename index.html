@@ -169,8 +169,8 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
      type    - any of 'solo', 'multi', 'teacher'.
                'teacher' activities appear ONLY in the locked Teacher section.
      tags    - extra labels shown on the tile
-     group   - where it sits on the year pages: 'learn', 'practise', 'translate'
-               or 'together' (see GROUPS below); 'home' keeps it off the year pages
+     group   - where it sits on the year pages: 'learn', 'practise', 'translate',
+               'help' or 'together' (see GROUPS below); 'home' keeps it off the year pages
                because the homepage already has a place for it (Daily Challenge,
                Word Lookup, Derivatives). Teacher-led activities need no group.
      step    - (translation only) the order to try them in: 1, 2, 3
@@ -184,7 +184,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
    from roman-roads/index.html.
    ===================================================================== */
 const GAMES = [
-  { href: 'picture-flashcards/', group: 'learn', emoji: '🃏', title: 'Picture Flashcards', latin: 'Imagines', years: [5], type: ['solo'], tags: ['Vocabulary'],
+  { href: 'picture-flashcards/', group: 'learn', emoji: '📇', title: 'Picture Flashcards', latin: 'Imagines', years: [5], type: ['solo'], tags: ['Vocabulary'],
     about: 'Flip picture cards to learn the Year 5 words: verbs, sum and nouns. Cards you know leave the pile.' },
   { href: 'vocab-quiz/', group: 'learn', emoji: '⚡', title: 'Vocab Quiz', latin: 'Verba Celeria', years: [5], type: ['solo'], tags: ['Vocabulary'],
     about: 'Quick-fire multiple choice: Latin to English, English to Latin, or picture to Latin.' },
@@ -222,6 +222,12 @@ const GAMES = [
     about: 'Type any Latin word, in any form, to see every way it could be parsed, the dictionary word it comes from and what it means. Or type an English word to find the Latin.' },
   { href: 'derivatives/', group: 'home', emoji: '🌳', title: 'Derivatives', latin: 'Origines', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
     about: 'Type English words that come from Latin words, and find the Latin behind English words. Any real derivative counts.' },
+  { href: 'sentence-colourer/', group: 'help', emoji: '🖍️', title: 'Sentence Colourer', latin: 'Colores Sententiae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
+    about: 'Type or paste a Latin sentence and colour each word by its job (subject, verb, object) or its case. Check your colours, then write the translation underneath.' },
+  { href: 'principal-parts/', group: 'help', emoji: '🗂️', title: 'Principal Parts', latin: 'Partes Principales', years: [6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
+    about: 'Type a verb and flip through its principal parts, with the English and what each part is used for. Test yourself by hiding all but the first.' },
+  { href: 'derivation-tree/', group: 'help', emoji: '🌳', title: 'Derivation Tree', latin: 'Arbor Verborum', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary'],
+    about: 'Type a Latin word and watch the English words that come from it grow on a tree. Tap a leaf to split it into prefix, root and ending.' },
   { href: 'unseen/', gf: 'all', group: 'translate', step: 1, emoji: '🧩', title: 'Unseen Builder', latin: 'Interpres', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
     about: 'Translate a sentence one chunk at a time, then choose the best English for the whole sentence.' },
   { href: 'translation/', group: 'translate', step: 2, emoji: '✍️', title: 'Translation Practice', latin: 'Versio', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Translation'],
@@ -319,6 +325,7 @@ const GROUPS = [
   { id: 'learn', title: 'Learn', sub: 'Disce', about: 'Learn the words and the grammar, a little at a time.' },
   { id: 'practise', title: 'Practise', sub: 'Exerce', about: 'Quick games to sharpen what you know.' },
   { id: 'translate', title: 'Translate', sub: 'Verte', about: '' },
+  { id: 'help', title: 'Helpers', sub: 'Auxilia', about: 'Tools to keep open while you learn words and translate.' },
   { id: 'together', title: 'Play together', sub: 'Ludite ūnā', about: 'Games for two or more players, or against the computer.' },
 ];
 /* the translation steps, said the same way on the tiles and in the line above them */
