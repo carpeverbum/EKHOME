@@ -103,14 +103,32 @@ const dayTextY = d => `${dayText(d)} ${d.getFullYear()}`;
 /* ---------------- who may play ---------------- */
 const TKEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TKEY) === '1'; } catch (e) { return false; } };
-/* The password a teacher types on a locked game, in the week before its festival, to open it early
-   on that computer ("ludemus": let us play!). */
-const EARLY_PASSWORD = 'ludemus';
-/* The site owner's password ("omnia": everything): it opens every seasonal game, on both sites,
-   at any time, on that computer, until "Lock the seasonal games again" is pressed.
-   On the Greek site it is "panta" (πάντα, with or without accents). */
-const OWNER_PASSWORDS = GREEK ? ['panta', 'παντα'] : ['omnia'], OWNER_KEY = 'feriae-omnia';
-const pwBare = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+/* Two passwords, checked by shared/pw.js (load it first), which holds only a scrambled
+   fingerprint of each, so they cannot be read in the page's code:
+   - the early password, which a teacher types on a locked game in the week before its
+     festival, to open it early on that computer;
+   - the site owner's password, which opens every seasonal game at any time, on that
+     computer, until "Lock the seasonal games again" is pressed. Teachers can also type it
+     in the teacher area. */
+const OWNER_KEY = 'feriae-omnia';
+const pwIs = (kind, v) => !!(root.EKPW && root.EKPW.ok(kind, v));
+function ownerTry(v) { if (!pwIs('owner', v)) return false; try { localStorage.setItem(OWNER_KEY, '1'); } catch (er) {} return true; }
+function relock() { try { localStorage.removeItem(OWNER_KEY); } catch (er) {} }
+/* In the teacher area (already unlocked): a box for the owner's password, to open every seasonal game */
+function ownerPanelHTML() {
+  /* discreet: a small link at the foot of the teacher page, which opens to show the box */
+  return `<details class="fe-own" id="feOwnBox"${isOwner() ? ' open' : ''}><summary>Unlock more</summary>${isOwner()
+    ? '<p>Every seasonal game is open on this computer. <button type="button" class="fe-btn" id="feRelock">Lock them again</button></p>'
+    : `<form id="feOwn" autocomplete="off"><label for="feOwnIn">Owner’s password: opens every seasonal game on this computer.</label>
+        <span class="fe-own-row"><input id="feOwnIn" type="password" aria-label="Owner’s password"><button type="submit">Unlock</button></span>
+        <span class="fe-own-err" id="feOwnErr" role="alert"></span></form>`}</details>`;
+}
+document.addEventListener('submit', e => {
+  if (!e.target || e.target.id !== 'feOwn') return;
+  e.preventDefault();
+  if (ownerTry(document.getElementById('feOwnIn').value)) { const b = document.getElementById('feOwnBox'); if (b) b.outerHTML = ownerPanelHTML(); }
+  else document.getElementById('feOwnErr').textContent = 'That is not the owner’s password.';
+});
 const isOwner = () => { try { return localStorage.getItem(OWNER_KEY) === '1'; } catch (e) { return false; } };
 /* the early-access code a teacher's link carries: it changes every year */
 function code(f, w) { let h = 7; const s = f.id + '|' + w.start.getFullYear() + '|ante'; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(36).slice(0, 5); }
@@ -214,7 +232,7 @@ function hubHTML(backIcon) {
       ${x.f.games.length ? `<div class="grid">${x.f.games.map(g => gameTile(x.f, g, x, GREEK ? 'heortai' : 'feriae')).join('')}</div>` : '<p class="fe-none">No game for this festival yet.</p>'}`;
   }).join('');
   return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${backIcon || ''}</span><h2>${word}<small>festivals and seasons</small></h2></div>
-    <p class="fe-intro">Each festival has its own game, and it can only be played while the festival is in season. Out of season the game is locked: look out for it on the dates below.${teacher ? ' <b>You are signed in as a teacher, so you can try every game now.</b> Pupils can only play in season. From a week before, you can open a game early: type the password <b>ludemus</b> on the game’s page, or send pupils the early link from the teacher area.' : ''}</p>
+    <p class="fe-intro">Each festival has its own game, and it can only be played while the festival is in season. Out of season the game is locked: look out for it on the dates below.${teacher ? ' <b>You are signed in as a teacher, so you can try every game now.</b> Pupils can only play in season. From a week before, you can open a game early: type the early password on the game’s page, or send pupils the early link from the teacher area.' : ''}</p>
     ${sections}`;
 }
 /* ---------------- homepage: the teacher area list ---------------- */
@@ -227,7 +245,7 @@ function teacherHTML() {
     return `<tr><td><b>${g.emoji} ${esc(g.title)}</b><br><span class="muted small">${esc(x.f.name)} · ${esc(x.f.when)}</span></td><td>${status}</td>
       <td><a class="fe-btn" href="${gameHref(g, 'teacher')}">${x.open ? 'Open' : 'Preview'}</a>${early}</td></tr>`;
   }).join('')).join('');
-  return `<p class="muted">Seasonal games open to pupils only while their festival is in season. You can preview any of them now. From a week before a festival you can open it early: type the password <b>ludemus</b> on the game’s locked page (for the board), or copy the early link and send it to pupils.</p>
+  return `<p class="muted">Seasonal games open to pupils only while their festival is in season. You can preview any of them now. From a week before a festival you can open it early: type the early password on the game’s locked page (for the board), or copy the early link and send it to pupils.</p>
     <table class="fe-tlist"><thead><tr><th>Game</th><th>Pupils</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 document.addEventListener('click', e => {
@@ -253,14 +271,14 @@ function gate(id, title, sub) {
       <p><a class="btn primary" href="../#${GREEK ? 'heortai' : 'feriae'}">See all the festivals</a></p></section>`;
     const fm = document.getElementById('fePw');
     if (fm) fm.onsubmit = e => { e.preventDefault();
-      const v = document.getElementById('fePwIn').value.trim().toLowerCase();
-      if (OWNER_PASSWORDS.includes(pwBare(v))) { try { localStorage.setItem(OWNER_KEY, '1'); } catch (er) {} location.reload(); }
-      else if (v === EARLY_PASSWORD && a.st.early) { try { localStorage.setItem('feriae-ante-' + f.id, code(f, a.st)); } catch (er) {} location.reload(); }
-      else document.getElementById('fePwErr').textContent = v === EARLY_PASSWORD ? `That password works from ${dayText(new Date(a.st.start.getTime() - 7 * DAY))}.` : 'That is not the password.'; };
+      const v = document.getElementById('fePwIn').value;
+      if (ownerTry(v)) location.reload();
+      else if (pwIs('early', v) && a.st.early) { try { localStorage.setItem('feriae-ante-' + f.id, code(f, a.st)); } catch (er) {} location.reload(); }
+      else document.getElementById('fePwErr').textContent = pwIs('early', v) ? `That password works from ${dayText(new Date(a.st.start.getTime() - 7 * DAY))}.` : 'That is not the password.'; };
     return false;
   }
   if (a.mode !== 'open') {
-    const msg = a.mode === 'owner' ? `All seasonal games are open on this computer (password ${GREEK ? 'panta' : 'omnia'}). Pupils can play this from ${dayTextY(a.st.start)} to ${dayText(a.st.end)}. <button type="button" class="fe-btn" id="feRelock">Lock the seasonal games again</button>`
+    const msg = a.mode === 'owner' ? `All seasonal games are open on this computer (with the owner’s password). Pupils can play this from ${dayTextY(a.st.start)} to ${dayText(a.st.end)}. <button type="button" class="fe-btn" id="feRelock">Lock the seasonal games again</button>`
       : a.mode === 'early' ? `Opened early by your teacher: ${esc(f.name)} begins on ${dayText(a.st.start)}.`
       : `Teacher preview. Pupils can play this from ${dayTextY(a.st.start)} to ${dayText(a.st.end)}${a.st.early ? ', or now with the early link in the teacher area' : ''}.`;
     const add = () => { const m = document.querySelector('main'); if (m && !m.querySelector('.fe-banner')) m.insertAdjacentHTML('beforebegin', `<div style="max-width:1060px;margin:12px auto 0;padding:0 18px"><div class="fe-banner" role="note">${msg}</div></div>`); };
@@ -268,7 +286,7 @@ function gate(id, title, sub) {
   }
   return true;
 }
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#feRelock')) { try { localStorage.removeItem(OWNER_KEY); } catch (er) {} location.reload(); } });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#feRelock')) { relock(); location.reload(); } });
 /* ---------------- shared game helpers ---------------- */
 /* a seeded random number generator, so that the same question can be made twice (Janus) */
 function seeded(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -313,5 +331,5 @@ const tier = lv => { const LC = root.LC; return Math.max(0, LC.ALL_LEVELS.findIn
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-root.Feriae = { GREEK, FESTIVALS, LATIN, GREEKS, BY_ID, advent, windowOf, stateOf, access, isTeacher, tileHTML, hubHTML, teacherHTML, gate, addCSS, dayText, dayTextY, ask, modeOf, levelChips, tier, withSeed, seeded, shuffle, pick, esc };
+root.Feriae = { ownerTry, relock, isOwner, ownerPanelHTML, GREEK, FESTIVALS, LATIN, GREEKS, BY_ID, advent, windowOf, stateOf, access, isTeacher, tileHTML, hubHTML, teacherHTML, gate, addCSS, dayText, dayTextY, ask, modeOf, levelChips, tier, withSeed, seeded, shuffle, pick, esc };
 })(window);
