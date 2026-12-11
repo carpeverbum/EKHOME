@@ -1,47 +1,49 @@
 /* =====================================================================
-   ENDING WHEEL: turn the ending of a noun through its cases and numbers,
-   or of a verb through its persons, numbers, tenses, moods and voices,
-   and watch the stem stay put while the ending changes. Shared by the
-   Latin page (ending-wheel/) and the Greek page (greek/ending-wheel/).
+   ENDING WHEEL: type a word and press Enter. The word is split into its
+   stem and ending; the stem stays still and the ending spins round, like
+   a picker wheel, through the cases (nouns) or the persons (verbs).
+   A toggle above the wheel chooses singular or plural (nouns) or the
+   tense (verbs). The word's dictionary entry sits to the left of the stem
+   and the grammar of the ending on the wheel sits to the right of it.
+   Spin with the arrows, by swiping up and down, with the mouse wheel or
+   with the arrow keys.
 
-   Three ways to use it:
-     Turn the wheel  - explore: turn the dials and see each form, what it
-                       means and what else it could be
-     Name the form   - a form is shown: set the dials to say what it is
-     Make the form   - the dials are set: turn the ending until it is right
-
-   Every form comes from the Word Lookup's tables (shared/lookup-latin.js,
+   Used by the Latin page (ending-wheel/), the Greek page
+   (greek/ending-wheel/) and, in a small version, under the Word Lookup
+   box on both homepages (shared/ending-wheel-mini.js). Every form comes
+   from the Word Lookup's tables (shared/lookup-latin.js,
    greek/shared/lookup-greek.js), so the wheel, the lookup and the games
    always agree.
 
-   EndingWheel({ engine, lang, title, sub, rules, start, placeholder, setupInput, teardown })
+   EndingWheel({ engine, el, compact, title, sub, rules, start, examples, placeholder, setupInput, voiceNames })
      engine: LL or GL
-     rules(levelIndex): what the chosen level covers
-       { cases: [...], noun(h): bool, verb(h): bool, cell(mood, voice, tense): bool }
-     start: { noun: 'puella', verb: 'amo' } - the first word shown
+     el: where to build it (the page's <main id="app"> if left out)
+     compact: the small homepage version (no level chooser or examples)
+     rules(levelIndex): what the chosen level covers (EndingWheel.RULES.la or .el)
+       { cases: [...], cell(mood, voice, tense): bool }
+     level: the level to start on (the saved one on the activity pages)
+     start: the word shown when the page opens (?q=word on the address wins)
+   Returns { go(text) }.
    ===================================================================== */
 (function (root) {
 'use strict';
 root.EndingWheel = function (o) {
-  const E = o.engine, UI = root.UI, LC = root.LC;
-  const escF = UI.esc;                     /* forms (the Greek page follows its accents setting) */
-  const esc = UI.esc0 || UI.esc;           /* everything else */
-  const $ = id => document.getElementById(id);
+  const E = o.engine, UI = root.UI || {}, LC = root.LC;
+  const esc0 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const escF = UI.esc || esc0;             /* forms (the Greek pages follow their accents setting) */
+  const esc = UI.esc0 || UI.esc || esc0;   /* everything else */
+  const gk = UI.gk || (s => s);
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const pick = a => a[Math.floor(Math.random() * a.length)];
-  UI.topbar(o.title, o.sub);
+  if (!o.compact && UI.topbar) UI.topbar(o.title, o.sub);
 
   /* ---------------- names ---------------- */
   const CASE_FULL = { nom: 'nominative', voc: 'vocative', acc: 'accusative', gen: 'genitive', dat: 'dative', abl: 'ablative' };
-  const CASE_TAG = { nom: 'nom.', voc: 'voc.', acc: 'acc.', gen: 'gen.', dat: 'dat.', abl: 'abl.' };
   const NUM_FULL = { sg: 'singular', pl: 'plural' };
   const TENSE_ID = { 'present': 'pres', 'imperfect': 'impf', 'future': 'fut', 'perfect': 'perf', 'future perfect': 'futp', 'pluperfect': 'plup', 'aorist': 'aor' };
   const TENSE_FULL = { pres: 'present', impf: 'imperfect', fut: 'future', perf: 'perfect', futp: 'future perfect', plup: 'pluperfect', aor: 'aorist' };
   const MOOD_FULL = { ind: 'indicative', subj: 'subjunctive' };
   const VOICE_FULL = Object.assign({ act: 'active', pass: 'passive' }, o.voiceNames || {});
   const PERS_FULL = ['1st', '2nd', '3rd'];
-  const PRONOUN = ['I', 'you (sg.)', 'he / she / it', 'we', 'you (pl.)', 'they'];
-  const pIndex = (person, num) => person + (num === 'pl' ? 3 : 0);
 
   /* ---------------- the forms of one word ---------------- */
   const MODELS = new Map();
@@ -74,56 +76,19 @@ root.EndingWheel = function (o) {
     return m;
   }
 
-  /* ---------------- the level ---------------- */
-  const saved = (UI.getCfg && UI.getCfg().level) || '';
-  let levels = LC.levelsFor(saved);
-  let level = levels.some(l => l.id === saved) ? saved : levels[0].id;
+  /* ---------------- the level (only decides which forms are on the wheel) ---------------- */
+  const saved = o.level || (UI.getCfg && UI.getCfg().level) || '';
+  const levels = LC.levelsFor(saved);
+  let level = levels.some(l => l.id === saved) ? saved : levels[levels.length - 1].id;
   const rules = () => o.rules(LC.lvIndex(level));
-  const tierOK = h => (h.tier || 0) <= LC.LEVEL[level].tier;
-  function allowedCombos(h) {
-    const m = model(h), R = rules();
-    return m && m.kind === 'verb' ? m.combos.filter(c => R.cell(c.mood, c.voice, c.t)) : [];
-  }
-  function allowedCases(h) { const m = model(h); return m && m.kind === 'noun' ? rules().cases.filter(c => m.cases.includes(c)) : []; }
-  function usable(h, kind) {
-    const m = model(h); if (!m || m.kind !== kind) return false;
-    const R = rules();
-    if (kind === 'noun') return R.noun(h) && allowedCases(h).length > 0;
-    return R.verb(h) && allowedCombos(h).length > 0;
-  }
-
-  /* the family a word belongs to, for the filter chips */
-  function groupOf(h) {
-    const c = h.cls || '';
-    let x;
-    if (h.pos === 'noun') return (x = c.match(/^(\d\w\w) declension/)) ? x[1] + ' declension' : 'Other nouns';
-    if (/semi-deponent/.test(c)) return 'Semi-deponent verbs';
-    if (/deponent/.test(c)) return 'Deponent verbs';
-    if ((x = c.match(/^(\d\w\w|mixed) conjugation/))) return cap(x[1]) + ' conjugation';
-    if (/irregular/.test(c)) return 'Irregular verbs';
-    return 'Regular verbs';
-  }
-  const GROUP_ORDER = ['1st declension', '2nd declension', '3rd declension', '4th declension', '5th declension', 'Other nouns',
-    '1st conjugation', '2nd conjugation', '3rd conjugation', '4th conjugation', 'Mixed conjugation', 'Regular verbs', 'Irregular verbs', 'Deponent verbs', 'Semi-deponent verbs'];
+  const allowedCases = h => { const m = model(h); return rules().cases.filter(c => m.cases.includes(c)); };
+  const allowedCombos = h => model(h).combos.filter(c => rules().cell(c.mood, c.voice, c.t));
 
   /* ---------------- state ---------------- */
-  let kind = 'noun', group = 'all', mode = 'turn', keepWord = false;
   let h = null;
-  const sel = { c: 'nom', n: 'sg', person: 0, num: 'sg', t: 'pres', mood: 'ind', voice: 'act' };
-  let q = null;                   /* the current question in Name / Make */
-  const score = { right: 0, tried: 0, streak: 0 };
+  const sel = { n: 'sg', t: 'pres', mood: 'ind', voice: 'act', at: 0 };
 
-  function pool() {
-    return E.headwords.filter(w => tierOK(w) && usable(w, kind) && (group === 'all' || groupOf(w) === group))
-      .sort((a, b) => GROUP_ORDER.indexOf(groupOf(a)) - GROUP_ORDER.indexOf(groupOf(b)) || E.key(a.lat).localeCompare(E.key(b.lat)));
-  }
-  function groups() {
-    const g = new Set(E.headwords.filter(w => tierOK(w) && usable(w, kind)).map(groupOf));
-    return GROUP_ORDER.filter(x => g.has(x));
-  }
-
-  /* ---------------- the dials ---------------- */
-  /* each dial: { id, label, opts: [[value, label]], value } */
+  /* the toggles above the wheel, and the items on it */
   function verbChoices() {
     const all = allowedCombos(h);
     const voices = [...new Set(all.map(c => c.voice))];
@@ -135,84 +100,65 @@ root.EndingWheel = function (o) {
     if (!tenses.includes(sel.t)) sel.t = tenses.includes('pres') ? 'pres' : tenses[0];
     return { voices, moods, tenses };
   }
-  function dials() {
-    if (!h) return [];
-    if (model(h).kind === 'noun') {
-      const cases = allowedCases(h), nums = model(h).nums;
-      if (!cases.includes(sel.c)) sel.c = cases[0];
-      if (!nums.includes(sel.n)) sel.n = nums[0];
-      return [
-        { id: 'c', label: 'Case', opts: cases.map(c => [c, cap(CASE_FULL[c])]), value: sel.c },
-        { id: 'n', label: 'Number', opts: nums.map(n => [n, cap(NUM_FULL[n])]), value: sel.n }
-      ];
-    }
-    const ch = verbChoices(), out = [
-      { id: 'person', label: 'Person', opts: [[0, '1st'], [1, '2nd'], [2, '3rd']], value: sel.person },
-      { id: 'num', label: 'Number', opts: [['sg', 'Singular'], ['pl', 'Plural']], value: sel.num },
-      { id: 't', label: 'Tense', opts: ch.tenses.map(t => [t, cap(TENSE_FULL[t])]), value: sel.t }
-    ];
-    if (ch.moods.length > 1) out.push({ id: 'mood', label: 'Mood', opts: ch.moods.map(x => [x, cap(MOOD_FULL[x])]), value: sel.mood });
-    if (ch.voices.length > 1) out.push({ id: 'voice', label: 'Voice', opts: ch.voices.map(x => [x, cap(VOICE_FULL[x])]), value: sel.voice });
-    return out;
-  }
-  function dialsHTML() {
-    return `<div class="ew-dials">${dials().map(d => `<div class="ew-dial" data-dial="${d.id}">
-        <div class="ew-dlabel">${d.label}</div>
-        <div class="ew-drow">
-          <button type="button" class="ew-turn" data-turn="-1" aria-label="Turn the ${d.label.toLowerCase()} back">‹</button>
-          <div class="ew-opts" role="radiogroup" aria-label="${d.label}">${d.opts.map(([v, l]) => `<button type="button" class="ew-opt" role="radio" data-v="${v}" aria-checked="${String(v) === String(d.value)}">${l}</button>`).join('')}</div>
-          <button type="button" class="ew-turn" data-turn="1" aria-label="Turn the ${d.label.toLowerCase()} on">›</button>
-        </div></div>`).join('')}</div>`;
-  }
-  function setDial(id, v) {
-    if (id === 'person') sel.person = +v; else sel[id] = v;
-    verbFix();
-  }
-  function turnDial(id, step) {
-    const d = dials().find(x => x.id === id); if (!d) return;
-    const i = d.opts.findIndex(x => String(x[0]) === String(d.value));
-    setDial(id, d.opts[(i + step + d.opts.length) % d.opts.length][0]);
-  }
-  const verbFix = () => { if (h && model(h).kind === 'verb') verbChoices(); };
-
-  /* the form the dials make, and the reel (the forms on the wheel's drum) */
-  function current() {
-    const m = model(h);
-    if (m.kind === 'noun') return m.cell[sel.c + '|' + sel.n] || '';
-    return m.cell[[sel.mood, sel.voice, sel.t, pIndex(sel.person, sel.num)].join('|')] || '';
-  }
-  function reel() {
+  function toggles() {
     const m = model(h);
     if (m.kind === 'noun') {
-      const cases = allowedCases(h);
-      return { items: cases.map(c => ({ tag: CASE_TAG[c], f: m.cell[c + '|' + sel.n] || '—', key: c })), at: cases.indexOf(sel.c) };
+      if (!m.nums.includes(sel.n)) sel.n = m.nums[0];
+      return m.nums.length > 1 ? [{ id: 'n', opts: m.nums.map(n => [n, cap(NUM_FULL[n])]) }] : [];
     }
-    const items = [0, 1, 2, 3, 4, 5].map(p => ({ tag: PRONOUN[p], f: m.cell[[sel.mood, sel.voice, sel.t, p].join('|')] || '—', key: p }));
-    return { items, at: pIndex(sel.person, sel.num) };
+    if (!allowedCombos(h).length) return [];
+    const ch = verbChoices(), out = [];
+    out.push({ id: 't', opts: ch.tenses.map(t => [t, cap(TENSE_FULL[t])]) });
+    if (ch.moods.length > 1) out.push({ id: 'mood', opts: ch.moods.map(x => [x, cap(MOOD_FULL[x])]) });
+    if (ch.voices.length > 1) out.push({ id: 'voice', opts: ch.voices.map(x => [x, cap(VOICE_FULL[x])]) });
+    return out;
   }
-  /* stem in blue, ending in red, any helping word (sum, est...) in grey */
-  function formHTML(f) {
-    const parts = f.split(' / ').map(one => {
-      const s = E.split(h, one);
-      if (!s) return `<span class="ew-whole">${escF(one)}</span>`;
-      return `<span class="ew-st">${escF(s[0])}</span><span class="ew-end">${escF(s[1])}</span>${s[2] ? `<span class="ew-aux">${escF(s[2])}</span>` : ''}`;
+  /* the items on the wheel: [{ f, c | p }] */
+  function items() {
+    const m = model(h);
+    if (m.kind === 'noun') return allowedCases(h).map(c => ({ c, f: m.cell[c + '|' + sel.n] })).filter(x => x.f);
+    if (!allowedCombos(h).length) return [];
+    return [0, 1, 2, 3, 4, 5].map(p => ({ p, f: m.cell[[sel.mood, sel.voice, sel.t, p].join('|')] })).filter(x => x.f);
+  }
+
+  /* stem and ending: the stem the most forms on the wheel share stays still */
+  const first = f => String(f).split(' / ')[0];
+  function splitAll(list) {
+    const counts = {};
+    const parts = list.map(x => {
+      const s = E.split(h, first(x.f));
+      if (s) { const k = E.key(s[0]); counts[k] = (counts[k] || 0) + 1; }
+      return s;
     });
-    return parts.join('<span class="ew-aux"> / </span>');
+    const stemKey = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || null;
+    return parts.map((s, i) => {
+      const alt = String(list[i].f).includes(' / ') ? list[i].f.slice(first(list[i].f).length) : '';
+      if (s && E.key(s[0]) === stemKey) return { stem: s[0], end: s[1] + (s[2] || '') + alt, whole: false };
+      /* the lookup split it at a longer stem (amat-is, from amatum): cut it at the wheel's stem instead */
+      const f = first(list[i].f).split(' ')[0];
+      if (stemKey && E.key(f).startsWith(stemKey) && E.key(f).length > stemKey.length) {
+        const cut = cutAt(f, stemKey.length);
+        return { stem: cut[0], end: cut[1] + first(list[i].f).slice(f.length) + alt, whole: false };
+      }
+      return { stem: '', end: list[i].f, whole: true };      /* a form that does not keep the stem (rex) */
+    });
   }
-  /* what the lookup says the form can be, for this word only */
+
+  /* split a form after its first n letters, keeping accents and breathings with their letters */
+  function cutAt(f, n) {
+    const d = f.normalize('NFD'); let k = 0, i = 0;
+    for (; i < d.length; i++) { if (!/[\u0300-\u036f\u0345]/.test(d[i])) { if (k === n) break; k++; } }
+    return [d.slice(0, i).normalize('NFC'), d.slice(i).normalize('NFC')];
+  }
+
+  /* ---------------- what the forms mean ---------------- */
   function parses(f) {
-    const look = String(f).split(' / ')[0].replace(/\(.*?\)/g, '');
+    const look = first(f).replace(/\(.*?\)/g, '');
     const out = [];
     E.lookup(look).words.forEach(w => w.hits.forEach(x => { if (x.h === h) x.parses.forEach(p => { if (!out.some(y => y.p === p.p)) out.push(p); }); }));
     return out;
   }
-  function selName() {
-    if (model(h).kind === 'noun') return `${CASE_FULL[sel.c]} ${NUM_FULL[sel.n]}`;
-    const m = allowedCombos(h), multiMood = new Set(m.map(c => c.mood)).size > 1 || sel.mood !== 'ind', multiVoice = new Set(m.map(c => c.voice)).size > 1;
-    return `${PERS_FULL[sel.person]} person ${NUM_FULL[sel.num]}, ${TENSE_FULL[sel.t]}${multiMood ? ' ' + MOOD_FULL[sel.mood] : ''}${multiVoice ? ' ' + VOICE_FULL[sel.voice] : ''}`;
-  }
-  /* the lookup joins readings with the same spelling ("dative or ablative plural",
-     "to / for the girls; by / with / from the girls"): take them apart again */
+  /* the lookup joins readings with the same spelling ("dative or ablative plural"): take them apart */
   function readings(f) {
     const out = [];
     parses(f).forEach(x => {
@@ -223,324 +169,210 @@ root.EndingWheel = function (o) {
     });
     return out;
   }
-  /* does a lookup description fit the dials? */
-  function fits(p) {
-    if (model(h).kind === 'noun') return p.includes(CASE_FULL[sel.c]) && p.endsWith(NUM_FULL[sel.n]);
-    if (!p.startsWith(`${PERS_FULL[sel.person]} person ${NUM_FULL[sel.num]}`)) return false;
+  function nameOf(it) {
+    if (model(h).kind === 'noun') return `${CASE_FULL[it.c]} ${NUM_FULL[sel.n]}`;
+    const all = allowedCombos(h), moods = new Set(all.map(c => c.mood)).size > 1, voices = new Set(all.map(c => c.voice)).size > 1;
+    return `${PERS_FULL[it.p % 3]} person ${it.p < 3 ? 'singular' : 'plural'}, ${TENSE_FULL[sel.t]}${moods ? ' ' + MOOD_FULL[sel.mood] : ''}${voices ? ' ' + VOICE_FULL[sel.voice] : ''}`;
+  }
+  function fits(p, it) {
+    if (model(h).kind === 'noun') return p.includes(CASE_FULL[it.c]) && p.endsWith(NUM_FULL[sel.n]);
+    if (!p.startsWith(`${PERS_FULL[it.p % 3]} person ${it.p < 3 ? 'singular' : 'plural'}`)) return false;
     if (!new RegExp(`(^|, )${TENSE_FULL[sel.t]} ${MOOD_FULL[sel.mood]}`).test(p)) return false;
     return sel.voice === 'pass' ? /passive|middle/.test(p) : !/ passive| middle/.test(p);
   }
 
   /* ---------------- the page ---------------- */
-  const app = $('app');
-  app.innerHTML = `<section class="panel ew-setup">
-      <div class="ew-line"><span class="label">Level</span><div class="chips" id="lv" role="group" aria-label="Level"></div></div>
-      <p class="muted small ew-lvabout" id="lvabout"></p>
-      <div class="ew-line"><span class="label">Words</span><div class="chips" id="kind" role="group" aria-label="Nouns or verbs">
-        <button class="chip" data-v="noun" aria-pressed="true">Nouns</button><button class="chip" data-v="verb" aria-pressed="false">Verbs</button></div></div>
-      <div class="chips ew-groups" id="grp" role="group" aria-label="Declension or conjugation"></div>
-      <div class="ew-pickrow">
-        <label class="ew-pick"><span class="sr">Choose a word</span><select id="word" class="lat"></select></label>
-        <button type="button" class="btn" id="rnd">🎲 Another word</button>
-      </div>
-      <details class="ew-findbox"${o.findOpen === false ? '' : ' open'}><summary>Find a word by typing any form of it</summary>
-        <form id="find" class="ew-find" autocomplete="off">
-          <input id="q" class="typein" type="search" spellcheck="false" autocapitalize="off" aria-label="Type any form of a word">
-          <button class="btn">Find</button>
-        </form>
-        <div id="kbd"></div>
-        <p class="muted small ew-findmsg" id="findmsg" aria-live="polite"></p>
-      </details>
-    </section>
-    <div class="chips ew-modes" id="mode" role="group" aria-label="What to do">
-      <button class="chip" data-v="turn" aria-pressed="true">Turn the wheel</button>
-      <button class="chip" data-v="name" aria-pressed="false">Name the form</button>
-      <button class="chip" data-v="make" aria-pressed="false">Make the form</button>
-    </div>
-    <section class="panel ew-main" id="main"></section>`;
-  const q0 = $('q');
-  q0.placeholder = o.placeholder || '';
-  q0.lang = o.langCode || '';
-  q0.classList.add('lat');
-  if (o.setupInput) o.setupInput(q0, $('kbd'));
-
-  function drawLevels() {
-    levels = LC.levelsFor(level);
-    $('lv').innerHTML = levels.map(l => `<button class="chip" data-v="${l.id}" aria-pressed="${l.id === level}">${esc(l.name)}</button>`).join('');
-    $('lvabout').textContent = o.levelNote ? o.levelNote(LC.lvIndex(level)) : '';
+  const box = o.el || document.getElementById('app');
+  box.innerHTML = `<section class="${o.compact ? 'ew ew-compact' : 'panel ew'}">
+      ${o.compact ? '' : `<form class="ew-find" autocomplete="off">
+        <input class="typein ew-q" type="search" enterkeyhint="go" spellcheck="false" autocapitalize="off" aria-label="Type a word">
+        <button class="btn primary">Turn</button>
+      </form>
+      <div class="ew-kbd"></div>`}
+      <p class="ew-msg" aria-live="polite"></p>
+      <div class="ew-toggles"></div>
+      <div class="ew-stage"></div>
+      ${o.compact ? '' : `<div class="ew-foot">
+        <span class="ew-try"></span>
+        <label class="ew-lv">Level <select>${levels.map(l => `<option value="${l.id}"${l.id === level ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></label>
+      </div>`}
+    </section>`;
+  const $ = s => box.querySelector(s);
+  const msg = $('.ew-msg'), tog = $('.ew-toggles'), stage = $('.ew-stage'), lvSel = $('.ew-lv select');
+  if (!o.compact) {
+    const q0 = $('.ew-q');
+    q0.placeholder = o.placeholder || 'Type a word and press Enter';
+    q0.lang = o.langCode || '';
+    q0.classList.add('lat');
+    if (o.setupInput) o.setupInput(q0, $('.ew-kbd'));
+    const tr = $('.ew-try');
+    tr.innerHTML = (o.examples || []).length ? `Try: ${o.examples.map(x => `<button type="button" class="ew-ex lat" data-q="${esc(x)}">${escF(x)}</button>`).join(' ')}` : '';
+    tr.addEventListener('click', e => { const b = e.target.closest('.ew-ex'); if (b) { q0.value = b.dataset.q; go(b.dataset.q); } });
+    lvSel.addEventListener('change', () => { level = lvSel.value; if (h) drawAll(items()[sel.at]); });
+    $('.ew-find').addEventListener('submit', e => { e.preventDefault(); go(q0.value); if (matchMedia('(pointer: coarse)').matches) q0.blur(); });
   }
-  function drawGroups() {
-    const g = groups();
-    if (group !== 'all' && !g.includes(group)) group = 'all';
-    $('grp').innerHTML = g.length > 1 ? [['all', kind === 'noun' ? 'All nouns' : 'All verbs']].concat(g.map(x => [x, x])).map(([v, l]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${v === group}">${esc(l)}</button>`).join('') : '';
-  }
-  function drawWords() {
-    const P = pool();
-    if (!P.includes(h)) h = (o.start && P.find(w => w.lat === o.start[kind])) || P[0] || null;
-    let last = '', html = '';
-    P.forEach(w => {
-      const g = groupOf(w);
-      if (g !== last) { html += (last ? '</optgroup>' : '') + `<optgroup label="${esc(g)}">`; last = g; }
-      html += `<option value="${w.id}"${w === h ? ' selected' : ''}>${escF(w.lat)} · ${esc(String(w.en).split(/[,;]/)[0])}</option>`;
-    });
-    $('word').innerHTML = html + (last ? '</optgroup>' : '');
-  }
-  function setWord(w) { h = w; q = null; verbFix(); $('word').value = w ? w.id : ''; draw(); }
-  function refresh() { drawLevels(); drawGroups(); drawWords(); verbFix(); q = null; draw(); }
 
-  $('lv').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c || c.dataset.v === level) return; level = c.dataset.v; refresh(); });
-  $('kind').addEventListener('click', e => {
-    const c = e.target.closest('.chip'); if (!c || c.dataset.v === kind) return;
-    kind = c.dataset.v; group = 'all'; h = null;
-    $('kind').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === kind));
-    refresh();
-  });
-  $('grp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; group = c.dataset.v; drawGroups(); drawWords(); q = null; draw(); });
-  $('word').addEventListener('change', () => setWord(E.headwords[+$('word').value]));
-  $('rnd').addEventListener('click', () => { const P = pool().filter(w => w !== h); if (P.length) setWord(pick(P)); });
-  $('mode').addEventListener('click', e => {
-    const c = e.target.closest('.chip'); if (!c || c.dataset.v === mode) return;
-    mode = c.dataset.v; q = null;
-    $('mode').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mode));
-    draw();
-  });
-
-  /* type any form: find its word, and set the dials to that form */
-  $('find').addEventListener('submit', e => {
-    e.preventDefault();
-    const text = $('q').value.trim(), msg = $('findmsg');
-    if (!text) return;
+  /* type a word: find it, and turn the wheel to the form typed */
+  function go(text) {
+    text = String(text || '').trim();
+    if (!text) return false;
     const hits = [];
-    E.lookup(text).words.forEach(w => w.hits.forEach(x => { if (!hits.includes(x.h) && model(x.h)) hits.push(x.h); }));
-    const w = hits.find(x => usable(x, 'noun') || usable(x, 'verb'));
-    if (!w) {
-      msg.textContent = hits.length ? `That word has forms beyond ${LC.LEVEL[level].name}. Choose a higher level to turn its endings.`
-        : `No noun or verb found for “${text}”. Check the spelling, or look it up in the Word Lookup.`;
-      return;
+    E.lookup(text).words.slice(0, 1).forEach(w => w.hits.forEach(x => { if (!hits.includes(x.h) && model(x.h)) hits.push(x.h); }));
+    if (!hits.length) {
+      msg.innerHTML = `No noun or verb found for “${esc(text)}”. Check the spelling.`;
+      tog.innerHTML = stage.innerHTML = ''; h = null;
+      return false;
     }
-    const k = model(w).kind;
-    if (k !== kind) { kind = k; group = 'all'; $('kind').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === kind)); }
-    h = w; drawGroups();
-    if (group !== 'all' && groupOf(w) !== group) { group = 'all'; drawGroups(); }
-    drawWords();
-    /* the dials go to the first reading of that form the level allows */
-    const key = E.key(text), m = model(w);
-    const found = Object.keys(m.cell).find(c => E.key(String(m.cell[c]).split(' / ')[0].replace(/[()]/g, '')) === key && cellAllowed(w, c));
+    const others = hits.slice(1);
+    msg.innerHTML = others.length ? `Or did you mean ${others.map(w => `<button type="button" class="ew-alt lat" data-id="${w.id}">${escF(w.lat)}</button> (${esc(w.pos)})`).join(', ')}?` : '';
+    msg.querySelectorAll('.ew-alt').forEach(b => b.addEventListener('click', () => { open(E.headwords[+b.dataset.id], text); msg.innerHTML = ''; }));
+    open(hits[0], text);
+    return true;
+  }
+  function open(w, text) {
+    h = w;
+    const m = model(w), key = text ? E.key(text) : null;
+    let found = null;
+    if (key) {
+      const cells = Object.keys(m.cell).filter(c => E.key(first(m.cell[c]).replace(/[()]/g, '')) === key);
+      found = cells.find(cellAllowed) || cells[0] || null;
+      /* a form beyond the chosen level: move up to the first level that has it */
+      if (found && !cellAllowed(found)) {
+        const i0 = levels.findIndex(x => x.id === level);
+        const up = levels.slice(i0 + 1).find(l => { level = l.id; return cellAllowed(found); });
+        if (!up) level = levels[i0].id;
+        if (lvSel) lvSel.value = level;
+      }
+    }
+    let it = null;
     if (found) {
-      const bits = found.split('|');
-      if (m.kind === 'noun') { sel.c = bits[0]; sel.n = bits[1]; }
-      else { sel.mood = bits[0]; sel.voice = bits[1]; sel.t = bits[2]; sel.person = +bits[3] % 3; sel.num = +bits[3] < 3 ? 'sg' : 'pl'; }
-      msg.textContent = '';
-    } else msg.textContent = `Found ${w.lat}. That form is not on the wheel at this level, so the wheel starts at the beginning.`;
-    if (mode !== 'turn') { mode = 'turn'; $('mode').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === mode)); }
-    q = null; verbFix(); draw();
-  });
-  function cellAllowed(w, c) {
-    const b = c.split('|'), m = model(w);
-    if (m.kind === 'noun') return allowedCases(w).includes(b[0]);
-    return allowedCombos(w).some(x => x.mood === b[0] && x.voice === b[1] && x.t === b[2]);
+      const b = found.split('|');
+      if (m.kind === 'noun') { sel.n = b[1]; it = { c: b[0] }; }
+      else { sel.mood = b[0]; sel.voice = b[1]; sel.t = b[2]; it = { p: +b[3] }; }
+    } else if (m.kind === 'noun') sel.n = 'sg';
+    else { sel.mood = 'ind'; sel.voice = 'act'; sel.t = 'pres'; }
+    drawAll(it);
+  }
+  function cellAllowed(c) {
+    const b = c.split('|');
+    if (model(h).kind === 'noun') return allowedCases(h).includes(b[0]);
+    return allowedCombos(h).some(x => x.mood === b[0] && x.voice === b[1] && x.t === b[2]);
   }
 
   /* ---------------- drawing ---------------- */
-  function headHTML(w) {
-    return `<div class="ew-head"><span class="lat ew-dict">${escF(w.dict || w.lat)}</span>
-      <span class="ew-gloss">${esc(w.en)}</span><span class="ew-cls">${esc(w.cls || '')}</span></div>`;
-  }
-  function draw() {
-    const main = $('main');
-    if (!h) { main.innerHTML = `<p class="muted">No ${kind === 'noun' ? 'nouns' : 'verbs'} at this level. Choose a higher level.</p>`; return; }
-    if (mode === 'turn') return drawTurn(main);
-    if (!q) newQuestion();
-    if (!q) { main.innerHTML = `<p class="muted">There is nothing to practise here yet. Choose another word or a higher level.</p>`; return; }
-    if (mode === 'name') drawName(main); else drawMake(main);
-  }
-
-  /* TURN THE WHEEL */
-  function drawTurn(main) {
-    const f = current(), R = reel(), P = readings(f), mine = P.filter(p => fits(p.p)), others = P.filter(p => !fits(p.p));
-    const en = (mine[0] && mine[0].en) || '';
-    main.innerHTML = `${headHTML(h)}
-      <div class="ew-wheel" tabindex="0" aria-label="The wheel: use the up and down arrows to turn it">
-        <div class="ew-window" aria-hidden="true"></div>
-        <ol class="ew-reel" style="--at:${R.at}">${R.items.map((it, i) => `<li class="ew-item${i === R.at ? ' on' : ''}" data-k="${it.key}"><span class="ew-tag">${esc(it.tag)}</span><span class="lat ew-form">${formHTML(it.f)}</span></li>`).join('')}</ol>
-      </div>
-      <div class="ew-says" aria-live="polite">
-        <div class="ew-now"><span class="lat ew-nowf">${escF(f)}</span> <span class="ew-nowp">${esc(selName())}</span></div>
-        ${en ? `<div class="ew-en">${esc(en)}</div>` : ''}
-        ${others.length ? `<div class="ew-also">Same spelling, so it could also be: ${others.map(p => `<b>${esc(p.p)}</b>${p.en ? ` (${esc(p.en)})` : ''}`).join('; ')}. Look at the rest of the sentence to decide.</div>` : ''}
-      </div>
-      ${dialsHTML()}
-      <div class="ew-key small"><span class="ew-st">stem</span> + <span class="ew-end">ending</span>${Object.values(model(h).cell).some(x => / /.test(x.replace(' / ', ''))) ? ' (+ <span class="ew-aux">helping verb</span>)' : ''} · Use the arrows on the wheel, or tap a form.</div>
-      <details class="ew-tablebox"><summary>See the whole table</summary>${tableHTML()}</details>`;
-    const wheel = main.querySelector('.ew-wheel');
-    wheel.addEventListener('keydown', e => {
-      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-      e.preventDefault(); spinReel(e.key === 'ArrowDown' ? 1 : -1);
-      main.querySelector('.ew-wheel').focus();
-    });
-    wheel.addEventListener('click', e => { const it = e.target.closest('.ew-item'); if (it) setReel(it.dataset.k); });
-    wheel.addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 4) return; e.preventDefault(); spinReel(e.deltaY > 0 ? 1 : -1); main.querySelector('.ew-wheel').focus(); }, { passive: false });
-    bindDials(main, () => drawTurn(main));
-    main.querySelectorAll('.ew-tablebox td[data-cell]').forEach(td => td.addEventListener('click', () => { goCell(td.dataset.cell); drawTurn(main); main.querySelector('.ew-tablebox').open = true; }));
-  }
-  function spinReel(step) {
-    const R = reel(), k = R.items[(R.at + step + R.items.length) % R.items.length].key;
-    setReel(k);
-  }
-  function setReel(k) {
-    if (model(h).kind === 'noun') sel.c = k; else { sel.person = +k % 3; sel.num = +k < 3 ? 'sg' : 'pl'; }
-    drawTurn($('main'));
-  }
-  function goCell(c) {
-    const b = c.split('|');
-    if (model(h).kind === 'noun') { sel.c = b[0]; sel.n = b[1]; }
-    else { sel.t = b[0]; sel.person = +b[1] % 3; sel.num = +b[1] < 3 ? 'sg' : 'pl'; }
-  }
-  function bindDials(main, redraw) {
-    main.querySelectorAll('.ew-dial').forEach(d => d.addEventListener('click', e => {
-      const t = e.target.closest('.ew-turn'), b = e.target.closest('.ew-opt');
-      if (t) turnDial(d.dataset.dial, +t.dataset.turn); else if (b) setDial(d.dataset.dial, b.dataset.v); else return;
-      redraw();
-      const again = $('main').querySelector(`.ew-dial[data-dial="${d.dataset.dial}"] ${t ? `.ew-turn[data-turn="${t.dataset.turn}"]` : '.ew-opt[aria-checked="true"]'}`);
-      if (again) again.focus();
-    }));
-  }
-  /* the whole table, with the form on the wheel picked out (tap a cell to go to it) */
-  function tableHTML() {
-    const m = model(h);
-    if (m.kind === 'noun') {
-      const cases = allowedCases(h);
-      return `<div class="ew-scroll"><table class="ew-table"><thead><tr><th></th>${m.nums.map(n => `<th>${cap(NUM_FULL[n])}</th>`).join('')}</tr></thead><tbody>${cases.map(c => `<tr><th>${cap(CASE_FULL[c])}</th>${m.nums.map(n => `<td data-cell="${c}|${n}" class="lat${c === sel.c && n === sel.n ? ' on' : ''}">${formHTML(m.cell[c + '|' + n] || '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    }
-    const ts = verbChoices().tenses;
-    return `<p class="small muted">${cap(MOOD_FULL[sel.mood])}${new Set(allowedCombos(h).map(c => c.voice)).size > 1 ? ', ' + VOICE_FULL[sel.voice] : ''}</p>
-      <div class="ew-scroll"><table class="ew-table"><thead><tr><th></th>${ts.map(t => `<th>${cap(TENSE_FULL[t])}</th>`).join('')}</tr></thead><tbody>${[0, 1, 2, 3, 4, 5].map(p => `<tr><th>${PRONOUN[p]}</th>${ts.map(t => {
-        const on = t === sel.t && p === pIndex(sel.person, sel.num);
-        return `<td data-cell="${t}|${p}" class="lat${on ? ' on' : ''}">${formHTML(m.cell[[sel.mood, sel.voice, t, p].join('|')] || '—')}</td>`;
-      }).join('')}</tr>`).join('')}</tbody></table></div>`;
-  }
-
-  /* ---------------- practice ---------------- */
-  /* every form of a word the level allows: [{ cell, f, set }] (set: the dials for it) */
-  function cellsOf(w) {
-    const m = model(w), out = [];
-    if (m.kind === 'noun') allowedCases(w).forEach(c => m.nums.forEach(n => { const f = m.cell[c + '|' + n]; if (f) out.push({ f, set: { c, n } }); }));
-    else allowedCombos(w).forEach(x => [0, 1, 2, 3, 4, 5].forEach(p => { const f = m.cell[[x.mood, x.voice, x.t, p].join('|')]; if (f) out.push({ f, set: { mood: x.mood, voice: x.voice, t: x.t, person: p % 3, num: p < 3 ? 'sg' : 'pl' } }); }));
-    return out;
-  }
-  /* the endings to choose from when making a form: every ending on the same stem, in the same mood and voice */
-  function endingsFor(w, target) {
-    const s = E.split(w, target.f.split(' / ')[0]); if (!s) return null;
-    const stemKey = E.key(s[0]), seen = new Map();
-    cellsOf(w).filter(c => model(w).kind === 'noun' || (c.set.mood === target.set.mood && c.set.voice === target.set.voice)).forEach(c => {
-      const x = E.split(w, c.f.split(' / ')[0]);
-      if (!x || E.key(x[0]) !== stemKey) return;
-      const end = x[1] + (x[2] || ''), k = E.key(end) || end;
-      if (!seen.has(k)) seen.set(k, end);
-    });
-    const opts = [...seen.values()];
-    return opts.length > 1 ? { stem: s[0], opts } : null;
-  }
-  function newQuestion() {
-    const P = keepWord ? [h] : pool();
-    for (let tries = 0; tries < 40; tries++) {
-      const w = pick(P), cells = cellsOf(w); if (!cells.length) continue;
-      const target = pick(cells);
-      if (q && q.w === w && q.target.f === target.f && tries < 30) continue;
-      if (mode === 'make') {
-        const E2 = endingsFor(w, target); if (!E2) continue;
-        q = { w, target, stem: E2.stem, opts: E2.opts, at: Math.floor(Math.random() * E2.opts.length), done: false };
-      } else {
-        q = { w, target, done: false };
-        /* the dials start somewhere else, so they have to be turned */
-        const start = pick(cells.filter(c => c.f !== target.f).concat([target]));
-        Object.assign(sel, start.set);
-      }
-      h = w; $('word').value = w.id; verbFix();
-      return;
-    }
-    q = null;
-  }
-  function scoreHTML() {
-    return `<div class="ew-score"><span>Right <b>${score.right}</b> of <b>${score.tried}</b></span>${score.streak > 1 ? `<span>Streak <b>${score.streak}</b> 🔥</span>` : ''}
-      <label class="ew-keep"><input type="checkbox" id="keep"${keepWord ? ' checked' : ''}> Keep to this word</label></div>`;
-  }
-  function bindPractice(main, check) {
-    const k = main.querySelector('#keep'); if (k) k.addEventListener('change', () => { keepWord = k.checked; });
-    const c = main.querySelector('#check'); if (c) c.addEventListener('click', check);
-    const n = main.querySelector('#next'); if (n) n.addEventListener('click', () => { q = null; draw(); const b = $('main').querySelector('#check'); if (b) b.focus(); });
-  }
-  function mark(ok, prompt, answer, given, ask) {
-    score.tried++; if (ok) { score.right++; score.streak++; } else score.streak = 0;
-    if (root.Progress) root.Progress.record({ prompt, answer, given, ok, ask, lat: true });
-    if (ok && score.streak && score.streak % 5 === 0 && UI.confetti) UI.confetti();
-  }
-
-  /* NAME THE FORM: set the dials to say what the form is */
-  function drawName(main) {
-    const f = q.target.f;
-    main.innerHTML = `${scoreHTML()}${headHTML(h)}
-      <p class="ew-ask">What is this form? Turn the dials to say.</p>
-      <div class="ew-target lat">${escF(f)}</div>
-      ${dialsHTML()}
-      <div class="ew-act">${q.done ? '<button type="button" class="btn primary big" id="next">Next ›</button>' : '<button type="button" class="btn primary big" id="check">Check</button>'}</div>
-      <div class="feedback${q.done ? (q.ok ? ' good' : ' bad') : ''}" id="fb" aria-live="polite">${q.done ? q.fb : ''}</div>`;
-    if (!q.done) bindDials(main, () => drawName(main));
-    bindPractice(main, () => {
-      const made = current(), ok = made === f;
-      const P = readings(f);
-      const all = P.map(p => `<b>${esc(p.p)}</b>${p.en ? ` (${esc(p.en)})` : ''}`).join('; ');
-      q.done = true; q.ok = ok;
-      q.fb = ok ? `✓ Right: ${escF(f)} is ${esc(selName())}.${P.length > 1 ? ` It could also be: ${all}.` : (P[0] && P[0].en ? ` It means “${esc(P[0].en)}”.` : '')}`
-        : `✗ Your dials make <span class="lat">${formHTML(made || '—')}</span>, the ${esc(selName())}. <span class="lat">${escF(f)}</span> is ${all || 'shown on the dials now'}.`;
-      mark(ok, f, P.map(p => p.p).join('; ') || f, selName(), 'Name the form');
-      if (!ok) Object.assign(sel, q.target.set);
-      drawName(main);
-      const n = $('main').querySelector('#next'); if (n) n.focus();
-    });
-  }
-
-  /* MAKE THE FORM: the dials are set; turn the ending until it is right */
-  function drawMake(main) {
-    Object.assign(sel, q.target.set);
-    const name = selName(), P = readings(q.target.f), en = (P.find(p => fits(p.p)) || {}).en || '';
-    const n = q.opts.length, at = q.at;
-    main.innerHTML = `${scoreHTML()}${headHTML(h)}
-      <p class="ew-ask">Make the <b>${esc(name)}</b>${en ? ` <span class="muted">(${esc(en)})</span>` : ''}. Turn the ending until it is right.</p>
-      <div class="ew-make">
-        <span class="lat ew-st ew-mstem">${escF(q.stem)}</span>
-        <div class="ew-spin">
-          <button type="button" class="ew-turn" id="up" aria-label="Turn the ending back"${q.done ? ' disabled' : ''}>▲</button>
-          <div class="ew-ewheel" tabindex="0" aria-label="The ending: use the up and down arrows to turn it">
+  let L = [], S = [];                         /* the items on the wheel, and their stems and endings */
+  function drawAll(keep) {
+    const tg = toggles();
+    tog.innerHTML = tg.map(t => `<div class="ew-seg" role="radiogroup" data-id="${t.id}">${t.opts.map(([v, l]) => `<button type="button" role="radio" data-v="${v}" aria-checked="${String(sel[t.id]) === String(v)}">${l}</button>`).join('')}</div>`).join('');
+    L = items();
+    if (!L.length) { stage.innerHTML = `<p class="muted ew-none">None of this word’s forms are in ${esc(LC.LEVEL[level].name)}. Choose a higher level below.</p>`; return; }
+    S = splitAll(L);
+    /* stay on the same case or person when a toggle changes */
+    const idx = keep ? L.findIndex(x => ('c' in keep ? x.c === keep.c : x.p === keep.p)) : -1;
+    sel.at = idx >= 0 ? idx : 0;
+    stage.innerHTML = `
+      <div class="ew-vocab"><div class="lat ew-dict">${escF(h.dict || h.lat)}</div><div class="ew-gloss">${esc(h.en)}</div>${h.cls ? `<div class="ew-cls">${esc(h.cls)}</div>` : ''}</div>
+      <div class="ew-word">
+        <span class="lat ew-stem"></span>
+        <div class="ew-spinner">
+          <button type="button" class="ew-arrow ew-up" aria-label="Spin back">▲</button>
+          <div class="ew-wheel" tabindex="0" role="spinbutton" aria-label="Ending: swipe up or down, or use the arrow keys">
             <div class="ew-window" aria-hidden="true"></div>
-            <ol class="ew-reel" style="--at:${at}">${q.opts.map((x, i) => `<li class="ew-item${i === at ? ' on' : ''}" data-i="${i}"><span class="lat ew-end">${escF(x)}</span></li>`).join('')}</ol>
+            <ol class="ew-reel">${S.map((s, i) => `<li class="ew-item" data-i="${i}"><span class="lat${s.whole ? ' ew-whole' : ' ew-end'}">${escF(s.end)}</span></li>`).join('')}</ol>
           </div>
-          <button type="button" class="ew-turn" id="down" aria-label="Turn the ending on"${q.done ? ' disabled' : ''}>▼</button>
+          <button type="button" class="ew-arrow ew-down" aria-label="Spin on">▼</button>
         </div>
       </div>
-      <p class="small muted ew-count">${n} endings on this wheel</p>
-      <div class="ew-act">${q.done ? '<button type="button" class="btn primary big" id="next">Next ›</button>' : '<button type="button" class="btn primary big" id="check">Check</button>'}</div>
-      <div class="feedback${q.done ? (q.ok ? ' good' : ' bad') : ''}" id="fb" aria-live="polite">${q.done ? q.fb : ''}</div>`;
-    const spin = step => { if (q.done) return; q.at = (q.at + step + n) % n; drawMake(main); $('main').querySelector('.ew-ewheel').focus(); };
-    main.querySelector('#up').addEventListener('click', () => spin(-1));
-    main.querySelector('#down').addEventListener('click', () => spin(1));
-    const ew = main.querySelector('.ew-ewheel');
-    ew.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); spin(e.key === 'ArrowDown' ? 1 : -1); } else if (e.key === 'Enter' && !q.done) main.querySelector('#check').click(); });
-    ew.addEventListener('click', e => { const it = e.target.closest('.ew-item'); if (it && !q.done) { q.at = +it.dataset.i; drawMake(main); $('main').querySelector('.ew-ewheel').focus(); } });
-    ew.addEventListener('wheel', e => { if (Math.abs(e.deltaY) < 4) return; e.preventDefault(); spin(e.deltaY > 0 ? 1 : -1); }, { passive: false });
-    bindPractice(main, () => {
-      const made = q.stem + q.opts[q.at], f = q.target.f.split(' / ')[0];
-      const ok = E.key(made) === E.key(f);
-      q.done = true; q.ok = ok;
-      q.fb = ok ? `✓ Right: <span class="lat">${formHTML(q.target.f)}</span> is the ${esc(name)}.`
-        : `✗ <span class="lat">${escF(made)}</span> is not the ${esc(name)}. It is <span class="lat">${formHTML(q.target.f)}</span>.`;
-      if (!ok) q.at = Math.max(0, q.opts.findIndex(x => E.key(q.stem + x) === E.key(f)));
-      mark(ok, `${name} of ${h.lat}`, q.target.f, made, 'Make the form');
-      drawMake(main);
-      const nx = $('main').querySelector('#next'); if (nx) nx.focus();
-    });
+      <div class="ew-gram" aria-live="polite"></div>`;
+    bindWheel();
+    place(false);
   }
+  /* turn the wheel to item sel.at */
+  function place(animate) {
+    const reel = $('.ew-reel'); if (!reel) return;
+    reel.classList.toggle('ew-still', !animate);
+    reel.style.setProperty('--at', sel.at);
+    reel.querySelectorAll('.ew-item').forEach((li, i) => li.classList.toggle('on', i === sel.at));
+    const s = S[sel.at], it = L[sel.at], stem = $('.ew-stem');
+    stem.textContent = gk(s.whole ? (S.find(x => !x.whole) || {}).stem || '' : s.stem);
+    stem.classList.toggle('ew-gone', s.whole);
+    $('.ew-wheel').setAttribute('aria-valuetext', `${first(it.f)}, ${nameOf(it)}`);
+    const R = readings(it.f), mine = R.filter(p => fits(p.p, it)), others = R.filter(p => !fits(p.p, it));
+    const en = (mine[0] && mine[0].en) || '';
+    $('.ew-gram').innerHTML = `<div class="ew-name">${esc(nameOf(it))}</div>
+      ${en ? `<div class="ew-en">“${esc(en)}”</div>` : ''}
+      ${others.length ? `<div class="ew-also">Same spelling: ${others.map(p => esc(p.p)).join(', ')}</div>` : ''}`;
+  }
+  function spin(step) {
+    if (!L.length) return;
+    const n = L.length, next = (sel.at + step + n) % n;
+    const wrapped = Math.abs(next - sel.at) !== 1 && n > 2;
+    sel.at = next; place(!wrapped);
+  }
+  function bindWheel() {
+    const wheel = $('.ew-wheel');
+    $('.ew-up').addEventListener('click', () => spin(-1));
+    $('.ew-down').addEventListener('click', () => spin(1));
+    wheel.addEventListener('keydown', e => {
+      if (e.key === 'ArrowUp') { e.preventDefault(); spin(-1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); spin(1); }
+    });
+    let acc = 0, last = 0;
+    wheel.addEventListener('wheel', e => {
+      e.preventDefault();
+      const now = Date.now(); if (now - last > 250) acc = 0; last = now;
+      acc += e.deltaY;
+      if (Math.abs(acc) >= 40) { spin(acc > 0 ? 1 : -1); acc = 0; }
+    }, { passive: false });
+    /* swipe up or down (finger, pen or a dragged mouse): one step for each row moved */
+    let y0 = null, moved = 0;
+    const rowH = () => (wheel.querySelector('.ew-item') || {}).offsetHeight || 50;
+    wheel.addEventListener('pointerdown', e => { y0 = e.clientY; moved = 0; try { wheel.setPointerCapture(e.pointerId); } catch (err) {} });
+    wheel.addEventListener('pointermove', e => {
+      if (y0 === null) return;
+      const dy = e.clientY - y0;
+      if (Math.abs(dy) >= rowH() * .6) { spin(dy < 0 ? 1 : -1); y0 = e.clientY; moved++; }
+    });
+    wheel.addEventListener('pointerup', e => {
+      if (y0 === null) return;
+      /* a tap (no swipe) on the row above or below the window turns to it */
+      if (!moved) {
+        const r = wheel.getBoundingClientRect(), third = r.height / 3;
+        if (e.clientY < r.top + third) spin(-1); else if (e.clientY > r.bottom - third) spin(1);
+      }
+      y0 = null;
+    });
+    wheel.addEventListener('pointercancel', () => { y0 = null; });
+  }
+  tog.addEventListener('click', e => {
+    const b = e.target.closest('.ew-seg button'); if (!b) return;
+    const id = b.closest('.ew-seg').dataset.id, keep = L[sel.at];
+    sel[id] = b.dataset.v;
+    drawAll(keep);
+  });
 
-  refresh();
+  /* the first word: ?q=word on the address, or the start word */
+  if (!o.compact) {
+    const fromUrl = new URLSearchParams(location.search).get('q');
+    if (fromUrl) { $('.ew-q').value = fromUrl; go(fromUrl); }
+    else { const st = o.start && E.headwords.find(w => w.lat === o.start && model(w)); if (st) open(st, ''); }
+  }
+  return { go };
+};
+
+/* What each level puts on the wheel, following the grammar points in latin-core.js
+   and greek-core.js. Latin levels: y5 0, y6 1, ce1 2, ce2 3, ce3 4, sch 5, gcse 6.
+   Greek levels: l1 0, l2 1, gcse 2. */
+const LA_TENSE = { pres: 0, impf: 2, perf: 2, fut: 3, plup: 3, futp: 5 }, LA_SUBJ = { impf: 4, plup: 5, pres: 6, perf: 6 };
+const EL_TENSE = { pres: 0, impf: 0, fut: 0, aor: 1 };
+root.EndingWheel.RULES = {
+  la: i => ({
+    cases: i === 0 ? ['nom', 'acc'] : ['nom', 'voc', 'acc', 'gen', 'dat', 'abl'],
+    cell: (mood, voice, t) => !(voice === 'pass' && i < 4) && i >= ((mood === 'subj' ? LA_SUBJ : LA_TENSE)[t] ?? 9)
+  }),
+  el: i => ({
+    cases: ['nom', 'voc', 'acc', 'gen', 'dat'],
+    cell: (mood, voice, t) => (voice !== 'pass' || i >= 2) && i >= (EL_TENSE[t] ?? 9)
+  })
 };
 })(typeof window !== 'undefined' ? window : globalThis);

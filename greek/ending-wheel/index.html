@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../shared/greek.css">
 <link rel="stylesheet" href="../../shared/ending-wheel.css">
 <link rel="stylesheet" href="../../shared/scenes/pottery.css">
-<style>.gkb { margin: 10px auto 0; }</style>
+<style>.gkb { margin: 10px auto 0; } .gkb[hidden] { display: none; }</style>
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#18201f">
 <link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
@@ -36,28 +36,25 @@
 <script src="../shared/lookup-greek.js"></script>
 <script src="../../shared/ending-wheel.js"></script>
 <script>
-/* ENDING WHEEL (Greek): turn a noun through its cases and numbers, or a verb
-   through its persons, numbers, tenses and voices, like a potter's wheel
-   (τροχός). All the code is in ../../shared/ending-wheel.js.
-   Levels: l1 0, l2 1, gcse 2, following the grammar points in greek-core.js. */
-const TENSE_FROM = { pres: 0, impf: 0, fut: 0, aor: 1 };
+/* ENDING WHEEL (Greek): type a word, and spin its ending through the cases or
+   persons, like a potter's wheel (τροχός). All the code is in
+   ../../shared/ending-wheel.js. The level only decides which forms are on the
+   wheel (EndingWheel.RULES in that file). */
 EndingWheel({
-  engine: GL, lang: 'Greek', langCode: 'el', title: 'Ending Wheel', sub: 'Τροχός · turn the endings',
-  placeholder: 'or type any form, e.g. λόγοις, ἔλυσαν',
-  start: { noun: 'λόγος', verb: 'λύω' },
+  engine: GL, langCode: 'el', title: 'Ending Wheel', sub: 'Τροχός · spin the endings',
+  placeholder: 'Type a word and press Enter',
+  start: 'λόγος', examples: ['λόγος', 'χώρα', 'ἔργον', 'λύω', 'ἔλυσαν', 'ἀνήρ'],
   voiceNames: { pass: 'middle or passive' },
-  rules: i => ({
-    cases: ['nom', 'voc', 'acc', 'gen', 'dat'],
-    noun: h => /^[12]\w\w declension/.test(h.cls || '') || i >= 1,
-    verb: () => true,
-    cell: (mood, voice, t) => (voice !== 'pass' || i >= 2) && i >= (TENSE_FROM[t] ?? 9)
-  }),
-  levelNote: i => [
-    'Level 1: the present, future and imperfect tenses, εἰμί, and the 1st and 2nd declensions.',
-    'Level 2: adds the aorist and the 3rd declension.',
-    'GCSE: adds the present and imperfect middle and passive.'][i] || '',
-  findOpen: false,
-  setupInput: (q, holder) => UI.greekInput(q, { after: holder })
+  rules: EndingWheel.RULES.el,
+  /* the Greek keyboard shows only while the box is in use */
+  setupInput: (q, holder) => {
+    UI.greekInput(q, { after: holder });
+    const kb = document.querySelector('.gkb'); if (!kb) return;
+    kb.hidden = true;
+    q.addEventListener('focus', () => { kb.hidden = false; });
+    q.form.addEventListener('submit', () => { kb.hidden = true; q.blur(); });
+    document.addEventListener('pointerdown', e => { if (!kb.contains(e.target) && e.target !== q) kb.hidden = true; });
+  }
 });
 </script>
 <script src="../../shared/progress.js"></script>

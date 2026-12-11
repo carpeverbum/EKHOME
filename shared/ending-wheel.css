@@ -1,110 +1,74 @@
-/* ENDING WHEEL (ending-wheel/ and greek/ending-wheel/). See shared/ending-wheel.js. */
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.ew-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.ew-line .label { margin: 0; min-width: 4.5em; }
-.ew-line .chips { margin: 4px 0; }
-.ew-lvabout { margin: 0 0 8px; }
-.ew-groups { margin: 2px 0 10px; }
-.ew-groups:empty { display: none; }
-.ew-groups .chip { font-size: .88rem; padding: 4px 12px; }
-.ew-pickrow, .ew-find { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
-.ew-pick { flex: 1 1 260px; }
-.ew-pick select { width: 100%; font-size: 1.15rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); }
-.ew-find .typein { flex: 1 1 220px; font-size: 1.2rem; padding: 6px 12px; min-width: 0; }
-.ew-findbox { margin-top: 10px; }
-.ew-findbox summary { cursor: pointer; color: var(--brass-2); font-weight: 700; font-size: .95rem; }
-.ew-findmsg { margin: 6px 0 0; min-height: 1em; }
-.ew-findmsg:empty { display: none; }
-.ew-modes { justify-content: center; margin: 4px 0 12px; }
-.ew-modes .chip { font-size: 1.05rem; padding: 8px 18px; }
+/* ENDING WHEEL (ending-wheel/, greek/ending-wheel/, and the small version
+   under the Word Lookup box on the homepages). See shared/ending-wheel.js. */
+.ew { max-width: 860px; margin: 0 auto; }
+.ew-find { display: flex; gap: 10px; align-items: center; max-width: 560px; margin: 0 auto; }
+.ew-find .typein { flex: 1 1 auto; min-width: 0; font-size: 1.5rem; padding: 8px 14px; text-align: center; }
+.ew-msg { text-align: center; margin: 8px 0 0; color: var(--muted); font-size: .95rem; }
+.ew-msg:empty { display: none; }
+.ew-alt, .ew-ex { border: 0; background: none; padding: 0 2px; color: var(--brass-2); font-weight: 700; cursor: pointer; text-decoration: underline dotted; font-size: 1.05em; }
 
-/* the word */
-.ew-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-bottom: 12px; }
-.ew-dict { font-size: 1.45rem; font-weight: 700; color: var(--brass-2); }
-.ew-gloss { font-size: 1.05rem; }
-.ew-cls { color: var(--muted); font-size: .9rem; }
+/* the toggle above the wheel: singular / plural, or the tense */
+.ew-toggles { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 18px 0 4px; }
+.ew-toggles:empty { display: none; }
+.ew-seg { display: inline-flex; flex-wrap: wrap; justify-content: center; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--ink-3); }
+.ew-seg button { border: 0; background: none; border-radius: 999px; padding: 5px 14px; cursor: pointer; font-size: .95rem; color: inherit; }
+.ew-seg button[aria-checked="true"] { background: linear-gradient(180deg, #f2a774, #e08550); color: #2a1000; font-weight: 700; box-shadow: 0 1px 0 rgba(0, 0, 0, .15); }
 
-/* stem and ending (the same colours as the Word Lookup) */
-.ew-st { color: #1f5f9e; }
-.ew-end { color: #c2391f; font-weight: 700; }
-.ew-aux { color: var(--muted); }
-.ew-whole { color: var(--text); }
-html.ek-nox .ew-st { color: #8cc3f5; } html.ek-nox .ew-end { color: #ff9c86; }
-
-/* the wheel: a drum of forms turning behind a window */
-.ew-wheel, .ew-ewheel {
+/* vocab | stem + spinning ending | grammar */
+.ew-stage { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; margin: 12px 0 4px; min-height: 12rem; }
+.ew-vocab { text-align: right; }
+.ew-dict { font-weight: 700; color: var(--brass-2); font-size: 1.15rem; }
+.ew-gloss { margin-top: 2px; }
+.ew-cls { color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.ew-word { display: flex; align-items: center; }
+.ew-stem { font-size: 2.8rem; line-height: 1; color: #1f5f9e; transition: opacity .2s; }
+.ew-stem.ew-gone { opacity: .18; }
+.ew-spinner { display: flex; flex-direction: column; align-items: flex-start; }
+.ew-arrow { width: 44px; height: 30px; margin-left: 10px; border: 0; background: none; color: var(--brass-2); font-size: 1.15rem; cursor: pointer; border-radius: 8px; }
+.ew-arrow:hover { background: var(--ink-3); }
+.ew-wheel {
   --rowh: 3.4rem;
-  position: relative; height: calc(var(--rowh) * 3); overflow: hidden; border-radius: 16px;
-  border: 2px solid var(--line); background: var(--tablet); color: var(--tablet-ink);
-  box-shadow: inset 0 14px 16px -12px rgba(90, 60, 20, .35), inset 0 -14px 16px -12px rgba(90, 60, 20, .35);
-  cursor: ns-resize; outline-offset: 3px; touch-action: pan-x;
+  position: relative; height: calc(var(--rowh) * 3); min-width: 5.5em; overflow: hidden; cursor: ns-resize;
+  touch-action: none; user-select: none; -webkit-user-select: none; outline-offset: 4px; border-radius: 12px;
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
 }
-.ew-wheel { max-width: 560px; margin: 0 auto; }
-.ew-window { position: absolute; left: 6px; right: 6px; top: var(--rowh); height: var(--rowh); border: 2px solid var(--brass); border-radius: 10px; background: rgba(242, 169, 59, .12); pointer-events: none; }
-.ew-reel { list-style: none; margin: 0; padding: 0; position: relative; transform: translateY(calc((1 - var(--at)) * var(--rowh))); transition: transform .28s cubic-bezier(.2, .8, .3, 1.15); }
-.ew-item { height: var(--rowh); display: flex; align-items: center; gap: 14px; padding: 0 18px; opacity: .38; transform: scale(.86); transition: opacity .2s, transform .2s; cursor: pointer; }
-.ew-item.on { opacity: 1; transform: none; }
-.ew-tag { flex: 0 0 6.2em; text-align: right; color: var(--muted); font-size: .95rem; white-space: nowrap; }
-.ew-form { font-size: 2.1rem; white-space: nowrap; line-height: 1; }
-.ew-item.on .ew-end { animation: ew-pop .3s ease-out; display: inline-block; }
-@keyframes ew-pop { 0% { transform: translateY(-.35em); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.ew-window { position: absolute; left: 0; right: 0; top: var(--rowh); height: var(--rowh); border-top: 2px solid var(--brass); border-bottom: 2px solid var(--brass); background: rgba(242, 169, 59, .10); pointer-events: none; }
+.ew-reel { list-style: none; margin: 0; padding: 0; transform: translateY(calc((1 - var(--at)) * var(--rowh))); transition: transform .3s cubic-bezier(.2, .8, .3, 1.1); }
+.ew-reel.ew-still { transition: none; }
+.ew-item { height: var(--rowh); display: flex; align-items: center; padding: 0 6px 0 2px; white-space: nowrap; opacity: .45; transition: opacity .2s; }
+.ew-item.on { opacity: 1; }
+.ew-item span { font-size: 2.8rem; line-height: 1; }
+.ew-end { color: #c2391f; font-weight: 700; }
+.ew-whole { color: var(--text); font-weight: 700; }
+.ew-gram { text-align: left; }
+.ew-name { font-weight: 700; color: var(--brass-2); font-size: 1.1rem; }
+.ew-en { margin-top: 2px; }
+.ew-also { margin-top: 6px; color: var(--muted); font-size: .88rem; }
+.ew-none { grid-column: 1 / -1; text-align: center; }
+html.ek-nox .ew-stem { color: #8cc3f5; } html.ek-nox .ew-end { color: #ff9c86; }
 
-.ew-says { text-align: center; margin: 14px 0 6px; min-height: 4.2em; }
-.ew-now { font-size: 1.2rem; }
-.ew-nowf { font-weight: 700; font-size: 1.35rem; }
-.ew-nowp { color: var(--brass-2); font-weight: 700; }
-.ew-en { font-size: 1.1rem; margin-top: 2px; }
-.ew-en::before { content: '“'; } .ew-en::after { content: '”'; }
-.ew-also { margin: 8px auto 0; max-width: 640px; font-size: .95rem; color: var(--muted); background: var(--ink-3); border-radius: 10px; padding: 6px 12px; }
-.ew-also b { color: var(--text); font-weight: 700; }
+.ew-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: .9rem; color: var(--muted); }
+.ew-lv select { margin-left: 4px; font-size: .9rem; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); }
 
-/* the dials */
-.ew-dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 16px; margin: 14px 0 8px; }
-.ew-dial { border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px 8px; background: var(--ink-3); }
-.ew-dlabel { font-weight: 700; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; text-align: center; margin-bottom: 4px; }
-.ew-drow { display: flex; align-items: center; gap: 6px; }
-.ew-opts { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
-.ew-opt { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 4px 11px; cursor: pointer; font-size: .95rem; }
-.ew-opt[aria-checked="true"] { background: linear-gradient(180deg, #f2a774, #e08550); border-color: #b9612f; color: #2a1000; font-weight: 700; }
-.ew-turn { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 1.4rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-.ew-turn:hover:not(:disabled), .ew-opt:hover { border-color: var(--brass); }
-.ew-turn:disabled { opacity: .4; cursor: default; }
-html.ek-nox .ew-opt, html.ek-nox .ew-turn { background: var(--ink-2); color: var(--text); }
-html.ek-nox .ew-opt[aria-checked="true"] { color: #2a1000; }
-
-.ew-key { text-align: center; color: var(--muted); margin: 6px 0 10px; }
-.ew-tablebox { margin-top: 6px; }
-.ew-tablebox summary { cursor: pointer; font-weight: 700; color: var(--brass-2); }
-.ew-scroll { overflow-x: auto; margin-top: 8px; }
-.ew-table { border-collapse: collapse; font-size: 1.05rem; }
-.ew-table th, .ew-table td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; white-space: nowrap; }
-.ew-table thead th, .ew-table tbody th { background: var(--ink-3); }
-.ew-table tbody th { font-weight: 400; }
-.ew-table td { cursor: pointer; }
-.ew-table td.on { outline: 3px solid var(--brass); outline-offset: -3px; background: rgba(242, 169, 59, .16); }
-
-/* practice */
-.ew-score { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: flex-end; font-size: .95rem; color: var(--muted); margin-bottom: 6px; }
-.ew-score b { color: var(--text); }
-.ew-keep { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-.ew-ask { text-align: center; font-size: 1.15rem; margin: 6px 0 8px; }
-.ew-target { text-align: center; font-size: 2.6rem; font-weight: 700; color: var(--brass-2); margin: 4px 0 6px; }
-.ew-act { text-align: center; margin-top: 12px; }
-#main .feedback { text-align: center; }
-.ew-make { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 0 2px; }
-.ew-mstem { font-size: 2.4rem; font-weight: 700; }
-.ew-spin { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.ew-ewheel { --rowh: 3rem; min-width: 7.5em; }
-.ew-ewheel .ew-item { justify-content: flex-start; padding: 0 14px; }
-.ew-ewheel .ew-end { font-size: 2.1rem; line-height: 1; white-space: nowrap; }
-.ew-count { text-align: center; margin: 4px 0 0; }
-
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .ew-stage { grid-template-columns: 1fr; gap: 6px; justify-items: center; }
+  .ew-vocab, .ew-gram { text-align: center; }
+  .ew-word { order: 2; } .ew-gram { order: 3; }
+  .ew-stem, .ew-item span { font-size: 2.2rem; }
   .ew-wheel { --rowh: 2.8rem; }
-  .ew-form { font-size: 1.55rem; }
-  .ew-tag { flex-basis: 4.6em; font-size: .8rem; }
-  .ew-item { gap: 8px; padding: 0 10px; }
-  .ew-target { font-size: 2rem; }
-  .ew-mstem, .ew-ewheel .ew-end { font-size: 1.8rem; }
-  .ew-dials { grid-template-columns: 1fr; }
 }
+
+/* the small version on the homepages */
+.ew-compact .ew-toggles { margin: 8px 0 2px; }
+.ew-compact .ew-seg button { padding: 2px 9px; font-size: .8rem; }
+.ew-compact .ew-stage { grid-template-columns: 1fr; gap: 4px; justify-items: center; min-height: 0; margin: 4px 0 0; }
+.ew-compact .ew-vocab, .ew-compact .ew-gram { text-align: center; font-size: .85rem; }
+.ew-compact .ew-dict { font-size: .95rem; }
+.ew-compact .ew-cls { display: none; }
+.ew-compact .ew-word { order: 2; } .ew-compact .ew-gram { order: 3; }
+.ew-compact .ew-name { font-size: .9rem; }
+.ew-compact .ew-stem, .ew-compact .ew-item span { font-size: 1.7rem; }
+.ew-compact .ew-wheel { --rowh: 2.2rem; }
+.ew-compact .ew-arrow { height: 22px; width: 34px; font-size: .9rem; margin-left: 6px; }
+.ew-compact .ew-msg { font-size: .8rem; margin-top: 4px; }
