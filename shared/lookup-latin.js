@@ -160,7 +160,8 @@ function verbForms(h, v, opts) {
     if (v.perf && !v.dep) futpE.forEach((x, p) => add(h, v.perf + x, `${PERS[p]}, future perfect indicative active`, en(enT(e, 'futp', 'act', p)), { g: 'Indicative active', t: 'futp', p }));
     if (v.ppp && (v.t || v.dep)) K.SUM.fut.forEach((x, p) => addFinite(h, (p < 3 ? v.ppp : v.ppp.slice(0, -2) + 'i') + ' ' + x, `${PERS[p]}, future perfect indicative ${v.dep ? '(deponent)' : 'passive'}`, en(enT(e, 'futp', v.dep ? 'act' : 'pass', p)), { g: v.dep ? 'Indicative' : 'Indicative passive', t: 'futp', p }));
   }
-  ['pres', 'impf', 'perf', 'plup'].forEach(t => K.subjCells(v, t).forEach(c => addFinite(h, c.f, c.desc, '', { g: 'Subjunctive', t })));
+  /* a verb with no perfect stem (soleo, audeo, gaudeo) has no perfect or pluperfect subjunctive active */
+  ['pres', 'impf', 'perf', 'plup'].forEach(t => K.subjCells(v, t).forEach(c => { if (!/\bnull|undefined/.test(c.f)) addFinite(h, c.f, c.desc, '', { g: 'Subjunctive', t }); }));
   if (v.dep) {   /* the present and perfect subjunctive of deponents (GCSE) */
     K.PAS.forEach((x, p) => add(h, K.presSubjStem(v) + x, `${PERS[p]}, present subjunctive (deponent)`, '', { g: 'Subjunctive', t: 'pres' }));
     K.SUM_PRES_SUBJ.forEach((x, p) => addFinite(h, (p < 3 ? v.ppp : v.ppp.slice(0, -2) + 'i') + ' ' + x, `${PERS[p]}, perfect subjunctive (deponent)`, '', { g: 'Subjunctive', t: 'perf' }));
@@ -321,6 +322,8 @@ irregular({ lemma: 'malo', dict: 'malo, malle, malui', en: 'I prefer', base: 'pr
     const sp = semi.slice(0, -2) + 'i';
     K.SUM.pres.forEach((x, p) => addFinite(h, (p < 3 ? semi : sp) + ' ' + x, `${PERS[p]}, perfect indicative (semi-deponent)`, enT(v.e, 'perf', 'act', p), { g: 'Indicative', t: 'perf', p }));
     K.SUM.impf.forEach((x, p) => addFinite(h, (p < 3 ? semi : sp) + ' ' + x, `${PERS[p]}, pluperfect indicative (semi-deponent)`, enT(v.e, 'plup', 'act', p), { g: 'Indicative', t: 'plup', p }));
+    K.SUM_PRES_SUBJ.forEach((x, p) => addFinite(h, (p < 3 ? semi : sp) + ' ' + x, `${PERS[p]}, perfect subjunctive (semi-deponent)`, '', { g: 'Subjunctive', t: 'perf' }));
+    K.SUM.subj.forEach((x, p) => addFinite(h, (p < 3 ? semi : sp) + ' ' + x, `${PERS[p]}, pluperfect subjunctive (semi-deponent)`, '', { g: 'Subjunctive', t: 'plup' }));
     add(h, semi + ' esse', 'perfect infinitive (semi-deponent)', `to have ${v.e.pp}`, { g: 'Infinitives' });
     addAdj(h, d212(semi.slice(0, -2)), 'perfect participle (semi-deponent)', `having ${v.e.pp}`);
   }

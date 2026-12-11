@@ -386,7 +386,7 @@ const IRR = {
   sum: { en: 'be', inf: 'esse', imp: ['es', 'este'], t: { pres: SUM.pres, impf: SUM.impf, fut: SUM.fut, perf: SUM.perf, plup: SUM.plup }, subj: SUM.subj,
     english: (tense, p) => ({ pres: `${SUBJ[p]} ${BE_PRES[p]}`, impf: `${SUBJ[p]} ${BE_PAST[p]}`, fut: `${SUBJ[p]} will be`, perf: `${SUBJ[p]} ${HAVE[p]} been`, plup: `${SUBJ[p]} had been` })[tense] },
   possum: { en: 'be able', inf: 'posse', t: { pres: ['possum', 'potes', 'potest', 'possumus', 'potestis', 'possunt'], impf: SUM.impf.map(f => 'pot' + f),
-      fut: SUM.fut.map(f => 'pot' + f), perf: perfEnd.map(e => 'potu' + e), plup: plupEnd.map(e => 'potu' + e) }, subj: SUM.subj.map(f => 'poss' + f.slice(2)),
+      fut: SUM.fut.map(f => 'pot' + f), perf: perfEnd.map(e => 'potu' + e), plup: plupEnd.map(e => 'potu' + e) }, subj: SUM.subj.map(f => 'pos' + f.slice(2)),
     english: (tense, p) => ({ pres: `${SUBJ[p]} can`, impf: `${SUBJ[p]} ${BE_PAST[p]} able`, fut: `${SUBJ[p]} will be able`, perf: `${SUBJ[p]} ${HAVE[p]} been able`, plup: `${SUBJ[p]} had been able` })[tense] },
   eo: { en: 'go', inf: 'ire', imp: ['i', 'ite'], t: { pres: ['eo', 'is', 'it', 'imus', 'itis', 'eunt'], impf: ACT.map(e => 'iba' + e).map((f, i) => i ? f : 'ibam'),
       fut: ['ibo', 'ibis', 'ibit', 'ibimus', 'ibitis', 'ibunt'], perf: ['ii', 'isti', 'iit', 'iimus', 'istis', 'ierunt'], plup: plupEnd.map(e => 'i' + e) }, subj: ACT.map(e => 'ire' + e),
