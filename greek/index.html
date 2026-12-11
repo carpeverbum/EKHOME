@@ -131,6 +131,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 }
 </style>
 <script src="../shared/visuals.js"></script>
+<script src="../shared/pw.js"></script>
 <script src="../shared/feriae.js"></script>
 <script src="../shared/famous-greeks.js"></script>
 <script src="../shared/famous.js"></script>
@@ -290,10 +291,10 @@ const TEACHER = { rank: 'Στρατηγός', english: 'the general', icon: ICON
 /* Teacher lock: the same password, and the same unlock, as the Latin site.
    NB: this is a static website, so this only keeps the teacher activities
    out of pupils' way; it is not real security. */
-/* "know thyself", the saying carved at Delphi; γνῶθι σεαυτόν (with or without accents) and gnothi seauton work too */
-const TEACHER_PASSWORDS = ['know thyself', 'γνωθι σεαυτον', 'gnothi seauton'];
-const pwNorm = v => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/ς/g, 'σ').replace(/[^a-zα-ω ]/g, '').replace(/\s+/g, ' ').trim();
-const pwOK = v => TEACHER_PASSWORDS.map(pwNorm).includes(pwNorm(v));
+/* The password is checked by shared/pw.js, which holds only a scrambled
+   fingerprint of it (three ways of writing it are accepted), so it cannot be
+   read in this page's code. */
+const pwOK = v => !!(window.EKPW && EKPW.ok('teacher', v));
 const TEACHER_KEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
 
@@ -376,7 +377,7 @@ function viewTeacher() {
     <form id="tform"><input type="password" id="tpw" placeholder="Teacher password" autocomplete="off" aria-label="Teacher password"><button type="submit">Enter</button></form>
     <p class="err" id="terr" role="alert"></p></div>`;
   const tGames = GAMES.filter(g => g.type.includes('teacher')), others = GAMES.filter(g => !g.type.includes('teacher'));
-  return head + `<h3 class="section-title">Teacher’s desk</h3>
+  return head + `${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}<h3 class="section-title">Teacher’s desk</h3>
     <div class="grid"><a class="tile desk" href="magister/?from=teacher">${artHTML({ href: 'magister/', emoji: '📋' })}<div class="body"><h3>Teacher’s Desk</h3><div class="latin">Ἡ τοῦ διδασκάλου τράπεζα</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a>
       <a class="tile desk" href="magister/?from=teacher&amp;lv=gcse">${artHTML({ href: 'gcse/', emoji: '🎓' })}<div class="body"><h3>GCSE Greek language</h3><div class="latin">GCSE</div><p>The GCSE level (OCR J292 language): the rest of the GCSE vocabulary and the present and imperfect middle and passive, in the same games and worksheets. Teachers only for now: pupils cannot choose it.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">GCSE</span><span class="tag">OCR vocabulary</span></div></div></a>
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">λέξεις καιναί</div><p>Add words that are not on the syllabus (a passage you are reading, a word from a myth) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>

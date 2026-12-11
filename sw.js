@@ -162,6 +162,7 @@ const PRECACHE = [
   "shared/pontes-latin.js",
   "shared/pontes.js",
   "shared/progress.js",
+  "shared/pw.js",
   "shared/puzzles.js",
   "shared/redi.js",
   "shared/rules-panel.js",

@@ -126,6 +126,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 }
 </style>
 <script src="shared/visuals.js"></script>
+<script src="shared/pw.js"></script>
 <script src="shared/feriae.js"></script>
 <script src="shared/famous-romans.js"></script>
 <script src="shared/famous.js"></script>
@@ -294,9 +295,10 @@ const YEARS = [
 ];
 const TEACHER = { rank: 'Legatus', english: 'the commander', icon: ICONS.legatus };
 
-/* Teacher lock. NB: this is a static website, so this only keeps the teacher
-   activities out of pupils' way; it is not real security. */
-const TEACHER_PASSWORD = 'doceam';
+/* Teacher lock. The password is checked by shared/pw.js, which holds only a
+   scrambled fingerprint of it, so it cannot be read in this page's code.
+   NB: this is a static website, so this only keeps the teacher activities
+   out of pupils' way; it is not real security. */
 const TEACHER_KEY = 'latinGames-teacher';
 const isTeacher = () => { try { return sessionStorage.getItem(TEACHER_KEY) === '1'; } catch (e) { return false; } };
 
@@ -383,7 +385,7 @@ function viewTeacher() {
     <p class="err" id="terr" role="alert"></p></div>`;
   const tGames = GAMES.filter(g => g.type.includes('teacher'));
   const others = GAMES.filter(g => !g.type.includes('teacher'));
-  return head + `<h3 class="section-title">Teacher’s desk</h3>
+  return head + `${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}<h3 class="section-title">Teacher’s desk</h3>
     <div class="grid"><a class="tile desk" href="magister/?from=teacher">${artHTML({ href: 'magister/', emoji: '📋' })}<div class="body"><h3>Teacher’s Desk</h3><div class="latin">Tabula Magistri</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a>
       <a class="tile desk" href="magister/?from=teacher&amp;lv=gcse">${artHTML({ href: 'gcse/', emoji: '🎓' })}<div class="body"><h3>GCSE Latin language</h3><div class="latin">Gradus GCSE</div><p>The GCSE level (OCR J282 language): the rest of the Defined Vocabulary List, the present and perfect subjunctive, indirect questions, result and fear clauses and the gerundive of obligation, in the same games and worksheets. Teachers only for now: pupils cannot choose it.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">GCSE</span><span class="tag">OCR vocabulary</span></div></div></a>
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">Verba Nova</div><p>Add words that are not on the syllabus (carols, inscriptions, a passage you are reading) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
@@ -407,7 +409,7 @@ function route() {
     document.getElementById('tpw').focus();
     f.onsubmit = e => {
       e.preventDefault();
-      if (document.getElementById('tpw').value.trim().toLowerCase() === TEACHER_PASSWORD) {
+      if (window.EKPW && EKPW.ok('teacher', document.getElementById('tpw').value)) {
         try { sessionStorage.setItem(TEACHER_KEY, '1'); } catch (err) {}
         route();
       } else document.getElementById('terr').textContent = 'That is not the right password.';
