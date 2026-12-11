@@ -1,8 +1,11 @@
 /* =====================================================================
    THE SMALL ENDING WHEEL on the homepages, inside the Word Lookup box
-   (Quaere verbum / λεξικόν). It is one line (a box to type a word in)
-   until a word is entered; then it opens out into a small wheel with the
-   stem standing still and the ending spinning round. ✕ closes it again.
+   (Quaere verbum / λεξικόν). It is hidden until a pupil types  help!
+   (with the exclamation mark) into the Word Lookup box and presses Enter.
+   Then it stays for the rest of the day, or until the site is closed
+   (sessionStorage, holding today's date). It is one line (a box to type a
+   word in) until a word is entered; then it opens out into a small wheel
+   with the stem standing still and the ending spinning round. ✕ closes it.
 
    Nothing heavy is loaded until a word is typed: then the word lists, the
    Word Lookup's forms and the wheel itself (shared/ending-wheel.js) are
@@ -33,9 +36,25 @@ function load() {
   return loading;
 }
 
+/* "help!" unlocks it for today (on the Greek site the box turns the letters into ηελπ!) */
+const HELP_KEY = 'classicsGames-endingWheelHelp';
+const today = () => new Date().toDateString();
+const unlocked = () => { try { return sessionStorage.getItem(HELP_KEY) === today(); } catch (e) { return false; } };
+const isHelp = v => /^\s*(help|ηελπ)\s*!\s*$/i.test(String(v || ''));
+
 function mount(look) {
   if (look.querySelector('.ewm')) return;
   const box = document.createElement('div'); box.className = 'ewm';
+  box.hidden = !unlocked();
+  const lookIn = look.querySelector('input[name="q"]');
+  look.addEventListener('submit', e => {
+    if (!lookIn || !isHelp(lookIn.value)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    try { sessionStorage.setItem(HELP_KEY, today()); } catch (err) {}
+    lookIn.value = ''; box.hidden = false;
+    look.querySelectorAll('.fx-gkb').forEach(k => { k.hidden = true; });
+    box.querySelector('input').focus();
+  }, true);
   box.innerHTML = `<div class="ewm-row">
       <a class="ewm-name" href="${T.page}" title="Open the full Ending Wheel">🎡 ${esc(T.name)}</a>
       <input type="search" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" placeholder="${esc(T.ph)}" aria-label="${esc(T.en)}: type a noun or verb to spin its endings"${GREEK ? ' lang="el"' : ''}>
@@ -44,6 +63,8 @@ function mount(look) {
     <div class="ewm-out" hidden><div class="ewm-wheel"></div>
       <div class="ewm-foot"><a class="ewm-full" href="${T.page}">Open the full wheel</a><button type="button" class="ewm-x" aria-label="Close the wheel">✕ close</button></div></div>`;
   look.appendChild(box);
+  /* a page left open overnight hides it again the next day */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !unlocked()) box.hidden = true; });
   const inp = box.querySelector('input'), out = box.querySelector('.ewm-out'), full = box.querySelector('.ewm-full');
   if (GREEK) greekLetters(inp);
   let wheel = null;
@@ -83,6 +104,7 @@ function greekLetters(inp) {
 
 const css = document.createElement('style');
 css.textContent = `
+.ewm[hidden] { display: none; }
 .ewm { margin-top: 7px; padding-top: 7px; border-top: 1px dashed #e3c88e; }
 .ewm-row { display: flex; align-items: center; gap: 6px; }
 .ewm-name { flex: none; font-family: var(--f-display, Georgia, serif); font-weight: 700; font-size: .85rem; letter-spacing: .04em; color: var(--brass-2, #b35a00); text-decoration: none; white-space: nowrap; }
