@@ -417,6 +417,17 @@ const ol = GK.olympiad(new Date()), ld = document.getElementById('ldate');
 ld.textContent = GK.greekDate(new Date());
 ld.title = `Today’s date the Greek way: year ${ol.yr} of Olympiad ${ol.ol} (the first Olympic Games were in 776 BC)`;
 </script>
+<script src="../shared/home-subbar.js"></script>
+<script>
+/* the year-group, Teacher, escape-room and festival pages get the same top bar as the activities */
+HomeSubbar({ domum: '<a class="domum" href="#" title="Back to the Greek activities homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 9.5 12 4l9.5 5.5z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 9.5h17M4 11h16"/><path d="M5.5 11.5v7M9 11.5v7M12.5 11.5v7M16 11.5v7M19 11.5v7" stroke-width="1.4"/><path d="M3 18.5h18M2 20.5h20"/></svg>Οἴκαδε</a>', title: h => {
+  const m = h.match(/^year([78])$/), y = m && YEARS.find(x => x.n === +m[1]);
+  return y ? { title: y.rank, sub: `Year ${y.n} · ${y.level} · ${y.english}` }
+    : h === 'teacher' ? { title: TEACHER.rank, sub: 'Teacher · ' + TEACHER.english }
+    : h === 'ekphyge' ? { title: 'ἔκφυγε!', sub: 'escape rooms' }
+    : h === 'heortai' && window.Feriae ? { title: 'Ἑορταί', sub: 'festivals and seasons' } : null;
+} });
+</script>
 <script src="shared/tile-order.js"></script>
 <script src="../shared/tile-arrange.js"></script>
 <script>

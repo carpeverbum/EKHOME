@@ -442,6 +442,17 @@ function latinDate(dt){
 }
 document.getElementById('ldate').textContent = latinDate(new Date());
 </script>
+<script src="shared/home-subbar.js"></script>
+<script>
+/* the year-group, Teacher, escape-room and festival pages get the same top bar as the activities */
+HomeSubbar({ domum: '<a class="domum" href="#" title="Back to the activities homepage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2.5 10 12 4l9.5 6z" fill="currentColor" fill-opacity=".25"/><path d="M3.5 10h17"/><path d="M5.5 10.5v8M9 10.5v8M15 10.5v8M18.5 10.5v8"/><path d="M10.8 18.5v-4.2a1.2 1.2 0 0 1 2.4 0v4.2"/><path d="M3 18.5h18M2 20.5h20"/></svg>Domum</a>', title: h => {
+  const m = h.match(/^year([5-8])$/), y = m && YEARS.find(x => x.n === +m[1]);
+  return y ? { title: y.rank, sub: `Year ${y.n} · ${y.english}` }
+    : h === 'teacher' ? { title: TEACHER.rank, sub: 'Teacher · ' + TEACHER.english }
+    : h === 'effuge' ? { title: 'Effuge!', sub: 'escape rooms' }
+    : h === 'feriae' && window.Feriae ? { title: 'Feriae', sub: 'festivals and seasons' } : null;
+} });
+</script>
 <script src="shared/tile-order.js"></script>
 <script src="shared/tile-arrange.js"></script>
 <script>

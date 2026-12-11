@@ -144,6 +144,7 @@ const PRECACHE = [
   "shared/grammar-terms.js",
   "shared/grammar-trainer.js",
   "shared/hodie.css",
+  "shared/home-subbar.js",
   "shared/latin-core.js",
   "shared/latin-data.js",
   "shared/lookup-latin.js",
