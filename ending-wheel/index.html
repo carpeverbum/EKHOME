@@ -34,35 +34,14 @@
 <script src="../shared/lookup-latin.js"></script>
 <script src="../shared/ending-wheel.js"></script>
 <script>
-/* ENDING WHEEL: turn a noun through its cases and numbers, or a verb through
-   its persons, numbers, tenses, moods and voices, and watch the ending change.
-   All the code is in ../shared/ending-wheel.js. The level decides which words
-   and which forms are on the wheel (levels: y5 0, y6 1, ce1 2, ce2 3, ce3 4,
-   sch 5, gcse 6), following the grammar points in latin-core.js. */
-const DECL_FROM = { 1: 0, 2: 0, 3: 3, 5: 4, 4: 5 };             /* declension -> first level */
-const TENSE_FROM = { pres: 0, impf: 2, perf: 2, fut: 3, plup: 3, futp: 5 };
-const SUBJ_FROM = { impf: 4, plup: 5, pres: 6, perf: 6 };
+/* ENDING WHEEL: type a word, and spin its ending through the cases or persons.
+   All the code is in ../shared/ending-wheel.js. The level only decides which
+   forms are on the wheel (EndingWheel.RULES in that file). */
 EndingWheel({
-  engine: LL, lang: 'Latin', langCode: 'la', title: 'Ending Wheel', sub: 'Rota Terminationum · turn the endings',
-  placeholder: 'or type any form, e.g. puellis, regebant',
-  start: { noun: 'puella', verb: 'amo' },
-  rules: i => ({
-    cases: i === 0 ? ['nom', 'acc'] : ['nom', 'voc', 'acc', 'gen', 'dat', 'abl'],
-    noun: h => { const d = +((h.cls || '').match(/^(\d)/) || [])[1]; return d ? i >= DECL_FROM[d] : i >= 3; },
-    verb: h => /deponent/.test(h.cls || '') ? i >= 5 : true,
-    cell: (mood, voice, t) => {
-      if (voice === 'pass' && i < 4) return false;
-      return mood === 'subj' ? i >= (SUBJ_FROM[t] ?? 9) : i >= (TENSE_FROM[t] ?? 9);
-    }
-  }),
-  levelNote: i => [
-    'Year 5: the present tense, and the nominative and accusative of the 1st and 2nd declensions.',
-    'Year 6: the present tense, and all the cases of the 1st and 2nd declensions.',
-    'CE Level 1: adds the imperfect and perfect tenses.',
-    'CE Level 2: adds the 3rd declension, the future and pluperfect tenses, possum and eo.',
-    'CE Level 3: adds the 5th declension, the passive, volo, nolo and fero, and the imperfect subjunctive.',
-    'Scholarship: adds the 4th declension, deponent verbs, the future perfect and the pluperfect subjunctive.',
-    'GCSE: adds the present and perfect subjunctive and the rest of the GCSE words.'][i] || ''
+  engine: LL, langCode: 'la', title: 'Ending Wheel', sub: 'Rota Terminationum · spin the endings',
+  placeholder: 'Type a word and press Enter',
+  start: 'puella', examples: ['puella', 'dominus', 'rex', 'amo', 'regunt', 'capiebat'],
+  rules: EndingWheel.RULES.la
 });
 </script>
 <script src="../shared/progress.js"></script>

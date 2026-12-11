@@ -138,6 +138,7 @@ const PRECACHE = [
   "shared/effuge-latin.js",
   "shared/ending-wheel.css",
   "shared/ending-wheel.js",
+  "shared/ending-wheel-mini.js",
   "shared/effuge-odysseus.js",
   "shared/effuge.css",
   "shared/effuge.js",
