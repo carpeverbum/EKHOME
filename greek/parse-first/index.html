@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parse First: Greek Exam Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#f4eee0; --card:#fffaf0; --ink:#2a2116; --muted:#6f6450; --line:#d8ccb2;
+  --brass:#b8862f; --brass-dark:#8a6420; --good:#3f8f46; --bad:#c2443a; --warn:#d08a16;
+  --verb:#ffe36e; --subj:#a6e3a1; --obj:#a9cdfc; --noun:#dcc6f2; --prep:#ffc994; --other:#e6e0d2;
+  --f-display:'Cinzel',serif; --f-body:'Alegreya Sans',system-ui,sans-serif; --f-latin:'Gentium Book Plus','Alegreya',Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.45}
+header.top{background:linear-gradient(180deg,#d8f0ff,#fffaf0);color:#2a2116;border-bottom:4px solid var(--brass);padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.top h1{font-family:var(--f-display);font-size:22px;margin:0;letter-spacing:.04em}
+header.top .who{margin-left:auto;font-size:15px;opacity:.85}
+header.top .ldate{font-family:var(--f-latin);font-style:italic;color:var(--brass-dark);font-size:17px;padding-left:10px;border-left:1px solid #cdb98f}
+header.top button{background:transparent;color:#2a2116;border:1px solid #cdb98f;background:#fff}
+header.top a.domum{display:inline-flex;align-items:center;gap:6px;color:#8a6420;background:#fff;text-decoration:none;border:1px solid var(--brass);border-radius:8px;padding:6px 12px;font-family:var(--f-latin);font-style:italic;font-size:17px;min-height:40px}
+header.top a.domum:hover{background:var(--brass);color:#fff}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+h2{font-family:var(--f-display);font-size:22px;margin:0 0 8px}
+h3{font-family:var(--f-display);font-size:17px;margin:14px 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+button{font-family:var(--f-body);font-size:16px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--brass)}
+button.primary{background:var(--brass);color:#fff;border-color:var(--brass-dark);font-weight:700}
+button.primary:hover{background:var(--brass-dark)}
+button.on{background:#2a2116;color:#fff;border-color:#2a2116}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.spacer{flex:1}
+input[type=text],textarea{font-family:var(--f-body);font-size:17px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.latin{font-family:var(--f-latin);font-size:20px}
+/* level + section tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;cursor:pointer;text-align:left}
+.tile h3{margin:0 0 4px}
+.tile.sel{outline:3px solid var(--brass)}
+.tile.soon{opacity:.55;cursor:not-allowed}
+.badge{display:inline-block;font-size:13px;padding:1px 8px;border-radius:10px;background:var(--other);color:var(--ink)}
+.badge.done{background:var(--good);color:#fff}
+/* passage */
+.passage{display:grid;grid-template-columns:1fr 260px;gap:18px}
+@media (max-width:760px){.passage{grid-template-columns:1fr}}
+.passage .text{font-family:var(--f-latin);font-size:21px;line-height:1.9}
+.passage .gloss{font-size:15px;border-left:3px solid var(--line);padding-left:12px;color:var(--muted)}
+.passage .gloss b{font-family:var(--f-latin);color:var(--ink)}
+.sentbar{color:var(--brass);font-weight:700;padding:0 4px}
+.intro{font-style:italic;color:var(--muted);margin-bottom:6px}
+/* stages */
+.stages{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.stage{font-size:14px;padding:4px 10px;border-radius:14px;background:var(--other);border:1px solid transparent;color:var(--muted);min-height:0;cursor:default}
+.stage.cur{background:#2a2116;color:#fff}
+.stage.past{background:#efe6cf;color:var(--ink);cursor:pointer}
+.stagehelp{background:#fbf3dc;border:1px solid #ecdcae;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:16px}
+/* word chips */
+.strip{display:flex;flex-wrap:wrap;gap:10px 8px;margin:8px 0 12px;align-items:flex-start}
+.chip{display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;min-width:44px}
+.chip .w{font-family:var(--f-latin);font-size:22px;padding:4px 10px;border-radius:8px;border:2px solid #cfc3a8;background:#fff;line-height:1.2;white-space:nowrap}
+.chip .lab{font-size:12.5px;color:var(--muted);margin-top:3px;min-height:16px;text-align:center;max-width:130px;line-height:1.15}
+.chip.sel .w{outline:3px solid var(--brass);outline-offset:2px}
+.chip.flag .w{box-shadow:0 0 0 3px var(--bad)}
+.chip.unm .w{border-style:dashed;border-color:var(--warn)}
+.chip.pl .w{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.r-V .w{background:var(--verb);border-color:#d4b52c}
+.r-S .w{background:var(--subj);border-color:#5fae58}
+.r-O .w{background:var(--obj);border-color:#5d8fd6}
+.r-N .w{background:var(--noun);border-color:#9c78c4}
+.r-A .w,.r-T .w{border-style:dotted;border-width:3px}
+.r-T .w{background:#fff3b8;border-color:#d4b52c}
+.r-R .w{background:#f6c9db;border-color:#c97a9a}
+.r-T.t-S .w{background:var(--subj)} .r-T.t-O .w{background:var(--obj)} .r-T.t-N .w{background:var(--noun)}
+.pl{display:flex;white-space:nowrap}
+.lnum{flex:none;width:34px;font-family:var(--f-body);font-size:14px;color:var(--muted);padding-top:6px}
+@media (max-width:520px){.passage .text{font-size:17px}.lnum{width:24px}}
+.markpill{display:inline-block;background:var(--brass);color:#fff;font-family:var(--f-body);font-weight:700;font-size:18px;padding:3px 14px;border-radius:16px;margin-left:10px;vertical-align:middle;letter-spacing:0}
+mark.keyw{background:#ffe36e;padding:0 3px;border-radius:4px;font-weight:700}
+.rvlat{background:#fbf3dc;border-radius:8px;padding:6px 10px}
+.rvlat span{border-radius:4px;padding:0 2px;transition:background .1s}
+.rvlat span.lit{background:#ffe36e;font-weight:700;box-shadow:0 0 0 2px #d4b52c}
+.points .pt{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.points .pt input{width:20px;height:20px;margin-top:3px}
+.hlsrc{cursor:pointer;border-bottom:1px dashed var(--brass);padding:0 2px;border-radius:4px}
+.hlsrc.lit{background:#ffe36e}
+u.glu{text-decoration:underline;text-decoration-color:var(--brass);text-decoration-thickness:2px;text-underline-offset:4px}
+.glw{text-decoration:underline double;text-decoration-color:var(--brass);text-underline-offset:6px}
+.timerbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#2a2116;color:#f3eddc;border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.timerbar button{min-height:34px;padding:4px 12px;font-size:15px}
+.timerbar button.on{background:var(--brass);border-color:var(--brass);color:#fff}
+.timerbar .tnote{font-size:14px;opacity:.85}
+#tmr{font-family:var(--f-body);font-weight:700;font-size:17px;padding:4px 10px;border-radius:8px;background:#3b3022;color:#f3eddc}
+#tmr.over{background:var(--bad);color:#fff}
+#tmr:empty{display:none}
+.namerow{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.namerow .tbtns{display:flex;gap:8px;flex-wrap:wrap}
+.lookup{background:#eef5ff;border:1px solid #a9cdfc;border-radius:8px;padding:6px 10px;margin:6px 0;font-size:16px}
+.nextsteps li{margin:6px 0}
+.keyblock{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.wordmarks{display:flex;flex-wrap:wrap;gap:6px 14px}.wordmarks .pt{cursor:pointer}.wordmarks .gram .latin{font-style:italic}.modelline .hlsrc{margin-right:2px}
+.marknote{background:#fbf3dc;border:2px solid var(--brass);border-radius:10px;padding:8px 12px;font-weight:700;margin:8px 0}
+.modebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.modebar button{min-height:32px;padding:4px 12px;font-size:15px}
+.r-A.t-S .w{background:var(--subj)} .r-A.t-O .w{background:var(--obj)} .r-A.t-N .w{background:var(--noun)}
+.r-P .w{background:var(--prep);border-color:#d9904a}
+.r-C .w,.r-D .w,.r-Q .w{background:var(--other);border-color:#a89c80}
+.r-X .w{text-decoration:line-through;text-decoration-thickness:2px;color:#9b917c;background:#f1ece0;border-color:#ddd3bd}
+.endmark{font-family:var(--f-latin);font-size:24px;color:var(--brass);font-weight:700;align-self:flex-start;margin-left:-4px;padding-top:2px}
+.chip.endsel .w{border-right:5px solid var(--brass)}
+/* panel */
+.panel{border:2px solid var(--brass);border-radius:12px;padding:12px 14px;background:#fffdf7;margin-bottom:12px}
+.panel .head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.panel .head .latin{font-size:24px;font-weight:700}
+.frow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.frow .fl{width:120px;font-weight:700;font-size:15px}
+.frow button{min-height:36px;padding:5px 11px;font-size:15px}
+.frow.wrong .fl{color:var(--bad)} .frow.wrong{background:#fbe5e2;border-radius:8px;padding:2px 6px}
+.frow.missing .fl{color:var(--warn)} .frow.missing{background:#fdf1db;border-radius:8px;padding:2px 6px}
+.rolebtn.r{border-width:2px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:4px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid #0002}
+/* results */
+.result{border-radius:10px;padding:12px 14px;margin:10px 0;font-size:17px}
+.result.ok{background:#e3f3e1;border:1px solid #a9d6a4}
+.result.meh{background:#fdf1db;border:1px solid #efce8d}
+.result.no{background:#fbe5e2;border:1px solid #eeb2aa}
+.big{font-size:22px;font-weight:700}
+.qcard{border-left:4px solid var(--brass);padding-left:14px}
+.quote{font-family:var(--f-latin);font-size:20px;font-style:italic}
+.points label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+.points input{width:20px;height:20px;margin-top:3px}
+.mc button{display:block;width:100%;text-align:left;margin:4px 0}
+.mc button.right{background:#e3f3e1;border-color:var(--good)}
+.mc button.wrongpick{background:#fbe5e2;border-color:var(--bad)}
+table.t{border-collapse:collapse;width:100%;font-size:16px}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.vocabgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.vocabgrid label{font-size:15px;font-weight:700}
+.vocabgrid .bad input{border-color:var(--bad);background:#fbe5e2}
+.vocabgrid .good input{border-color:var(--good);background:#e3f3e1}
+.slot{display:inline-block;padding:2px 8px;border-radius:8px;margin:2px;font-family:var(--f-latin)}
+.slot.y{background:#e3f3e1} .slot.h{background:#fdf1db} .slot.n{background:#fbe5e2}
+.helpbar{background:#f3ecdb;border-radius:10px;padding:8px 10px;margin:8px 0}
+.gk{font-family:var(--f-latin);font-size:1.05em}
+.kbhint{font-size:14px;color:var(--muted);margin:4px 0}
+.r-L .w{border-style:dashed;border-width:2px}
+.r-L.t-S .w{background:var(--subj)} .r-L.t-O .w{background:var(--obj)} .r-L.t-N .w{background:var(--noun)}
+@media print{header.top button, .noprint{display:none!important} body{background:#fff} .card{box-shadow:none}}
+</style>
+<link rel="stylesheet" href="../../shared/scenes/greek-school.css">
+</head>
+<body>
+<header class="top">
+  <h1>Parse First</h1><span style="opacity:.8">Greek exam trainer</span>
+  <span class="ldate" id="ldate" title="Today’s date the Greek way, by Olympiads (the first Olympic Games were in 776 BC)"></span>
+  <span id="tmr"></span>
+  <span class="who" id="who"></span>
+  <button data-act="home">Menu</button>
+  <a class="domum" href="../" title="Back to the home page"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11 12 4l9 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 10v10h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M2 11.5h20" stroke="currentColor" stroke-width="1.2"/></svg><span>οἴκαδε</span></a>
+</header>
+<main id="app"></main>
+
+<script>
+/* =====================================================================
+   CONTENT
+   Each Greek/English word is written as  text@code
+   Codes:
+     V.person.number.tense[.imp|.inf][.h|.h?]   verb (h = subject hidden in verb; h? = either accepted)
+     V.aux                                       helping word that belongs to the verb (English only)
+     S / O / N .case.number.gender               subject / object / other noun (or pronoun)
+     S.hidden                                    English subject that will be hidden in the Greek verb
+     A-1.case.number.gender                      adjective agreeing with the word 1 before (A+1 = 1 after)
+     L+1.case.number.gender                      the article, agreeing with the word 1 after
+     P.acc / P.gen / P.dat                       preposition
+     C  conjunction   D  adverb   Q  question word   X  cross out (English only)
+   Alternatives with |   e.g. N|S.nom.s.m   or  V.3.s.pres|perf
+   English words may end =vocab (dictionary form), alternatives with /
+   ===================================================================== */
+const LEVELS = {
+  gce1:{name:'CE Level 1', short:'CE1', ready:true, mins:60, tenses:['pres','impf','fut'], moods:['ind','imp'], voices:null, extra:[], blurb:'1st & 2nd declensions, the article, present, imperfect and future tenses.'},
+  gce2:{name:'CE Level 2', short:'CE2', ready:true, mins:60, tenses:['pres','impf','fut','aor'], moods:['ind','imp','inf'], voices:null, extra:[], blurb:'Adds the aorist, infinitives, 3rd declension, comparison and pronouns.'},
+  gsch:{name:'Scholarship', short:'Schol.', ready:true, mins:75, tenses:['pres','impf','fut','aor','perf'], moods:['ind','imp','inf'], voices:['act','mid','pass'], extra:['R','T'], blurb:'Harder Greek for Eton, Wellington, Oundle and Marlborough: middle and passive, participles and relatives.'}
+};
+
+const CONTENT = {
+ gce1:{ title:'Heracles and the lion', blurb:'Heracles is sent to deal with a terrible lion.',
+  glossw:{s1:['λέων','λέοντα','Ἡρακλέα','Ἡράκλεις','Ἡρακλῆς'], s2:['λέοντα','λέων','χερσὶ','ἀποκτείνει'], s3:[]},
+  s1:{ title:'Section 1: Comprehension', marks:15,
+    intro:'A terrible lion is attacking the countryside.',
+    gloss:[['λέων, λέοντος, ὁ','lion'],['Ἡρακλῆς, Ἡρακλέους, ὁ','Heracles (acc. Ἡρακλέα, voc. Ἡράκλεις)']],
+    sents:[
+      "ἐν@P.dat τῇ@L+1.dat.s.f χώρᾳ@N.dat.s.f ἦν@V.3.s.impf λέων@S.nom.s.m δεινός.@A-1.nom.s.m",
+      "ὁ@L+1.nom.s.m λέων@S.nom.s.m τοὺς@L+1.acc.p.m ἀνθρώπους@O.acc.p.m ἔβλαπτε@V.3.s.impf καὶ@C τὰ@L+1.acc.p.n ζῷα@O.acc.p.n ἐλάμβανεν.@V.3.s.impf",
+      "οἱ@L+1.nom.p.m πολῖται@S.nom.p.m ἐν@P.dat κινδύνῳ@N.dat.s.m ἦσαν.@V.3.p.impf",
+      "ὁ@L+1.nom.s.m δεσπότης@S.nom.s.m τὸν@L+1.acc.s.m Ἡρακλέα@O.acc.s.m πρὸς@P.acc τὸν@L+1.acc.s.m λέοντα@N.acc.s.m πέμπει.@V.3.s.pres",
+      "«ὦ@D Ἡράκλεις,»@N.voc.s.m λέγει,@V.3.s.pres.h «τὸν@L+1.acc.s.m λέοντα@O.acc.s.m λάμβανε@V.2.s.pres.imp.h? καὶ@C τοὺς@L+1.acc.p.m πολίτας@O.acc.p.m σῷζε.»@V.2.s.pres.imp.h?",
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m ἀνδρεῖος@A-1.nom.s.m ἦν@V.3.s.impf καὶ@C εὐθὺς@D πρὸς@P.acc τὸν@L+1.acc.s.m λέοντα@N.acc.s.m στρατεύει.@V.3.s.pres"
+    ],
+    qs:[
+      {s:0,from:0,to:-1,q:'What was in the country? Give two details.',pts:['a lion','terrible / strange'],keys:["λέων", "δεινός"]},
+      {s:1,from:0,to:-1,q:'What did the lion do? Give two details.',pts:['it harmed the people','it took / caught the animals'],keys:["ἀνθρώπους ἔβλαπτε", "ζῷα ἐλάμβανεν"]},
+      {s:2,from:0,to:-1,q:'What was the situation of the citizens?',pts:['they were','in danger'],keys:["ἦσαν", "κινδύνῳ"]},
+      {s:3,from:0,to:-1,q:'What did the master do? Give full details.',pts:['he sent','Heracles','to / against the lion'],keys:["πέμπει", "Ἡρακλέα", "πρὸς λέοντα"]},
+      {s:4,from:0,to:-1,q:'What two orders does the master give Heracles?',pts:['take / catch the lion','save the citizens'],keys:["λέοντα λάμβανε", "πολίτας σῷζε"]},
+      {s:5,from:0,to:-1,q:'How is Heracles described, and what did he do? Give full details.',pts:['brave','he marched / set out','immediately','against / towards the lion'],keys:["ἀνδρεῖος", "στρατεύει", "εὐθὺς", "πρὸς λέοντα"]}
+    ]
+  },
+  s2:{ title:'Section 2: Translation', marks:20,
+    intro:'Heracles fights the lion.',
+    gloss:[['λέων, λέοντος, ὁ','lion'],['Ἡρακλῆς, Ἡρακλέους, ὁ','Heracles'],['χείρ, χειρός, ἡ','hand (dat. pl. χερσί)'],['ἀποκτείνω','I kill']],
+    sents:[
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m τὸν@L+1.acc.s.m λέοντα@O.acc.s.m μένει.@V.3.s.pres",
+      "ὁ@L+1.nom.s.m λέων@S.nom.s.m τὸν@L+1.acc.s.m Ἡρακλέα@O.acc.s.m διώκει.@V.3.s.pres",
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m τὸν@L+1.acc.s.m λέοντα@O.acc.s.m βάλλει,@V.3.s.pres ἀλλὰ@C τὸ@L+1.acc.s.n ζῷον@O.acc.s.n οὐ@D παύει.@V.3.s.pres.h?",
+      "ὁ@L+1.nom.s.m λέων@S.nom.s.m δεινός@A-1.nom.s.m ἐστιν·@V.3.s.pres τὰ@L+1.nom.p.n ὅπλα@S.nom.p.n τοῦ@L+1.gen.s.m Ἡρακλέους@N.gen.s.m τὸν@L+1.acc.s.m λέοντα@O.acc.s.m οὐ@D βλάπτει.@V.3.s.pres",
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m τὸν@L+1.acc.s.m λέοντα@O.acc.s.m ταῖς@L+1.dat.p.f χερσὶ@N.dat.p.f λαμβάνει@V.3.s.pres καὶ@C ἀποκτείνει.@V.3.s.pres",
+      "νῦν@D οἱ@L+1.nom.p.m πολῖται@S.nom.p.m οὐκέτι@D ἐν@P.dat κινδύνῳ@N.dat.s.m εἰσίν.@V.3.p.pres",
+      "οἱ@L+1.nom.p.m πολῖται@S.nom.p.m τὸν@L+1.acc.s.m Ἡρακλέα@O.acc.s.m θεραπεύουσι@V.3.p.pres καὶ@C τοῖς@L+1.dat.p.m θεοῖς@N.dat.p.m θύουσιν.@V.3.p.pres",
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m τὸν@L+1.acc.s.m λέοντα@O.acc.s.m πρὸς@P.acc τὸν@L+1.acc.s.m δεσπότην@N.acc.s.m ἄγει.@V.3.s.pres"
+    ],
+    model:[
+      [['Heracles',1,"Ἡρακλῆς"],['waits for the lion.',2,"λέοντα μένει"]],
+      [['The lion',1,"λέων"],['chases Heracles / pursues Heracles.',2,"Ἡρακλέα διώκει"]],
+      [['Heracles',1,"Ἡρακλῆς"],['pelts the lion / throws things at the lion,',2,"λέοντα βάλλει"],['but',1,"ἀλλὰ"],['he does not stop the animal.',3,"ζῷον οὐ παύει"]],
+      [['The lion is terrible;',2,"λέων δεινός ἐστιν"],['Heracles’ weapons',1,"ὅπλα Ἡρακλέους"],['do not harm the lion.',3,"λέοντα οὐ βλάπτει"]],
+      [['Heracles',1,"Ἡρακλῆς"],['takes the lion / seizes the lion',2,"λέοντα λαμβάνει"],['with his hands',1,"χερσὶ"],['and kills it.',2,"καὶ ἀποκτείνει"]],
+      [['Now',1,"νῦν"],['the citizens',1,"πολῖται"],['are no longer',3,"οὐκέτι εἰσίν"],['in danger.',2,"ἐν κινδύνῳ"]],
+      [['The citizens',1,"πολῖται"],['honour Heracles',2,"Ἡρακλέα θεραπεύουσι"],['and',1,"καὶ"],['sacrifice to the gods.',3,"θεοῖς θύουσιν"]],
+      [['Heracles',1,"Ἡρακλῆς"],['brings the lion / leads the lion',2,"λέοντα ἄγει"],['to his master.',2,"πρὸς δεσπότην"]]
+    ]
+  },
+  s3:{ title:'Section 3: Grammar and derivations', marks:10,
+    intro:'Heracles is honoured, but his master has more work for him.',
+    gloss:[['Ἡρακλῆς, Ἡρακλέους, ὁ','Heracles (dat. Ἡρακλεῖ)']],
+    sents:[
+      "οἱ@L+1.nom.p.m πολῖται@S.nom.p.m τῷ@L+1.dat.s.m Ἡρακλεῖ@N.dat.s.m δῶρα@O.acc.p.n πέμπουσιν.@V.3.p.pres",
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m τὰ@L+1.acc.p.n δῶρα@O.acc.p.n λαμβάνει@V.3.s.pres καὶ@C τοῖς@L+1.dat.p.m θεοῖς@N.dat.p.m θύει.@V.3.s.pres",
+      "ὁ@L+1.nom.s.m Ἡρακλῆς@S.nom.s.m ἐκ@P.gen τῆς@L+1.gen.s.f χώρας@N.gen.s.f στρατεύσει.@V.3.s.fut",
+      "ὁ@L+1.nom.s.m δεσπότης@S.nom.s.m τὸν@L+1.acc.s.m Ἡρακλέα@O.acc.s.m πρὸς@P.acc τὴν@L+1.acc.s.f θάλασσαν@N.acc.s.f πέμψει.@V.3.s.fut"
+    ],
+    qs:[
+      {type:'deriv', word:'θεοῖς', line:2, meaning:['god'], derivs:['theology','theologian','theological','atheist','atheism','atheists','theism','theist','monotheism','monotheist','polytheism','polytheist','pantheon','theocracy','apotheosis','enthusiasm'], m:2,eng:"atheist",mean:"gods",link:"an atheist is someone who believes there is no god"},
+      {type:'deriv', word:'πολῖται', line:1, meaning:['citizen'], derivs:['politics','political','politician','politicians','politically','polity','policy','police','cosmopolitan','metropolitan'], m:2,eng:"politics",mean:"citizens",link:"politics is the business of running a city or state, which belongs to its citizens"},
+      {type:'mc', q:'<span class="gk">ἐκ</span> (line @ἐκ). Which case does this preposition take?', opts:['nominative','accusative','genitive','dative'], a:2,free:{"acc": ["genitive", "gen"]}},
+      {type:'mc', q:'<span class="gk">Ἡρακλεῖ</span> (line @Ἡρακλεῖ). What is the case of this noun?', opts:['nominative','accusative','genitive','dative'], a:3,free:{"acc": ["dative", "dat"]}},
+      {type:'mc', q:'<span class="gk">πέμψει</span> (line @πέμψει). What is the tense of this verb?', opts:['present','imperfect','future'], a:2,free:{"acc": ["future"]}},
+      {type:'mc', q:'<span class="gk">δῶρα</span> (line @δῶρα). What is the gender of this noun?', opts:['masculine','feminine','neuter'], a:2,free:{"acc": ["neuter", "neut", "n"]}},
+      {type:'mc', q:'<span class="gk">λαμβάνει</span> (line @λαμβάνει) means <i>he takes</i>. How would you say <i>they take</i>?', opts:['λαμβάνουσι(ν)','λαμβάνομεν','ἐλάμβανον','λαμβάνεις'], a:0,free:{"fq": "<span class=\"gk\">λαμβάνει</span> (line @λαμβάνει) means <i>he takes</i>. Write, in Greek, <i>they take</i>.", "acc": ["λαμβάνουσι", "λαμβάνουσιν"], "gk":true}},
+      {type:'mc', q:'Which word in the passage is a <b>preposition followed by the accusative</b>?', opts:['πρὸς (line @πρὸς)','ἐκ (line @ἐκ)','καὶ (line @καὶ)','τῷ (line @τῷ)'], a:0,free:{"fq": "From the passage give, in Greek, a <b>preposition followed by the accusative</b>.", "acc": ["πρός"], "gk":true}}
+    ]
+  },
+  s4:{ title:'Section 4: English into Greek', marks:10,
+    sents:[
+      {en:"The@L+1.nom.p.m=ὁ slaves@S.nom.p.m=δοῦλος are@X guarding@V.3.p.pres=φυλάσσω the@L+1.acc.s.f=ὁ house.@O.acc.s.f=οἰκία",
+       help:[['δοῦλος, -ου, ὁ','slave'],['φυλάσσω','I guard'],['οἰκία, -ας, ἡ','house']],
+       slots:[{a:['δοῦλοι'],m:1},{a:['οἰκίαν'],m:1},{a:['φυλάσσουσι','φυλάσσουσιν'],m:2,stem:'φυλασσ'}], model:'οἱ δοῦλοι τὴν οἰκίαν φυλάσσουσιν.'},
+      {en:"The@L+1.nom.s.m=ὁ general@S.nom.s.m=στρατηγός will@V.aux send@V.3.s.fut=πέμπω the@L+1.acc.p.m=ὁ soldiers.@O.acc.p.m=στρατιώτης",
+       help:[['στρατηγός, -οῦ, ὁ','general'],['πέμπω, fut. πέμψω','I send'],['στρατιώτης, -ου, ὁ','soldier']],
+       slots:[{a:['στρατηγός'],m:1},{a:['στρατιώτας'],m:1},{a:['πέμψει'],m:1}], model:'ὁ στρατηγὸς τοὺς στρατιώτας πέμψει.'},
+      {en:"O@D=ὦ judge,@N.voc.s.m=κριτής save@V.2.s.pres.imp=σῴζω the@L+1.acc.p.m=ὁ citizens!@O.acc.p.m=πολίτης",
+       help:[['κριτής, -οῦ, ὁ','judge'],['σῴζω','I save'],['πολίτης, -ου, ὁ','citizen']],
+       slots:[{a:['κριτά'],m:1},{a:['σῷζε'],m:1},{a:['πολίτας'],m:1}], model:'ὦ κριτά, σῷζε τοὺς πολίτας.',
+       notes:[{w:'κριτής',msg:'When you speak to someone, use the vocative: <span class="gk">ὦ κριτά</span>, not <span class="gk">κριτής</span>.'}]}
+    ]
+  }
+ },
+ gce2:{ title:'Jason and the golden fleece', blurb:'Jason sails to Colchis, and Medea helps him.',
+  glossw:{s1:['Πελίας','Ἰάσων','Ἰάσονα','χρυσοῦν','δέρας','Κόλχων','δράκων'], s2:['Ἰάσων','Ἰάσονα','Ἰάσονι','Κόλχων','Κόλχοι','ἔπλευσεν','Μήδεια','ἐφίλει','φάρμακον','φαρμάκῳ','δράκοντα','δέρας'], s3:['Ἰάσων','Ἰάσονα','Πελίᾳ','Πελίου','Μήδεια','ἔτη','δέρας']},
+  s1:{ title:'Section 1: Comprehension', marks:10,
+    intro:'A wicked king sets Jason an impossible task.',
+    gloss:[['Πελίας, -ου, ὁ','Pelias (king of Iolcus)'],['Ἰάσων, -ονος, ὁ','Jason'],['χρυσοῦς, -ῆ, -οῦν','golden'],['δέρας, -ατος, τό','fleece'],['Κόλχοι, -ων, οἱ','the Colchians'],['δράκων, -οντος, ὁ','dragon, serpent']],
+    sents:[
+      "ὁ@L+1.nom.s.m Πελίας,@S.nom.s.m βασιλεὺς@N|S.nom.s.m κακός,@A-1.nom.s.m τὴν@L+1.acc.s.f πόλιν@O.acc.s.f εἶχεν.@V.3.s.impf",
+      "ὁ@L+2.nom.s.m δὲ@C Ἰάσων,@S.nom.s.m νεανίας@N|S.nom.s.m ἀνδρεῖος,@A-1.nom.s.m τὴν@L+1.acc.s.f πόλιν@O.acc.s.f ἔχειν@V.-.-.pres.inf ἤθελεν.@V.3.s.impf",
+      "ὁ@L+2.nom.s.m οὖν@C Πελίας@S.nom.s.m ἐκέλευσε@V.3.s.aor τὸν@L+1.acc.s.m Ἰάσονα@O.acc.s.m τὸ@L+2.acc.s.n χρυσοῦν@A+1.acc.s.n δέρας@O.acc.s.n πρὸς@P.acc τὴν@L+1.acc.s.f πόλιν@N.acc.s.f ἄγειν.@V.-.-.pres.inf",
+      "τὸ@L+2.nom.s.n δὲ@C δέρας@S.nom.s.n ἐν@P.dat τῇ@L+1.dat.s.f χώρᾳ@N.dat.s.f τῶν@L+1.gen.p.m Κόλχων@N.gen.p.m ἦν,@V.3.s.impf καὶ@C δράκων@S.nom.s.m αὐτὸ@O.acc.s.n ἐφύλασσεν.@V.3.s.impf"
+    ],
+    qs:[
+      {s:0,from:0,to:-1,q:'Who was Pelias, and what was he like?',pts:['a king','bad / wicked'],keys:["βασιλεὺς", "κακός"]},
+      {s:1,from:0,to:-1,q:'How is Jason described, and what did he want? Give full details.',pts:['a young man','brave','to have / hold the city'],keys:["νεανίας", "ἀνδρεῖος", "πόλιν ἔχειν"]},
+      {s:2,from:0,to:-1,q:'What did Pelias order Jason to do? Give full details.',pts:['to bring','the golden fleece','to the city'],keys:["ἄγειν", "χρυσοῦν δέρας", "πρὸς πόλιν"]},
+      {s:3,from:0,to:-1,q:'Where was the fleece, and what was guarding it?',pts:['in the land of the Colchians','a dragon / serpent'],keys:["χώρᾳ Κόλχων", "δράκων"]}
+    ]
+  },
+  s2:{ title:'Section 2: Translation', marks:40,
+    intro:'Medea helps Jason to take the fleece.',
+    gloss:[['Ἰάσων, -ονος, ὁ','Jason'],['Κόλχοι, -ων, οἱ','the Colchians'],['πλέω, aor. ἔπλευσα','I sail'],['Μήδεια, -ας, ἡ','Medea'],['φιλέω (impf. ἐφίλει)','I love'],['φάρμακον, -ου, τό','drug, potion'],['δράκων, -οντος, ὁ','dragon, serpent'],['δέρας, -ατος, τό','fleece']],
+    sents:[
+      "ὁ@L+1.nom.s.m Ἰάσων@S.nom.s.m μετὰ@P.gen τῶν@L+1.gen.p.m φίλων@N.gen.p.m πρὸς@P.acc τὴν@L+3.acc.s.f τῶν@L+1.gen.p.m Κόλχων@N.gen.p.m χώραν@N.acc.s.f ἔπλευσεν.@V.3.s.aor",
+      "ἡ@L+2.nom.s.f δὲ@C Μήδεια,@S.nom.s.f ἡ@L+3.nom.s.f τοῦ@L+1.gen.s.m βασιλέως@N.gen.s.m θυγάτηρ,@N|S.nom.s.f τὸν@L+1.acc.s.m Ἰάσονα@O.acc.s.m ἐφίλει.@V.3.s.impf",
+      "ἡ@L+2.nom.s.f οὖν@C Μήδεια@S.nom.s.f φάρμακον@O.acc.s.n τῷ@L+1.dat.s.m Ἰάσονι@N.dat.s.m παρεσκεύασεν.@V.3.s.aor",
+      "«τῷ@L+1.dat.s.n φαρμάκῳ»@N.dat.s.n λέγει@V.3.s.pres.h «τὸν@L+1.acc.s.m δράκοντα@O.acc.s.m παύσεις.»@V.2.s.fut.h",
+      "νυκτὸς@N.gen.s.f οὖν@C ὁ@L+1.nom.s.m Ἰάσων@S.nom.s.m τὸν@L+2.acc.s.m δεινὸν@A+1.acc.s.m δράκοντα@O.acc.s.m ἔπαυσε@V.3.s.aor καὶ@C τὸ@L+1.acc.s.n δέρας@O.acc.s.n ἔλυσεν.@V.3.s.aor",
+      "ὁ@L+2.nom.s.m δὲ@C Ἰάσων@S.nom.s.m καὶ@C ἡ@L+1.nom.s.f Μήδεια@S.nom.s.f πρὸς@P.acc τὴν@L+1.acc.s.f ναῦν@N.acc.s.f εὐθὺς@D ἔφευγον.@V.3.p.impf",
+      "οἱ@L+2.nom.p.m δὲ@C Κόλχοι@S.nom.p.m αὐτοὺς@O.acc.p.m ἐδίωκον,@V.3.p.impf ἀλλὰ@C τὴν@L+1.acc.s.f ναῦν@O.acc.s.f οὐκ@D ἐκώλυσαν.@V.3.p.aor"
+    ],
+    model:[
+      [['Jason',1,"Ἰάσων"],['with his friends',2,"μετὰ φίλων"],['sailed',1,"ἔπλευσεν"],['to the land of the Colchians.',2,"πρὸς Κόλχων χώραν"]],
+      [['And Medea / But Medea,',1,"δὲ Μήδεια"],['the daughter of the king,',2,"βασιλέως θυγάτηρ"],['loved Jason.',2,"Ἰάσονα ἐφίλει"]],
+      [['So Medea / Therefore Medea',1,"οὖν Μήδεια"],['prepared',2,"παρεσκεύασεν"],['a potion for Jason.',1,"φάρμακον Ἰάσονι"]],
+      [['“With the potion,”',1,"φαρμάκῳ"],['she says,',2,"λέγει"],['“you will stop the dragon.”',2,"δράκοντα παύσεις"]],
+      [['So at night / Therefore at night',2,"νυκτὸς οὖν"],['Jason',1,"Ἰάσων"],['stopped the terrible dragon',3,"δεινὸν δράκοντα ἔπαυσε"],['and',1,"καὶ"],['set the fleece free / untied the fleece.',2,"δέρας ἔλυσεν"]],
+      [['And Jason and Medea / But Jason and Medea',2,"δὲ Ἰάσων καὶ Μήδεια"],['immediately',1,"εὐθὺς"],['were fleeing / began to flee',2,"ἔφευγον"],['towards the ship.',2,"πρὸς ναῦν"]],
+      [['The Colchians',1,"Κόλχοι"],['were chasing them,',3,"αὐτοὺς ἐδίωκον"],['but',1,"ἀλλὰ"],['did not stop the ship / did not hinder the ship.',4,"ναῦν οὐκ ἐκώλυσαν"]]
+    ]
+  },
+  s3:{ title:'Section 3: Grammar and derivations', marks:10,
+    intro:'Jason comes home.',
+    gloss:[['Ἰάσων, -ονος, ὁ','Jason'],['Πελίας, -ου, ὁ','Pelias'],['δέρας, -ατος, τό','fleece'],['Μήδεια, -ας, ἡ','Medea'],['ἔτος, -ους, τό','year (pl. ἔτη)']],
+    sents:[
+      "ὁ@L+1.nom.s.m Ἰάσων@S.nom.s.m τὸ@L+1.acc.s.n δέρας@O.acc.s.n τῷ@L+1.dat.s.m Πελίᾳ@N.dat.s.m ἔπεμψεν.@V.3.s.aor",
+      "ὁ@L+1.nom.s.m Ἰάσων@S.nom.s.m ἀνδρειότερος@A-1.nom.s.m ἦν@V.3.s.impf τοῦ@L+1.gen.s.m Πελίου.@N.gen.s.m",
+      "οἱ@L+2.nom.p.m οὖν@C πολῖται@S.nom.p.m αὐτὸν@O.acc.s.m ἐθεράπευσαν.@V.3.p.aor",
+      "ἡ@L+2.nom.s.f δὲ@C Μήδεια@S.nom.s.f ἐν@P.dat τῇ@L+1.dat.s.f πόλει@N.dat.s.f τρία@A+1.acc.p.n ἔτη@N.acc.p.n ἔμενεν.@V.3.s.impf"
+    ],
+    qs:[
+      {type:'deriv', word:'πόλει', line:4, meaning:['city','town','state'], derivs:['metropolis','acropolis','necropolis','megalopolis','cosmopolitan','metropolitan','politics','political','police','policy','polis'], m:2,eng:"metropolis",mean:"city",link:"a metropolis is a large and important city"},
+      {type:'deriv', word:'τρία', line:4, meaning:['three'], derivs:['trilogy','triathlon','triad','tripod','trigonometry','triangle','trio','tricycle','trident','trimester'], m:2,eng:"trilogy",mean:"three",link:"a trilogy is a set of three books, plays or films"},
+      {type:'mc', q:'<span class="gk">ἔπεμψεν</span> (line @ἔπεμψεν). What is the tense of this verb?', opts:['present','imperfect','future','aorist'], a:3,free:{"acc": ["aorist"]}},
+      {type:'mc', q:'<span class="gk">Πελίᾳ</span> (line @Πελίᾳ). What is the case of this noun?', opts:['nominative','accusative','genitive','dative'], a:3,free:{"acc": ["dative", "dat"]}},
+      {type:'mc', q:'<span class="gk">τοῦ Πελίου</span> (line @Πελίου). Why is this in the genitive?', opts:['It is a genitive of comparison after <span class="gk">ἀνδρειότερος</span>','It follows a preposition','It shows possession','It is the object of the verb'], a:0,free:{"model": "It is a genitive of comparison after <span class=\"gk\">ἀνδρειότερος</span>: “braver than Pelias”."}},
+      {type:'mc', q:'<span class="gk">ἀνδρειότερος</span> (line @ἀνδρειότερος). What is the degree of this adjective?', opts:['positive','comparative','superlative'], a:1,free:{"acc": ["comparative"]}},
+      {type:'mc', q:'<span class="gk">τρία ἔτη</span> (line @τρία-ἔτη). What does this expression of time mean?', opts:['for three years','in the third year','three years ago','within three years'], a:0,free:{"acc": ["for three years", "three years"]}},
+      {type:'mc', q:'<span class="gk">αὐτὸν</span> (line @αὐτὸν). Who does this word refer to?', opts:['Jason','Pelias','the citizens','Medea'], a:0,free:{"acc": ["jason", "iason"]}}
+    ]
+  },
+  s4:{ title:'Section 4: English into Greek', marks:10,
+    sents:[
+      {en:"The@L+1.nom.s.m=ὁ king@S.nom.s.m=βασιλεύς sent@V.3.s.aor=πέμπω a@X herald@O.acc.s.m=κῆρυξ into@P.acc=εἰς the@L+1.acc.s.f=ὁ city.@N.acc.s.f=πόλις",
+       help:[['βασιλεύς, -έως, ὁ','king'],['πέμπω, aor. ἔπεμψα','I send'],['κῆρυξ, -υκος, ὁ','herald'],['πόλις, -εως, ἡ','city']],
+       slots:[{a:['βασιλεύς'],m:1},{a:['κήρυκα'],m:1},{a:['εἰς'],m:1},{a:['πόλιν'],m:1},{a:['ἔπεμψε','ἔπεμψεν'],m:1}], model:'ὁ βασιλεὺς κήρυκα εἰς τὴν πόλιν ἔπεμψεν.'},
+      {en:"We@S.hidden wish@V.1.p.pres=ἐθέλω to@X hear@V.-.-.pres.inf=ἀκούω the@L+1.gen.s.m=ὁ poet.@N|O.gen.s.m=ποιητής",
+       help:[['ἐθέλω','I wish, am willing'],['ἀκούω + gen. (of a person)','I hear, listen to'],['ποιητής, -οῦ, ὁ','poet']],
+       slots:[{a:['ἐθέλομεν'],m:1},{a:['ἀκούειν'],m:1},{a:['ποιητοῦ'],m:1}], model:'ἐθέλομεν τοῦ ποιητοῦ ἀκούειν.',
+       notes:[{w:'ποιητήν',msg:'<span class="gk">ἀκούω</span> takes the genitive of the person you hear: <span class="gk">τοῦ ποιητοῦ</span>.'}]},
+      {en:"The@L+1.nom.s.f=ὁ woman@S.nom.s.f=γυνή is@V.3.s.pres=εἰμί wiser@A-2.nom.s.f=σοφός than@X the@L+1.gen.s.m=ὁ man.@N.gen.s.m=ἀνήρ",
+       help:[['γυνή, γυναικός, ἡ','woman'],['σοφός, -ή, -όν','wise'],['ἀνήρ, ἀνδρός, ὁ','man']],
+       slots:[{a:['σοφωτέρα'],m:1,stem:'σοφωτερ'},{a:['ἀνδρός'],m:1}], model:'ἡ γυνὴ σοφωτέρα ἐστὶ τοῦ ἀνδρός.',
+       notes:[{w:'ἤ',msg:'You can also say <span class="gk">σοφωτέρα ἐστὶν ἢ ὁ ἀνήρ</span>, but the genitive of comparison (<span class="gk">τοῦ ἀνδρός</span>) is neater.'}]}
+    ]
+  }
+ },
+ gsch:{ title:'Arion and the dolphin', blurb:'A famous singer is robbed at sea, and rescued in a remarkable way.',
+  glossw:{s1:['Ἀρίων','Ἀρίονα','Κορίνθῳ','Κόρινθον','ᾤκει','κτήσασθαι','ἐκτήσατο','Ἰταλίαν','ἔπλευσεν','πλεῖν','ᾆσαι','ᾄσαντα','πηδῆσαι','εἶδον'], s2:['Ἀρίων','κιθάραν','ᾖσε','ἐπήδησεν','δελφὶς','ᾠδὴν','νώτου','Κόρινθον','Περιάνδρῳ','Περίανδρος'], s3:['Ἀρίων','Ἰταλίᾳ','Περίανδρος','Περιάνδρου','ἐξαίφνης','ἄγαλμα','Ταινάρῳ','ἀνέθηκεν']},
+  s1:{ title:'Section 1: Comprehension', marks:20,
+    intro:'Arion, a famous singer from Corinth, travels to Italy. (After Herodotus.)',
+    gloss:[['Ἀρίων, -ονος, ὁ','Arion'],['Κόρινθος, -ου, ἡ','Corinth'],['οἰκέω','I live'],['κτάομαι, aor. ἐκτησάμην','I gain, acquire'],['Ἰταλία, -ας, ἡ','Italy'],['πλέω, aor. ἔπλευσα','I sail'],['ᾄδω, aor. ᾖσα','I sing'],['πηδάω, aor. ἐπήδησα','I jump, leap'],['ὁράω, aor. εἶδον','I see']],
+    sents:[
+      "ὁ@L+1.nom.s.m Ἀρίων@S.nom.s.m ποιητὴς@N|S.nom.s.m ἦν@V.3.s.impf σοφώτατος,@A-2.nom.s.m ὃς@R.nom.s.m ἐν@P.dat Κορίνθῳ@N.dat.s.f ᾤκει.@V.3.s.impf",
+      "ὁ@L+2.nom.s.m δὲ@C Ἀρίων,@S.nom.s.m χρήματα@O.acc.p.n πολλὰ@A-1.acc.p.n κτήσασθαι@V.-.-.aor.inf.mid βουλόμενος,@T-4.pres.mid|pass.nom.s.m εἰς@P.acc τὴν@L+1.acc.s.f Ἰταλίαν@N.acc.s.f ἔπλευσεν.@V.3.s.aor",
+      "ἐκεῖ@D δὲ@C πολλὰ@A+1.acc.p.n χρήματα@O.acc.p.n ἐκτήσατο@V.3.s.aor.mid.h καὶ@C εἰς@P.acc Κόρινθον@N.acc.s.f πλεῖν@V.-.-.pres.inf ἐβούλετο.@V.3.s.impf.mid|pass.h",
+      "οἱ@L+2.nom.p.m δὲ@C ναῦται,@S.nom.p.m οἳ@R.nom.p.m τὰ@L+1.acc.p.n χρήματα@O.acc.p.n εἶδον,@V.3.p.aor τὸν@L+1.acc.s.m Ἀρίονα@O.acc.s.m ἀποκτεῖναι@V.-.-.aor.inf ἐβούλοντο.@V.3.p.impf.mid|pass",
+      "ὁ@L+2.nom.s.m δὲ@C Ἀρίων,@S.nom.s.m ἐν@P.dat μεγίστῳ@A+1.dat.s.m κινδύνῳ@N.dat.s.m ὤν,@T-4.pres.act.nom.s.m ᾆσαι@V.-.-.aor.inf ἤθελεν.@V.3.s.impf",
+      "οἱ@L+2.nom.p.m δὲ@C ναῦται@S.nom.p.m ἐκέλευσαν@V.3.p.aor αὐτὸν@O.acc.s.m ᾄσαντα@T-1.aor.act.acc.s.m εἰς@P.acc τὴν@L+1.acc.s.f θάλασσαν@N.acc.s.f πηδῆσαι.@V.-.-.aor.inf"
+    ],
+    qs:[
+      {s:0,from:0,to:-1,q:'What do we learn about Arion? Give three details.',pts:['he was a poet','very wise / skilled','he lived in Corinth'],keys:["ποιητὴς", "σοφώτατος", "Κορίνθῳ ᾤκει"]},
+      {s:1,from:0,to:-1,q:'Why did Arion sail to Italy? Give full details.',pts:['he wanted','to gain / acquire','a lot of money'],keys:["βουλόμενος", "κτήσασθαι", "χρήματα πολλὰ"]},
+      {s:2,from:0,to:-1,q:'What happened in Italy?',pts:['he gained / made','a lot of money'],keys:["ἐκτήσατο", "πολλὰ χρήματα"]},
+      {s:2,from:0,to:-1,q:'What did he then want to do?',pts:['to sail','to Corinth'],keys:["πλεῖν", "εἰς Κόρινθον"]},
+      {s:3,from:0,to:-1,q:'What did the sailors see, and what did they want to do as a result?',pts:['they saw the money','they wanted','to kill Arion'],keys:["χρήματα εἶδον", "ἐβούλοντο", "Ἀρίονα ἀποκτεῖναι"]},
+      {s:4,from:0,to:-1,q:'Describe in detail Arion’s situation and what he wanted to do.',pts:['he was in','very great','danger','he wanted to sing'],keys:["ὤν", "μεγίστῳ", "κινδύνῳ", "ᾆσαι ἤθελεν"]},
+      {s:5,from:0,to:-1,q:'What did the sailors order Arion to do? Give full details.',pts:['after singing / when he had sung','to jump','into the sea'],keys:["ᾄσαντα", "πηδῆσαι", "εἰς θάλασσαν"]}
+    ]
+  },
+  s2:{ title:'Section 2: Translation', marks:20,
+    intro:'Arion is saved by a dolphin.',
+    gloss:[['Ἀρίων, -ονος, ὁ','Arion'],['κιθάρα, -ας, ἡ','lyre'],['ᾄδω, aor. ᾖσα','I sing'],['πηδάω, aor. ἐπήδησα','I jump, leap'],['δελφίς, -ῖνος, ὁ','dolphin'],['ᾠδή, -ῆς, ἡ','song'],['νῶτον, -ου, τό','back'],['Κόρινθος, -ου, ἡ','Corinth'],['Περίανδρος, -ου, ὁ','Periander (ruler of Corinth)']],
+    sents:[
+      "ὁ@L+1.nom.s.m Ἀρίων,@S.nom.s.m τὴν@L+1.acc.s.f κιθάραν@O.acc.s.f λαβών,@T-3.aor.act.nom.s.m ᾖσε@V.3.s.aor καὶ@C εἰς@P.acc τὴν@L+1.acc.s.f θάλασσαν@N.acc.s.f ἐπήδησεν.@V.3.s.aor",
+      "δελφὶς@S.nom.s.m δέ,@C ὃς@R.nom.s.m τὴν@L+1.acc.s.f ᾠδὴν@O.acc.s.f ἤκουσεν,@V.3.s.aor αὐτὸν@O.acc.s.m ἐπὶ@P.gen τοῦ@L+1.gen.s.n νώτου@N.gen.s.n ἔφερεν.@V.3.s.impf",
+      "ἔπειτα@D δὲ@C εἰς@P.acc Κόρινθον@N.acc.s.f ἐπορεύθη@V.3.s.aor.pass.h καὶ@C τῷ@L+1.dat.s.m Περιάνδρῳ@N.dat.s.m πάντα@O.acc.p.n ἤγγειλεν.@V.3.s.aor.h",
+      "ὁ@L+2.nom.s.m δὲ@C Περίανδρος@S.nom.s.m τοῖς@L+1.dat.p.m λόγοις@N.dat.p.m αὐτοῦ@N.gen.s.m οὐκ@D ἐπίστευεν.@V.3.s.impf",
+      "ἐπεὶ@C δὲ@C οἱ@L+1.nom.p.m ναῦται@S.nom.p.m ἀφίκοντο,@V.3.p.aor.mid «ποῦ@Q ἐστιν@V.3.s.pres ὁ@L+1.nom.s.m Ἀρίων;»@S.nom.s.m ἠρώτησεν.@V.3.s.aor.h"
+    ],
+    model:[
+      [['Arion,',1,"Ἀρίων"],['having taken his lyre,',2,"κιθάραν λαβών"],['sang',1,"ᾖσε"],['and',1,"καὶ"],['jumped / leapt',1,"ἐπήδησεν"],['into the sea.',2,"εἰς θάλασσαν"]],
+      [['But a dolphin,',2,"δελφὶς δέ"],['which',1,"ὃς"],['had heard the song / heard the song,',2,"ᾠδὴν ἤκουσεν"],['carried him',3,"αὐτὸν ἔφερεν"],['on its back.',1,"ἐπὶ νώτου"]],
+      [['Then',2,"ἔπειτα δὲ"],['he travelled / made his way',2,"ἐπορεύθη"],['to Corinth',1,"εἰς Κόρινθον"],['and',1,"καὶ"],['reported everything',3,"πάντα ἤγγειλεν"],['to Periander.',1,"Περιάνδρῳ"]],
+      [['But Periander',1,"δὲ Περίανδρος"],['did not believe',3,"οὐκ ἐπίστευεν"],['his words.',2,"λόγοις αὐτοῦ"]],
+      [['When',1,"ἐπεὶ"],['the sailors arrived,',3,"δὲ ναῦται ἀφίκοντο"],['he asked:',2,"ἠρώτησεν"],['“Where is Arion?”',3,"ποῦ ἐστιν Ἀρίων"]]
+    ]
+  },
+  s3:{ title:'Section 3: Grammar and derivations', marks:15,
+    intro:'The sailors are caught out.',
+    gloss:[['Ἀρίων, -ονος, ὁ','Arion'],['Ἰταλία, -ας, ἡ','Italy'],['Περίανδρος, -ου, ὁ','Periander'],['ἐξαίφνης','suddenly'],['φαίνομαι, aor. ἐφάνην','I appear'],['ἄγαλμα, -ατος, τό','statue'],['Ταίναρον, -ου, τό','Taenarum (a headland in southern Greece)'],['ἀνατίθημι, aor. ἀνέθηκα','I set up, dedicate']],
+    sents:[
+      "οἱ@L+2.nom.p.m δὲ@C ναῦται@S.nom.p.m ἔλεξαν@V.3.p.aor ὅτι@C ὁ@L+1.nom.s.m Ἀρίων@S.nom.s.m ἐν@P.dat Ἰταλίᾳ@N.dat.s.f μένει.@V.3.s.pres",
+      "ἔπειτα@D δὲ@C ὁ@L+1.nom.s.m Ἀρίων,@S.nom.s.m ὃν@R.acc.s.m ὁ@L+1.nom.s.m Περίανδρος@S.nom.s.m ἔκρυψεν,@V.3.s.aor ἐξαίφνης@D ἐφάνη.@V.3.s.aor.pass",
+      "οἱ@L+2.nom.p.m οὖν@C ναῦται@S.nom.p.m ὑπὸ@P.gen τοῦ@L+1.gen.s.m Περιάνδρου@N.gen.s.m ἐκολάσθησαν.@V.3.p.aor.pass",
+      "ὁ@L+2.nom.s.m δὲ@C Ἀρίων@S.nom.s.m ἄγαλμα@O.acc.s.n ἐν@P.dat Ταινάρῳ@N.dat.s.n ἀνέθηκεν.@V.3.s.aor"
+    ],
+    qs:[
+      {type:'deriv', word:'ναῦται', line:1, meaning:['sailor'], derivs:['nautical','astronaut','astronauts','argonaut','argonauts','cosmonaut','aquanaut','nausea','nautilus'], m:2,eng:"nautical",mean:"sailors",link:"nautical describes things to do with sailors, ships and the sea"},
+      {type:'deriv', word:'ἐφάνη', line:2, meaning:['appear','seen','shown','visible'], derivs:['phenomenon','phenomena','phantom','fantasy','phantasm','emphasis','emphasise','emphasize','epiphany','diaphanous','phase'], m:2,eng:"phenomenon",mean:"he appeared",link:"a phenomenon is something that appears or can be seen"},
+      {type:'deriv', word:'ἔκρυψεν', line:2, meaning:['hid','hide','hidden','conceal'], derivs:['crypt','cryptic','cryptically','cryptogram','cryptography','encrypt','encryption','apocryphal','cryptocurrency'], m:2,eng:"cryptic",mean:"he hid",link:"something cryptic has a hidden meaning"},
+      {type:'mc', q:'<span class="gk">ἔλεξαν</span> (line @ἔλεξαν). What is the tense of this verb?', opts:['present','imperfect','future','aorist'], a:3,free:{"acc": ["aorist"]}},
+      {type:'mc', q:'<span class="gk">ὅτι ὁ Ἀρίων ἐν Ἰταλίᾳ μένει</span> (line @ὅτι-μένει). What is this construction called?', opts:['indirect statement','purpose clause','relative clause','genitive absolute'], a:0,free:{"acc": ["indirect statement", "reported speech"]}},
+      {type:'mc', q:'<span class="gk">ὃν</span> (line @ὃν). What sort of word is this?', opts:['a relative pronoun','the article','a conjunction','a personal pronoun'], a:0,free:{"acc": ["relative pronoun", "relative"]}},
+      {type:'mc', q:'<span class="gk">ὃν</span> (line @ὃν). Why is it in the accusative?', opts:['It is the object of <span class="gk">ἔκρυψεν</span>','It follows a preposition','It agrees in case with <span class="gk">Ἀρίων</span>','It is the subject of <span class="gk">ἐφάνη</span>'], a:0,free:{"model": "It is the object of <span class=\"gk\">ἔκρυψεν</span> in its own clause: “whom Periander had hidden”."}},
+      {type:'mc', q:'<span class="gk">ἐφάνη</span> (line @ἐφάνη). What is the voice of this verb?', opts:['active','middle','passive'], a:2,free:{"acc": ["passive"]}},
+      {type:'mc', q:'<span class="gk">ὑπὸ τοῦ Περιάνδρου</span> (line @ὑπὸ-Περιάνδρου). What does <span class="gk">ὑπό</span> + genitive mean here?', opts:['by','under','after','towards'], a:0,free:{"acc": ["by"]}},
+      {type:'mc', q:'<span class="gk">ἐκολάσθησαν</span> (line @ἐκολάσθησαν). Give the 1st person singular present indicative active.', opts:['κολάζω','κολάσσω','κολάθω','κολάω'], a:0,free:{"acc": ["κολάζω"], "gk":true}},
+      {type:'mc', q:'<span class="gk">Ἰταλίᾳ</span> (line @Ἰταλίᾳ). What is the case of this noun?', opts:['nominative','accusative','genitive','dative'], a:3,free:{"acc": ["dative", "dat"]}},
+      {type:'mc', q:'<span class="gk">ἀνέθηκεν</span> (line @ἀνέθηκεν). What are the person and number of this verb?', opts:['3rd person singular','3rd person plural','1st person singular','2nd person singular'], a:0,free:{"acc": ["3rd person singular", "third person singular", "3rd singular", "3rd sing", "3 s", "3s"]}}
+    ]
+  },
+  s4:{ title:'Section 4: English into Greek', marks:20,
+    sents:[
+      {en:"Will@V.aux the@L+1.nom.p.m=ὁ soldiers@S.nom.p.m=στρατιώτης fight@V.3.p.fut.mid=μάχομαι bravely@D=ἀνδρείως in@P.dat=ἐν the@L+1.dat.s.f=ὁ battle?@N.dat.s.f=μάχη",
+       help:[['στρατιώτης, -ου, ὁ','soldier'],['μάχομαι, fut. μαχοῦμαι','I fight'],['ἀνδρείως','bravely'],['μάχη, -ης, ἡ','battle']],
+       slots:[{a:['ἆρα'],m:1},{a:['στρατιῶται'],m:1},{a:['ἀνδρείως'],m:1},{a:['μαχοῦνται'],m:1,stem:'μαχ'},{a:['μάχῃ'],m:1}], model:'ἆρα οἱ στρατιῶται ἀνδρείως μαχοῦνται ἐν τῇ μάχῃ;',
+       notes:[{w:'μαχονται',msg:'Careful: <span class="gk">μάχονται</span> is the present. The future of <span class="gk">μάχομαι</span> is <span class="gk">μαχοῦμαι</span>, so “they will fight” is <span class="gk">μαχοῦνται</span>.'}]},
+      {en:"The@L+1.nom.s.m=ὁ general@S.nom.s.m=στρατηγός ordered@V.3.s.aor=κελεύω the@L+1.acc.s.m=ὁ herald@O.acc.s.m=κῆρυξ to@X announce@V.-.-.aor.inf=ἀγγέλλω the@L+1.acc.s.f=ὁ victory.@O.acc.s.f=νίκη",
+       help:[['στρατηγός, -οῦ, ὁ','general'],['κελεύω, aor. ἐκέλευσα','I order'],['κῆρυξ, -υκος, ὁ','herald'],['ἀγγέλλω, aor. ἤγγειλα','I announce'],['νίκη, -ης, ἡ','victory']],
+       slots:[{a:['στρατηγός'],m:1},{a:['ἐκέλευσε','ἐκέλευσεν'],m:1},{a:['κήρυκα'],m:1},{a:['ἀγγεῖλαι','ἀγγέλλειν'],m:1},{a:['νίκην'],m:1}], model:'ὁ στρατηγὸς ἐκέλευσε τὸν κήρυκα τὴν νίκην ἀγγεῖλαι.'},
+      {en:"The@L+1.nom.s.f=ὁ city@S.nom.s.f=πόλις was@V.aux saved@V.3.s.aor.pass=σῴζω by@P.gen=ὑπό the@L+2.gen.p.f=ὁ brave@A+1.gen.p.f=ἀνδρεῖος women.@N.gen.p.f=γυνή",
+       slots:[{a:['πόλις'],m:1},{a:['ὑπό'],m:1},{a:['ἀνδρείων'],m:1},{a:['γυναικῶν'],m:1},{a:['ἐσώθη'],m:1}], model:'ἡ πόλις ὑπὸ τῶν ἀνδρείων γυναικῶν ἐσώθη.'},
+      {en:"The@L+1.nom.p.m=ὁ boys@S.nom.p.m=παῖς who@R.nom.p.m=ὅς heard@V.3.p.aor=ἀκούω the@L+1.gen.s.m=ὁ poet@N.gen.s.m=ποιητής honoured@V.3.p.aor=τιμάω him.@O.acc.s.m=αὐτός",
+       slots:[{a:['παῖδες'],m:1},{a:['οἵ'],m:1},{a:['ποιητοῦ'],m:1},{a:['ἤκουσαν'],m:1},{a:['ἐτίμησαν'],m:1}], model:'οἱ παῖδες, οἳ τοῦ ποιητοῦ ἤκουσαν, αὐτὸν ἐτίμησαν.',
+       notes:[{w:'ποιητην',msg:'<span class="gk">ἀκούω</span> takes the genitive of the person you hear: <span class="gk">τοῦ ποιητοῦ</span>.'}]}
+    ]
+  }
+ }
+};
+
+/* =====================================================================
+   LABELS / FIELDS
+   ===================================================================== */
+const OPTS = {
+  person:['1','2','3'], number:['s','p'], mood:['ind','imp','inf'], hid:['y','n'],
+  case:['nom','voc','acc','gen','dat'], gender:['m','f','n'], takes:['acc','gen','dat']
+};
+const LAB = {
+  person:{1:'1st',2:'2nd',3:'3rd'}, number:{s:'Singular',p:'Plural'},
+  tense:{pres:'Present',impf:'Imperfect',perf:'Perfect',fut:'Future',plup:'Pluperfect',aor:'Aorist'},
+  mood:{ind:'Indicative',imp:'Imperative',inf:'Infinitive',subj:'Subjunctive'}, hid:{y:'Yes',n:'No'}, voice:{act:'Active',mid:'Middle',pass:'Passive',dep:'Deponent'},
+  case:{nom:'Nom',voc:'Voc',acc:'Acc',gen:'Gen',dat:'Dat',abl:'Abl'},
+  gender:{m:'Masc',f:'Fem',n:'Neut'}, takes:{acc:'+ Accusative',gen:'+ Genitive',dat:'+ Dative'}
+};
+const SHORT = {number:{s:'sg',p:'pl'}, tense:{pres:'pres',impf:'impf',perf:'perf',fut:'fut',plup:'plup',aor:'aor'}, gender:{m:'m',f:'f',n:'n'}};
+const FNAME = {person:'Person',number:'Number',tense:'Tense',mood:'Mood',hid:'Hidden subject?',case:'Case',gender:'Gender',takes:'Takes',agree:'Agrees with',voice:'Voice'};
+const ROLE = {L:'Article',V:'Verb',S:'Subject',O:'Object',N:'Other noun',A:'Adjective',P:'Preposition',C:'Conjunction',D:'Adverb',Q:'Interrogative',R:'Relative pronoun',T:'Participle',X:'Cross out'};
+
+const STAGES = {
+  LE:[
+    {name:'Verbs', roles:['V'], help:'Find every <b>verb</b> and highlight it yellow. Give its person, number and tense. Is the subject hidden in the verb (1st or 2nd person, or no subject noun)?'},
+    {name:'Subjects & objects', roles:['S','O','R'], help:'Now find the <b>subject</b> nouns (green) and <b>object</b> nouns (blue). Parse each one: case, number and gender.'},
+    {name:'Articles & adjectives', roles:['L','A','T'], help:'Find the <b>articles</b> (ὁ, ἡ, τό…) and any <b>adjectives</b> describing your subjects and objects. Say which noun each one agrees with, then parse it.'},
+    {name:'Other nouns', roles:['N','L','A','T','R'], help:'Find all the <b>other nouns</b> and parse them, then any adjectives that go with them.'},
+    {name:'Everything else', roles:['P','C','D','Q'], help:'Label <b>every word left</b>: prepositions (and the case they take), conjunctions, adverbs and interrogatives.'}
+  ],
+  EL:[
+    {name:'Cross out', roles:['X'], help:'Tap to <b>cross out</b> the words you don’t need to translate: <i>a, some, any</i>, and the <i>is/are/am</i> in “-ing” verbs. Keep <i>the</i>: Greek has an article (ὁ, ἡ, τό). Don’t cross out the main part of the verb!'},
+    {name:'Verb', roles:['V'], help:'Find the <b>verb</b> and give its person, tense and number. If the verb is more than one English word (like <i>was building</i>), tap the first word and press <b>Join</b> to select them together.'},
+    {name:'Subject', roles:['S'], help:'Find the <b>subject</b>. If it will be hidden in the Greek verb, say so. If not, parse it: case and number (and gender if you know it, or if an adjective goes with it).'},
+    {name:'Objects', roles:['O'], help:'Find any <b>object</b> nouns and parse them.'},
+    {name:'Prepositions', roles:['P','N'], help:'Find any <b>prepositions</b> and the case they take, then parse the noun that follows. If a preposition is two English words (like <i>out of</i>), press <b>Join</b> to select them together. Other nouns (like “of the …”) can go here too.'},
+    {name:'Articles & adjectives', roles:['L','A'], help:'Find every <b>the</b> (the article) and any <b>adjectives</b>. Link each to its noun and parse it.'},
+    {name:'Everything else', roles:['C','D','Q','N','R'], help:'Label <b>every word left</b> with its part of speech (including any relative pronoun, such as <i>who</i> or <i>which</i>).'}
+  ]
+};
+
+/* =====================================================================
+   TOKENS
+   ===================================================================== */
+const TOK = {};   // id -> {id, text, bare, exp, sent:[ids]}
+function parseCode(code){
+  let [main, vocab] = code.split('=');
+  const parts = main.split('.');
+  const e = {roles:[], f:{}, vocab: vocab ? vocab.split('/') : null};
+  parts[0].split('|').forEach(r=>{
+    const m = r.match(/^([ATL])([+-]\d+)$/);
+    if(m){ e.roles.push(m[1]); e.agreeOff = +m[2]; } else e.roles.push(r);
+  });
+  const rest = parts.slice(1).map(x=>x.split('|'));
+  const lead = e.roles.find(r=>r.length===1 && 'VSONAPRTL'.includes(r));
+  if(lead==='V'){
+    if(rest[0] && rest[0][0]==='aux'){ e.aux = true; }
+    else{
+      e.f.person = rest[0]; e.f.number = rest[1]; e.f.tense = rest[2];
+      e.f.mood = ['ind']; e.f.hid = ['n']; e.f.voice = ['act'];
+      rest.slice(3).forEach(x=>{
+        if(['ind','imp','inf','subj'].includes(x[0])) e.f.mood = x;
+        else if(['act','mid','pass','dep'].includes(x[0])) e.f.voice = x;
+        else if(x[0]==='h') e.f.hid = ['y'];
+        else if(x[0]==='h?') e.f.hid = ['y','n'];
+      });
+    }
+  } else if(lead==='P'){ e.f.takes = rest[0]; }
+  else if(lead==='T'){ e.f.tense = rest[0]; e.f.voice = rest[1]; e.f.case = rest[2]; e.f.number = rest[3]; e.f.gender = rest[4]; }
+  else if(lead){
+    if(rest[0] && rest[0][0]==='hidden'){ e.f.hid=['y']; }
+    else { e.f.case = rest[0]; e.f.number = rest[1]; e.f.gender = rest[2]; e.f.hid=['n']; }
+  }
+  return e;
+}
+function buildSentence(prefix, str){
+  const ids = [];
+  str.trim().split(/ +/).forEach((t,i)=>{
+    const at = t.lastIndexOf('@');
+    const text = t.slice(0,at), code = t.slice(at+1);
+    const id = prefix+'-'+i;
+    TOK[id] = {id, text, bare:text.replace(/^[^\p{L}]+|[^\p{L})]+$/gu,''), exp:parseCode(code)};
+    ids.push(id);
+  });
+  ids.forEach((id,i)=>{
+    const e = TOK[id].exp; TOK[id].sent = ids;
+    if(e.agreeOff!=null){ e.agreeId = ids[i+e.agreeOff]; TOK[e.agreeId].exp.needGender = true; }
+  });
+  return ids;
+}
+const P = {}; // built passages for current level
+const LINE = {}; const LINES = {};
+const LINE_CHARS = 40;
+function layoutLines(key){
+  const lines = [[]]; let len = 0;
+  P[key].flat().forEach(id=>{
+    const w = TOK[id].text.length + 1;
+    if(len + w > LINE_CHARS && lines[lines.length-1].length){ lines.push([]); len = 0; }
+    lines[lines.length-1].push(id); len += w; LINE[id] = lines.length;
+  });
+  LINES[key] = lines;
+}
+function lineRef(ids){
+  const a = LINE[ids[0]], b = LINE[ids[ids.length-1]];
+  return a===b ? `line ${a}` : `lines ${a}–${b}`;
+}
+/* Greek matching ignores accents, breathings, iota subscripts and final sigma */
+function fold(x){ return String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ'); }
+function findWord(key, w){ return P[key].flat().find(id=>fold(TOK[id].bare)===fold(w)); }
+function resolveLines(txt, key){
+  return txt.replace(/\(line @(\p{L}+)(?:-(\p{L}+))?\)/gu, (m,a,b)=>{
+    const ia = findWord(key,a), ib = b ? findWord(key,b) : ia;
+    return ia ? '(' + lineRef([ia, ib||ia]) + ')' : '';
+  });
+}
+const GLOSSW = {};
+/* ---------- vocabulary look-up (Easy mode) ---------- */
+/* LEX-START */
+const LEX = {
+ 'ἐν':['ἐν + dat.','in, on, among'], 'ὁ':['ὁ, ἡ, τό','the'], 'χώρα':['χώρα, -ας, ἡ','country, land'], 'εἰμί':['εἰμί','I am'],
+ 'λέων':['λέων, λέοντος, ὁ','lion'], 'δεινός':['δεινός, -ή, -όν','terrible, strange, clever'], 'ἄνθρωπος':['ἄνθρωπος, -ου, ὁ','man, human being'],
+ 'βλάπτω':['βλάπτω','I harm, damage'], 'καί':['καί','and, also, even'], 'ζῷον':['ζῷον, -ου, τό','animal'], 'λαμβάνω':['λαμβάνω, aor. ἔλαβον','I take, capture'],
+ 'πολίτης':['πολίτης, -ου, ὁ','citizen'], 'κίνδυνος':['κίνδυνος, -ου, ὁ','danger'], 'δεσπότης':['δεσπότης, -ου, ὁ','master'],
+ 'Ἡρακλῆς':['Ἡρακλῆς, -έους, ὁ','Heracles'], 'πρός':['πρός + acc.','towards, to, against'], 'πέμπω':['πέμπω, fut. πέμψω, aor. ἔπεμψα','I send'],
+ 'ὦ':['ὦ','O (with the vocative)'], 'λέγω':['λέγω, aor. ἔλεξα','I say, speak'], 'σῴζω':['σῴζω','I save'], 'ἀνδρεῖος':['ἀνδρεῖος, -α, -ον','brave'],
+ 'εὐθύς':['εὐθύς','immediately'], 'στρατεύω':['στρατεύω','I march, make an expedition'], 'μένω':['μένω','I stay, remain, wait (for)'],
+ 'διώκω':['διώκω','I chase, pursue'], 'βάλλω':['βάλλω','I throw, pelt, hit'], 'ἀλλά':['ἀλλά','but'], 'οὐ':['οὐ, οὐκ, οὐχ','not'],
+ 'παύω':['παύω, fut. παύσω, aor. ἔπαυσα','I stop'], 'ὅπλα':['ὅπλα, -ων, τά','weapons'], 'χείρ':['χείρ, χειρός, ἡ','hand'],
+ 'ἀποκτείνω':['ἀποκτείνω, aor. ἀπέκτεινα','I kill'], 'νῦν':['νῦν','now'], 'οὐκέτι':['οὐκέτι','no longer'], 'θεραπεύω':['θεραπεύω','I look after, honour, serve'],
+ 'θεός':['θεός, -οῦ, ὁ','god'], 'θύω':['θύω','I sacrifice'], 'ἄγω':['ἄγω','I lead, bring'], 'δῶρον':['δῶρον, -ου, τό','gift'],
+ 'ἐκ':['ἐκ, ἐξ + gen.','out of, from'], 'θάλασσα':['θάλασσα, -ης, ἡ','sea'], 'Πελίας':['Πελίας, -ου, ὁ','Pelias'], 'βασιλεύς':['βασιλεύς, -έως, ὁ','king'],
+ 'κακός':['κακός, -ή, -όν','bad, wicked'], 'πόλις':['πόλις, -εως, ἡ','city'], 'ἔχω':['ἔχω, impf. εἶχον','I have, hold'], 'δέ':['δέ','and, but'],
+ 'Ἰάσων':['Ἰάσων, -ονος, ὁ','Jason'], 'νεανίας':['νεανίας, -ου, ὁ','young man'], 'ἐθέλω':['ἐθέλω, impf. ἤθελον','I wish, am willing'], 'οὖν':['οὖν','therefore, so'],
+ 'κελεύω':['κελεύω, aor. ἐκέλευσα','I order'], 'χρυσοῦς':['χρυσοῦς, -ῆ, -οῦν','golden'], 'δέρας':['δέρας, -ατος, τό','fleece'], 'Κόλχοι':['Κόλχοι, -ων, οἱ','the Colchians'],
+ 'δράκων':['δράκων, -οντος, ὁ','dragon, serpent'], 'αὐτός':['αὐτός, -ή, -ό','him, her, it, them (in other cases)'], 'φυλάσσω':['φυλάσσω','I guard'],
+ 'πλέω':['πλέω, aor. ἔπλευσα','I sail'], 'Μήδεια':['Μήδεια, -ας, ἡ','Medea'], 'θυγάτηρ':['θυγάτηρ, -τρός, ἡ','daughter'], 'φιλέω':['φιλέω','I love, like'],
+ 'φάρμακον':['φάρμακον, -ου, τό','drug, potion'], 'παρασκευάζω':['παρασκευάζω, aor. παρεσκεύασα','I prepare'], 'νύξ':['νύξ, νυκτός, ἡ','night (gen. = at night)'],
+ 'λύω':['λύω, aor. ἔλυσα','I loosen, set free'], 'ναῦς':['ναῦς, νεώς, ἡ','ship'], 'φεύγω':['φεύγω','I flee, run away'], 'κωλύω':['κωλύω, aor. ἐκώλυσα','I prevent, hinder'],
+ 'τρεῖς':['τρεῖς, τρία','three'], 'ἔτος':['ἔτος, -ους, τό','year'], 'Ἀρίων':['Ἀρίων, -ονος, ὁ','Arion'], 'ποιητής':['ποιητής, -οῦ, ὁ','poet'],
+ 'σοφός':['σοφός, -ή, -όν','wise, skilled'], 'ὅς':['ὅς, ἥ, ὅ','who, which'], 'Κόρινθος':['Κόρινθος, -ου, ἡ','Corinth'], 'οἰκέω':['οἰκέω','I live, dwell'],
+ 'χρήματα':['χρήματα, -ων, τά','money, goods'], 'πολύς':['πολύς, πολλή, πολύ','much, many'], 'κτάομαι':['κτάομαι, aor. ἐκτησάμην','I gain, acquire'],
+ 'βούλομαι':['βούλομαι','I wish, want'], 'εἰς':['εἰς + acc.','into, to'], 'Ἰταλία':['Ἰταλία, -ας, ἡ','Italy'], 'ἐκεῖ':['ἐκεῖ','there'],
+ 'ναύτης':['ναύτης, -ου, ὁ','sailor'], 'ὁράω':['ὁράω, aor. εἶδον','I see'], 'μέγας':['μέγας, μεγάλη, μέγα','big, great'], 'ᾄδω':['ᾄδω, aor. ᾖσα','I sing'],
+ 'πηδάω':['πηδάω, aor. ἐπήδησα','I jump, leap'], 'κιθάρα':['κιθάρα, -ας, ἡ','lyre'], 'δελφίς':['δελφίς, -ῖνος, ὁ','dolphin'], 'ᾠδή':['ᾠδή, -ῆς, ἡ','song'],
+ 'ἀκούω':['ἀκούω, aor. ἤκουσα','I hear, listen to'], 'ἐπί':['ἐπί + gen.','on'], 'νῶτον':['νῶτον, -ου, τό','back'], 'φέρω':['φέρω','I carry, bring'],
+ 'ἔπειτα':['ἔπειτα','then, next'], 'πορεύομαι':['πορεύομαι, aor. ἐπορεύθην','I travel, march, go'], 'Περίανδρος':['Περίανδρος, -ου, ὁ','Periander'],
+ 'πᾶς':['πᾶς, πᾶσα, πᾶν','all, every'], 'ἀγγέλλω':['ἀγγέλλω, aor. ἤγγειλα','I announce, report'], 'πιστεύω':['πιστεύω + dat.','I trust, believe'],
+ 'ἐπεί':['ἐπεί','when, since'], 'ἀφικνέομαι':['ἀφικνέομαι, aor. ἀφικόμην','I arrive'], 'ποῦ':['ποῦ;','where?'], 'ἐρωτάω':['ἐρωτάω, aor. ἠρώτησα','I ask'],
+ 'ὅτι':['ὅτι','that, because'], 'κρύπτω':['κρύπτω, aor. ἔκρυψα','I hide'], 'ἐξαίφνης':['ἐξαίφνης','suddenly'], 'φαίνομαι':['φαίνομαι, aor. ἐφάνην','I appear'],
+ 'ὑπό':['ὑπό + gen.','by (a person), under'], 'κολάζω':['κολάζω, aor. pass. ἐκολάσθην','I punish'], 'ἄγαλμα':['ἄγαλμα, -ατος, τό','statue'],
+ 'μετά':['μετά + gen.','with'], 'φίλος':['φίλος, -ου, ὁ','friend'], 'λόγος':['λόγος, -ου, ὁ','word, story'], 'Ταίναρον':['Ταίναρον, -ου, τό','Taenarum'], 'ἀνατίθημι':['ἀνατίθημι, aor. ἀνέθηκα','I set up, dedicate']
+};
+const FORMS = `εν>ἐν τη>ὁ χωρα>χώρα ην>εἰμί λεων>λέων δεινοσ>δεινός ο>ὁ τουσ>ὁ ανθρωπουσ>ἄνθρωπος εβλαπτε>βλάπτω και>καί τα>ὁ ζωα>ζῷον ελαμβανεν>λαμβάνω οι>ὁ πολιται>πολίτης κινδυνω>κίνδυνος ησαν>εἰμί δεσποτησ>δεσπότης τον>ὁ ηρακλεα>Ἡρακλῆς προσ>πρός λεοντα>λέων πεμπει>πέμπω ω>ὦ ηρακλεισ>Ἡρακλῆς λεγει>λέγω λαμβανε>λαμβάνω πολιτασ>πολίτης σωζε>σῴζω ηρακλησ>Ἡρακλῆς ανδρειοσ>ἀνδρεῖος ευθυσ>εὐθύς στρατευει>στρατεύω μενει>μένω διωκει>διώκω βαλλει>βάλλω αλλα>ἀλλά το>ὁ ζωον>ζῷον ου>οὐ παυει>παύω εστιν>εἰμί οπλα>ὅπλα του>ὁ ηρακλεουσ>Ἡρακλῆς βλαπτει>βλάπτω ταισ>ὁ χερσι>χείρ λαμβανει>λαμβάνω αποκτεινει>ἀποκτείνω νυν>νῦν ουκετι>οὐκέτι εισιν>εἰμί θεραπευουσι>θεραπεύω τοισ>ὁ θεοισ>θεός θυουσιν>θύω δεσποτην>δεσπότης αγει>ἄγω τω>ὁ ηρακλει>Ἡρακλῆς δωρα>δῶρον πεμπουσιν>πέμπω θυει>θύω εκ>ἐκ τησ>ὁ χωρασ>χώρα στρατευσει>στρατεύω την>ὁ θαλασσαν>θάλασσα πεμψει>πέμπω πελιασ>Πελίας βασιλευσ>βασιλεύς κακοσ>κακός πολιν>πόλις ειχεν>ἔχω δε>δέ ιασων>Ἰάσων νεανιασ>νεανίας εχειν>ἔχω ηθελεν>ἐθέλω ουν>οὖν εκελευσε>κελεύω ιασονα>Ἰάσων χρυσουν>χρυσοῦς δερασ>δέρας αγειν>ἄγω των>ὁ κολχων>Κόλχοι δρακων>δράκων αυτο>αὐτός εφυλασσεν>φυλάσσω χωραν>χώρα επλευσεν>πλέω η>ὁ μηδεια>Μήδεια βασιλεωσ>βασιλεύς θυγατηρ>θυγάτηρ εφιλει>φιλέω φαρμακον>φάρμακον ιασονι>Ἰάσων παρεσκευασεν>παρασκευάζω φαρμακω>φάρμακον δρακοντα>δράκων παυσεισ>παύω νυκτοσ>νύξ επαυσε>παύω ελυσεν>λύω ναυν>ναῦς εφευγον>φεύγω κολχοι>Κόλχοι αυτουσ>αὐτός εδιωκον>διώκω ουκ>οὐ εκωλυσαν>κωλύω πελια>Πελίας επεμψεν>πέμπω ανδρειοτεροσ>ἀνδρεῖος πελιου>Πελίας αυτον>αὐτός εθεραπευσαν>θεραπεύω πολει>πόλις τρια>τρεῖς ετη>ἔτος εμενεν>μένω αριων>Ἀρίων ποιητησ>ποιητής σοφωτατοσ>σοφός οσ>ὅς κορινθω>Κόρινθος ωκει>οἰκέω χρηματα>χρήματα πολλα>πολύς κτησασθαι>κτάομαι βουλομενοσ>βούλομαι εισ>εἰς ιταλιαν>Ἰταλία εκει>ἐκεῖ εκτησατο>κτάομαι κορινθον>Κόρινθος πλειν>πλέω εβουλετο>βούλομαι ναυται>ναύτης ειδον>ὁράω αριονα>Ἀρίων αποκτειναι>ἀποκτείνω εβουλοντο>βούλομαι μεγιστω>μέγας ων>εἰμί ασαι>ᾄδω εκελευσαν>κελεύω ασαντα>ᾄδω πηδησαι>πηδάω κιθαραν>κιθάρα λαβων>λαμβάνω ησε>ᾄδω επηδησεν>πηδάω δελφισ>δελφίς ωδην>ᾠδή ηκουσεν>ἀκούω επι>ἐπί νωτου>νῶτον εφερεν>φέρω επειτα>ἔπειτα επορευθη>πορεύομαι περιανδρω>Περίανδρος παντα>πᾶς ηγγειλεν>ἀγγέλλω περιανδροσ>Περίανδρος επιστευεν>πιστεύω επει>ἐπεί αφικοντο>ἀφικνέομαι που>ποῦ ηρωτησεν>ἐρωτάω ελεξαν>λέγω οτι>ὅτι ιταλια>Ἰταλία ον>ὅς εκρυψεν>κρύπτω εξαιφνησ>ἐξαίφνης εφανη>φαίνομαι υπο>ὑπό περιανδρου>Περίανδρος εκολασθησαν>κολάζω αγαλμα>ἄγαλμα ταιναρω>Ταίναρον ανεθηκεν>ἀνατίθημι μετα>μετά φιλων>φίλος δεινον>δεινός λογοισ>λόγος αυτου>αὐτός`;
+const FORM_MAP = Object.fromEntries(FORMS.split(' ').map(x=>x.split('>')));
+/* LEX-END */
+function lookUp(bare){ const k = FORM_MAP[fold(bare)]; return k && LEX[k] ? LEX[k] : null; }
+
+function latHTML(id){ const t = esc(TOK[id].text); return TOK[id].gl ? `<u class="glu">${t}</u>` : t; }
+function buildLevel(lv){
+  const C = CONTENT[lv]; if(!C) return;
+  ['s1','s2','s3'].forEach(k=>{ P[k] = C[k].sents.map((s,i)=>buildSentence(lv+k+'s'+i, s)); layoutLines(k);
+    const gw = new Set((((GLOSSW[lv]||(C.glossw||{}))[k])||[]).map(fold)); P[k].flat().forEach(id=>{ TOK[id].gl = gw.has(fold(TOK[id].bare)); }); });
+  P.s4 = C.s4.sents.map((s,i)=>buildSentence(lv+'s4s'+i, s.en));
+}
+
+/* =====================================================================
+   STATE
+   ===================================================================== */
+const KEY = 'parseFirstGreek-v1';
+let state = load() || fresh();
+function fresh(){ return {name:'', level:null, accel:false, diff:{}, timer:null, express:{}, times:{}, view:'home', tok:{}, tasks:{}, ends:{}, s1:{q:0,step:'parse',ans:{},ticks:{}}, s2:{i:0,step:'parse',tr:{},ticks:{},wt:{},review:false}, s3:{i:0,phase:'parse',ans:{},submitted:false}, s4:{i:0,step:'parse',vocab:{},vstat:{},latin:{},score:{}}, sel:null}; }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)); }catch(e){ return null; } }
+function slotKey(lv, acc){ return KEY+'-'+lv+(acc?'-acc':''); }
+function save(){ try{ const j = JSON.stringify(state); localStorage.setItem(KEY, j); if(state.level) localStorage.setItem(slotKey(curKey(), state.accel), j); }catch(e){} }
+function loadLevel(lv, acc){ try{ return JSON.parse(localStorage.getItem(slotKey(lv, acc))); }catch(e){ return null; } }
+function paperName(){ const C = CONTENT[curKey()]||{}; return 'Paper '+(state.paper||1)+(C.title?': '+C.title:''); }
+function pk(lv, n){ return n>1 ? lv+'-'+n : lv; }
+function curKey(){ return pk(state.level, state.paper||1); }
+function papersFor(lv){ const out = []; for(let n=1; CONTENT[pk(lv,n)]; n++) out.push(n); return out; }
+function switchTo(lv, acc, paper){
+  save(); const nm = state.name, diff = state.diff;
+  const n = paper || (lv===state.level ? (state.paper||1) : 1);
+  state = loadLevel(pk(lv,n), acc) || fresh();
+  state.name = nm; state.level = lv; state.paper = n; state.accel = !!acc; state.diff = state.diff || diff || {}; state.view = 'home'; state.sel = null;
+  buildLevel(pk(lv,n));
+}
+/* ---------- accelerated-mode lock ---------- */
+function cyrb53(str, seed=0){ let h1=0xdeadbeef^seed, h2=0x41c6ce57^seed; for(let i=0,ch;i<str.length;i++){ ch=str.charCodeAt(i); h1=Math.imul(h1^ch,2654435761); h2=Math.imul(h2^ch,1597334677);} h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909); return 4294967296*(2097151&h2)+(h1>>>0); }
+const PW_HASH = 8252416234682460;
+const CODE_WORDS = ['Augustus','Tacitus','Cicero','Caesar','Livia','Agrippina','Nero','Hadrianus','Traianus','Vergilius','Horatius','Ovidius','Seneca','Plinius','Cato','Brutus','Romulus','Remus','Claudius','Tiberius','Caligula','Vespasianus','Titus','Domitianus','Marcus','Cincinnatus','Scipio','Agricola','Livius','Sulla','Pompeius','Crassus','Antonius','Octavia','Cornelia','Lucretia','Cloelia'];
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function todaysCode(){ return CODE_WORDS[cyrb53(PW_HASH+':'+today()) % CODE_WORDS.length]; }
+function accelUnlocked(){ try{ const v = localStorage.getItem('parseFirst-accel'); return v===today() || (v==='R:'+today() && !schoolTime()); }catch(e){ return false; } }
+function riddleUnlock(){ try{ localStorage.setItem('parseFirst-accel', 'R:'+today()); }catch(e){} }
+
+/* ---------- school time and holidays ----------
+   School hours: Mon, Tue, Thu, Fri 8.00-17.30; Wed 8.00-16.30; Sat 8.00-13.30; Sunday free.
+   Holidays (inclusive). 2026-27 dates are the school's own; later years use a standard prep-school pattern. */
+const HOLS_FIXED = [
+  ['2026-12-19','2027-01-12'], // Christmas
+  ['2027-02-13','2027-02-21'], // half term
+  ['2027-03-26','2027-04-20'], // Easter
+  ['2027-05-03','2027-05-03'], // bank holiday
+  ['2027-05-29','2027-06-06'], // half term
+  ['2027-07-10','2027-09-01']  // summer
+];
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addD(d,n){ const x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function onAfter(y,m,day,wd){ const d = new Date(y,m-1,day); while(d.getDay()!==wd) d.setDate(d.getDate()+1); return d; }
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
+function holsFor(Y){ // academic year starting September Y (Y >= 2027)
+  const out = [], push = (a,b)=>out.push([ymd(a),ymd(b)]);
+  const oct = onAfter(Y,10,17,6); push(oct, addD(oct,15));                         // October half term (two weeks)
+  const xs = onAfter(Y,12,13,6), xe = onAfter(Y+1,1,6,2); push(xs, xe);              // Christmas
+  const fh = onAfter(Y+1,2,10,6); push(fh, addD(fh,8));                               // February half term
+  const E = easter(Y+1), es0 = onAfter(Y+1,3,22,5), gf = addD(E,-2); const es = gf<es0?gf:es0;
+  const ee = new Date(Math.max(addD(es,25), addD(E,8))); push(es, ee);              // Easter
+  const bh = onAfter(Y+1,5,1,1); push(bh, bh);                                       // early May bank holiday
+  const lastMon = addD(onAfter(Y+1,5,25,1),0), mh = addD(lastMon,-2); push(mh, addD(mh,8)); // May half term
+  const ss = onAfter(Y+1,7,4,6), se = onAfter(Y+1,9,1,3); push(ss, se);              // summer
+  return out;
+}
+function holidays(){ let h = HOLS_FIXED.slice(); for(let y=2027; y<=new Date().getFullYear()+1; y++) h = h.concat(holsFor(y)); return h; }
+function onHoliday(d){ const k = ymd(d); return holidays().some(([a,b])=>k>=a && k<=b); }
+function schoolTime(d){
+  d = d || new Date(); const wd = d.getDay(), mins = d.getHours()*60 + d.getMinutes();
+  if(wd===0 || onHoliday(d)) return false;
+  const end = wd===3 ? 16*60+30 : wd===6 ? 13*60+30 : 17*60+30;
+  return mins >= 8*60 && mins < end;
+}
+
+/* ---------- daily riddles (answers: any listed form is accepted) ---------- */
+const RIDDLES = [
+  ['I am the Greek hero who searched for the Golden Fleece on the ship Argo. Who am I?', ['jason','iason']],
+  ['I killed the Nemean lion with my bare hands and wore its skin. Who am I?', ['heracles','herakles','hercules']],
+  ['I am the first letter of the Greek alphabet. What am I called?', ['alpha']],
+  ['I am the last letter of the Greek alphabet. What am I called?', ['omega']],
+  ['I am the Greek letter that looks like a P but sounds like an R. What am I called?', ['rho']],
+  ['I am the Greek word hiding inside “theology” and “atheist”. What do I mean in English?', ['god','gods']],
+  ['I am the Greek word hiding inside “nautical” and “astronaut”. What do I mean in English?', ['sailor','sailors']],
+  ['I am the Greek word hiding inside “politics” and “metropolis”. What do I mean in English?', ['city','citystate']],
+  ['I sailed home from Troy for ten years and blinded the Cyclops. Who am I?', ['odysseus','ulysses']],
+  ['I am the king of the gods, and I live on Mount Olympus. Who am I?', ['zeus']],
+  ['I am the goddess of wisdom, and the Parthenon in Athens was built for me. Who am I?', ['athena','athene']],
+  ['I am the messenger of the gods, with winged sandals. Who am I?', ['hermes']],
+  ['I am the Greek word for “and”, three letters long. Write me in English letters.', ['kai']],
+  ['Which case does the Greek preposition “ek” (out of) take?', ['genitive','gen']],
+  ['Which case does the Greek preposition “eis” (into) take?', ['accusative','acc']],
+  ['Which case shows the indirect object (“to” or “for”) in Greek?', ['dative','dat']],
+  ['In which city were the first Olympic Games held, in 776 BC?', ['olympia']],
+  ['I am the tense that Greek uses for a single action in the past, like “he sent”. What am I?', ['aorist']],
+  ['I was a singer from Corinth, and a dolphin carried me to safety. Who am I?', ['arion']],
+  ['I had snakes for hair, and anyone who looked at me turned to stone. Who am I?', ['medusa']],
+  ['I am the Greek god of the sea, with a trident. Who am I?', ['poseidon']],
+  ['I am the Greek word for “I loosen”, the verb every Greek pupil learns first. Write me in English letters.', ['luo','lyo']]
+];
+function dayNum(){ const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000); }
+function todaysRiddle(){ return RIDDLES[dayNum() % RIDDLES.length]; }
+function riddleOK(v){ const a = (v||'').toLowerCase().replace(/^\s*(the|a|an)\s+/,'').replace(/[^a-z]/g,''); return !!a && todaysRiddle()[1].includes(a); }
+function unlockAccel(){ try{ localStorage.setItem('parseFirst-accel', today()); }catch(e){} }
+let teacherOK = false, lockMsg = '';
+if(state.diff==null) state.diff = {};
+if(state.level) buildLevel(curKey());
+if(state.accel && !accelUnlocked()) switchTo(state.level, false);
+
+/* =====================================================================
+   PARSING LOGIC
+   ===================================================================== */
+function ans(id){ return state.tok[id] || (state.tok[id] = {role:null, f:{}, agree:null}); }
+function fieldsFor(role, mode, a){
+  const L = LEVELS[state.level] || {};
+  if(role==='V'){
+    const inf = a && a.f.mood==='inf';
+    const f = inf ? ['tense'] : ['person','number','tense'];
+    if(L.voices) f.push('voice');
+    f.push('mood');
+    if(mode==='LE' && !inf) f.push('hid');
+    return f;
+  }
+  if(role==='T') return ['agree','tense','voice','case','number','gender'];
+  if(role==='R') return ['case','number','gender'];
+  if(role==='S' && mode==='EL') return (a && a.f.hid==='y') ? ['hid'] : ['hid','case','number','gender'];
+  if('SON'.includes(role)) return ['case','number','gender'];
+  if(role==='A' || role==='L') return ['agree','case','number','gender'];
+  if(role==='P') return ['takes'];
+  return [];
+}
+function checkTok(id, mode){
+  const e = TOK[id].exp, a = state.tok[id];
+  const r = {id, unmarked:false, roleWrong:false, missing:[], wrong:[]};
+  if(!a || !a.role){ r.unmarked = true; return r; }
+  if(!e.roles.includes(a.role)){ r.roleWrong = true; return r; }
+  if(a.role==='V' && e.aux) return r;
+  if(a.role==='S' && mode==='EL' && e.f.hid && e.f.hid[0]==='y' && a.f.hid==='y') return r;
+  fieldsFor(a.role, mode, a).forEach(f=>{
+    if(f==='agree'){ if(!a.agree) r.missing.push(f); else if(a.agree!==e.agreeId) r.wrong.push(f); return; }
+    const val = a.f[f], exp = e.f[f];
+    const optional = f==='gender' && a.role!=='A' && a.role!=='T' && a.role!=='L' && !e.needGender;
+    if(val==null || val===''){ if(!optional) r.missing.push(f); }
+    else if(exp && !exp.includes(String(val))) r.wrong.push(f);
+  });
+  return r;
+}
+/* the first check of each task goes into Progressus meus: one entry per word */
+function recordParse(T, r){
+  try {
+    const sent = T.ids.map(id=>TOK[id].text).join(' ');
+    T.ids.forEach(id=>{
+      const x = r.by[id]; if(!x || x.unmarked) return;
+      const ok = !x.roleWrong && !x.wrong.length && !x.missing.length;
+      const given = chipLabel(id, T.mode);
+      const saved = state.tok[id] ? JSON.parse(JSON.stringify(state.tok[id])) : null;
+      reveal(id, T.mode); const right = chipLabel(id, T.mode);
+      if(saved) state.tok[id] = saved; else delete state.tok[id];
+      Progress.record({ ok, given: ok ? '' : given, ask: 'Parse this word in: ' + sent.slice(0, 90), prompt: TOK[id].bare || TOK[id].text, answer: right, lat: true, termText: right, topic: 'parse', topicLabel: 'Parse First (Greek): parsing words in passages' });
+    });
+  } catch(e){}
+}
+function fieldCounts(r){ const c = {}; Object.values(r.by).forEach(x=>{ if(x.roleWrong) c.type=(c.type||0)+1; x.wrong.forEach(f=>c[f]=(c[f]||0)+1); x.missing.forEach(f=>c['m_'+f]=(c['m_'+f]||0)+1); }); return c; }
+function checkTask(tid){
+  const t = state.tasks[tid];
+  const res = t.ids.map(id=>checkTok(id, t.mode));
+  const sum = {unmarked:0, missing:0, errors:0, words:res.length, badWords:0, by:{}};
+  res.forEach(r=>{
+    sum.by[r.id] = r;
+    if(r.unmarked) sum.unmarked++;
+    sum.missing += r.missing.length;
+    sum.errors += r.roleWrong ? 1 : r.wrong.length;
+    if(r.roleWrong || r.wrong.length || r.missing.length) sum.badWords++;
+  });
+  return sum;
+}
+function reveal(id, mode){
+  const e = TOK[id].exp, a = ans(id);
+  a.role = e.roles[0]; a.f = {}; a.agree = e.agreeId || null;
+  Object.keys(e.f).forEach(k=>{ a.f[k] = e.f[k][0]; });
+  if(a.role==='S' && mode==='LE') delete a.f.hid;
+  if(a.f.mood==='inf'){ delete a.f.person; delete a.f.number; }
+}
+function unitsOf(t){
+  const seen = new Set(), out = [];
+  t.ids.forEach(id=>{ if(seen.has(id)) return; const g = (t.groups||[]).find(g=>g.includes(id)) || [id]; g.forEach(x=>seen.add(x)); out.push(g); });
+  return out;
+}
+function unitOf(t, id){ return (t.groups||[]).find(g=>g.includes(id)) || [id]; }
+function unitText(t, id){ return unitOf(t,id).map(x=>TOK[x].bare).join(' '); }
+function copyAns(src, dst){ const a = state.tok[src] || {role:null,f:{},agree:null}; state.tok[dst] = {role:a.role, f:Object.assign({},a.f), agree:a.agree}; }
+function syncGroups(t){ (t.groups||[]).forEach(g=>g.slice(1).forEach(x=>copyAns(g[0], x))); }
+function syncFor(id){ const tid = findTask(id); if(tid) syncGroups(state.tasks[tid]); }
+/* ---------- timers ---------- */
+const SEC_MIN = {s1:15, s2:20, s3:15, s4:20};
+const SEC_NAME = {s1:'Comprehension', s2:'Translation', s3:'Grammar', s4:'English into Greek', paper:'Whole paper'};
+function timedActive(sec){ const t = state.timer; return !!t && (t.scope==='paper' || t.scope===sec); }
+function examActive(sec){ return timedActive(sec) && state.timer.kind==='exam'; }
+function noParse(sec){ return state.accel || (!!(state.express||{})[sec] && timedActive(sec)); }
+function secLimit(sec){ return (['s1','s3'].includes(sec) && (state.express||{})[sec]) ? 10 : SEC_MIN[sec]; }
+function startTimer(scope, kind){
+  if(state.timer) stopTimer(false);
+  state.timer = {scope, kind, start: Date.now(), limit: kind==='exam' ? (scope==='paper' ? ((LEVELS[state.level]||{}).mins||60) : secLimit(scope))*60000 : null};
+}
+function stopTimer(record=true){
+  const t = state.timer; if(!t) return;
+  if(record){ state.times = state.times || {}; state.times[t.scope] = {ms: Date.now()-t.start, kind: t.kind, limit: t.limit}; }
+  state.timer = null; state.express = {};
+}
+const fmt = ms => { ms = Math.max(0, Math.round(ms/1000)); const m = Math.floor(ms/60), s = ms%60; return m + ':' + String(s).padStart(2,'0'); };
+function tick(){
+  const el = document.getElementById('tmr'); if(!el) return;
+  const t = state.timer; if(!t){ el.textContent=''; el.className=''; return; }
+  const el2 = Date.now()-t.start;
+  if(t.limit){ const left = t.limit-el2; el.textContent = left>=0 ? `⏳ ${fmt(left)} left · ${SEC_NAME[t.scope]}` : `⏰ Time’s up! +${fmt(-left)}`; el.className = left<0 ? 'over' : ''; }
+  else { el.textContent = `⏱ ${fmt(el2)} · ${SEC_NAME[t.scope]}`; el.className=''; }
+}
+setInterval(tick, 1000);
+function timerBar(sec){
+  if(state.accel && false) return '';
+  const t = state.timer, mine = t && t.scope===sec, paper = t && t.scope==='paper';
+  let h = `<div class="timerbar"><b>Timing:</b>`;
+  if(paper) h += `<span class="tnote">The whole-paper timer is running (${t.kind==='exam'?'exam conditions':'time me'}).</span>`;
+  else {
+    h += `<button class="${mine&&t.kind==='watch'?'on':''}" data-act="tstart" data-scope="${sec}" data-kind="watch">⏱ Time me</button>`;
+    h += `<button class="${mine&&t.kind==='exam'?'on':''}" data-act="tstart" data-scope="${sec}" data-kind="exam">⏳ Exam conditions (${secLimit(sec)} min)</button>`;
+    if(mine) h += `<button data-act="tstop">Stop timer</button>`;
+  }
+  if(['s1','s3'].includes(sec) && !state.accel){
+    const ex = !!(state.express||{})[sec];
+    h += timedActive(sec) ? `<button class="${ex?'on':''}" data-act="express" data-k="${sec}">⚡ Express${ex?' (on)':''}</button><span class="tnote">${ex?'No parsing needed'+(examActive(sec)&&!paper?': 10 minutes.':'.'):'Express skips the parsing'+(sec==='s1'||sec==='s3'?' (exam conditions then becomes 10 minutes)':'')+'.'}</span>` : `<span class="tnote">Start a timer to unlock ⚡ Express (no parsing).</span>`;
+  }
+  if(examActive(sec)) h += `<span class="tnote">Exam conditions: parsing is flexible and vocab look-up is off.</span>`;
+  return h + `</div>`;
+}
+function secOf(tid){ return {c:'s1',t:'s2',g:'s3',e:'s4'}[(tid.split('-')[1]||'')[0]]; }
+function diffBar(k){
+  if(state.accel) return '';
+  const d = (state.diff||{})[k] || 'easy';
+  return `<div class="modebar"><b style="font-size:15px">Parsing:</b><button class="${d==='easy'?'on':''}" data-act="diff" data-k="${k}" data-v="easy">Easy</button><button class="${d==='normal'?'on':''}" data-act="diff" data-k="${k}" data-v="normal">Normal</button><span class="muted" style="font-size:14px">${d==='easy'?'Each step only shows the labels you need for it.':'Same steps, but every label is offered every time. You decide what each word is.'}</span></div>`;
+}
+function task(tid, ids, mode){
+  if(!state.tasks[tid]) state.tasks[tid] = {ids, mode, stage:0, status:'parse', res:null, first:null, help:0, reveals:0};
+  return state.tasks[tid];
+}
+function isDone(tid){ return state.tasks[tid] && state.tasks[tid].status==='done'; }
+function coveredByDone(ids){
+  const done = new Set();
+  Object.values(state.tasks).forEach(t=>{ if(t.status==='done') t.ids.forEach(i=>done.add(i)); });
+  return ids.every(i=>done.has(i));
+}
+
+/* =====================================================================
+   RENDER HELPERS
+   ===================================================================== */
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chipLabel(id, mode){
+  const a = state.tok[id]; if(!a || !a.role) return '';
+  const f = a.f;
+  switch(a.role){
+    case 'V':
+      if(f.mood==='inf') return 'verb · infinitive';
+      if(TOK[id].exp.aux && !f.tense) return 'part of verb';
+      return 'verb · ' + [f.person||'?', f.number?SHORT.number[f.number]:'?', f.tense?SHORT.tense[f.tense]:'?'].join(' ') + (f.voice&&f.voice!=='act'?' '+f.voice:'') + (f.mood==='imp'?' · imp':f.mood==='subj'?' · subj':'') + (mode==='LE'&&f.hid==='y'?' · hidden subj':'');
+    case 'T':{
+      const tgt = a.agree ? TOK[a.agree].bare : '?';
+      return 'participle → ' + tgt + ' · ' + [f.tense?SHORT.tense[f.tense]:'?', f.voice||'?', f.case?LAB.case[f.case].toLowerCase():'?', f.number?SHORT.number[f.number]:'?', f.gender||'?'].join(' ');
+    }
+    case 'R': return 'relative · ' + [f.case?LAB.case[f.case].toLowerCase():'?', f.number?SHORT.number[f.number]:'?', f.gender||'?'].join(' ');
+    case 'S': case 'O': case 'N':
+      if(mode==='EL' && a.role==='S' && f.hid==='y') return 'subject · hidden in verb';
+      return ROLE[a.role].toLowerCase() + ' · ' + [f.case?LAB.case[f.case].toLowerCase():'?', f.number?SHORT.number[f.number]:'?', f.gender||''].join(' ').trim();
+    case 'A':{
+      const tgt = a.agree ? TOK[a.agree].bare : '?';
+      return 'adj → ' + tgt + ' · ' + [f.case?LAB.case[f.case].toLowerCase():'?', f.number?SHORT.number[f.number]:'?', f.gender||'?'].join(' ');
+    }
+    case 'L':{
+      const tgt = a.agree ? TOK[a.agree].bare : '?';
+      return 'article → ' + tgt + ' · ' + [f.case?LAB.case[f.case].toLowerCase():'?', f.number?SHORT.number[f.number]:'?', f.gender||'?'].join(' ');
+    }
+    case 'P': return 'prep' + (f.takes?' + '+f.takes:'');
+    case 'X': return '';
+    default: return ROLE[a.role].toLowerCase();
+  }
+}
+function chipHTML(id, mode, opts={}){
+  const a = state.tok[id] || {};
+  const cls = ['chip'];
+  if(a.role){ cls.push('r-'+a.role); if((a.role==='A'||a.role==='T'||a.role==='L') && a.agree && state.tok[a.agree]) cls.push('t-'+state.tok[a.agree].role); }
+  else if(opts.showUnmarked) cls.push('unm');
+  if(a.f && a.f.number==='p' && a.role!=='X') cls.push('pl');
+  if(state.sel===id && opts.clickable) cls.push('sel');
+  if(opts.flag) cls.push('flag');
+  if(opts.endsel) cls.push('endsel');
+  const act = opts.clickable ? `data-act="${opts.act||'pick'}" data-id="${id}"` : '';
+  return `<div class="${cls.join(' ')}" ${act}><span class="w">${opts.html || (opts.text ? esc(opts.text) : (TOK[id].gl ? `<span class="glw">${esc(TOK[id].text)}</span>` : esc(TOK[id].text)))}</span><span class="lab">${opts.nolab?'':esc(chipLabel(id,mode))}</span></div>`;
+}
+function legend(mode){
+  const items = mode==='EL'
+    ? [['var(--verb)','verb'],['var(--subj)','subject'],['var(--obj)','object'],['var(--noun)','other noun'],['var(--prep)','preposition'],['var(--other)','other']]
+    : [['var(--verb)','verb'],['var(--subj)','subject'],['var(--obj)','object'],['var(--noun)','other noun'],['var(--prep)','preposition'],['var(--other)','other']];
+  return `<div class="legend">${items.map(i=>`<span><i style="background:${i[0]}"></i>${i[1]}</span>`).join('')}<span>dotted border = adjective, dashed = article</span><span><u>underlined</u> = plural</span>${mode==='LE'?'<span><span class="glw">gold double line</span> = glossed word (see the word list)</span>':''}</div>`;
+}
+
+/* ---------- the parse task component ---------- */
+function renderTask(tid){
+  const t = state.tasks[tid], mode = t.mode, stages = STAGES[mode];
+  const fixing = t.status==='fix', checked = t.status==='checked';
+  const res = t.res;
+  let h = '';
+  // stage pills
+  h += `<div class="stages">${stages.map((s,i)=>{
+    const c = (fixing||checked) ? 'past' : i===t.stage ? 'cur' : i<t.stage ? 'past' : '';
+    return `<span class="stage ${c}" ${c==='past'&&!fixing&&!checked?`data-act="stage" data-tid="${tid}" data-n="${i}"`:''}>${i+1}. ${s.name}</span>`;
+  }).join('')}<span class="stage ${fixing||checked?'cur':''}">✓ Check</span></div>`;
+  if(t.status==='parse') h += `<div class="stagehelp">${stages[t.stage].help}${(state.diff||{})[secOf(tid)]==='normal'?' <i>(Normal: every label is available, so choose carefully.)</i>':''}</div>`;
+  if(fixing) h += `<div class="stagehelp"><b>Find and fix your mistakes.</b> You can now change any word. Tap a word to edit it, then press <b>Check again</b>.</div>`;
+  // strip
+  const flagged = fixing && t.help>=1 && res ? id => unitOf(t,id).some(x=>{ const r=res.by[x]; return r && (r.roleWrong||r.wrong.length||r.missing.length); }) : ()=>false;
+  h += `<div class="strip">${unitsOf(t).map(g=>chipHTML(g[0], mode, {clickable:t.status==='parse'||fixing, act:'pick', flag:flagged(g[0]), showUnmarked: res && res.unmarked>0, html:g.map(x=>TOK[x].gl?`<span class="glw">${esc(TOK[x].text)}</span>`:esc(TOK[x].text)).join(' ')})).join('')}</div>`;
+  // panel
+  if(state.sel && t.ids.includes(state.sel) && (t.status==='parse'||fixing)) h += renderPanel(tid, state.sel);
+  // actions
+  if(t.status==='parse'){
+    const last = t.stage===stages.length-1;
+    h += `<div class="row">${t.stage>0?`<button data-act="stage" data-tid="${tid}" data-n="${t.stage-1}">← Back</button>`:''}<span class="spacer"></span>`;
+    if(examActive(secOf(tid))) h += `<button data-act="skipparse" data-tid="${tid}" title="Under exam conditions you can move on when you are stuck">I’m stuck: move on</button>`;
+    h += last ? `<button class="primary" data-act="check" data-tid="${tid}">Check my parsing</button>` : `<button class="primary" data-act="stage" data-tid="${tid}" data-n="${t.stage+1}">Next step →</button>`;
+    h += `</div>`;
+    if(res && res.unmarked>0) h += `<div class="result no">You still have <b>${res.unmarked}</b> word${res.unmarked>1?'s':''} with nothing marked on ${res.unmarked>1?'them':'it'} (dashed orange boxes). Every word needs a label before you can move on.</div>`;
+  }
+  if(checked || fixing){
+    const perfect = res.missing===0 && res.errors===0;
+    if(perfect){
+      h += `<div class="result ok"><span class="big">Perfect parsing!</span><br>Every word is marked and every detail is right.</div>`;
+      h += `<div class="row"><span class="spacer"></span><button class="primary" data-act="taskdone" data-tid="${tid}">Continue →</button></div>`;
+    } else {
+      h += `<div class="result ${res.errors>3?'no':'meh'}"><span class="big">${res.missing} detail${res.missing===1?'':'s'} missing · ${res.errors} parsing error${res.errors===1?'':'s'}</span><br>
+        ${checked?'You can search for them and put them right, or carry on anyway.':`Last check: ${res.badWords} word${res.badWords===1?'':'s'} still need${res.badWords===1?'s':''} attention.`}</div>`;
+      if(fixing){
+        h += `<div class="helpbar row"><b>Help:</b>
+          <button data-act="help" data-tid="${tid}" data-n="1" ${t.help>=1?'class="on"':''}>1. Show which words</button>
+          <button data-act="help" data-tid="${tid}" data-n="2" ${t.help>=2?'class="on"':''}>2. Show which details</button>
+          <span class="muted" style="font-size:14px">3. Still stuck? Tap a word and choose “Show me the answer”.</span></div>`;
+        h += `<div class="row"><button data-act="taskdone" data-tid="${tid}">Continue anyway</button><span class="spacer"></span><button class="primary" data-act="check" data-tid="${tid}">Check again</button></div>`;
+      } else {
+        h += `<div class="row"><button data-act="taskdone" data-tid="${tid}">Continue anyway</button><span class="spacer"></span><button class="primary" data-act="fix" data-tid="${tid}">Let me find and fix them</button></div>`;
+      }
+    }
+  }
+  h += legend(mode);
+  return `<div class="task">${h}</div>`;
+}
+function renderPanel(tid, id){
+  const t = state.tasks[tid], mode = t.mode, a = ans(id);
+  const normal = (state.diff||{})[secOf(tid)]==='normal';
+  const lvRoles = r0 => !'RT'.includes(r0) || (LEVELS[state.level].extra||[]).includes(r0);
+  const allowed = (t.status==='fix' || normal
+    ? Array.from(new Set(STAGES[mode].flatMap(s=>s.roles)))
+    : Array.from(new Set(STAGES[mode].slice(0,t.stage+1).flatMap(s=>s.roles)))).filter(lvRoles);
+  if(mode==='EL' && !allowed.includes('X')) allowed.unshift('X');
+  const r = (t.status==='fix' && t.help>=2 && t.res) ? t.res.by[id] : null;
+  const unit = unitOf(t, id), ui = t.ids.indexOf(unit[unit.length-1]), nextId = t.ids[ui+1];
+  const joinBtns = mode==='EL' ? `${nextId?`<button data-act="join" data-tid="${tid}" data-id="${id}" title="Use this when two English words become one Greek word">Join with “${esc(TOK[nextId].bare)}” →</button>`:''}${unit.length>1?`<button data-act="split" data-tid="${tid}" data-id="${id}">Split words</button>`:''}` : '';
+  let h = `<div class="panel"><div class="head"><span class="latin">${esc(unitText(t,id))}</span><span class="spacer"></span>${joinBtns}
+    ${t.status==='fix'?`<button data-act="reveal" data-tid="${tid}" data-id="${id}">Show me the answer</button>`:''}
+    <button data-act="clear" data-id="${id}">Clear</button><button data-act="close">Done ✓</button></div>`;
+  if(r && r.roleWrong) h += `<div class="result no" style="margin:4px 0 8px">This word is the wrong <b>type</b>. Think again about what it is.</div>`;
+  if(mode==='LE' && !normal && !examActive(secOf(tid))){
+    const L = lookUp(TOK[id].bare);
+    if(L) h += (t.look||[]).includes(id) ? `<div class="lookup">📖 <b class="latin">${esc(L[0])}</b> = ${esc(L[1])}</div>` : `<div class="row" style="margin:-2px 0 6px"><button data-act="lookup" data-tid="${tid}" data-id="${id}" style="min-height:32px;font-size:14px">📖 Look up this word</button></div>`;
+  }
+  h += `<div class="frow"><span class="fl">This word is…</span>${allowed.map(ro=>`<button class="rolebtn r-${ro} ${a.role===ro?'on':''}" data-act="role" data-id="${id}" data-v="${ro}">${ROLE[ro]}</button>`).join('')}</div>`;
+  if(a.role){
+    const fields = (a.role==='V' && TOK[id].exp.aux && mode==='EL') ? fieldsFor('V',mode,a) : fieldsFor(a.role, mode, a);
+    fields.forEach(f=>{
+      const cls = r ? (r.wrong.includes(f)?'wrong':r.missing.includes(f)?'missing':'') : '';
+      if(f==='agree'){
+        const nouns = TOK[id].sent.filter(x=>x!==id && state.tok[x] && 'SONR'.includes(state.tok[x].role||'-'));
+        h += `<div class="frow ${cls}"><span class="fl">${FNAME[f]}</span>${nouns.length?nouns.map(n=>`<button class="${a.agree===n?'on':''}" data-act="agree" data-id="${id}" data-v="${n}">${esc(TOK[n].bare)}</button>`).join(''):'<span class="muted">Label the nouns first, then link this word to one.</span>'}</div>`;
+        return;
+      }
+      const LV = LEVELS[state.level];
+      let opts = f==='tense' ? (a.role==='T' ? ['pres','fut','aor'] : LV.tenses) : f==='mood' ? LV.moods : f==='voice' ? (LV.voices||['act','pass']) : OPTS[f];
+      let name = FNAME[f];
+      if(f==='hid' && mode==='EL') name = 'Hidden in verb?';
+      if(f==='gender' && a.role!=='A' && a.role!=='T' && a.role!=='L') name = 'Gender' + (mode==='EL'?' (if needed)':'');
+      h += `<div class="frow ${cls}"><span class="fl">${name}</span>${opts.map(o=>`<button class="${String(a.f[f])===o?'on':''}" data-act="field" data-id="${id}" data-f="${f}" data-v="${o}">${LAB[f][o]}</button>`).join('')}</div>`;
+    });
+    if(mode==='EL' && unit.length===1 && (a.role==='V' || a.role==='P')) h += `<p class="muted" style="font-size:14px">If this is more than one English word but only one Greek word (like <i>was praising</i> or <i>out of</i>), press <b>Join</b> to select them together.</p>`;
+  }
+  return h + `</div>`;
+}
+
+/* ---------- sentence-end marking ---------- */
+function renderEnds(key){
+  const e = state.ends[key] || (state.ends[key] = {marks:[], status:'mark', res:null, help:false});
+  const sents = P[key]; const all = sents.flat();
+  const trueEnds = new Set(sents.map(s=>s[s.length-1]));
+  let h = `<div class="stagehelp"><b>Step 1: find the end of every sentence.</b> Tap the <b>last word</b> of each sentence to draw a line after it. Look for full stops, question marks and exclamation marks.</div>`;
+  h += `<div class="strip">${all.map(id=>{
+    const on = e.marks.includes(id);
+    const flag = e.status==='fix' && e.help && ((trueEnds.has(id)&&!on) || (!trueEnds.has(id)&&on));
+    return chipHTML(id,'LE',{clickable:e.status!=='checked', act:'endtoggle', nolab:true, flag}) + (on?'<span class="endmark">|</span>':'');
+  }).join('')}</div>`;
+  if(e.status==='mark' || e.status==='fix'){
+    h += `<div class="row">${e.status==='fix'?`<button data-act="endshelp" data-k="${key}" ${e.help?'class="on"':''}>Help: show me where</button>`:''}<span class="spacer"></span>${e.status==='fix'?`<button data-act="endsgo" data-k="${key}">Continue anyway</button>`:''}<button class="primary" data-act="endscheck" data-k="${key}">${e.status==='fix'?'Check again':'Check my sentence ends'}</button></div>`;
+  }
+  if(e.res){
+    const {found, missed, extra} = e.res;
+    if(missed===0 && extra===0){
+      h += `<div class="result ok"><span class="big">All ${found} sentences found!</span></div><div class="row"><span class="spacer"></span><button class="primary" data-act="endsgo" data-k="${key}">Start parsing →</button></div>`;
+    } else if(e.status==='checked'){
+      h += `<div class="result meh"><span class="big">${missed} sentence end${missed===1?'':'s'} missed · ${extra} line${extra===1?'':'s'} in the wrong place</span></div>
+      <div class="row"><button data-act="endsgo" data-k="${key}">Continue anyway</button><span class="spacer"></span><button class="primary" data-act="endsfix" data-k="${key}">Let me fix them</button></div>`;
+    } else {
+      h += `<div class="result meh">Last check: ${missed} missed, ${extra} in the wrong place.</div>`;
+    }
+  }
+  return h;
+}
+function passageHTML(key, C, opts={}){
+  const sents = P[key]; const ended = (state.ends[key] && state.ends[key].status==='done') || state.accel;
+  const showBars = state.ends[key] && state.ends[key].status==='done';
+  const lastOf = new Set(sents.map(s=>s[s.length-1]));
+  const lines = LINES[key].map((ln,li)=>{
+    const n = li+1;
+    const words = ln.map(id=>{
+      const hl = opts.hl && opts.hl.includes(id);
+      const w = hl ? `<mark style="background:#fbe9a8">${latHTML(id)}</mark>` : latHTML(id);
+      return w + (showBars && lastOf.has(id) ? '<span class="sentbar">|</span>' : '');
+    }).join(' ');
+    return `<div class="pl"><span class="lnum">${n===1||n%5===0?n:''}</span><span>${words}</span></div>`;
+  }).join('');
+  const gl = C.gloss && C.gloss.length ? C.gloss.map(g=>`<div><b>${esc(g[0])}</b> = ${esc(g[1])}</div>`).join('') : '<div>No glossed words.</div>';
+  return `<div class="intro">${esc(C.intro)}</div><div class="passage"><div class="text">${lines}</div><div class="gloss">${gl}</div></div>`;
+}
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+function roman(n){ const v=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]; let r=''; v.forEach(([a,b])=>{ while(n>=a){ r+=b; n-=a; } }); return r; }
+function greekNumeral(n){
+  const U = ['', 'α', 'β', 'γ', 'δ', 'ε', 'ϛ', 'ζ', 'η', 'θ'], T = ['', 'ι', 'κ', 'λ', 'μ', 'ν', 'ξ', 'ο', 'π', 'ϟ'], H = ['', 'ρ', 'σ', 'τ', 'υ', 'φ', 'χ', 'ψ', 'ω', 'ϡ'];
+  let s = '';
+  if(n >= 1000){ s += '͵' + U[Math.floor(n / 1000) % 10]; n %= 1000; }
+  return s + H[Math.floor(n / 100)] + T[Math.floor(n / 10) % 10] + U[n % 10] + 'ʹ';
+}
+/* the date the Greek way: the year of the Olympiad (the first Games were in 776 BC; the year began in midsummer) */
+function olympiad(dt){ let y = dt.getFullYear() + 775; if(dt.getMonth() < 6) y--; return { ol: Math.floor(y / 4) + 1, yr: (y % 4) + 1 }; }
+function greekDate(dt){ const o = olympiad(dt); return `Ὀλυμπιάδος ${greekNumeral(o.ol)} ἔτει ${greekNumeral(o.yr)}`; }
+document.getElementById('ldate').textContent = greekDate(new Date());
+const app = document.getElementById('app');
+function render(){
+  document.getElementById('who').textContent = state.name ? state.name + (state.level ? ' · ' + LEVELS[state.level].name + ((state.paper||1)>1?' · Paper '+state.paper:'') + (state.accel?' · Accelerated':'') : '') : '';
+  const v = state.view;
+  app.innerHTML = v==='home' ? viewHome() : v==='s1' ? viewS1() : v==='s2' ? viewS2() : v==='s3' ? viewS3() : v==='s4' ? viewS4() : v==='results' ? viewResults() : v==='key' ? (teacherOK ? viewKey() : viewHome()) : '';
+  tick();
+  save();
+}
+function sectionStatus(k){
+  const s = state[k];
+  if(k==='s1') return s.done ? 'done' : (Object.keys(s.ans).length||state.ends.s1) ? 'started' : '';
+  if(k==='s2') return s.done ? 'done' : (state.ends.s2) ? 'started' : '';
+  if(k==='s3') return s.submitted ? 'done' : state.ends.s3 ? 'started' : '';
+  if(k==='s4') return s.done ? 'done' : (state.tasks[curKey()+'-e0'] || Object.keys(s.score).length) ? 'started' : '';
+}
+function viewHome(){
+  const unlocked = accelUnlocked();
+  if(state.accel && !unlocked && state.level) switchTo(state.level, false);
+  let h = `<div class="card"><h2>Χαῖρε!</h2><p>This trainer works like the real Common Entrance paper, but you have to <b>parse before you answer</b>. Every Greek word needs a label before you can translate it.</p>
+    <div class="namerow"><div style="flex:1;min-width:220px;max-width:340px"><h3>Your name</h3><input type="text" id="nm" value="${esc(state.name)}" placeholder="Type your name" data-input="name"></div>
+      <div><h3>Full mock paper</h3><div class="tbtns">${state.timer && state.timer.scope==='paper'
+        ? `<button class="on" disabled>${state.timer.kind==='exam'?'⏳ Exam conditions running':'⏱ Timing you'}</button><button data-act="tstop">Stop timer</button>`
+        : `<button data-act="tstart" data-scope="paper" data-kind="watch" ${state.level?'':'disabled'}>⏱ Time me</button><button data-act="tstart" data-scope="paper" data-kind="exam" ${state.level?'':'disabled'}>⏳ Exam conditions (${(LEVELS[state.level]||{}).mins||60} min)</button>`}</div>
+      <div class="muted" style="font-size:14px;margin-top:4px">${state.level?'Times the whole paper, all four sections.':'Choose your level first.'}</div></div></div>
+    <h3>Choose your level</h3><div class="tiles">${Object.entries(LEVELS).map(([k,l])=>`<div class="tile ${state.level===k?'sel':''} ${l.ready?'':'soon'}" ${l.ready?`data-act="level" data-v="${k}"`:''}><h3>${l.name}</h3><div class="muted" style="font-size:15px">${l.blurb}</div>${l.ready?'':'<span class="badge">coming soon</span>'}</div>`).join('')}</div></div>`;
+  if(state.level){
+    const C = CONTENT[curKey()];
+    const pns = papersFor(state.level);
+    h += `<div class="card"><h2>${LEVELS[state.level].name}: ${esc(paperName())}</h2>${pns.length>1?`<h3>Choose your paper</h3><div class="tiles papers">${pns.map(n=>{ const PC = CONTENT[pk(state.level,n)]; return `<div class="tile ${n===(state.paper||1)?'sel':''}" data-act="paper" data-v="${n}"><h3>Paper ${n}</h3><div class="latin" style="font-size:16px">${esc(PC.title||'')}</div><div class="muted" style="font-size:14px">${esc(PC.blurb||'')}</div></div>`; }).join('')}</div>`:''}<p class="muted">${LEVELS[state.level].mins} minutes in the real exam. Do the sections in any order.</p><div class="tiles">${['s1','s2','s3','s4'].map(k=>{
+      const st = sectionStatus(k);
+      return `<div class="tile" data-act="go" data-v="${k}"><h3>${C[k].title.replace('Section ','')}</h3><div class="muted" style="font-size:15px">${C[k].marks} marks</div>${st==='done'?'<span class="badge done">done</span>':st?'<span class="badge">in progress</span>':''}</div>`;
+    }).join('')}</div>
+    <div class="row" style="margin-top:12px"><button data-act="go" data-v="results">See my results</button><span class="spacer"></span><button data-act="reset">Start again</button></div></div>`;
+  }
+  h += `<div class="card"><h2>Mode</h2>`;
+  if(unlocked){
+    h += `<div class="tiles"><div class="tile ${!state.accel?'sel':''}" data-act="mode" data-v="parse"><h3>Parse first</h3><div class="muted" style="font-size:15px">The full trainer: parse every word before you answer.</div></div>
+      <div class="tile ${state.accel?'sel':''}" data-act="mode" data-v="acc"><h3>Accelerated</h3><div class="muted" style="font-size:15px">Just the exam questions, with no parsing steps. ${(()=>{try{return localStorage.getItem('parseFirst-accel')}catch(e){return ''}})()==='R:'+today()?'Unlocked until school starts again.':'Unlocked for today.'}</div></div></div>`;
+  } else {
+    h += `<p>You are in <b>Parse first</b> mode. <b>Accelerated mode</b> (just the questions, no parsing) needs today’s code from your teacher.</p>
+      <div class="row"><input type="text" id="pcode" placeholder="Today’s code" style="max-width:220px"><button data-act="pupilcode">Unlock</button></div>`;
+    if(!schoolTime()) h += `<div class="marknote" style="font-weight:400;margin-top:12px"><b>School’s out! Solve today’s riddle to unlock Accelerated mode.</b><br>${esc(todaysRiddle()[0])}</div>
+      <div class="row"><input type="text" id="riddle" placeholder="Your answer" style="max-width:220px"><button data-act="riddle">Try my answer</button></div>`;
+    else h += `<p class="muted" style="font-size:14px">After school (from 5.30pm, 4.30pm on Wednesdays, 1.30pm on Saturdays), on Sundays and in the holidays you can unlock it yourself by solving the daily riddle.</p>`;
+  }
+  if(lockMsg) h += `<p class="muted">${esc(lockMsg)}</p>`;
+  h += `<p style="margin-top:12px"><button data-act="showteacher" style="font-size:14px;min-height:32px">${state.showTeacher?'Hide teacher options':'Teacher options'}</button></p>`;
+  if(state.showTeacher){
+    if(!teacherOK) h += `<div class="row"><input type="password" id="tpw" placeholder="Teacher password" style="max-width:260px"><button data-act="teacher">Enter</button></div>`;
+    else h += `<div class="result ok">Today’s pupil code is <b class="latin">${todaysCode()}</b>. It changes at midnight.<br><span style="font-size:14px">Today’s riddle: ${esc(todaysRiddle()[0])} <b>Answer: ${esc(todaysRiddle()[1][0])}</b>. Right now it is ${schoolTime()?'school time, so the riddle is hidden from pupils':'outside school time, so pupils can see the riddle'}.</span></div><div class="row"><button data-act="teacherunlock">Unlock accelerated mode on this device</button>${state.level?`<button data-act="key">📘 Answer key (${LEVELS[state.level].name})</button>`:''}</div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+/* ---------- Section 1: comprehension ---------- */
+function viewS1(){
+  const C = CONTENT[curKey()].s1, s = state.s1;
+  let h = `<div class="card">${timerBar('s1')}<h2>${C.title}</h2><p class="muted">Study the passage (do not write a translation) and answer the questions.${noParse('s1')?'':' Before each answer, parse the Greek the question is about.'}</p>${diffBar('s1')}${passageHTML('s1', C, {hl: s.done?null:qIds(C, s.q)})}</div>`;
+  if((!noParse('s1') && (!state.ends.s1 || state.ends.s1.status!=='done'))) return h + `<div class="card">${renderEnds('s1')}</div>`;
+  if(s.done) return h + `<div class="card"><h2>Section complete</h2><p class="big">${s1Score()} / ${C.marks}</p><div class="row"><button data-act="home">Back to menu</button></div></div>`;
+  const q = C.qs[s.q], ids = qIds(C, s.q), tid = curKey()+'-c'+s.q;
+  const mk = q.pts.length, mkTxt = mk + ' mark' + (mk===1?'':'s');
+  h += `<div class="card qcard"><h3>Question ${String.fromCharCode(97+s.q)}) <span class="markpill">${mkTxt}</span></h3><p class="quote">… ${ids.map(latHTML).join(' ')} … (${lineRef(ids)})</p><p><b>${q.q}</b> <b style="color:var(--brass-dark)">[${mk}]</b></p>`;
+  if(s.step==='parse'){
+    if(noParse('s1') || (coveredByDone(ids) && !state.tasks[tid])){ s.step='answer'; }
+    else { task(tid, ids, 'LE'); if(isDone(tid)) s.step='answer'; else return h + `<h3>Parse it first</h3>` + renderTask(tid) + `</div>`; }
+  }
+  if(!noParse('s1')) h += `<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`;
+  if(s.step==='answer'){
+ h += `<div class="marknote">This question is worth ${mkTxt}. ${mk===1?'Make one clear point.':'Make '+mk+' separate points.'}</div><h3>Your answer</h3><textarea data-input="s1ans" data-q="${s.q}" placeholder="Complete sentences are not needed.">${esc(s.ans[s.q]||'')}</textarea>
+      <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="s1mark">Show the mark scheme →</button></div>`;
+  } else {
+    const ticks = s.ticks[s.q] || [];
+    const keyWords = new Set((q.keys||[]).flat().join(' ').split(' ').map(fold));
+    const quoteHL = ids.map(id=>keyWords.has(fold(TOK[id].bare)) ? `<mark class="keyw">${esc(TOK[id].text)}</mark>` : esc(TOK[id].text)).join(' ');
+    h += `<div class="marknote" style="font-weight:400"><b>The Greek you needed to translate:</b><br><span class="quote" style="font-style:normal">${quoteHL}</span></div>
+      <p><b>Your answer:</b> ${esc(s.ans[s.q]||'(blank)')}</p><h3>Mark it yourself: tick each point you made (out of ${mk})</h3><div class="points">${q.pts.map((p,i)=>`<label><input type="checkbox" data-input="s1tick" data-i="${i}" ${ticks[i]?'checked':''}> ${esc(p)} ${q.keys&&q.keys[i]?`<span class="latin" style="font-size:17px">← <mark class="keyw">${esc(q.keys[i])}</mark></span>`:''} <span class="muted">(1)</span></label>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="s1next">${s.q<C.qs.length-1?'Next question →':'Finish section'}</button></div>`;
+  }
+  return h + `</div>`;
+}
+function qIds(C, qi){ const q = C.qs[qi]; return P.s1[q.s].slice(q.from, q.to<0 ? undefined : q.to+1); }
+function s1Score(){ return Object.values(state.s1.ticks).reduce((a,t)=>a+t.filter(Boolean).length,0); }
+
+/* ---------- Section 2: translation ---------- */
+function viewS2(){
+  const C = CONTENT[curKey()].s2, s = state.s2;
+  let h = `<div class="card">${timerBar('s2')}<h2>${C.title}</h2><p class="muted">Translate the passage into good English. Work one sentence at a time${state.accel?'':': parse it, then translate it'}.</p>${diffBar('s2')}${passageHTML('s2', C, {hl: s.review?null:P.s2[s.i]})}</div>`;
+  if((!state.accel && (!state.ends.s2 || state.ends.s2.status!=='done'))) return h + `<div class="card">${renderEnds('s2')}</div>`;
+  if(s.review) return h + s2Review(C);
+  const ids = P.s2[s.i], tid = curKey()+'-t'+s.i;
+  h += `<div class="card qcard"><h3>Sentence ${s.i+1} of ${P.s2.length}</h3>`;
+  if(!state.accel){
+    task(tid, ids, 'LE');
+    if(!isDone(tid)) return h + renderTask(tid) + `</div>`;
+    h += `<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`;
+  } else h += `<p class="latin">${ids.map(latHTML).join(' ')}</p>`;
+  h += `<h3>Now translate this sentence</h3><textarea data-input="s2tr" data-i="${s.i}" placeholder="Your English translation">${esc(s.tr[s.i]||'')}</textarea>
+    <div class="row" style="margin-top:8px">${s.i>0?`<button data-act="s2prev">← Previous sentence</button>`:''}<span class="spacer"></span><button class="primary" data-act="s2next">${s.i<P.s2.length-1?'Next sentence →':'Finish and mark my translation'}</button></div></div>`;
+  return h;
+}
+function modelDefault(lv){
+  return CONTENT[lv].s2.model.map(ch=>ch.map(c=>c[0].replace(/ \/ [^,.;:!?”]*/g,'').replace(/([^\s\/]+)(?:\/[^\s,.;:!?”’\/]+)+/g,'$1')).join(' ')).join(' ');
+}
+let MODEL_REMOTE = {};
+try{ fetch('models.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{ MODEL_REMOTE = j||{}; if(state.view==='s2'||state.view==='key') render(); }).catch(()=>{}); }catch(e){}
+function modelLocal(lv){ try{ return localStorage.getItem('parseFirstGreek-model-'+lv); }catch(e){ return null; } }
+function getModel(lv){ return modelLocal(lv) || MODEL_REMOTE[lv] || modelDefault(lv); }
+function s2Edit(C){
+  const s = state.s2;
+  let h = `<div class="card"><h2>Check your whole translation</h2><p class="muted">Read your translation through as one piece of English. Make any changes now, before you mark it.</p>`;
+  P.s2.forEach((ids, si)=>{
+    h += `<p class="latin rvlat" style="margin-top:12px">${ids.map(latHTML).join(' ')}</p><textarea data-input="s2tr" data-i="${si}" style="min-height:60px">${esc(s.tr[si]||'')}</textarea>`;
+  });
+  h += `<div class="row" style="margin-top:10px"><button data-act="s2back">← Back to the sentences</button><span class="spacer"></span><button class="primary" data-act="s2tomark">Now mark my translation →</button></div></div>`;
+  return h;
+}
+function s2Review(C){
+  const s = state.s2;
+  if(s.reviewStep!=='mark') return s2Edit(C);
+  let h = `<div class="card"><h2>Mark your translation</h2><div class="marknote" style="font-weight:400"><b>Model translation</b><br>${esc(getModel(curKey()))}</div><p class="muted">Compare each sentence with the model. Tick every word you translated correctly (other good English wordings count too). Verbs earn two marks: one for the meaning and one for the grammar (tense, person, voice). Glossed words only score their grammar. ${C.nameMark?'Names score a mark if you put them back into their English or nominative form.':'Names score nothing, but you lose a mark if you did not put a name back into its English or nominative form.'} Hover over or tap a part of the model to see the Greek it translates.</p>`;
+  C.model.forEach((chunks, si)=>{
+    const wt = (s.wt||{})[si] || {};
+    h += `<h3>Sentence ${si+1}</h3><p class="latin rvlat">${P.s2[si].map(id=>`<span data-tok="${id}">${latHTML(id)}</span>`).join(' ')}</p>
+      <p><b>You wrote:</b> ${esc(s.tr[si]||'(blank)')}</p>
+      <p class="modelline"><b>Model:</b> ${chunks.map(c=>`<span class="hlsrc" data-hl="${chunkIds(si,c[2]).join(',')}">${esc(c[0])}</span>`).join(' ')}</p>
+      <div class="points wordmarks">${wordScheme(si).map(it=>`<label class="pt hlsrc ${it.kind}" data-hl="${it.id}"><input type="checkbox" data-input="s2wt" data-s="${si}" data-k="${it.k}" ${wt[it.k]?'checked':''}> <span class="latin">${esc(it.txt)}</span> <span class="muted">${it.kind==='name'?'(no mark, but −1 if wrong)':it.kind==='gram'?'(1, grammar)':'(1)'}</span></label>`).join('')}</div>`;
+  });
+  const rr = s2Raw(); h += `<p class="big">Raw marks: ${rr.raw} / ${rr.tot}${rr.pen?` (after −${rr.pen} for names)`:''} → <b>${s2Score()} / ${C.marks}</b></p><p class="muted">Like the real exam, the raw mark is scaled down to the paper’s ${C.marks} marks.</p><div class="row"><button data-act="s2toedit">← Edit my translation</button><span class="spacer"></span><button class="primary" data-act="s2done">Save and finish</button></div></div>`;
+  return h;
+}
+function chunkIds(si, words){
+  if(!words) return [];
+  const toks = P.s2[si];
+  return words.split(' ').map(w=>{ const [base,n] = w.split('#'); let k = +(n||1); return toks.find(id=>fold(TOK[id].bare)===fold(base) && --k===0); }).filter(Boolean);
+}
+function litOn(el){ document.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); if(!el) return; el.classList.add('lit'); (el.dataset.hl||'').split(',').filter(Boolean).forEach(id=>{ const t=document.querySelector(`[data-tok="${id}"]`); if(t) t.classList.add('lit'); }); }
+document.addEventListener('mouseover', e=>{ const el=e.target.closest('.hlsrc'); if(el) litOn(el); });
+document.addEventListener('mouseout', e=>{ const el=e.target.closest('.hlsrc'); if(el) litOn(document.querySelector('.hlsrc.pinned')); });
+document.addEventListener('click', e=>{ const el=e.target.closest('.hlsrc'); document.querySelectorAll('.pinned').forEach(x=>x.classList.remove('pinned')); if(el){ el.classList.add('pinned'); litOn(el); el.classList.add('pinned'); } });
+/* Unseen marking: raw marks (usually /60), then halved/scaled to the paper's marks.
+   1 per word; verbs and participles 2 (vocab + grammar); comparative/superlative adjectives 2 (vocab + degree);
+   glossed words score only their grammar mark; names score nothing but lose 1 if not given in nominative/English form;
+   helping words such as est/sunt belong to the verb and score nothing on their own. */
+const TENSE_EN = {aor:'aorist',pres:'present',impf:'imperfect',fut:'future',perf:'perfect',plup:'pluperfect',plpf:'pluperfect',fperf:'future perfect'};
+const PERS_EN = {'1.s':'I','2.s':'you (sg.)','3.s':'he/she/it','1.p':'we','2.p':'you (pl.)','3.p':'they'};
+function degreeOf(bare){ const b = fold(bare);
+  if(/(τατ|ιστ)(οσ|η|α|ον|ου|ησ|ασ|ω|ην|αν|οι|αι|ων|οισ|αισ|ουσ)$/.test(b) || /^(αριστ|μεγιστ|ελαχιστ|πλειστ|καλλιστ|κακιστ|ηδιστ|ταχιστ)/.test(b)) return 'superlative';
+  if(/τερ(οσ|α|ον|ου|ασ|ω|αν|οι|αι|ων|οισ|αισ|ουσ)$/.test(b) || /^(βελτι|αμειν|μειζ|ελαττ|πλει|καλλι|κακι|χειρ|ηδι|θαττ)ο?ν/.test(b) && /(ων|ον|ονοσ|ονι|ονα|ονεσ|ονασ|ουσ|ω)$/.test(b)) return 'comparative';
+  return null; }
+function isName(id){ const t = TOK[id], b = t.bare; return /^\p{Lu}/u.test(b) && ['S','O','N'].some(r=>t.exp.roles.includes(r)); }
+function first(a){ return a && a[0]; }
+function gramLabel(e){
+  const f = e.f, ten = TENSE_EN[first(f.tense)]||first(f.tense)||'', pass = first(f.voice)==='pass' ? ' passive' : first(f.voice)==='mid' ? ' middle' : '';
+  if(e.roles.includes('T')) return `${ten} ${first(f.voice)==='pass'?'passive':first(f.voice)==='mid'?'middle':'active'} participle`;
+  if(first(f.mood)==='imp') return 'command (imperative)';
+  if(first(f.mood)==='inf') return `${ten}${pass} infinitive`;
+  if(first(f.mood)==='subj') return `${ten}${pass} subjunctive`;
+  return `${ten}${pass} tense, “${PERS_EN[first(f.person)+'.'+first(f.number)]||''}”`;
+}
+function wordScheme(si){
+  const out = [];
+  P.s2[si].forEach(id=>{
+    const t = TOK[id], e = t.exp, lx = lookUp(t.bare), mean = lx ? lx[1] : '', gl = t.gl;
+    if(e.aux || e.roles.includes('X') || e.roles[0]==='L') return;
+    const lem = lx ? lx[0].split(/[ ,]/)[0] : '', isV = e.roles.includes('V')||e.roles.includes('T');
+    const vocab = (pts)=>out.push({id, k:id+':v', pts, txt: mean ? (isV && fold(lem)!==fold(t.bare) ? `${t.bare} (from ${lem} = ${mean})` : `${t.bare} = ${mean}`) : t.bare, kind:'vocab'});
+    const gram = (lab)=>out.push({id, k:id+':g', pts:1, txt:`${t.bare}: ${lab}`, kind:'gram'});
+    if(e.roles.includes('V') || e.roles.includes('T')){ if(!gl) vocab(1); gram(gramLabel(e)); return; }
+    if(isName(id)){ if(CONTENT[curKey()].s2.nameMark) out.push({id, k:id+':n', pts:1, txt:`${t.bare}: name in the right form`, kind:'vocab'}); else out.push({id, k:id+':n', pts:0, txt:`${t.bare}: name in the right form`, kind:'name'}); return; }
+    const deg = e.roles.includes('A') ? degreeOf(t.bare) : null;
+    if(deg){ if(!gl) vocab(1); gram(deg); return; }
+    if(gl) return;
+    vocab(1);
+  });
+  return out;
+}
+function s2Raw(){ let raw=0, tot=0, pen=0; P.s2.forEach((_,si)=>{ const t = (state.s2.wt||{})[si]||{}; wordScheme(si).forEach(it=>{ tot += it.pts; if(it.kind==='name'){ if(!t[it.k]) pen++; } else if(t[it.k]) raw += it.pts; }); }); return {raw:Math.max(0,raw-pen), tot, pen}; }
+function s2Score(){ const C = CONTENT[curKey()].s2, r = s2Raw(); return r.tot ? Math.round(r.raw / r.tot * C.marks * 2) / 2 : 0; }
+
+/* ---------- Section 3: grammar ---------- */
+function viewS3(){
+  const C = CONTENT[curKey()].s3, s = state.s3;
+  let h = `<div class="card">${timerBar('s3')}<h2>${C.title}</h2><p class="muted">Study the passage (do not write a translation).${noParse('s3')?'':' Parse every sentence first, then the questions unlock.'}</p>${diffBar('s3')}${passageHTML('s3', C, {hl: s.phase==='parse'&&!noParse('s3')?P.s3[s.i]:null})}</div>`;
+  if((!noParse('s3') && (!state.ends.s3 || state.ends.s3.status!=='done'))) return h + `<div class="card">${renderEnds('s3')}</div>`;
+  if(noParse('s3')) s.phase = 'qs';
+  if(s.phase==='parse'){
+    const tid = curKey()+'-g'+s.i; task(tid, P.s3[s.i], 'LE');
+    if(isDone(tid)){
+      if(s.i < P.s3.length-1){ s.i++; return viewS3(); }
+      s.phase='qs';
+    } else return h + `<div class="card qcard"><h3>Parse sentence ${s.i+1} of ${P.s3.length}</h3>${renderTask(tid)}</div>`;
+  }
+  const gm = s.gmode || 'mc', ce1 = state.level==='gce1';
+  const gLab = ce1 ? {mc:'Exam Mode', free:'Challenge'} : {mc:'Trainer', free:'Exam Mode'};
+  const gDesc = gm==='mc' ? 'Multiple-choice answers for the grammar questions.' : 'Type every answer yourself, as in the real '+(ce1?'Level 2+ papers':'exam')+'.';
+  const gBar = `<div class="modebar" style="margin-bottom:10px"><b style="font-size:15px">Questions:</b>${['mc','free'].map(k=>`<button class="${gm===k?'on':''}" ${s.submitted?'disabled':`data-act="gmode" data-v="${k}"`}>${gLab[k]}</button>`).join('')}<span class="muted" style="font-size:14px">${gDesc}</span></div>`;
+  if(!noParse('s3')) h += `<div class="card"><h3>Your parsing</h3>${P.s3.map(ids=>`<div class="strip">${ids.map(id=>chipHTML(id,'LE',{})).join('')}</div>`).join('')}</div>`;
+  h += `<div class="card">${gBar}`;
+  const st = s.st || {};
+  const selfBox = (qi,i,label,m) => `<label><input type="checkbox" data-input="s3self" data-q="${qi}" data-i="${i}" ${(st[qi]||[])[i]?'checked':''}> ${label} <span class="muted">(${m||1})</span></label>`;
+  C.qs.forEach((q,qi)=>{
+    const a = s.ans[qi] || {};
+    const letter = String.fromCharCode(97+qi);
+    if(q.type==='deriv' && gm==='free' && !ce1){
+      const wid = findWord('s3',q.word);
+      h += `<div class="qcard" style="margin-bottom:16px"><h3>${letter}) <span class="muted">[2]</span></h3><p>What is the connection between the Greek word <b><i>${esc(TOK[wid].bare)}</i></b> (${lineRef([wid])}) and the English word <b>${esc(q.eng)}</b>?</p>
+        <textarea data-input="s3txt" data-q="${qi}" data-k="f" ${s.submitted?'disabled':''} style="min-height:60px">${esc(a.f||'')}</textarea>
+        ${s.submitted?`<div class="points" style="margin-top:6px"><b>Mark it yourself:</b>${selfBox(qi,0,`<i>${esc(TOK[wid].bare)}</i> means “${esc(q.mean)}”`)}${selfBox(qi,1,`and ${esc(q.link)}`)}</div>`:''}</div>`;
+    } else if(q.type==='mc' && gm==='free'){
+      const qt = resolveLines(q.free.fq || q.q, 's3');
+      let fb = '';
+      if(s.submitted){
+        if(q.free.acc) fb = freeOK(q,a) ? '<p>✅ Correct</p>' : `<p>❌ The answer is <b>${esc(q.free.acc[0])}</b></p>`;
+        else fb = `<div class="points" style="margin-top:6px"><b>Model answer:</b> ${q.free.model}${selfBox(qi,0,'My answer says this')}</div>`;
+      }
+      h += `<div class="qcard" style="margin-bottom:16px"><h3>${letter}) ${qt} <span class="muted">[1]</span></h3>
+        <input type="text" ${q.free.gk?'class="gkin latin"':''} data-input="s3txt" data-q="${qi}" data-k="f" value="${esc(a.f||'')}" ${s.submitted?'disabled':''} placeholder="${q.free.gk?'Type in Greek (a = α, b = β …)':'Type your answer'}">${q.free.gk&&!s.submitted?`<div class="kbhint">${KBD_HINT}</div>`:''}${fb}</div>`;
+    } else if(q.type==='deriv'){
+      const r = s.submitted ? derivMark(q,a) : null;
+      h += `<div class="qcard" style="margin-bottom:16px"><h3>${letter}) <i>${q.word}</i> (${lineRef([findWord('s3',q.word)])}) <span class="muted">[${q.m}]</span></h3><p>Give the meaning of the Greek word and an English word that comes from it.</p>
+        <div class="row"><div style="flex:1;min-width:200px"><label>Meaning</label><input type="text" data-input="s3txt" data-q="${qi}" data-k="m" value="${esc(a.m||'')}" ${s.submitted?'disabled':''}></div>
+        <div style="flex:1;min-width:200px"><label>English derivative</label><input type="text" data-input="s3txt" data-q="${qi}" data-k="d" value="${esc(a.d||'')}" ${s.submitted?'disabled':''}></div></div>
+        ${r?`<p>${r.m?'✅ meaning':'❌ meaning: <i>'+esc(q.meaning[0])+'</i>'} · ${r.d?'✅ derivative':r.dUnknown?'❓ “'+esc(a.d)+'” isn’t on my list. Check it with your teacher.':'❌ derivative'} <span class="muted">(e.g. ${q.derivs.slice(0,3).join(', ')})</span></p>`:''}</div>`;
+    } else {
+      h += `<div class="qcard mc" style="margin-bottom:16px"><h3>${letter}) ${resolveLines(q.q,'s3')} <span class="muted">[1]</span></h3>${q.opts.map(o=>resolveLines(o,'s3')).map((o,oi)=>{
+        let c = a.v===oi ? 'on' : '';
+        if(s.submitted){ c = oi===q.a ? 'right' : (a.v===oi ? 'wrongpick' : ''); }
+        return `<button class="${c}" ${s.submitted?'disabled':`data-act="s3mc" data-q="${qi}" data-v="${oi}"`}>${String.fromCharCode(65+oi)}  ${o}</button>`;
+      }).join('')}</div>`;
+    }
+  });
+ h += s.submitted ? `<p class="big">Score: ${s3Score()} / ${C.marks}</p><div class="row"><button data-act="home">Back to menu</button><span class="spacer"></span><button data-act="s3again">Try the questions again</button></div>` : `<div class="row"><span class="spacer"></span><button class="primary" data-act="s3submit">Mark my answers</button></div>`;
+  return h + `</div>`;
+}
+const norm = s => fold(s).replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim();
+function derivMark(q,a){
+  const m = q.meaning.some(k=>norm(a.m).includes(k));
+  const dw = norm(a.d);
+  const d = !!dw && q.derivs.includes(dw);
+  return {m, d, dUnknown: !!dw && !d};
+}
+function freeOK(q,a){ const n = norm(a.f); if(!n) return false; return q.free.acc.some(x=>{ x = norm(x); return n===x || (' '+n+' ').includes(' '+x+' '); }); }
+function s3Score(){
+  const C = CONTENT[curKey()].s3, s = state.s3, free = s.gmode==='free', st = s.st||{}; let t = 0;
+  C.qs.forEach((q,qi)=>{
+    const a = s.ans[qi]||{}, ticks = (st[qi]||[]).filter(Boolean).length;
+    if(q.type==='deriv'){
+      if(free && state.level!=='gce1') t += ticks;
+      else { const r=derivMark(q,a); t += (r.m?1:0)+(r.d?1:0); }
+    } else if(free){ t += q.free.acc ? (freeOK(q,a)?1:0) : Math.min(1,ticks); }
+    else if(a.v===q.a) t++;
+  });
+  return t;
+}
+
+/* ---------- Section 4: English into Greek ---------- */
+function viewS4(){
+  const C = CONTENT[curKey()].s4, s = state.s4;
+  let h = `<div class="card">${timerBar('s4')}<h2>${C.title}</h2><p class="muted">Translate the sentences into Greek.${C.sents.every(x=>x.help)?' Vocabulary help is given.':C.sents.some(x=>x.help)?' Vocabulary help is given for the first two sentences only.':' No vocabulary help is given.'}${state.accel?'':' Follow the steps: cross out, parse, vocab, then translate.'}</p>${diffBar('s4')}</div>`;
+  if(s.done) return h + `<div class="card"><h2>Section complete</h2><p class="big">${s4Score()} / ${CONTENT[curKey()].s4.marks}</p><div class="row"><button data-act="home">Back to menu</button></div></div>`;
+  const sent = C.sents[s.i], ids = P.s4[s.i], tid = curKey()+'-e'+s.i;
+  const total = sent.slots.reduce((a,x)=>a+x.m,0);
+  h += `<div class="card qcard"><h3>${String.fromCharCode(97+s.i)}) <span class="muted">[${total}]</span></h3><p class="big" style="font-weight:400">${esc(ids.map(i=>TOK[i].text).join(' '))}</p>`;
+  if(sent.help) h += `<div class="gloss" style="border-left:3px solid var(--line);padding-left:12px;font-size:15px;margin-bottom:8px">${sent.help.map(g=>`<div><b class="latin" style="font-size:16px">${esc(g[0])}</b> = ${esc(g[1])}</div>`).join('')}</div>`;
+  if(state.accel){
+    if(s.step==='parse' || s.step==='vocab') s.step='latin';
+  } else {
+    task(tid, ids, 'EL');
+    if(!isDone(tid)) return h + renderTask(tid) + `</div>`;
+    if(s.step==='parse') s.step='vocab';
+    h += `<div class="strip">${unitsOf(state.tasks[tid]).map(g=>chipHTML(g[0],'EL',{text:g.map(x=>TOK[x].text).join(' ')})).join('')}</div>`;
+  }
+  const T4 = state.tasks[tid];
+  const need = (T4 ? unitsOf(T4) : ids.map(x=>[x])).filter(g=>!(state.tok[g[0]] && state.tok[g[0]].role==='X')).map(g=>g[0]);
+  const lab = id => T4 ? unitText(T4, id) : TOK[id].bare;
+  const vs = s.vstat[s.i] || {status:'enter'};
+  if(s.step==='vocab'){
+    h += `<h3>Now add the vocab</h3><p class="muted">Write the Greek dictionary word for each English word (e.g. <span class="gk">οἰκία</span>, <span class="gk">λύω</span>; write <span class="gk">ὁ</span> for every <i>the</i>). Leave it blank if the word is part of a verb you’ve already given, or a subject hidden in the verb.</p>
+      <div class="vocabgrid">${need.map(id=>{
+        let c=''; if(vs.res){ const r=vs.res[id]; if(r==='bad') c='bad'; else if(r==='good') c='good'; }
+        return `<div class="${c}"><label>${esc(lab(id))}</label><input type="text" class="latin gkin" data-input="vocab" data-id="${id}" value="${esc(s.vocab[id]||'')}" ${vs.status==='checked'?'disabled':''}></div>`;
+      }).join('')}</div><div class="kbhint">${KBD_HINT}</div>`;
+    if(vs.status==='enter' || vs.status==='fix'){
+      h += `<div class="row" style="margin-top:10px">${vs.status==='fix'?`<button data-act="vreveal">Show me the answers</button><button data-act="vgo">Continue anyway</button>`:''}<span class="spacer"></span><button class="primary" data-act="vcheck">Check my vocab</button></div>`;
+      if(vs.status==='fix') h += `<div class="result meh">Last check: ${vs.bad} word${vs.bad===1?'':'s'} wrong or missing (shown in red).</div>`;
+    } else {
+      h += vs.bad===0 ? `<div class="result ok"><span class="big">All your vocab is right!</span></div><div class="row"><span class="spacer"></span><button class="primary" data-act="vgo">Now translate →</button></div>`
+        : `<div class="result meh"><span class="big">${vs.bad} vocab word${vs.bad===1?'':'s'} wrong or missing</span></div><div class="row"><button data-act="vgo">Continue anyway</button><span class="spacer"></span><button class="primary" data-act="vfix">Let me fix them</button></div>`;
+    }
+    return h + `</div>`;
+  }
+  if(!state.accel) h += `<h3>Your vocab</h3><p class="latin">${need.map(id=>s.vocab[id]?`<span class="slot y">${esc(lab(id))}: ${esc(s.vocab[id])}</span>`:'').join(' ')}</p>`;
+  if(s.step==='latin'){
+    h += `<h3>Now write the Greek sentence</h3><input type="text" class="latin gkin" data-input="latin" value="${esc(s.latin[s.i]||'')}" placeholder="Type your Greek here"><div class="kbhint">${KBD_HINT}</div>
+      <div class="row" style="margin-top:8px"><span class="spacer"></span><button class="primary" data-act="lmark">Mark my sentence</button></div>`;
+  } else {
+    const r = s.score[s.i];
+    h += `<p><b>You wrote:</b> <span class="latin">${esc(s.latin[s.i]||'')}</span></p><p>${r.slots.map(x=>`<span class="slot ${x.got===x.m?'y':x.got>0?'h':'n'}">${esc(x.a)} ${x.got}/${x.m}</span>`).join(' ')}</p>
+      
+      ${(r.notes||[]).map(n=>`<div class="result meh">${n}</div>`).join('')}
+      <p><b>Model answer:</b> <span class="latin">${esc(sent.model)}</span></p><p class="big">${r.total} / ${total}</p>
+      <div class="row"><span class="spacer"></span><button class="primary" data-act="s4next">${s.i<C.sents.length-1?'Next sentence →':'Finish section'}</button></div>`;
+  }
+  return h + `</div>`;
+}
+function markLatin(sent, txt){
+  const words = norm(txt).split(' ').filter(Boolean); const used = new Array(words.length).fill(false);
+  const slots = sent.slots.map(sl=>({a:sl.a[0], m:sl.m, got:0, v:sl.v, idx:-1}));
+  sent.slots.forEach((sl,k)=>{ const A = sl.a.map(fold); const i = words.findIndex((w,j)=>!used[j] && A.includes(w)); if(i>=0){ used[i]=true; slots[k].got=sl.m; slots[k].idx=i; } });
+  sent.slots.forEach((sl,k)=>{ if(slots[k].got || !sl.stem) return; const st = fold(sl.stem); const i = words.findIndex((w,j)=>!used[j] && w.startsWith(st)); if(i>=0){ used[i]=true; slots[k].got=Math.max(0,sl.m-1); slots[k].idx=i; } });
+  const vs = slots.find(x=>x.v);
+  const verbNotLast = vs && vs.idx>=0 && vs.idx!==words.length-1;
+  const notes = (sent.notes||[]).filter(n=>words.includes(fold(n.w))).map(n=>n.msg);
+  return {slots, total: slots.reduce((a,x)=>a+x.got,0), verbNotLast, notes};
+}
+function vocabUnits(i){ const T = state.tasks[curKey()+'-e'+i]; return T ? unitsOf(T) : P.s4[i].map(x=>[x]); }
+function unitVocab(g){ for(const x of g){ if(TOK[x].exp.vocab) return TOK[x].exp.vocab; } return null; }
+function vocabCheck(i){
+  const s = state.s4; const res = {}; let bad = 0;
+  vocabUnits(i).forEach(g=>{
+    const id = g[0];
+    if(state.tok[id] && state.tok[id].role==='X') return;
+    const exp = unitVocab(g), given = norm(s.vocab[id]).split(' ')[0] || '';
+    if(!exp){ res[id] = given ? 'neutral' : 'neutral'; return; }
+    if(exp.map(fold).includes(given)) res[id]='good'; else { res[id]='bad'; bad++; }
+  });
+  return {res, bad};
+}
+function s4Score(){ return Object.values(state.s4.score).reduce((a,r)=>a+r.total,0); }
+
+/* ---------- Results ---------- */
+function timesHTML(){
+  const T = state.times || {}; const keys = ['paper','s1','s2','s3','s4'].filter(k=>T[k]);
+  if(!keys.length) return '';
+  return `<h3>Timings</h3><table class="t">${keys.map(k=>{ const x=T[k]; const over = x.limit && x.ms>x.limit; return `<tr><td>${SEC_NAME[k]}</td><td>${fmt(x.ms)}${x.limit?` of ${fmt(x.limit)} (exam conditions)`:' (time me)'}</td><td class="muted">${over?'over time':x.limit?'in time ✓':''}</td></tr>`; }).join('')}</table>`;
+}
+const TIPS = {
+  type:['Spotting what kind of word it is','Before choosing a label, ask: does it have a verb ending, a noun ending, or no ending at all? Is it part of ὁ, ἡ, τό?'],
+  case:['Cases','Go back over your noun tables, and say what each case does (subject, object, “of”, “to/for”). The article (ὁ, ἡ, τό) is the best clue to the case.'],
+  number:['Singular and plural','Check endings carefully, and use the article: τόν is singular, τούς is plural.'],
+  gender:['Gender','Learn each noun with its article (ὁ, ἡ or τό), and remember that adjectives and articles must match their noun’s gender.'],
+  person:['Person','Look at the verb ending: -ω (I), -εις (you), -ει (he/she/it), -ομεν, -ετε, -ουσι(ν); in the past -ον, -ες, -ε(ν), -ομεν, -ετε, -ον.'],
+  tense:['Tenses','Look for the tense signs: the augment ἐ- (past), -σ- (future), augment and -σα- (aorist).'],
+  mood:['Mood','Commands end in -ε or -ετε; infinitives end in -ειν (present) or -σαι (aorist).'],
+  voice:['Active, middle and passive','Middle and passive endings: -ομαι, -ῃ, -εται, -ομεθα, -εσθε, -ονται; aorist passives have -θη-.'],
+  hid:['Hidden subjects','If there is no subject noun with the verb, the subject is hidden in the verb’s ending.'],
+  agree:['Matching articles and adjectives to nouns','An article or adjective agrees with its noun in case, number and gender, but not always in its ending.'],
+  takes:['Prepositions','Learn which prepositions take the accusative (εἰς, πρός), the genitive (ἐκ, ἀπό, ὑπό) and the dative (ἐν).']
+};
+function nextSteps(ts){
+  if(state.accel || !ts.length) return '';
+  const c = {}; ts.forEach(t=>Object.entries((t.first&&t.first.by)||{}).forEach(([k,v])=>{ k = k.replace(/^m_/,''); c[k]=(c[k]||0)+v; }));
+  const worst = Object.entries(c).filter(([k])=>TIPS[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const strong = ['case','number','tense','person','gender'].filter(k=>!c[k]);
+  let h = `<h3>Your next steps</h3><div class="marknote" style="font-weight:400">`;
+  if(!worst.length) h += `<b>Εὖ γε! Your first-time parsing was spot on.</b> Keep it up, and try Normal mode for a bigger challenge.`;
+  else {
+    h += `<b>Καλῶς!</b> Here’s where a little practice will make the biggest difference:<ol class="nextsteps">${worst.map(([k,v])=>`<li><b>${TIPS[k][0]}</b> (${v} slip${v===1?'':'s'} at first check). ${TIPS[k][1]}</li>`).join('')}</ol>`;
+    if(strong.length) h += `<div>💪 You’re already strong at: <b>${strong.map(k=>TIPS[k][0].toLowerCase()).join(', ')}</b>.</div>`;
+  }
+  return h + `</div>`;
+}
+function expAns(id, mode){
+  const e = TOK[id].exp, a = {role:e.roles[0], f:{}, agree:e.agreeId||null};
+  Object.keys(e.f).forEach(k=>{ a.f[k] = e.f[k][0]; });
+  if(a.role==='S' && mode==='LE') delete a.f.hid;
+  if(a.f.mood==='inf'){ delete a.f.person; delete a.f.number; }
+  return a;
+}
+function keyStrip(ids, mode){
+  const saved = {}; ids.forEach(id=>{ saved[id] = state.tok[id]; state.tok[id] = expAns(id, mode); });
+  const sel = state.sel; state.sel = null;
+  const h = `<div class="strip">${ids.map(id=>chipHTML(id, mode, {})).join('')}</div>`;
+  ids.forEach(id=>{ if(saved[id]===undefined) delete state.tok[id]; else state.tok[id] = saved[id]; });
+  state.sel = sel; return h;
+}
+function viewKey(){
+  const C = CONTENT[curKey()];
+  let h = `<div class="card"><h2>📘 Answer key: ${LEVELS[state.level].name}, ${esc(paperName())}</h2><p class="muted">Teacher view. Full parsing and model answers for every section.</p><div class="row noprint"><button data-act="home">Back to menu</button><span class="spacer"></span><button data-act="print">Print</button></div></div>`;
+  h += `<div class="card"><h2>${C.s1.title}</h2>${passageHTML('s1', C.s1)}${P.s1.map(ids=>keyStrip(ids,'LE')).join('')}<div class="keyblock">${C.s1.qs.map((q,i)=>`<p><b>${String.fromCharCode(97+i)}) ${esc(q.q)}</b> [${q.pts.length}]<br>${q.pts.map((pt,k)=>`• ${esc(pt)}${q.keys&&q.keys[k]?` <i class="latin" style="font-size:16px">(${esc(q.keys[k])})</i>`:''}`).join('<br>')}</p>`).join('')}</div></div>`;
+  h += `<div class="card"><h2>${C.s2.title}</h2>${passageHTML('s2', C.s2)}${P.s2.map(ids=>keyStrip(ids,'LE')).join('')}
+    <div class="keyblock"><h3>Model translation (pupils see this when marking)</h3><textarea id="medit" style="min-height:140px">${esc(getModel(curKey()))}</textarea>
+    <div class="row noprint" style="margin-top:6px"><button data-act="msave">Save on this device</button><button data-act="mreset">Reset to original</button><span class="spacer"></span><button data-act="mdownload">Download models.json</button></div>
+    <p class="muted" style="font-size:14px">“Save on this device” changes what pupils see on this computer only. To change it for everyone, download models.json and upload it to the parse-first folder of your GitHub site (or send it to Claude).</p>${lockMsg?`<p class="muted">${esc(lockMsg)}</p>`:''}
+    <h3>Mark scheme (raw ${P.s2.reduce((a,_,si)=>a+wordScheme(si).reduce((b,it)=>b+it.pts,0),0)}, scaled to ${C.s2.marks})</h3>${C.s2.model.map((ch,si)=>`<p><b>${si+1}.</b> ${esc(ch.map(c=>c[0]).join(' '))}<br><span class="muted">${wordScheme(si).map(it=>esc(it.txt)+(it.kind==='name'?' (0, −1 if wrong form)':'')).join(' · ')}</span></p>`).join('')}</div></div>`;
+  h += `<div class="card"><h2>${C.s3.title}</h2>${passageHTML('s3', C.s3)}${P.s3.map(ids=>keyStrip(ids,'LE')).join('')}<div class="keyblock">${C.s3.qs.map((q,i)=>{
+    const L = String.fromCharCode(97+i);
+    if(q.type==='deriv') return `<p><b>${L}) ${esc(q.word)}</b>: meaning <i>${esc(q.meaning[0])}…</i>; derivatives: ${q.derivs.slice(0,5).join(', ')}${q.eng?`<br>Exam Mode: connection with <b>${esc(q.eng)}</b>: ${esc(q.word)} means “${esc(q.mean)}”, and ${esc(q.link)}.`:''}</p>`;
+    return `<p><b>${L}) ${resolveLines(q.q,'s3')}</b><br>Multiple choice: <b>${resolveLines(q.opts[q.a],'s3')}</b>${q.free?`<br>Typed: ${q.free.acc?'<b>'+esc(q.free.acc.join(' / '))+'</b>':q.free.model}`:''}</p>`;
+  }).join('')}</div></div>`;
+  h += `<div class="card"><h2>${C.s4.title}</h2>${C.s4.sents.map((sn,i)=>`<p><b>${String.fromCharCode(97+i)})</b> ${esc(P.s4[i].map(x=>TOK[x].text).join(' '))} → <b class="latin">${esc(sn.model)}</b></p>${keyStrip(P.s4[i],'EL')}<p class="muted" style="font-size:15px">Vocab: ${P.s4[i].filter(x=>TOK[x].exp.vocab).map(x=>`${esc(TOK[x].bare)} = <i>${esc(TOK[x].exp.vocab[0])}</i>`).join(', ')}</p>`).join('')}</div>`;
+  return h;
+}
+function viewResults(){
+  if(!state.level) return `<div class="card"><p>Choose a level first.</p></div>`;
+  const C = CONTENT[curKey()];
+  const rows = [
+    ['Comprehension', s1Score(), C.s1.marks, 'self-marked'],
+    ['Translation', s2Score(), C.s2.marks, 'self-marked'],
+    ['Grammar and derivations', state.s3.submitted?s3Score():0, C.s3.marks, 'auto-marked'],
+    ['English into Greek', s4Score(), C.s4.marks, 'auto-marked']
+  ];
+  const got = rows.reduce((a,r)=>a+r[1],0), max = rows.reduce((a,r)=>a+r[2],0);
+  const ts = Object.values(state.tasks).filter(t=>t.first);
+  const p = ts.reduce((a,t)=>({w:a.w+t.first.words, m:a.m+t.first.missing, e:a.e+t.first.errors, h:a.h+(t.help>0?1:0), r:a.r+t.reveals, fixed:a.fixed+(t.final&&t.final.errors===0&&t.final.missing===0?1:0)}),{w:0,m:0,e:0,h:0,r:0,fixed:0});
+  return `<div class="card"><h2>Results: ${esc(state.name||'Pupil')}</h2><p class="muted">${LEVELS[state.level].name}, ${esc(paperName())}${state.accel?' · Accelerated mode':''} · ${new Date().toLocaleDateString('en-GB')}</p>
+    <table class="t"><tr><th>Section</th><th>Marks</th><th></th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]} / ${r[2]}</td><td class="muted">${r[3]}</td></tr>`).join('')}
+    <tr><th>Total</th><th>${got} / ${max} (${Math.round(100*got/max)}%)</th><th></th></tr></table>
+    ${state.accel?'':`<h3>Parsing</h3><table class="t">
+      <tr><td>Words parsed</td><td>${p.w}</td></tr>
+      <tr><td>Details missing at first check</td><td>${p.m}</td></tr>
+      <tr><td>Parsing errors at first check</td><td>${p.e}</td></tr>
+      <tr><td>Sentences finished with perfect parsing</td><td>${p.fixed} of ${ts.length}</td></tr>
+      <tr><td>Times help was used</td><td>${p.h}</td></tr>
+      <tr><td>Words revealed with “Show me the answer”</td><td>${p.r}</td></tr></table>`}
+    ${timesHTML()}
+    ${nextSteps(ts)}
+    <div class="row noprint" style="margin-top:12px"><button data-act="home">Back to menu</button><span class="spacer"></span><button class="primary" data-act="print">Print / save as PDF</button></div></div>`;
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+document.addEventListener('click', ev=>{
+  const el = ev.target.closest('[data-act]'); if(!el) return;
+  const d = el.dataset, act = d.act;
+  const T = d.tid ? state.tasks[d.tid] : null;
+  switch(act){
+    case 'home': state.view='home'; state.sel=null; break;
+    case 'level': if(state.level!==d.v) switchTo(d.v, state.accel && accelUnlocked(), 1); break;
+    case 'paper': if(state.level && (state.paper||1)!==+d.v) switchTo(state.level, state.accel && accelUnlocked(), +d.v); break;
+    case 'mode': if(state.level && (d.v==='acc') !== !!state.accel){ if(d.v==='acc' && !accelUnlocked()) break; switchTo(state.level, d.v==='acc'); } break;
+    case 'diff': state.diff[d.k] = d.v; state.sel = null; break;
+    case 'pupilcode': { const v = norm(document.getElementById('pcode').value); if(v && v===norm(todaysCode())){ unlockAccel(); lockMsg='Accelerated mode unlocked for today.'; } else lockMsg='That code isn’t right. Ask your teacher for today’s code.'; break; }
+    case 'teacher': { const v = (document.getElementById('tpw').value||'').trim().toLowerCase(); if(cyrb53(v)===PW_HASH){ teacherOK=true; lockMsg=''; } else lockMsg='Wrong password.'; break; }
+    case 'riddle': { const v = document.getElementById('riddle').value; if(schoolTime()){ lockMsg='It’s school time now, so ask your teacher for today’s code.'; } else if(riddleOK(v)){ riddleUnlock(); lockMsg='Εὖ γε! Accelerated mode is unlocked until school starts again.'; } else lockMsg='Not quite. Have another think!'; break; }
+    case 'teacherunlock': if(teacherOK){ unlockAccel(); lockMsg='Accelerated mode unlocked on this device for today.'; } break;
+    case 'showteacher': state.showTeacher = !state.showTeacher; break;
+    case 'go': state.view=d.v; state.sel=null; window.scrollTo(0,0); break;
+    case 'reset': if(confirmReset()){ const nm=state.name, lv=state.level, pn=state.paper, ac=state.accel, df=state.diff; state=fresh(); state.name=nm; state.level=lv; state.paper=pn; state.accel=ac; state.diff=df; } break;
+    case 'print': window.print(); return;
+    case 'pick': {
+      const tid = findTask(d.id); const t = state.tasks[tid];
+      if(t && t.mode==='EL' && t.status==='parse' && t.stage===0){
+        const a = ans(d.id); if(!a.role || a.role==='X'){ a.role = a.role==='X' ? null : 'X'; a.f={}; a.agree=null; state.sel=null; syncGroups(t); break; }
+      }
+      state.sel = state.sel===d.id ? null : d.id; break;
+    }
+    case 'close': state.sel=null; break;
+    case 'clear': { const a=ans(d.id); a.role=null; a.f={}; a.agree=null; syncFor(d.id); break; }
+    case 'join': { const g = unitOf(T, d.id), last = T.ids.indexOf(g[g.length-1]), nx = T.ids[last+1]; if(!nx) break;
+      const g2 = unitOf(T, nx); const merged = g.concat(g2);
+      T.groups = (T.groups||[]).filter(x=>x!==g && x!==g2); T.groups.push(merged);
+      const src = merged.filter(x=>state.tok[x]&&state.tok[x].role).sort((a,b)=>Object.keys(state.tok[b].f||{}).length-Object.keys(state.tok[a].f||{}).length)[0];
+      if(src && src!==merged[0]) copyAns(src, merged[0]); syncGroups(T); state.sel = merged[0]; break; }
+    case 'split': { const g = unitOf(T, d.id); T.groups = (T.groups||[]).filter(x=>x!==g); break; }
+    case 'role': { const a=ans(d.id); if(a.role!==d.v){ a.role=d.v; a.f={}; a.agree=null; } if(d.v==='X') state.sel=null; syncFor(d.id); break; }
+    case 'field': { const a=ans(d.id); a.f[d.f] = a.f[d.f]===d.v ? null : d.v; if(d.f==='mood' && d.v==='inf'){ a.f.person=null; a.f.number=null; } syncFor(d.id); break; }
+    case 'agree': { const a=ans(d.id); a.agree = a.agree===d.v ? null : d.v; syncFor(d.id); break; }
+    case 'stage': T.stage = +d.n; state.sel=null; break;
+    case 'check': {
+      const r = checkTask(d.tid); T.res = r;
+      if(r.unmarked>0){ break; }
+      if(!T.first && window.Progress) recordParse(T, r);
+      if(!T.first) T.first = {words:r.words, missing:r.missing, errors:r.errors, by:fieldCounts(r)};
+      T.final = {missing:r.missing, errors:r.errors};
+      T.status = 'checked'; state.sel=null; break;
+    }
+    case 'fix': T.status='fix'; break;
+    case 'help': T.help = Math.max(T.help, +d.n); break;
+    case 'reveal': { const g = unitOf(T, d.id); g.forEach(x=>reveal(x, T.mode));
+      if(g.length>1){ const best = g.slice().sort((a,b)=>Object.keys(state.tok[b].f).length-Object.keys(state.tok[a].f).length)[0]; if(best!==g[0]) copyAns(best, g[0]); syncGroups(T); }
+      T.reveals++; T.help=Math.max(T.help,1); break; }
+    case 'taskdone': T.status='done'; state.sel=null; break;
+    case 'endtoggle': { const k = endsKeyFor(d.id); const e=state.ends[k]; const i=e.marks.indexOf(d.id); if(i>=0) e.marks.splice(i,1); else e.marks.push(d.id); break; }
+    case 'endscheck': { const e=state.ends[d.k]; const tr=new Set(P[d.k].map(s=>s[s.length-1])); const found=e.marks.filter(m=>tr.has(m)).length; e.res={found, missed:tr.size-found, extra:e.marks.length-found}; e.status = (e.res.missed===0&&e.res.extra===0)?'checked':'checked'; break; }
+    case 'endsfix': state.ends[d.k].status='fix'; break;
+    case 'endshelp': state.ends[d.k].help=true; break;
+    case 'endsgo': { const e=state.ends[d.k]; e.marks = P[d.k].map(s=>s[s.length-1]); e.status='done'; break; }
+    case 's1mark': state.s1.step='mark'; break;
+    case 's1next': { const s=state.s1, C=CONTENT[curKey()].s1; if(s.q<C.qs.length-1){ s.q++; s.step='parse'; } else { s.done=true; autoStop('s1'); } window.scrollTo(0,0); break; }
+    case 's2next': { const s=state.s2; if(s.i<P.s2.length-1) s.i++; else { s.review=true; s.reviewStep='edit'; } window.scrollTo(0,0); break; }
+    case 's2tomark': state.s2.reviewStep='mark'; window.scrollTo(0,0); break;
+    case 's2toedit': state.s2.reviewStep='edit'; window.scrollTo(0,0); break;
+    case 's2prev': state.s2.i--; break;
+    case 's2back': state.s2.review=false; break;
+    case 's2done': state.s2.done=true; autoStop('s2'); state.view='home'; break;
+    case 'tstart': startTimer(d.scope, d.kind); tick(); break;
+    case 'tstop': stopTimer(true); tick(); break;
+    case 'express': { state.express = state.express || {}; state.express[d.k] = !state.express[d.k]; const t = state.timer; if(t && t.scope===d.k && t.kind==='exam') t.limit = secLimit(d.k)*60000; tick(); break; }
+    case 'skipparse': { const r = checkTask(d.tid); if(!T.first) T.first = {words:r.words, missing:r.missing+r.unmarked, errors:r.errors, by:fieldCounts(r)}; T.final = {missing:r.missing+r.unmarked, errors:r.errors}; T.skipped = true; T.status='done'; state.sel=null; break; }
+    case 'lookup': { T.look = T.look || []; if(!T.look.includes(d.id)) T.look.push(d.id); break; }
+    case 'key': if(teacherOK){ state.view='key'; window.scrollTo(0,0); } break;
+    case 'msave': { const v = document.getElementById('medit').value; try{ localStorage.setItem('parseFirstGreek-model-'+curKey(), v); }catch(e){} lockMsg='Model translation saved on this device.'; break; }
+    case 'mreset': { try{ localStorage.removeItem('parseFirstGreek-model-'+curKey()); }catch(e){} lockMsg='Model translation reset.'; break; }
+    case 'mdownload': { const out = {}; Object.keys(CONTENT).forEach(lv=>{ out[lv] = getModel(lv); }); const v = document.getElementById('medit'); if(v) out[curKey()] = v.value; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'})); a.download='models.json'; a.click(); return; }
+    case 's3mc': state.s3.ans[d.q] = Object.assign(state.s3.ans[d.q]||{}, {v:+d.v}); break;
+    case 's3submit': state.s3.submitted=true; autoStop('s3'); break;
+    case 'gmode': if(!state.s3.submitted) state.s3.gmode = d.v; break;
+    case 's3again': state.s3.submitted=false; state.s3.ans={}; state.s3.st={}; break;
+    case 'vcheck': { const s=state.s4; const r=vocabCheck(s.i); s.vstat[s.i]={status:'checked', res:r.res, bad:r.bad}; break; }
+    case 'vfix': state.s4.vstat[state.s4.i].status='fix'; break;
+    case 'vreveal': { const s=state.s4; vocabUnits(s.i).forEach(g=>{ const id=g[0], v=unitVocab(g); if(v && !(state.tok[id]&&state.tok[id].role==='X')) s.vocab[id]=v[0]; }); const r=vocabCheck(s.i); s.vstat[s.i]={status:'fix',res:r.res,bad:r.bad,revealed:true}; break; }
+    case 'vgo': state.s4.step='latin'; break;
+    case 'lmark': { const s=state.s4; s.score[s.i]=markLatin(CONTENT[curKey()].s4.sents[s.i], s.latin[s.i]||''); s.step='marked'; break; }
+    case 's4next': { const s=state.s4; if(s.i<P.s4.length-1){ s.i++; s.step='parse'; } else { s.done=true; autoStop('s4'); } window.scrollTo(0,0); break; }
+    default: return;
+  }
+  render();
+});
+/* Greek typing: Greek keys become Greek letters as you type (u = θ, j = ξ, c = ψ, v = ω, x = χ, w = ς) */
+const GMAP = { a: 'α', b: 'β', g: 'γ', d: 'δ', e: 'ε', z: 'ζ', h: 'η', u: 'θ', i: 'ι', k: 'κ', l: 'λ', m: 'μ', n: 'ν', j: 'ξ', o: 'ο', p: 'π', r: 'ρ', s: 'σ', w: 'ς', t: 'τ', y: 'υ', f: 'φ', x: 'χ', c: 'ψ', v: 'ω', q: ';' };
+const KBD_HINT = 'Type Greek with an ordinary keyboard: u = θ, j = ξ, c = ψ, v = ω, x = χ, h = η. Accents and breathings are not needed; σ at the end of a word becomes ς by itself.';
+const finalSigma = t => t.replace(/σ(?=$|[\s,.;·!?])/g, 'ς');
+function toGreek(el){
+  if(!/[a-zA-Z]/.test(el.value)) return;
+  const a = el.selectionStart;
+  el.value = el.value.replace(/[a-zA-Z]/g, k=>{ const g = GMAP[k.toLowerCase()] || k; return k===k.toLowerCase() ? g : g.toUpperCase(); });
+  try{ el.setSelectionRange(a, a); }catch(e){}
+}
+document.addEventListener('focusout', ev=>{ const el = ev.target; if(el.classList && el.classList.contains('gkin')){ const v = finalSigma(el.value); if(v!==el.value){ el.value = v; el.dispatchEvent(new Event('input', {bubbles:true})); } } });
+document.addEventListener('input', ev=>{
+  const el = ev.target, d = el.dataset; if(!d.input) return;
+  if(el.classList.contains('gkin')) toGreek(el);
+  switch(d.input){
+    case 'name': state.name = el.value; document.getElementById('who').textContent = state.name; break;
+    case 's1ans': state.s1.ans[d.q] = el.value; break;
+    case 's1tick': { const t = state.s1.ticks[state.s1.q] || (state.s1.ticks[state.s1.q]=[]); t[+d.i] = el.checked; break; }
+    case 's2tr': state.s2.tr[d.i] = el.value; break;
+    case 's2tick': { const t = state.s2.ticks[d.s] || (state.s2.ticks[d.s]=[]); t[+d.i] = el.checked; render(); return; }
+    case 's2wt': { state.s2.wt = state.s2.wt||{}; const t = state.s2.wt[d.s] || (state.s2.wt[d.s]={}); t[d.k] = el.checked; const y = window.scrollY; render(); window.scrollTo(0,y); return; }
+    case 's3txt': state.s3.ans[d.q] = Object.assign(state.s3.ans[d.q]||{}, {[d.k]:el.value}); break;
+    case 's3self': { const st = state.s3.st || (state.s3.st={}); const t = st[d.q] || (st[d.q]=[]); t[+d.i] = el.checked; render(); return; }
+    case 'vocab': state.s4.vocab[d.id] = el.value; break;
+    case 'latin': state.s4.latin[state.s4.i] = el.value; break;
+  }
+  save();
+});
+function autoStop(sec){
+  const t = state.timer; if(!t) return;
+  if(t.scope===sec) stopTimer(true);
+  else if(t.scope==='paper' && state.s1.done && state.s2.done && state.s3.submitted && state.s4.done) stopTimer(true);
+}
+function findTask(id){ return Object.keys(state.tasks).find(k=>{ const t=state.tasks[k]; return t.ids.includes(id) && (t.status==='parse'||t.status==='fix'); }); }
+function endsKeyFor(id){ return ['s1','s2','s3'].find(k=>P[k] && P[k].flat().includes(id)); }
+function confirmReset(){ return window.confirm('Start this paper again? All your answers will be cleared.'); }
+render();
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
