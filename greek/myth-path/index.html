@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Myth Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/myth-path.css">
+<link rel="stylesheet" href="../../shared/scenes/greek-theatre.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../../shared/myth-path-greek.js"></script>
+<script src="../../shared/myth-path.js"></script>
+<!-- MYTH PATH: the code is in ../../shared/myth-path.js (the same file for Latin and Greek); the stories are in myth-path-greek.js. -->
+<script src="../../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>Read each scene. Then read the sentence and choose its right translation to take the right path.</p>
+<ul><li>A wrong path costs one of your <b>3 lives</b>, and you are shown the right translation.</li><li>Lose all three and the story ends early.</li><li>Finish with no wrong paths for <b>three stars</b>.</li></ul>
+<p>Words you may not know are given under the sentence.</p>` });</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
