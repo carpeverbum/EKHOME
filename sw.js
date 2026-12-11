@@ -369,7 +369,27 @@ const PRECACHE = [
   "verba-nova/",
   "vocab-quiz/",
   "vocab-trainer/",
-  "whack-a-mole/"
+  "whack-a-mole/",
+  "word-ladder/",
+  "speed-sort/",
+  "roman-market/",
+  "myth-path/",
+  "inscriptions/",
+  "greek/word-ladder/",
+  "greek/speed-sort/",
+  "greek/myth-path/",
+  "shared/word-ladder.js",
+  "shared/word-ladder.css",
+  "shared/speed-sort.js",
+  "shared/speed-sort.css",
+  "shared/roman-market.js",
+  "shared/roman-market.css",
+  "shared/myth-path.js",
+  "shared/myth-path.css",
+  "shared/myth-path-latin.js",
+  "shared/myth-path-greek.js",
+  "shared/inscriptions.js",
+  "shared/inscriptions.css"
 ];
 
 self.addEventListener('install', event => {

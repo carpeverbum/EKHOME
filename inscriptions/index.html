@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inscription Detective</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/inscriptions.css">
+<link rel="stylesheet" href="../shared/scenes/britannia.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/trainer-lang.js"></script>
+<script src="../shared/grammar-terms.js"></script>
+<script src="../shared/grammar-kinds.js"></script>
+<script src="../shared/inscriptions.js"></script>
+<!-- INSCRIPTION DETECTIVE: the code and the case files are in ../shared/inscriptions.js. -->
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>Romans shortened common words on their stones, and wrote V for U. Crack the glowing clue on the stone:</p>
+<ul><li>Choose what an abbreviation means, or type the number a Roman numeral stands for.</li><li>Right first time: <b>2 🔍</b>; second time: <b>1 🔍</b>.</li><li>Then read the whole stone and answer the detective’s questions.</li></ul>
+<p>Stuck? Open the <b>Detective’s notebook</b>.</p>` });</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+/* INSCRIPTION DETECTIVE: a carved stone beside the detective's task. */
+.hud { display: flex; justify-content: center; gap: 24px; color: var(--muted); margin: 4px 0 10px; font-family: var(--f-display); }
+.hud b { color: var(--brass-2); font-size: 1.3rem; }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 8px 0; }
+.case { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--ink-3); cursor: pointer; text-align: center; transition: transform .1s; }
+.case:hover { transform: translateY(-3px); border-color: var(--brass); }
+.case .em { font-size: 2.2rem; }
+.case b { font-family: var(--f-display); color: var(--brass-2); }
+.case .badge { font-size: .75rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; background: #fff; }
+.case .done { font-size: .85rem; color: #2e7d32; font-weight: 700; }
+.dgrid { display: grid; grid-template-columns: minmax(280px, 1.1fr) 1fr; gap: 18px; max-width: 1080px; margin: 0 auto; align-items: start; }
+.stone { padding: 14px; border-radius: 10px 10px 6px 6px; background: radial-gradient(circle at 20% 15%, #e9e3d6, #cfc6b3 60%, #b9ae98); box-shadow: inset 0 0 0 3px #a69b84, inset 0 0 30px rgba(0,0,0,.18), 0 6px 0 #8f846d; }
+.frame { border: 3px double #8a7f68; padding: 14px 10px; text-align: center; }
+.sline { font-family: 'Cinzel', var(--f-display); font-weight: 700; font-size: 1.25rem; letter-spacing: .08em; color: #4a4232; text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.25); line-height: 1.9; }
+.clue { display: inline-flex; flex-direction: column; align-items: center; vertical-align: top; padding: 0 4px; border-radius: 6px; background: rgba(242,169,59,.18); border-bottom: 3px dotted #b35a00; line-height: 1.5; }
+.clue.now { background: #ffd56f; color: #2a1800; box-shadow: 0 0 0 3px #f2a93b; animation: glow 1.4s ease-in-out infinite; }
+.clue.done { background: rgba(111,191,115,.35); border-bottom-color: #2e7d32; }
+.clue small { font-family: var(--f-latin); font-size: .78rem; font-weight: 400; letter-spacing: 0; color: #2e5b2f; text-shadow: none; line-height: 1.1; padding-bottom: 2px; }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(242,169,59,.45); } }
+.where { text-align: center; color: var(--muted); font-size: .9rem; margin: 6px 0; }
+.intro { font-size: 1rem; background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.task .ask { font-size: 1.15rem; margin-bottom: 10px; }
+.task .ask b { font-size: 1.3rem; color: var(--brass-2); }
+.task .opts { grid-template-columns: 1fr; }
+.task input[type=number] { font-size: 1.4rem; width: 140px; }
+.solved { background: #eef8ec; border: 1px solid #b9dcb4; border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; text-align: left; }
+.notebook { margin-top: 14px; font-size: .9rem; }
+.notebook summary { cursor: pointer; font-family: var(--f-display); color: var(--brass-2); font-weight: 700; }
+.notebook table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+.notebook th { text-align: left; font-family: 'Cinzel', var(--f-display); white-space: nowrap; padding: 2px 8px 2px 0; vertical-align: top; }
+.notebook td { padding: 2px 6px; border-bottom: 1px dashed var(--line); }
+.result .stone { max-width: 640px; margin: 10px auto; }
+.result .solved { max-width: 640px; margin: 10px auto; }
+.review { text-align: left; max-width: 640px; margin: 12px auto; }
+@media (max-width: 800px) { .dgrid { grid-template-columns: 1fr; } .sline { font-size: 1.15rem; } }
