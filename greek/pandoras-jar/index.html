@@ -88,10 +88,15 @@ const jarSVG = (txt, cls = '', small = '') => `<svg class="pithos" viewBox="0 0 
   <g class="lid"><ellipse cx="50" cy="18" rx="21" ry="5" fill="#a9481d" stroke="#5a230c" stroke-width="1.5"/><path d="M38 16Q50 6 62 16Z" fill="#c35a28" stroke="#5a230c" stroke-width="1.5"/><circle cx="50" cy="8" r="3.4" fill="#1d0a03"/></g>
 </svg>`;
 
+/* minus-point jars: −100 to −400. Every game also gets a guaranteed share of
+   these (about one in eight jars) on top of any the random draw adds. */
+const makeMinus = () => { const p = (1 + LC.rnd(4)) * 100; return { label: `−${p}`, good: false, apply: t => { t.score -= p; return `lose ${p} points.`; } }; };
+const minusCount = n => Math.round(n / 8);
+
 /* jar contents: kind, label, apply(team, teams) -> message */
 const CONTENTS = [
   { w: 5, make: () => { const p = (1 + LC.rnd(5)) * 100; return { label: `+${p}`, good: true, apply: t => { t.score += p; return `${p} points!`; } }; } },
-  { w: 2, make: () => { const p = (1 + LC.rnd(3)) * 100; return { label: `−${p}`, good: false, apply: t => { t.score -= p; return `lose ${p} points.`; } }; } },
+  { w: 2, make: () => makeMinus() },
   { w: 1, make: () => ({ label: '×2', good: true, apply: t => { t.score *= 2; return 'double your score!'; } }) },
   { w: 1, make: () => ({ label: 'Half', good: false, apply: t => { t.score = Math.floor(t.score / 2 / 100) * 100; return 'lose half your score.'; } }) },
   { w: 1, make: () => ({ label: 'Steal 200', good: true, apply: (t, all) => { const r = all.filter(x => x !== t).sort((a, b) => b.score - a.score)[0]; r.score -= 200; t.score += 200; return `steal 200 points from ${UI.teamLabel(r)}!`; } }) },
@@ -126,7 +131,7 @@ function setup() {
   $('go').onclick = () => start(getTeams());
 }
 function start(teams) {
-  const contents = LC.shuffle(SPECIALS().concat(Array.from({ length: opt.jars - 3 }, makeBox)));
+  const contents = LC.shuffle(SPECIALS().concat(Array.from({ length: minusCount(opt.jars) }, makeMinus), Array.from({ length: opt.jars - 3 - minusCount(opt.jars) }, makeBox)));
   G = { cfg: UI.getCfg(), teams, cur: 0, seen: new Set(), jars: contents.map((c, i) => Object.assign(c, { id: LETTERS[i], open: false })), sel: null, q: null };
   board();
 }
