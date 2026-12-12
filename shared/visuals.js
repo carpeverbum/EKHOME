@@ -371,6 +371,8 @@ var TILES = {
   'hannibal': ['day', [['mountain', 96, 62, 66], ['helmet', 160, 62, 50], ['sword', 214, 58, 44]]],
   'verba-confusa': ['fresco', [['scroll', 130, 58, 60], ['question', 192, 58, 44]]],
   'word-ladder': ['day', [['wall', 128, 64, 66], ['helmet', 196, 52, 44]]],
+  'crossword': ['fresco', [['tessera', 128, 58, 62], ['quill', 194, 56, 44]]],
+  'word-search': ['fresco', [['letters', 128, 56, 78], ['magnifier', 204, 62, 44]]],
   'speed-sort': ['fresco', [['letters', 128, 52, 70], ['box', 204, 68, 46]]],
   'roman-market': ['day', [['merchant', 104, 62, 58], ['amphora', 168, 68, 46], ['coins', 222, 74, 38]]],
   'myth-path': ['fresco', [['scroll', 118, 58, 58], ['pegasus', 196, 56, 54]]],
@@ -395,7 +397,7 @@ var TILES = {
   'ekphyge-knossos': ['stone', [['labyrinth', 128, 56, 64], ['bull', 196, 58, 50]]],
   'ekphyge-marathon': ['day', [['runner', 150, 60, 66]]]
 };
-var GREEK_SWAP = { 'word-ladder': [['wall', 128, 64, 66], ['greekhelm', 196, 52, 44]], 'lost-kit': [['greekhelm', 118, 60, 56], ['aspis', 168, 62, 50], ['magpie', 222, 48, 40]], 'gladiator': [['aspis', 112, 62, 54], ['greekhelm', 168, 60, 52], ['spear', 222, 58, 46]], 'battleships': [['trireme', 100, 60, 64], ['trireme', 210, 62, 52]], 'auction': [['amphora', 128, 60, 56], ['coins', 190, 62, 46]], 'quinque': null, 'noun-endings': null, 'chariot-race': [['chariot', 120, 62, 64], ['horse', 190, 62, 56]], 'effuge-odysseus': [['trireme', 150, 58, 76]] };
+var GREEK_SWAP = { 'word-search': [['alpha', 128, 56, 70], ['magnifier', 204, 62, 44]], 'word-ladder': [['wall', 128, 64, 66], ['greekhelm', 196, 52, 44]], 'lost-kit': [['greekhelm', 118, 60, 56], ['aspis', 168, 62, 50], ['magpie', 222, 48, 40]], 'gladiator': [['aspis', 112, 62, 54], ['greekhelm', 168, 60, 52], ['spear', 222, 58, 46]], 'battleships': [['trireme', 100, 60, 64], ['trireme', 210, 62, 52]], 'auction': [['amphora', 128, 60, 56], ['coins', 190, 62, 46]], 'quinque': null, 'noun-endings': null, 'chariot-race': [['chariot', 120, 62, 64], ['horse', 190, 62, 56]], 'effuge-odysseus': [['trireme', 150, 58, 76]] };
 function tileArt(href) {
   var key = String(href || '').replace(/\?.*$/, '').replace(/\/$/, '').split('/').pop();
   var t = TILES[key]; if (!t) return '';

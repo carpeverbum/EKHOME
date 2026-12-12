@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Word Searches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="../shared/crossword.css">
+<link rel="stylesheet" href="../shared/scenes/library-roman.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/trainer-lang.js"></script>
+<script src="../shared/grammar-terms.js"></script>
+<script src="../shared/grammar-kinds.js"></script>
+<script>window.PUZZLE_MODE = 'search';</script>
+<script src="../shared/crossword.js"></script>
+<!-- CROSSWORDS AND WORD SEARCHES: all the code is in ../shared/crossword.js (the same file for both puzzles, in Latin and Greek). -->
+<script src="../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>A new word search every time. Work out the Latin for each clue, then find it in the grid.</p>
+<ul><li>Drag from the first letter of a word to the last, or tap the first letter and then the last.</li>
+<li>Half the clues are vocabulary (English into Latin), half are grammar (find the form asked for).</li>
+<li><b>Show me one</b> makes the first letter of a word flash.</li></ul>` });</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
