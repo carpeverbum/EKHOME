@@ -143,7 +143,18 @@ root.DerivTree = function (o) {
   }
   function others(list, lead) {
     msg.innerHTML = `${lead} ${list.map(e => `<button type="button" class="hx-alt lat" data-k="${esc(e.key)}">${escF(e.key)}</button>`).join(', ')}?`;
-    msg.querySelectorAll('.hx-alt').forEach(b => b.addEventListener('click', () => { open(ALL.find(e => e.key === b.dataset.k)); msg.innerHTML = ''; }));
+    msg.querySelectorAll('.hx-alt').forEach(b => b.addEventListener('click', () => { msg.innerHTML = ''; open(ALL.find(e => e.key === b.dataset.k)); }));
+  }
+  /* a root made from another root (iratus from ira): point to the other tree */
+  function family(e) {
+    const F = DV.FAMILY || {}, up = F[e.key] && ALL.find(x => x.key === F[e.key]), down = ALL.filter(x => F[x.key] === e.key);
+    const btn = x => `<button type="button" class="hx-alt lat" data-k="${esc(x.key)}">${escF(x.key)}</button>`;
+    const bits = [];
+    if (up) bits.push(`<span class="lat">${escF(e.key)}</span> itself comes from ${btn(up)}, so its English words are linked to ${escF(up.key)} too.`);
+    if (down.length) bits.push(`See also ${down.map(btn).join(', ')}, which ${down.length > 1 ? 'come' : 'comes'} from <span class="lat">${escF(e.key)}</span> and ${down.length > 1 ? 'have' : 'has'} English words of ${down.length > 1 ? 'their' : 'its'} own.`);
+    if (!bits.length) return;
+    msg.innerHTML = bits.join(' ');
+    msg.querySelectorAll('.hx-alt').forEach(b => b.addEventListener('click', () => { msg.innerHTML = ''; open(ALL.find(x => x.key === b.dataset.k)); }));
   }
   function open(e, pickWord) {
     if (!e) return;
@@ -179,6 +190,7 @@ root.DerivTree = function (o) {
       <div class="dt-trunk" aria-hidden="true"></div>
       <div class="dt-base"><div class="dt-rootword"><span class="lat">${escF(h ? h.dict : e.key)}</span><span class="dt-m">${esc(meaning)}</span><span class="dt-s">${e.words.length} English words${lookFor() ? ` · look for <b>${esc(lookFor())}</b>` : ''}</span></div></div>`;
     info.innerHTML = '';
+    msg.innerHTML = ''; family(e);
     if (pickWord) { const b = [...tree.querySelectorAll('.dt-leaf')].find(x => DV.sameWord(x.dataset.w, pickWord)); if (b) explain(b); }
   }
   function explain(b) {
@@ -206,7 +218,7 @@ root.DerivTree = function (o) {
     info.querySelectorAll('[data-k]').forEach(x => x.addEventListener('click', () => open(ALL.find(e => e.key === x.dataset.k))));
   }
   tree.addEventListener('click', ev => { const b = ev.target.closest('.dt-leaf'); if (b) explain(b); });
-  $('[data-a=next]').addEventListener('click', () => { const p = pool().filter(e => !cur || e.key !== cur.e.key); const e = LC.pick(p); open(ALL.find(x => x.key === e.key) || e); q.value = ''; msg.innerHTML = ''; });
+  $('[data-a=next]').addEventListener('click', () => { const p = pool().filter(e => !cur || e.key !== cur.e.key); const e = LC.pick(p); msg.innerHTML = ''; q.value = ''; open(ALL.find(x => x.key === e.key) || e); });
   $('.hx-find').addEventListener('submit', ev => { ev.preventDefault(); go(q.value); if (matchMedia('(pointer: coarse)').matches) q.blur(); });
 
   list();
