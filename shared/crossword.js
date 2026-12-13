@@ -556,6 +556,7 @@ function drawCrossword() {
           <input id="cwIn" class="cw-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a letter" ${GREEK ? 'lang="el"' : ''}>
         </div>
         <div id="cwKb"></div>
+        ${marksOn() ? '<p class="muted small cw-marks-tip">Breathings and iota subscripts: type the letter, then <kbd>[</kbd> rough (ἁ), <kbd>]</kbd> smooth (ἀ) or <kbd>\\</kbd> iota subscript (ᾳ). In a diphthong the breathing goes on the second vowel (οἰ). Press the key again to take it off.</p>' : ''}
         <div class="feedback" id="fb" role="status"></div>
         <div class="row cw-btns">
           <button class="btn primary" id="cwCheck">Check my answers</button>
@@ -786,7 +787,7 @@ function drawSearch() {
           ${S.grid.map((row, r) => row.map((ch, c) => `<div class="wsc" data-r="${r}" data-c="${c}">${esc(ch)}</div>`).join('')).join('')}
           <svg class="ws-lines" id="wsLines" viewBox="0 0 ${N} ${N}" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
-        <p class="muted small">Drag from the first letter to the last, or tap the first letter and then the last. Words run ${{ easy: 'across and down', diag: 'across, down and diagonally', hard: 'in every direction, backwards too' }[dirsNow()]}.</p>
+        <p class="muted small">${marksOn() ? 'Breathings and iota subscripts are part of the letter: look for ἁ, ἀ or ᾳ, not just α. ' : ''}Drag from the first letter to the last, or tap the first letter and then the last. Words run ${{ easy: 'across and down', diag: 'across, down and diagonally', hard: 'in every direction, backwards too' }[dirsNow()]}.</p>
         <div class="feedback" id="fb" role="status"></div>
         <div class="row cw-btns">
           <button class="btn" id="wsHint">Show me one</button>
