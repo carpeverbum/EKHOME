@@ -15,7 +15,9 @@
    the page's LC (latin-core.js or greek-core.js), UI (ui.js) and TL
    (trainer-lang.js). Greek pages type with the Greek keyboard (UI.KEYMAP)
    and get an on-screen keyboard. Greek letters go into the grid without
-   accents or breathings, as in printed Greek crosswords.
+   accents, but (unless the pupil turns them off) with their breathings and
+   iota subscripts: one square holds ἁ or ᾳ. The pupil types the letter and
+   then [ (rough), ] (smooth) or \ (iota subscript); see addMark().
 
    The page sets window.PUZZLE_MODE = 'crossword' or 'search' before
    loading this file; the pupil can switch on the settings screen.
@@ -36,7 +38,7 @@ const NAMES = {
   search: { title: 'Word Searches', sub: GREEK ? 'λέξεις κρυπταί · find the hidden words' : 'Verba Latentia · find the hidden words' }
 };
 const OPTKEY = GREEK ? 'gk-puzzle-opts' : 'puzzle-opts';
-const opt = { mode: window.PUZZLE_MODE === 'search' ? 'search' : 'crossword', set: GREEK ? 'n2' : 'n1', conj: 'all', size: 'm', dirs: '', showWords: false, onlyNew: false, answers: true };
+const opt = { mode: window.PUZZLE_MODE === 'search' ? 'search' : 'crossword', set: GREEK ? 'n2' : 'n1', marks: 'on', conj: 'all', size: 'm', dirs: '', showWords: false, onlyNew: false, answers: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem(OPTKEY) || '{}')); } catch (e) {}
 if (window.PUZZLE_MODE) opt.mode = window.PUZZLE_MODE === 'search' ? 'search' : 'crossword';
 const saveOpt = () => { try { localStorage.setItem(OPTKEY, JSON.stringify(opt)); } catch (e) {} };
@@ -55,24 +57,45 @@ function prevTier() {
 }
 
 /* ---------------- letters in the grid ---------------- */
-/* Latin: lower case a–z. Greek: no accents or breathings, and σ for every sigma
-   (it is shown as ς at the end of a word). "(ν)" endings are left without the ν. */
-const gridOf = GREEK
-  ? s => GK.bare(String(s).replace(/\(ν\)/g, '')).replace(/ς/g, 'σ')
+/* Latin: lower case a–z. Greek: never accents, and σ for every sigma (it is
+   shown as ς at the end of a word). "(ν)" endings are left without the ν.
+   Greek breathings and iota subscripts stay in the grid unless the pupil turns
+   them off: each square is then one precomposed letter (ἀ, ἁ, ᾳ, ᾠ, ῥ), so a
+   word is still a string with one character per square, and two words can
+   only cross on exactly the same letter (ἀ never crosses a plain α). */
+const SMOOTH = '̓', ROUGH = '̔', ISUB = 'ͅ';
+const marksOn = () => GREEK && opt.marks !== 'off';
+const greekGrid = s => String(s).replace(/\(ν\)/g, '').toLowerCase().normalize('NFD')
+  .replace(marksOn() ? /[^α-ως̓̔ͅ]/g : /[^α-ως]/g, '').replace(/ς/g, 'σ').normalize('NFC');
+const gridOf = GREEK ? greekGrid
   : s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-const okLetters = GREEK ? g => /^[α-ω]+$/.test(g) : g => /^[a-z]+$/.test(g);
+/* the bare letter of a square (ἁ → α) */
+const baseOf = ch => String(ch).normalize('NFD').charAt(0);
+/* every square one whole letter: a breathing on a consonant would be left loose, and the word is skipped */
+const okLetters = GREEK ? g => g.length > 0 && [...g].every(c => c.length === 1 && /^[α-ω]$/.test(baseOf(c)) )
+  : g => /^[a-z]+$/.test(g);
 const showForm = s => GREEK ? String(s).replace(/\(ν\)/g, '') : s;
-/* a typed key as a grid letter, or '' */
+/* a typed key as a grid letter, or '' (a Greek letter typed with its breathing keeps it) */
 function keyLetter(k) {
   if (!k || k.length !== 1) return '';
   if (GREEK) {
     const m = UI.KEYMAP[k.toLowerCase()];
     if (m && m !== ';') return m === 'ς' ? 'σ' : m;
     const g = gridOf(k);
-    return /^[α-ω]$/.test(g) ? g : '';
+    return g.length === 1 && okLetters(g) ? g : '';
   }
   const l = k.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   return /^[a-z]$/.test(l) ? l : '';
+}
+/* the keys for the marks: [ rough, ] smooth, \ (or |) iota subscript */
+const MARK_KEY = { '[': ROUGH, ']': SMOOTH, '\\': ISUB, '|': ISUB };
+/* put a mark on a letter, or take it off if it is already there; '' if the letter cannot take it */
+function withMark(ch, m) {
+  const d = String(ch).normalize('NFD'), b = d.charAt(0);
+  if (m === ISUB ? !'αηω'.includes(b) : !'αεηιουωρ'.includes(b)) return '';
+  const br = d.includes(ROUGH) ? ROUGH : d.includes(SMOOTH) ? SMOOTH : '', is = d.includes(ISUB);
+  const nb = m === ISUB ? br : (br === m ? '' : m), ni = m === ISUB ? !is : is;
+  return (b + nb + (ni ? ISUB : '')).normalize('NFC');
 }
 
 /* ---------------- what to practise ---------------- */
@@ -443,7 +466,9 @@ function buildSearch(A, D) {
   take(firsts(D, Z.words - half), Z.words - half);
   take(firsts(A, half), half);
   /* fill the gaps with letters from the hidden words, so the gaps give nothing away */
-  const bag = chosen.map(w => w.g).join('') || (GREEK ? 'αβγδεζηθικλμνξοπρστυφχψω' : 'abcdefghilmnopqrstuv');
+  let bag = chosen.map(w => w.g).join('') || (GREEK ? 'αβγδεζηθικλμνξοπρστυφχψω' : 'abcdefghilmnopqrstuv');
+  /* Greek with breathings: a few more ἀ, ἁ, ᾳ among the gaps, so a breathing does not give away where a word starts */
+  if (marksOn()) bag += [...bag].filter(c => c !== baseOf(c)).join('').repeat(2);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) grid[r][c] = bag[Math.floor(Math.random() * bag.length)];
   return { grid, N, words: chosen };
 }
@@ -468,7 +493,8 @@ function setup() {
       <div class="chips" id="pzLv">${LC.levelsFor(lv).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === lv}">${esc(l.name)}</button>`).join('')}</div>
       <p class="lv-about">${esc(LC.LEVEL[lv].about)}</p>
       ${GREEK ? `<div class="label">Accents in the clues and answers</div><div class="chips" id="pzAcc">${[['auto', 'As in the syllabus'], ['on', 'Always show'], ['off', 'Never show']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${UI.loadSettings().accents === v}">${l}</button>`).join('')}</div>
-      <p class="muted small">The grid never has accents or breathings, and you never need to type them.</p>` : ''}</section>
+      <div class="label">Breathings and iota subscripts in the grid</div><div class="chips" id="pzMarks">${[['on', 'Put them in'], ['off', 'Leave them out']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${(opt.marks === 'off' ? 'off' : 'on') === v}">${l}</button>`).join('')}</div>
+      <p class="muted small">The grid never has accents, and you never type them. ${opt.marks === 'off' ? 'With breathings and iota subscripts left out, every square is a plain letter (ἁ, ἀ and ᾳ are all just α).' : `Breathings and iota subscripts are part of the word: ${opt.mode === 'crossword' ? 'type the letter, then <kbd>[</kbd> for a rough breathing, <kbd>]</kbd> for a smooth one or <kbd>\\</kbd> for an iota subscript (or use the buttons under the grid). Press the same key again to take it off.' : 'look for ἁ, ἀ or ᾳ, not just α.'}`}</p>` : ''}</section>
     <section class="panel"><h2>What do you want to practise?</h2>
       ${groups.map(g => `<div class="pz-group"><h4>${esc(g)}</h4><div class="chips">${setsNow().filter(s => s.group === g).map(s => `<button class="chip" data-set="${s.id}" aria-pressed="${s.id === set.id}">${esc(s.label)}</button>`).join('')}</div></div>`).join('')}
       ${set.kind === 'verb' && !GREEK ? `<div class="pz-group"><h4>Which conjugation?</h4><div class="chips" id="pzConj">${CONJ.map(([v, l]) => `<button class="chip" data-conj="${v}" aria-pressed="${opt.conj === v}">${l}</button>`).join('')}</div></div>` : ''}
@@ -489,6 +515,7 @@ function setup() {
   chipRow('pzMode', c => { opt.mode = c.dataset.v; });
   chipRow('pzLv', c => { setLevel(c.dataset.lv); });
   chipRow('pzAcc', c => { const s = UI.loadSettings(); s.accents = c.dataset.v; UI.saveSettings(s); });
+  chipRow('pzMarks', c => { opt.marks = c.dataset.v; });
   chipRow('pzConj', c => { opt.conj = c.dataset.conj; });
   chipRow('pzSize', c => { opt.size = c.dataset.v; });
   chipRow('pzNew', c => { opt.onlyNew = c.dataset.v === '1'; });
@@ -562,13 +589,13 @@ function drawCrossword() {
   });
   app.querySelectorAll('.cw-clues li').forEach(li => { li.onclick = () => selectWord(P.words[+li.dataset.w]); });
   inp.addEventListener('keydown', onKey);
-  inp.addEventListener('input', () => { const v = inp.value; inp.value = ''; [...v].forEach(ch => { const l = keyLetter(ch); if (l) typeLetter(l); }); });
+  inp.addEventListener('input', () => { const v = inp.value; inp.value = ''; [...v].forEach(ch => { if (marksOn() && MARK_KEY[ch]) return addMark(MARK_KEY[ch]); const l = keyLetter(ch); if (l) typeLetter(l); }); });
   if (GREEK) {
     const kb = $('cwKb'); kb.className = 'gkb cw-kb';
     kb.innerHTML = UI.KEYROWS.map(row => `<div class="gkr">${row.filter(ch => ch !== 'ς').map(ch => `<button type="button" class="gkk" data-c="${ch}">${ch}</button>`).join('')}</div>`).join('') +
-      '<div class="gkr"><button type="button" class="gkk wide" data-b="1">⌫ delete</button></div>';
+      `<div class="gkr">${marksOn() ? `<button type="button" class="gkk wide" data-m="${ROUGH}" title="Rough breathing on the letter you have just typed (or press [)">῾ rough <small>[</small></button><button type="button" class="gkk wide" data-m="${SMOOTH}" title="Smooth breathing on the letter you have just typed (or press ])">᾿ smooth <small>]</small></button><button type="button" class="gkk wide" data-m="${ISUB}" title="Iota subscript under the α, η or ω you have just typed (or press \\)">ᾳ iota sub. <small>\\</small></button>` : ''}<button type="button" class="gkk wide" data-b="1">⌫ delete</button></div>`;
     kb.addEventListener('mousedown', e => e.preventDefault());
-    kb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || P.done) return; if (b.dataset.c) typeLetter(b.dataset.c); else backspace(); });
+    kb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || P.done) return; if (b.dataset.c) typeLetter(b.dataset.c); else if (b.dataset.m) addMark(b.dataset.m); else backspace(); });
   }
   $('cwCheck').onclick = checkAll;
   $('cwLetter').onclick = showLetter;
@@ -597,7 +624,7 @@ function paintCell(r, c) {
 const curWord = () => P.sel ? P.grid[P.sel.r][P.sel.c][P.sel.dir] : null;
 function focusIn() { const i = $('cwIn'); if (!i) return; try { i.focus({ preventScroll: true }); } catch (e) { i.focus(); } }
 function select(r, c, dir) {
-  P.sel = { r, c, dir };
+  P.sel = { r, c, dir }; P.last = null;
   const w = curWord();
   app.querySelectorAll('.cwc.on, .cwc.cur').forEach(d => d.classList.remove('on', 'cur'));
   if (w) w.cells.forEach(([rr, cc]) => P.el[rr][cc].classList.add('on'));
@@ -633,8 +660,21 @@ function onKey(e) {
   if (k === 'ArrowUp' || k === 'ArrowDown') { e.preventDefault(); if (P.sel.dir !== 'd' && P.grid[P.sel.r][P.sel.c].d) return select(P.sel.r, P.sel.c, 'd'); move(k === 'ArrowUp' ? -1 : 1, 0); return; }
   if (k === 'Tab' || k === 'Enter') { e.preventDefault(); nextWord(e.shiftKey); return; }
   if (k === ' ') { e.preventDefault(); const cell = P.grid[P.sel.r][P.sel.c]; if (cell.a && cell.d) select(P.sel.r, P.sel.c, P.sel.dir === 'a' ? 'd' : 'a'); return; }
+  if (marksOn() && MARK_KEY[k]) { e.preventDefault(); addMark(MARK_KEY[k]); return; }
   const l = keyLetter(k);
   if (l) { e.preventDefault(); typeLetter(l); }
+}
+/* a breathing or iota subscript goes on the letter just typed (the cursor has
+   already moved on), or else on the square the cursor is in. So ἀ is a then ],
+   and οἰ is ο, ι then ], as the breathing sits on the second vowel of a diphthong. */
+function addMark(m) {
+  if (!P.sel || P.done) return;
+  const [r, c] = P.last || [P.sel.r, P.sel.c], cell = P.grid[r][c];
+  if (!cell || !cell.val || cell.shown) return;
+  const v = withMark(cell.val, m);
+  if (!v) { UI.say($('fb'), m === ISUB ? 'An iota subscript goes only under α, η or ω.' : 'A breathing goes only on a vowel or ρ.', null); return; }
+  cell.val = v; cell.bad = cell.ok = false; paintCell(r, c);
+  if (P.words.every(x => wordDone(x))) finishCw(false);
 }
 function typeLetter(l) {
   if (!P.sel || P.done) return;
@@ -644,6 +684,7 @@ function typeLetter(l) {
   /* on to the next square of the word (letters already there are typed over, so a whole word can be typed in one go) */
   const nx = w.cells[i + 1];
   if (nx) select(nx[0], nx[1], w.dir);
+  P.last = [r, c];
   if (P.words.every(x => x.cells.every(([rr, cc]) => P.grid[rr][cc].val === P.grid[rr][cc].ch))) finishCw(false);
 }
 function backspace() {
@@ -662,15 +703,16 @@ function markClue(w) {
 }
 function checkAll() {
   P.checks++;
-  let wrong = 0, empty = 0;
+  let wrong = 0, empty = 0, marks = 0;
   for (let r = 0; r < P.H; r++) for (let c = 0; c < P.W; c++) {
     const cell = P.grid[r][c]; if (!cell) continue;
     if (!cell.val) { empty++; continue; }
-    cell.bad = cell.val !== cell.ch; cell.ok = !cell.bad; if (cell.bad) wrong++; paintCell(r, c);
+    cell.bad = cell.val !== cell.ch; cell.ok = !cell.bad; if (cell.bad) { wrong++; if (baseOf(cell.val) === baseOf(cell.ch)) marks++; } paintCell(r, c);
   }
   P.words.forEach(w => { if (!w.solved && !w.revealed && wordDone(w)) { w.solved = true; markClue(w); record(w, true); } });
   const n = P.words.filter(w => w.solved).length;
-  UI.say($('fb'), wrong ? `✗ ${wrong} letter${wrong === 1 ? ' is' : 's are'} not right yet (shown in red). ${n} word${n === 1 ? '' : 's'} right so far.` : empty ? `✓ Everything you have written is right. ${n} word${n === 1 ? '' : 's'} finished; ${empty} square${empty === 1 ? '' : 's'} still to fill.` : '✓ All correct!', !wrong);
+  const markNote = marks ? ` ${marks === wrong ? (wrong === 1 ? 'It is the right letter, but' : 'They are the right letters, but') : `${marks} of them ${marks === 1 ? 'is the right letter, but' : 'are the right letters, but'}`} look again at the ${marks === 1 ? 'breathing or iota subscript' : 'breathings and iota subscripts'}.` : '';
+  UI.say($('fb'), wrong ? `✗ ${wrong} letter${wrong === 1 ? ' is' : 's are'} not right yet (shown in red).${markNote} ${n} word${n === 1 ? '' : 's'} right so far.` : empty ? `✓ Everything you have written is right. ${n} word${n === 1 ? '' : 's'} finished; ${empty} square${empty === 1 ? '' : 's'} still to fill.` : '✓ All correct!', !wrong);
   focusIn();
 }
 function showLetter() {
