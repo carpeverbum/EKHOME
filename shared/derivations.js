@@ -35,7 +35,7 @@ paro|par pair|preparation, preparatory, reparation, apparatus, separate, irrepar
 navigo|navig|navigator, navigable, circumnavigate
 pugno|pugn|pugnacity, repugnance, impugn
 habito|habit|habitable, uninhabited, inhabitant, habitation, cohabit
-clamo|clam claim|exclamation, proclamation, acclaim, claim, clamorous, reclaim, declaim
+clamo|clam claim|exclamation, proclamation, acclaim, claim, reclaim, declaim
 laboro|labor labour|labourer, collaborate, collaboration, elaborate, belabour
 ambulo|ambul|amble, ambulatory, preamble, somnambulist
 canto|cant chant|enchant, enchantment, cantata, canticle, descant, recant, cantor, chanting
@@ -105,7 +105,8 @@ vinum|vin|vintage, vintner, viniculture, vinous
 patria|patri|patriotism, compatriot, expatriate, repatriate
 pecunia|pecuni|pecuniary, impecunious
 poeta|poe|poem, poetic, poetical, poetess
-ira|ir|irascible, irate, ire
+ira|ir|irascible, ire
+iratus|irat|irate, irately
 liber|libr|librarian, libretto, libraries
 locus|loc|locality, locate, allocate, dislocate, relocate, locomotion, location, locale, lieu
 caelum|cael celest|celestial
@@ -345,6 +346,18 @@ theocracy|θεός κράτος; plutocrat|πλοῦτος κράτος; plutocr
 `;
 const parseCompounds = txt => { const m = {}; txt.trim().split(';').map(x => x.trim()).filter(Boolean).forEach(x => { const [w, r] = x.split('|'); m[w.trim().toLowerCase()] = r.trim().split(/\s+/); }); return m; };
 const COMPOUNDS = parseCompounds(GREEK ? COMPOUND_GREEK : COMPOUND_LATIN);
+
+/* ---------------- Latin words made from other Latin words ----------------
+   word|the word it comes from. "irate" comes from iratus, which itself comes
+   from ira, so a pupil who says irate comes from ira is right too, and "irate"
+   counts as an English word from ira. It does not work the other way: "ire"
+   comes from ira, not from iratus. */
+const FAMILY_LATIN = `
+iratus|ira; clamor|clamo; captivus|capio; virtus|vir
+`;
+const FAMILY = GREEK ? {} : Object.fromEntries(FAMILY_LATIN.trim().split(';').map(x => x.trim().split('|').map(y => y.trim())));
+/* true if the Latin word a comes from b (directly or a step further back) */
+const comesFrom = (a, b) => { for (let k = FAMILY[a], n = 0; k && n < 5; k = FAMILY[k], n++) if (k === b) return true; return false; };
 /* ---------------- spelling helpers ---------------- */
 const low = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, '');
 /* British and American spellings, ae/e (paediatric), -ise/-ize, -our/-or, -tre/-ter */
@@ -392,6 +405,9 @@ function markEnglish(e, typed) {
   if (hit) return { ok: true, word: hit };
   const lat = GREEK ? '' : low(e.key);
   if (lat && (t === lat || (e.dict && low(e.dict.split(',')[0]) === t))) return { ok: false, self: true };
+  /* irate for ira: irate is listed under iratus, which comes from ira */
+  const kin = allEntries().find(x => x.key !== e.key && comesFrom(x.key, e.key) && x.words.some(w => sameWord(w, t)));
+  if (kin) return { ok: true, word: kin.words.find(w => sameWord(w, t)), via: kin.key };
   const other = allEntries().find(x => x.key !== e.key && x.words.some(w => sameWord(w, t)));
   if (other) return { ok: false, other };
   const c = canon(t);
@@ -413,7 +429,10 @@ function otherRoots(e, word) {
   if (!word) return [];
   const w = String(word).toLowerCase();
   const fromLists = allEntries().filter(x => x.key !== e.key && x.words.some(y => sameWord(y, w))).map(x => x.key);
-  return [...new Set(fromLists.concat(COMPOUNDS[w] || []))].filter(k => k !== e.key);
+  const found = [e.key].concat(fromLists, COMPOUNDS[w] || []);
+  /* and the words those come from: irate comes from iratus, and so from ira */
+  const back = []; found.forEach(k => { for (let p = FAMILY[k], n = 0; p && n < 5; p = FAMILY[p], n++) back.push(p); });
+  return [...new Set(found.concat(back))].filter(k => k !== e.key);
 }
 /* The root, typed in Latin (any of its dictionary parts) or in Greek (accents not needed).
    word: the English word asked about; if it comes from two words, either is right. */
@@ -485,7 +504,7 @@ function mark(q, answers) {
     const r = markEnglish(e, a), t = String(a || '').trim();
     const prev = r.ok && used.find(u => sameWord(u, r.word));
     if (prev) { res.parts.push({ ok: false, msg: `${t} is really the same word as ${prev}: the two words must be different.` }); return; }
-    if (r.ok) { used.push(r.word); res.marks++; res.parts.push({ ok: true, msg: `Yes: ${t} comes from ${e.key}, “${e.meaning}”.` }); }
+    if (r.ok) { used.push(r.word); res.marks++; res.parts.push({ ok: true, msg: r.via ? `Yes: ${t} comes from ${r.via}, which comes from ${e.key}, “${e.meaning}”.` : `Yes: ${t} comes from ${e.key}, “${e.meaning}”.` }); }
     else if (r.check) { used.push(t); res.check.push(t); res.parts.push({ check: true, msg: `${t} is not on my list, but it may well be right. Check it with your teacher.` }); }
     else if (r.empty) res.parts.push({ ok: false, msg: 'No answer given.' });
     else if (r.self) res.parts.push({ ok: false, msg: `That is the ${LANG} word itself: give an English word that comes from it.` });
@@ -504,5 +523,5 @@ function inputsHTML(q, id) {
 /* a hint: first letters of a listed word */
 function hint(q) { const w = q.kind === 'root' ? q.e.key : LC.pick(q.e.shown && q.e.shown.length ? q.e.shown : q.e.words); return q.kind === 'mean' ? `It starts with “${String(q.e.meaning).slice(0, 2)}…”` : `One answer starts with “${[...w].slice(0, Math.min(3, [...w].length - 1)).join('')}…”`; }
 
-root.Deriv = { entries, allEntries, question, mark, markEnglish, markRoot, otherRoots, COMPOUNDS, markMeaning, inputsHTML, hint, kindsFor, sameWord, LANG };
+root.Deriv = { entries, allEntries, question, mark, markEnglish, markRoot, otherRoots, COMPOUNDS, FAMILY, comesFrom, markMeaning, inputsHTML, hint, kindsFor, sameWord, LANG };
 })(typeof window !== 'undefined' ? window : globalThis);
