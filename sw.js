@@ -46,6 +46,7 @@ const PRECACHE = [
   "grammar-trainer/",
   "grave-robbers/",
   "greek/",
+  "history/",
   "greek/agora/",
   "greek/alphabet/",
   "greek/auction/",

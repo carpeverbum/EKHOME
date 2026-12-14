@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>American Revolution Activities</title>
+<meta name="claude:search" content="A bright revision website on the causes of the American Revolution, for pupils aged 11 to 13. It has two escape rooms set in Boston in 1773 and Philadelphia in 1776, where each room's locks are history questions, plus a quick quiz, a true-or-false game, a timeline to put in order and a match-up game. Cartoon harbour and ship pictures, Cinzel headings and brass-coloured buttons.">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+<script src="../shared/pw.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff8e8;--panel:#fff;--raised:#fff1d2;--line:#ead9b4;--text:#2b2418;--muted:#6b604c;--brass:#f2a93b;--brass-2:#b35a00;--good:#2f9e44;--bad:#d9483b;--blue:#2f7fc1;--red:#b8342a;--f-display:'Cinzel',Georgia,serif;--f-body:'Alegreya Sans','Segoe UI',system-ui,sans-serif;--f-serif:'Alegreya',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--text);font:18px/1.5 var(--f-body);background:#fff8e8 linear-gradient(180deg,#bfe7ff 0,#dcf2ff 140px,#fff8e8 460px) no-repeat;overflow-x:clip}
+h1,h2,h3{font-family:var(--f-display);color:var(--brass-2);letter-spacing:.04em;line-height:1.1}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:700;text-decoration:none;color:inherit}
+.btn:hover:not(:disabled){background:#fff6e0}.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--brass);border-color:#e0952a;color:#2a1800;box-shadow:0 3px 0 #d0851e}.btn.primary:hover:not(:disabled){background:#ffbf55}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:0 4px 14px rgba(140,100,30,.1);margin:0 0 18px}
+.muted{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right));background:#ffffffd9;border-bottom:4px solid var(--brass);box-shadow:0 2px 10px rgba(80,110,140,.12);position:sticky;top:0;z-index:5}
+.brand{font-family:var(--f-display);font-weight:700;color:var(--brass-2);text-decoration:none;font-size:1.15rem;letter-spacing:.06em}
+.topbar .sp{flex:1}
+.domum{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1px solid var(--brass);border-radius:999px;color:var(--brass-2);text-decoration:none;font-family:var(--f-display);font-weight:700;font-size:.85rem;letter-spacing:.06em;background:#fff}
+.domum:hover{background:var(--brass);color:#1b1408}
+.stat{font-family:var(--f-display);font-weight:700;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:1rem}
+.stat.warn{border-color:var(--bad);color:var(--bad)}
+main{max-width:1100px;margin:0 auto;padding:22px 16px 40px}
+footer{height:130px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 130'%3E%3Cpath d='M0 90 Q80 50 170 80 T340 76 T520 70 T600 80 V130 H0Z' fill='%23a8d97f'/%3E%3Cpath d='M0 108 Q120 80 250 102 T470 98 T600 104 V130 H0Z' fill='%237fc35b'/%3E%3Cg transform='translate(390 20)'%3E%3Crect x='14' y='30' width='52' height='50' fill='%23c8553d' stroke='%23803020' stroke-width='2'/%3E%3Crect x='30' y='8' width='20' height='22' fill='%23fff3d6' stroke='%23803020' stroke-width='2'/%3E%3Cpath d='M30 8 L40 -6 L50 8Z' fill='%23fff3d6' stroke='%23803020' stroke-width='2'/%3E%3Crect x='34' y='56' width='12' height='24' fill='%23fff3d6'/%3E%3C/g%3E%3Cg fill='%233f8f46'%3E%3Cellipse cx='90' cy='64' rx='16' ry='20'/%3E%3Cellipse cx='520' cy='60' rx='18' ry='22'/%3E%3Cellipse cx='290' cy='78' rx='13' ry='15'/%3E%3C/g%3E%3C/svg%3E") repeat-x bottom center/auto 130px}
+</style>
+<header class="topbar" id="top">
+  <a class="brand" href="#home">🦅 American Revolution</a><span class="sp"></span><span id="bar"></span><a class="domum" href="../" title="Go to the Latin activities">Latīnē</a>
+</header>
+<main id="app"><p class="muted">Loading…</p></main>
+<footer></footer>
+
+<style>
+/* password lock */
+.lock{max-width:440px;margin:30px auto;text-align:center}
+.lock form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.lock input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid #d9c59a;background:#fff;min-width:200px}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:center;margin-bottom:26px}
+.hero h1{font-size:clamp(2rem,5vw,3.1rem);margin:0 0 8px;text-shadow:0 2px 0 #fff}
+.hero p{font-family:var(--f-serif);font-size:1.2rem;margin:0 0 10px}
+.hero svg{width:100%;height:auto;border-radius:18px;border:3px solid #fff;box-shadow:0 6px 20px rgba(40,80,120,.18)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+.stitle{font-family:var(--f-display);color:var(--muted);font-size:1rem;letter-spacing:.08em;margin:28px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .15s,border-color .15s;box-shadow:0 4px 14px rgba(140,100,30,.1)}
+.tile:hover,.tile:focus-visible{transform:translateY(-3px);border-color:var(--brass)}
+.tile .art{height:104px;display:grid;place-items:center;font-size:3.4rem;background:linear-gradient(135deg,#ffe9a8,#ffc76b)}
+.tile.big .art{height:130px;font-size:4rem}
+.tile:nth-child(6n+2) .art{background:linear-gradient(135deg,#cdeeff,#8fd0f5)}
+.tile:nth-child(6n+3) .art{background:linear-gradient(135deg,#d9f5c8,#9fdc7c)}
+.tile:nth-child(6n+4) .art{background:linear-gradient(135deg,#ffd9e6,#ffa8c2)}
+.tile .body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tile h3{margin:0;font-size:1.25rem}
+.tile p{margin:0}
+.tag{align-self:flex-start;margin-top:auto;font-size:.8rem;padding:2px 10px;border-radius:999px;border:1px solid var(--good);color:var(--good)}
+.tag.esc{border-color:var(--brass-2);color:var(--brass-2)}
+</style>
+
+<style>
+/* questions */
+.q{font-family:var(--f-serif);font-size:1.35rem;margin:6px 0 16px}
+.ask{font-size:.95rem;color:var(--muted);text-transform:none;margin:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.opt{min-height:56px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;box-shadow:0 3px 0 var(--line);cursor:pointer;text-align:left;font-size:1.05rem}
+.opt:hover:not(:disabled){background:#fff6e0}
+.opt.right{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.gone{opacity:.35;text-decoration:line-through}
+.entry{display:flex;gap:10px;flex-wrap:wrap}
+.entry input{font:inherit;font-size:1.2rem;min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid #d9c59a;background:#fffdf7;flex:1 1 220px}
+.fb{min-height:1.6em;margin:14px 0 0;font-weight:700}
+.fb.good{color:#23803a}.fb.bad{color:var(--red)}
+.explain{background:#f0f8ea;border:1px solid #c9e3b8;border-radius:12px;padding:10px 14px;margin:12px 0 0}
+.hintbox{background:#fff6dd;border:1px solid #ecd9a8;border-radius:12px;padding:10px 14px;margin:12px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.score{font-family:var(--f-display);font-size:2.6rem;color:var(--brass-2);margin:6px 0}
+.progress{height:10px;background:#f3e6c6;border-radius:99px;overflow:hidden;margin:0 0 14px}
+.progress i{display:block;height:100%;background:var(--brass);transition:width .3s}
+</style>
+
+<style>
+/* escape rooms */
+.scene{display:block;width:100%;max-width:820px;height:auto;margin:0 auto 14px;border-radius:16px;border:3px solid #fff;box-shadow:0 6px 18px rgba(40,80,120,.18)}
+.tale p{font-family:var(--f-serif);font-size:1.15rem;margin:0 0 10px}
+.mission{background:#fff6dd;border:1px solid #ecd9a8;border-radius:12px;padding:10px 16px;margin:8px 0 14px}
+.setup{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin:12px 0}
+.setup label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.95rem}
+.setup input,.setup select{font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border-radius:10px;border:2px solid #d9c59a;background:#fffdf7}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.door{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:16px 12px 14px;border-radius:16px 16px 10px 10px;border:3px solid #a8743c;background:linear-gradient(180deg,#c98b4f,#9c6430);color:#fff8e8;cursor:pointer;min-height:150px}
+.door:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07)}
+.door .ic{font-size:2.3rem;line-height:1}
+.door b{font-family:var(--f-display);font-size:1rem;letter-spacing:.03em}
+.door small{font-size:.85rem;opacity:.9}
+.door.open{background:linear-gradient(180deg,#fff6c8,#ffd56f);color:#4a2e08;border-color:#e0a83a;cursor:default}
+.door .ltr{font-family:var(--f-display);font-size:2rem;font-weight:700;color:#4a2e08}
+.door.final{background:linear-gradient(180deg,#5b6f86,#33465c);border-color:#23344a}
+.door.final.ready{background:linear-gradient(180deg,#2f9e44,#1f7a33);border-color:#17602a;animation:glow 1.6s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 18px #7ee08f}}
+.pips{display:flex;gap:6px;margin:0 0 8px}
+.pip{width:26px;height:26px;border-radius:50%;border:2px solid #c9a35e;background:#fff;display:grid;place-items:center;font-size:.8rem}
+.pip.done{background:var(--good);border-color:var(--good);color:#fff}
+.pip.cur{border-color:var(--brass-2);box-shadow:0 0 0 3px #ffe2a8}
+.tray{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.ltile{width:54px;height:62px;border-radius:10px;border:2px solid #c9a35e;background:linear-gradient(180deg,#fffaf0,#f6e6bf);font-family:var(--f-display);font-weight:700;font-size:1.8rem;color:#4a2e08;cursor:pointer;box-shadow:0 3px 0 #c9a35e}
+.ltile:disabled{opacity:.25;cursor:default}
+.slot{width:54px;height:62px;border-radius:10px;border:2px dashed #c9a35e;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:1.8rem;color:#4a2e08;background:#fff}
+.cert{text-align:center;border:6px double #b8862e;background:radial-gradient(ellipse at top,#fffaf0,#f6e6bf)}
+.cert .big{font-family:var(--f-display);font-size:2rem;letter-spacing:.2em;color:#1f7a33;font-weight:700}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;margin:12px 0}
+.facts dt{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.facts dd{margin:0;font-family:var(--f-display);font-size:1.3rem;color:#4a2e08}
+</style>
+
+<style>
+/* timeline and match */
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tl li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 8px 6px 14px}
+.tl li .n{font-family:var(--f-display);font-weight:700;color:var(--brass-2);width:1.6em}
+.tl li .ev{flex:1}
+.tl li .yr{font-family:var(--f-display);font-weight:700;color:#1f7a33}
+.tl li.ok{border-color:var(--good);background:#eef9ea}.tl li.no{border-color:var(--bad);background:#fdecea}
+.mv{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fffdf7;cursor:pointer;font-size:1.1rem}
+.mv:disabled{opacity:.3}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px}
+.cols div{display:grid;gap:8px;align-content:start}
+.card{min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:#fff;cursor:pointer;text-align:left;font-size:1rem;box-shadow:0 3px 0 var(--line)}
+.card.sel{border-color:var(--blue);background:#e3f4ff}
+.card.done{border-color:var(--good);background:#eef9ea;color:#1f5a2a;cursor:default}
+.card.no{border-color:var(--bad);background:#fdecea}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer;font-weight:700}
+.chip[aria-pressed=true]{background:var(--brass);border-color:#e0952a;color:#2a1800}
+</style>
+
+<script>
+{
+/* ================= THE FACTS: only what the class revision sheet covers ================= */
+/* k = topic. t: mcq (a + w wrongs), code (number answer), typed (ok = accepted key words). h = hint, e = explanation */
+const BANK = [
+  // Ideas
+  {k:'ideas',t:'mcq',q:'What did the colonists believe they should have in the government that governed them?',a:'Representation',w:['A king of their own','An army in every town','Lower taxes for Britain'],h:'Think of the slogan "no taxation without …"',e:'The colonists believed they should be represented in the government that made their laws.'},
+  {k:'ideas',t:'mcq',q:'The colonists believed they should have the same rights as whom?',a:'British citizens',w:['French settlers','Spanish sailors','British soldiers'],h:'They thought of themselves as British.',e:'They believed in equality, and wanted the same rights as British citizens.'},
+  {k:'ideas',t:'mcq',q:'The colonists did not want to be ruled by…',a:'a distant monarchy',w:['their own elected leaders','their town meetings','their neighbours'],h:'The King lived across the Atlantic Ocean.',e:'They did not want to be ruled by a king far away in Britain.'},
+  {k:'ideas',t:'mcq',q:'What does "no taxation without representation" mean?',a:'No taxes unless the colonists have a say in the government',w:['No taxes at all, ever','Britain should pay the colonists\' taxes','Only soldiers should pay taxes'],h:'"Representation" means having someone to speak for you in government.',e:'They would not pay taxes set by a Parliament in which they had no representatives.'},
+  {k:'ideas',t:'mcq',q:'The colonists believed they should be governed by laws…',a:'they had a hand in making',w:['made only by the King','made by the army','copied from France'],h:'Democracy: the people have a say.',e:'They wanted a say in the laws that affected them.'},
+  // Communication
+  {k:'comms',t:'typed',q:'Who wrote the pamphlet Common Sense?',a:'Thomas Paine',ok:['paine'],h:'His first name was Thomas, but he did not write the Declaration of Independence.',e:'Thomas Paine wrote Common Sense.'},
+  {k:'comms',t:'code',q:'About how many thousand copies of Common Sense were sold in its first three months? Type the number of thousands.',a:'120',h:'More than 100 thousand, fewer than 150 thousand.',e:'About 120,000 copies were sold in the first three months.'},
+  {k:'comms',t:'mcq',q:'How did leaders like Samuel Adams spread their ideas?',a:'Through newspapers, pamphlets and speeches',w:['Through letters to the King only','Through paintings in churches','Through the British army'],h:'Things that are printed and read by lots of people.',e:'They used newspapers, pamphlets, writings and speeches to win support.'},
+  {k:'comms',t:'mcq',q:'What did Common Sense help to do?',a:'Rally support for independence',w:['Keep colonists loyal to the King','Lower the tax on tea','End the Seven Years\' War'],h:'It was influential in the decision to declare…',e:'It helped rally support for the revolutionary cause and the decision to declare independence.'},
+  {k:'comms',t:'mcq',q:'Samuel Adams, Thomas Jefferson and Thomas Paine spread ideas of…',a:'equality, democracy and representation',w:['monarchy, empire and obedience','loyalty to King George III','higher taxes and stronger armies'],h:'These are the same ideas the colonists believed in.',e:'They spread ideas of equality, democracy and representation.'},
+  // Seven Years' War and earlier
+  {k:'war',t:'mcq',q:'What is the Seven Years\' War also known as in America?',a:'The French and Indian War',w:['The English Civil War','The War of Independence','The Tea War'],h:'Britain fought France and its Native American allies.',e:'The Seven Years\' War is also called the French and Indian War.'},
+  {k:'war',t:'mcq',q:'About how much did the Seven Years\' War cost Britain?',a:'£122 million',w:['£122 billion','£12 million','£1 million'],h:'It was millions, not billions.',e:'It cost an estimated £122 million.'},
+  {k:'war',t:'code',q:'In which year did the Seven Years\' War begin?',a:'1756',h:'It ended in 1763 and lasted seven years.',e:'The Seven Years\' War lasted from 1756 to 1763.'},
+  {k:'war',t:'code',q:'In which year did the Seven Years\' War end?',a:'1763',h:'The same year as the Proclamation Line.',e:'The Seven Years\' War lasted from 1756 to 1763.'},
+  {k:'war',t:'mcq',q:'Why did Britain raise taxes on the colonies after 1763?',a:'To pay the debt from the Seven Years\' War',w:['To pay for the English Civil War','To build a new palace for the King','Because the colonists asked for it'],h:'Wars are very expensive.',e:'The Seven Years\' War left Britain heavily in debt, so it taxed the colonies.'},
+  {k:'war',t:'code',q:'In which year did the English Civil War begin?',a:'1642',h:'It lasted from 16_ _ to 1651.',e:'The English Civil War lasted from 1642 to 1651.'},
+  // Lexington and Concord
+  {k:'lex',t:'mcq',q:'Why were British troops sent to Lexington and Concord?',a:'To confiscate colonial weapons',w:['To collect the tea tax','To arrest King George III','To close Boston Harbour'],h:'They wanted to take something away so the colonists could not fight.',e:'The troops were sent to confiscate (take away) colonial weapons.'},
+  {k:'lex',t:'code',q:'In which year was the fighting at Lexington and Concord?',a:'1775',h:'The year before the Declaration of Independence.',e:'The fighting at Lexington and Concord was in 1775.'},
+  {k:'lex',t:'mcq',q:'The fighting at Lexington and Concord is known as…',a:'"the shot heard round the world"',w:['"the night of the long knives"','"the tea heard round the world"','"the shot at King Street"'],h:'Everyone, everywhere, heard about it.',e:'It is known as "the shot heard round the world".'},
+  {k:'lex',t:'mcq',q:'What did the fighting at Lexington and Concord mark?',a:'The beginning of the Revolutionary War',w:['The end of the Revolutionary War','The start of the Seven Years\' War','The Boston Tea Party'],h:'It was the first fighting of the war.',e:'It marked the beginning of the Revolutionary War.'},
+  // Government
+  {k:'govt',t:'mcq',q:'What did the Proclamation of 1763 forbid?',a:'Settling west of the Appalachian Mountains',w:['Drinking British tea','Printing newspapers','Trading with Britain'],h:'A line was drawn along some mountains.',e:'It stopped colonists settling west of the Appalachian Mountains.'},
+  {k:'govt',t:'mcq',q:'Along which mountains was the Proclamation Line drawn?',a:'The Appalachian Mountains',w:['The Rocky Mountains','The Alps','The Pennines'],h:'It begins with A.',e:'The line was drawn along the crest of the Appalachian Mountains.'},
+  {k:'govt',t:'mcq',q:'What did the Declaratory Act state?',a:'Britain had complete authority over the colonies',w:['The colonies were independent','The colonies could make their own laws','The colonists need not pay taxes'],h:'To "declare" is to state firmly who is in charge.',e:'It stated that the British government had complete authority over the colonies.'},
+  {k:'govt',t:'mcq',q:'Why were the Intolerable Acts passed?',a:'To punish the colonists for the Boston Tea Party',w:['To reward the colonists','To pay for the Seven Years\' War','To end the Boston Massacre'],h:'What had just happened in Boston Harbour?',e:'They were passed in 1774 to punish the colonists for the Boston Tea Party.'},
+  {k:'govt',t:'mcq',q:'What is the other name for the Intolerable Acts?',a:'The Coercive Acts',w:['The Navigation Acts','The Declaratory Acts','The Stamp Acts'],h:'"Coerce" means to force someone.',e:'The Intolerable Acts are also called the Coercive Acts.'},
+  {k:'govt',t:'mcq',q:'Which of these was NOT one of the Intolerable Acts?',a:'The Stamp Act',w:['Closing Boston Harbour','The Quartering Act','The Massachusetts Government Act'],h:'Which one came years earlier and taxed newspapers?',e:'The Stamp Act taxed printed materials. It was not one of the Intolerable Acts.'},
+  {k:'govt',t:'code',q:'In which year were the Intolerable Acts passed?',a:'1774',h:'The year after the Boston Tea Party (1773).',e:'The Intolerable Acts were passed in 1774.'},
+  {k:'govt',t:'code',q:'In which year was the Proclamation Line drawn?',a:'1763',h:'The year the Seven Years\' War ended.',e:'The Proclamation of 1763.'},
+  // Economy
+  {k:'econ',t:'mcq',q:'Which Act taxed printed materials such as newspapers?',a:'The Stamp Act',w:['The Tea Act','The Quartering Act','The Declaratory Act'],h:'Printed papers had to carry one of these.',e:'The Stamp Act taxed printed materials, including legal documents and newspapers.'},
+  {k:'econ',t:'mcq',q:'What did the Navigation Acts say?',a:'Colonists could trade only with Britain',w:['Colonists could trade with anyone','Colonists must build ships for the navy','Colonists must house British soldiers'],h:'They controlled trade.',e:'The colonists had to trade only with Britain and pay taxes on goods from other countries.'},
+  {k:'econ',t:'mcq',q:'Which Act forced colonists to house and feed British soldiers?',a:'The Quartering Act',w:['The Stamp Act','The Navigation Acts','The Tea Act'],h:'"Quarters" are where soldiers live.',e:'The Quartering Act made colonists house and feed British soldiers.'},
+  {k:'econ',t:'mcq',q:'How did colonists see the Navigation, Stamp and Tea Acts?',a:'As an attack on their economic rights',w:['As a fair way to pay for the war','As a gift from the King','As a way to lower their taxes'],h:'They raised taxes and controlled trade.',e:'These Acts raised taxes and were seen as an infringement on their economic rights.'},
+  {k:'econ',t:'mcq',q:'What did the Quartering Act lead to?',a:'A loss of economic freedom and more resentment',w:['Lower taxes for colonists','Independence for the colonies','The end of the Seven Years\' War'],h:'Feeding soldiers costs money.',e:'It led to a loss of economic freedom and further resentment towards British rule.'},
+  // Boston Massacre
+  {k:'massacre',t:'code',q:'In which year did the Boston Massacre take place?',a:'1770',h:'Three years before the Boston Tea Party (1773).',e:'The Boston Massacre was in 1770.'},
+  {k:'massacre',t:'code',q:'How many colonists were killed in the Boston Massacre?',a:'5',h:'Fewer than ten. Count the fingers on one hand.',e:'Five colonists were killed.'},
+  {k:'massacre',t:'mcq',q:'Who killed the colonists in the Boston Massacre?',a:'British soldiers',w:['French soldiers','Other colonists','Tax collectors'],h:'Redcoats.',e:'British soldiers killed five colonists.'},
+  {k:'massacre',t:'mcq',q:'What effect did the Boston Massacre have?',a:'It made tension between the colonies and Britain worse',w:['It made the colonists more loyal','It ended all British taxes','It started the Seven Years\' War'],h:'Would people be calmer or angrier afterwards?',e:'It further escalated tensions between the colonies and the British government.'},
+  // Tea Party
+  {k:'tea',t:'code',q:'How many chests of tea were dumped into Boston Harbour?',a:'342',h:'Between 300 and 350.',e:'342 chests of tea were dumped into the harbour.'},
+  {k:'tea',t:'code',q:'In which year was the Boston Tea Party?',a:'1773',h:'Three years before the Declaration of Independence.',e:'The Boston Tea Party was in 1773.'},
+  {k:'tea',t:'mcq',q:'Who threw the tea into Boston Harbour?',a:'The colonists',w:['British soldiers','The King\'s tax collectors','French sailors'],h:'It was a protest against a British tax.',e:'Colonists dumped the tea as a protest against the Tea Act.'},
+  {k:'tea',t:'mcq',q:'What was the Boston Tea Party protesting against?',a:'The Tea Act',w:['The Stamp Act','The Quartering Act','The Proclamation of 1763'],h:'Look at the name of the event!',e:'It was a protest against the Tea Act.'},
+  {k:'tea',t:'mcq',q:'How did Britain respond to the Boston Tea Party?',a:'It passed the Intolerable Acts',w:['It gave the colonies independence','It removed all taxes','It apologised to the colonists'],h:'Britain wanted to punish Boston.',e:'Britain passed the Intolerable Acts, including closing Boston Harbour.'},
+  // People
+  {k:'people',t:'typed',q:'Who was the British monarch at the time of the revolution? (King …)',a:'King George III',ok:['george'],h:'The same name as Washington\'s first name.',e:'King George III was the British monarch.'},
+  {k:'people',t:'mcq',q:'How did the colonists see King George III?',a:'As oppressive and out of touch',w:['As kind and generous','As a great friend of the colonies','As a brave general in America'],h:'He did not listen to their grievances.',e:'He was seen as an oppressive ruler who was out of touch with the colonies.'},
+  {k:'people',t:'mcq',q:'What did Benjamin Franklin do for the revolution?',a:'He helped to win support from France',w:['He led the Continental Army','He dumped tea in Boston Harbour','He was King of Great Britain'],h:'He was a diplomat.',e:'Franklin was a diplomat who helped secure support from France.'},
+  {k:'people',t:'typed',q:'Who was the military leader of the Continental Army?',a:'George Washington',ok:['washington'],h:'His first name was George, but he was not the King.',e:'George Washington led the Continental Army.'},
+  {k:'people',t:'typed',q:'Which leader, alongside Jefferson and Paine, spread revolutionary ideas in newspapers? (… Adams)',a:'Samuel Adams',ok:['samuel','sam'],h:'His surname was Adams.',e:'Samuel Adams spread ideas through newspapers and pamphlets.'},
+  {k:'people',t:'mcq',q:'Which country did Benjamin Franklin persuade to support the colonists?',a:'France',w:['Spain','Britain','Holland'],h:'Britain\'s old enemy in the Seven Years\' War.',e:'Franklin helped to secure support from France.'},
+  // Declaration
+  {k:'decl',t:'typed',q:'Who wrote the Declaration of Independence?',a:'Thomas Jefferson',ok:['jefferson'],h:'His first name was Thomas, but he did not write Common Sense.',e:'Thomas Jefferson wrote the Declaration of Independence.'},
+  {k:'decl',t:'mcq',q:'On what date was the Declaration of Independence adopted?',a:'4 July 1776',w:['4 July 1775','1 January 1776','4 July 1783'],h:'American Independence Day is on the 4th of July.',e:'It was adopted on 4 July 1776.'},
+  {k:'decl',t:'mcq',q:'Which body adopted the Declaration of Independence?',a:'The Second Continental Congress',w:['The British Parliament','The First Continental Congress','The Boston town council'],h:'The second meeting of the Congress.',e:'The Second Continental Congress adopted it.'},
+  {k:'decl',t:'mcq',q:'What did the Declaration of Independence do?',a:'Listed grievances and declared independence from Britain',w:['Said Britain had complete authority','Taxed printed materials','Closed Boston Harbour'],h:'Not to be confused with the Declaratory Act!',e:'It formally stated the colonists\' grievances and declared independence from Great Britain.'}
+];
+
+/* ================= small helpers ================= */
+const $ = s => document.querySelector(s);
+const app = $('#app'), bar = $('#bar');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clock = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+let timer = null;
+const stopTimer = () => { if (timer) clearInterval(timer); timer = null; };
+
+/* draw one question into el; done(right, usedHint) is called once answered correctly.
+   onWrong() is called on each wrong try. Returns nothing. */
+function askQ(el, Q, o) {
+  o = o || {};
+  const opts = Q.t === 'mcq' ? shuffle([Q.a, ...Q.w]) : null;
+  el.innerHTML = `<p class="ask">${Q.t === 'code' ? 'Type the number' : Q.t === 'typed' ? 'Type the name' : 'Choose the answer'}</p>
+    <p class="q">${esc(Q.q)}</p>
+    ${opts ? `<div class="opts">${opts.map((x, i) => `<button class="opt" data-i="${i}">${esc(x)}</button>`).join('')}</div>`
+           : `<form class="entry"><input id="ans" ${Q.t === 'code' ? 'inputmode="numeric"' : ''} autocomplete="off" autocapitalize="words" aria-label="Your answer" placeholder="${Q.t === 'code' ? 'Number' : 'Name'}"><button class="btn primary">Try it</button></form>`}
+    <p class="fb" aria-live="polite"></p><div class="more"></div>`;
+  const fb = el.querySelector('.fb'), more = el.querySelector('.more');
+  let finished = false, firstTry = true;
+  const right = () => {
+    finished = true;
+    fb.className = 'fb good'; fb.textContent = o.rightLine || 'Correct!';
+    more.innerHTML = `<p class="explain">${esc(Q.e)}</p>`;
+    el.querySelectorAll('.opt,input,form button').forEach(b => b.disabled = true);
+    if (o.done) o.done(firstTry);
+  };
+  const wrong = (shown) => {
+    firstTry = false;
+    fb.className = 'fb bad'; fb.textContent = o.wrongLine || 'Not quite. Try again.';
+    el.querySelector('.q').classList.remove('shake'); void el.offsetWidth; el.querySelector('.q').classList.add('shake');
+    if (o.onWrong) o.onWrong();
+    if (o.reveal) { finished = true; more.innerHTML = `<p class="explain">The answer is <b>${esc(Q.a)}</b>. ${esc(Q.e)}</p>`; el.querySelectorAll('.opt,input,form button').forEach(b => b.disabled = true); if (o.done) o.done(false); }
+  };
+  if (opts) el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (finished) return;
+    if (opts[b.dataset.i] === Q.a) { b.classList.add('right'); right(); }
+    else { b.classList.add('wrong'); b.disabled = true; wrong(); if (o.reveal) el.querySelectorAll('.opt').forEach(x => { if (opts[x.dataset.i] === Q.a) x.classList.add('right'); }); }
+  });
+  else {
+    const f = el.querySelector('form'), inp = el.querySelector('#ans');
+    f.onsubmit = ev => {
+      ev.preventDefault(); if (finished) return;
+      const v = inp.value.trim(); if (!v) return;
+      const ok = Q.t === 'code' ? v.replace(/[^0-9]/g, '') === Q.a : Q.ok.some(k => norm(v).includes(k));
+      if (ok) right(); else { wrong(); inp.select(); }
+    };
+    setTimeout(() => inp.focus(), 50);
+  }
+  return {
+    hint() {
+      if (finished) return false;
+      more.innerHTML = `<p class="hintbox">💡 ${esc(Q.h)}</p>`;
+      if (opts) { const w = [...el.querySelectorAll('.opt')].filter(b => opts[b.dataset.i] !== Q.a && !b.disabled); if (w.length > 1) { const b = w[0]; b.disabled = true; b.classList.add('gone'); } }
+      return true;
+    }
+  };
+}
+
+/* ================= pictures ================= */
+const SHIP = (x, y, s, sail) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 0 H46 L34 18 H-34Z" fill="#7a4a24" stroke="#4a2a10" stroke-width="2"/><rect x="-2" y="-70" width="4" height="70" fill="#4a2a10"/><rect x="-28" y="-62" width="4" height="56" fill="#4a2a10" transform="translate(54 6)"/><path d="M2-66 Q26-46 2-20Z" fill="${sail}" stroke="#b8a888" stroke-width="1.5"/><path d="M-2-60 Q-30-40 -2-14Z" fill="${sail}" stroke="#b8a888" stroke-width="1.5"/><path d="M2-72 l14 4 -14 4z" fill="#c8553d"/></g>`;
+const CHEST = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-11" y="-8" width="22" height="16" rx="2" fill="#a8743c" stroke="#5a3a14" stroke-width="2"/><path d="M-11-2H11" stroke="#5a3a14" stroke-width="1.5"/><text x="0" y="5" font-size="7" text-anchor="middle" fill="#fff4d6" font-family="Georgia">TEA</text></g>`;
+function heroArt() {
+  return `<svg viewBox="0 0 640 380" role="img" aria-label="Ships in Boston Harbour with chests of tea floating in the water">
+  <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0f5"/><stop offset="1" stop-color="#ffe7b8"/></linearGradient></defs>
+  <rect width="640" height="380" fill="url(#hs)"/>
+  <circle cx="540" cy="70" r="34" fill="#ffe08a"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="140" cy="60" rx="46" ry="14"/><ellipse cx="170" cy="50" rx="26" ry="14"/><ellipse cx="380" cy="90" rx="34" ry="10"/></g>
+  <path d="M0 210 Q90 180 180 196 L180 230 H0Z" fill="#9fc87a"/>
+  <g transform="translate(30 140)"><rect x="0" y="30" width="70" height="60" fill="#c8553d" stroke="#803020" stroke-width="3"/><rect x="24" y="2" width="22" height="28" fill="#fff3d6" stroke="#803020" stroke-width="3"/><path d="M24 2 L35-16 L46 2Z" fill="#fff3d6" stroke="#803020" stroke-width="3"/><g fill="#fff3d6"><rect x="10" y="44" width="12" height="16"/><rect x="48" y="44" width="12" height="16"/><rect x="29" y="64" width="12" height="26"/></g></g>
+  <rect x="0" y="226" width="640" height="154" fill="#4aa3df"/>
+  <g stroke="#fff" stroke-width="3" fill="none" opacity=".6"><path d="M30 262 q15-8 30 0 t30 0"/><path d="M300 330 q15-8 30 0 t30 0"/><path d="M520 290 q15-8 30 0 t30 0"/></g>
+  <rect x="150" y="220" width="420" height="14" fill="#8a5a2a"/><g fill="#6b4220">${[170,250,330,410,490,550].map(x => `<rect x="${x}" y="234" width="8" height="30"/>`).join('')}</g>
+  ${SHIP(250, 252, 1.15, '#fffaf0')}${SHIP(420, 256, 1.25, '#fffaf0')}${SHIP(570, 250, .9, '#fffaf0')}
+  ${CHEST(140, 300, -12)}${CHEST(200, 336, 16)}${CHEST(330, 312, 8)}${CHEST(470, 344, -20)}${CHEST(560, 318, 12)}${CHEST(380, 360, -6)}
+  </svg>`;
+}
+function bostonScene(G) {
+  const n = G.rooms.length, done = G.rooms.filter(r => r.done).length;
+  const lamps = G.rooms.map((r, i) => { const x = 120 + i * (560 / (n - 1)); return `<g transform="translate(${x} 150)"><rect x="-2" y="0" width="4" height="40" fill="#333"/><rect x="-9" y="-18" width="18" height="20" rx="3" fill="${r.done ? '#ffd56f' : '#555'}" stroke="#222" stroke-width="2"/>${r.done ? `<circle r="22" cy="-8" fill="#ffd56f" opacity=".25"/><text y="-2" font-size="13" text-anchor="middle" font-family="Cinzel" font-weight="700" fill="#4a2e08">${r.letter}</text>` : ''}</g>`; }).join('');
+  const t = G.frac || 0;
+  return `<svg class="scene" viewBox="0 0 800 260" role="img" aria-label="Boston at night. ${done} of ${n} lanterns lit.">
+   <defs><linearGradient id="ns" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a4a"/><stop offset="1" stop-color="#3d5a80"/></linearGradient></defs>
+   <rect width="800" height="260" fill="url(#ns)"/><circle cx="700" cy="50" r="24" fill="#fff6c8"/>
+   <g fill="#fff" opacity=".8">${[60,150,260,380,470,560,620,760].map((x, i) => `<circle cx="${x}" cy="${20 + (i * 37) % 70}" r="1.6"/>`).join('')}</g>
+   <rect x="0" y="190" width="800" height="70" fill="#2a4a6a"/>
+   ${SHIP(80, 206, .8, '#d8d2c0')}${SHIP(740, 208, .8, '#d8d2c0')}
+   <rect x="0" y="182" width="800" height="10" fill="#5a3a1a"/>
+   ${lamps}
+   <g transform="translate(${(40 + t * 640).toFixed(0)} 176)"><text font-size="30" text-anchor="middle">💂</text></g>
+   <text x="400" y="248" font-size="14" text-anchor="middle" fill="#cfe3ff" font-family="Alegreya Sans">${G.over ? '' : t > .7 ? 'The redcoat patrol is getting close!' : 'A redcoat patrol is searching the streets…'}</text>
+  </svg>`;
+}
+function phillyScene(G) {
+  const n = G.rooms.length, done = G.rooms.filter(r => r.done).length;
+  const x0 = 60, x1 = 600, x = x0 + (x1 - x0) * (done / n);
+  const t = G.frac || 0;
+  return `<svg class="scene" viewBox="0 0 800 260" role="img" aria-label="The road to the State House in Philadelphia. ${done} of ${n} stops reached.">
+   <defs><linearGradient id="ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t > .7 ? '#f6a46a' : '#8fd0f5'}"/><stop offset="1" stop-color="#ffe7b8"/></linearGradient></defs>
+   <rect width="800" height="260" fill="url(#ps)"/><circle cx="${100 + t * 600}" cy="${50 + t * 60}" r="26" fill="#ffd56f"/>
+   <rect y="180" width="800" height="80" fill="#9fdc7c"/><path d="M0 212 H800" stroke="#e3cd98" stroke-width="22"/>
+   <g transform="translate(640 60)"><rect x="0" y="50" width="130" height="80" fill="#c8553d" stroke="#803020" stroke-width="3"/><rect x="48" y="0" width="34" height="50" fill="#fff3d6" stroke="#803020" stroke-width="3"/><path d="M48 0 L65-28 L82 0Z" fill="#fff3d6" stroke="#803020" stroke-width="3"/><circle cx="65" cy="20" r="8" fill="#fff" stroke="#803020" stroke-width="2"/><g fill="#fff3d6"><rect x="14" y="66" width="18" height="22"/><rect x="98" y="66" width="18" height="22"/><rect x="54" y="92" width="22" height="38" fill="${done === n ? '#ffd56f' : '#7a4a24'}"/></g></g>
+   ${Array.from({ length: n }, (_, i) => { const px = x0 + (x1 - x0) * ((i + 1) / n); return `<g transform="translate(${px} 196)"><circle r="11" fill="${G.rooms[i].done ? '#2f9e44' : '#fff'}" stroke="#7a5630" stroke-width="2"/><text y="5" font-size="12" text-anchor="middle" font-family="Cinzel" font-weight="700" fill="${G.rooms[i].done ? '#fff' : '#7a5630'}">${G.rooms[i].done ? G.rooms[i].letter : i + 1}</text></g>`; }).join('')}
+   <g transform="translate(${x.toFixed(0)} 186)"><text font-size="34" text-anchor="middle">🏇</text></g>
+   <text x="300" y="250" font-size="14" text-anchor="middle" fill="#5a3a10" font-family="Alegreya Sans">${G.over ? '' : t > .7 ? 'The sun is setting: Congress will soon close its doors!' : 'Ride to the State House before the vote.'}</text>
+  </svg>`;
+}
+
+/* ================= the two escape rooms ================= */
+const ESC = {
+  boston: {
+    title: 'Escape from Boston, 1773', icon: '⚓', password: 'REVOLT', scene: bostonScene, sub: 'Light every lantern and reach the secret meeting',
+    story: ['It is a cold December night in <b>1773</b>. Down at Griffin\'s Wharf, colonists have just tipped 342 chests of tea into Boston Harbour in protest against the Tea Act.',
+      'You are a young apprentice who helped carry the chests. Now a patrol of <b>redcoats</b> is searching the streets, and you must reach Samuel Adams at the <b>Green Dragon Tavern</b> before they find you.',
+      'Patriot friends have hidden one letter of the tavern\'s secret password in each building. Every door has three locks, and every lock is a history question.'],
+    rooms: [
+      { name: 'The Old South Meeting House', icon: '🏛️', line: 'Thousands met here to argue about the tea. What did they believe?', k: ['ideas'] },
+      { name: 'The printing shop', icon: '🖨️', line: 'Patriot newspapers are printed here. How were ideas spread?', k: ['comms'] },
+      { name: 'King Street', icon: '💂', line: 'Three years ago, blood was spilled on this street.', k: ['massacre'] },
+      { name: 'The Custom House', icon: '📜', line: 'The King\'s taxes are collected here. Read the Acts on the wall.', k: ['econ'] },
+      { name: 'Griffin\'s Wharf', icon: '⚓', line: 'Tea chests are still bobbing in the water.', k: ['tea'] },
+      { name: 'The Governor\'s house', icon: '👑', line: 'Search the Governor\'s desk for laws and old war debts.', k: ['govt', 'war'] }
+    ],
+    finalName: 'The Green Dragon Tavern', finalIcon: '🐉',
+    win: 'The door of the Green Dragon creaks open and Samuel Adams pulls you inside just as the patrol marches past. "Well done," he whispers. "Boston will not be ruled without a say."',
+    lose: 'A heavy hand lands on your shoulder: the redcoats have caught you! Try again and light the lanterns faster.'
+  },
+  philadelphia: {
+    title: 'The Road to Independence, 1776', icon: '🪶', password: 'LIBERTY', scene: phillyScene, sub: 'Ride across Philadelphia before Congress closes its doors',
+    story: ['It is <b>summer 1776</b> in Philadelphia. The Second Continental Congress is meeting in the State House to vote on independence from Great Britain.',
+      'You are a messenger. Seven people across the city each hold one letter of the password that will let you into the State House with your message for Congress.',
+      'Ride from stop to stop, open the locks with what you know about the causes of the revolution, and reach the State House before sunset.'],
+    rooms: [
+      { name: 'The bookseller\'s shop', icon: '📰', line: 'A pile of pamphlets called Common Sense is selling fast.', k: ['comms'] },
+      { name: 'Benjamin Franklin\'s house', icon: '🔭', line: 'Franklin is packing for a long voyage. Who\'s who in the revolution?', k: ['people'] },
+      { name: 'The coffee house', icon: '☕', line: 'Merchants are grumbling about old wars and new taxes.', k: ['war'] },
+      { name: 'The harbour', icon: '⛵', line: 'News has arrived from Boston about Britain\'s harsh new laws.', k: ['govt'] },
+      { name: 'City Tavern', icon: '🍺', line: 'Delegates argue over taxes, tea and the Boston Massacre.', k: ['econ', 'massacre', 'tea'] },
+      { name: 'The army camp', icon: '⛺', line: 'Soldiers talk about the first shots of the war.', k: ['lex'] },
+      { name: 'Jefferson\'s lodgings', icon: '🪶', line: 'Ink is still drying on a very important document.', k: ['decl', 'ideas'] }
+    ],
+    finalName: 'The State House', finalIcon: '🔔',
+    win: 'The guards step aside and you hand your message to the Second Continental Congress. On <b>4 July 1776</b>, the Declaration of Independence is adopted.',
+    lose: 'The sun has set and the State House doors are shut. Try again and ride faster!'
+  }
+};
+const PACES = [['relaxed', 'Relaxed', 60], ['standard', 'Standard', 40], ['tight', 'Against the clock', 26], ['off', 'No timer', 0]];
+const PENALTY = 20, PER_ROOM = 3;
+
+function escapeStart(id) {
+  const E = ESC[id], o = store.get('rev-opts', { name: '', pace: 'standard' });
+  bar.innerHTML = '<a class="domum" href="#home">⌂ Home</a>';
+  app.innerHTML = `<h2 style="font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 6px">${E.icon} ${esc(E.title)}</h2>
+   <div class="panel tale">${E.story.map(p => `<p>${p}</p>`).join('')}
+    <p class="mission"><b>Your mission:</b> open all ${E.rooms.length} doors to collect ${E.rooms.length} letters, unscramble the password, and open <b>${esc(E.finalName)}</b>.</p>
+    <details><summary><b>How to play</b></summary><ul>
+     <li>Choose any door. Each door has ${PER_ROOM} locks. Answer a question correctly to open a lock.</li>
+     <li>A wrong answer costs ${PENALTY} seconds, but you can try again.</li>
+     <li>You have 3 hint coins 🪙. A hint gives you a clue, and on a multiple-choice lock it also crosses out one wrong answer.</li>
+     <li>For numbers, type digits only (for example 1773). For names, a surname is enough.</li></ul></details>
+    <form class="setup" id="setup"><label>Your name (for the certificate)<input id="nm" value="${esc(o.name)}" maxlength="40" autocomplete="off"></label>
+     <label>Timer<select id="pace">${PACES.map(p => `<option value="${p[0]}" ${p[0] === o.pace ? 'selected' : ''}>${p[1]}${p[2] ? ` (${clock(p[2] * PER_ROOM * E.rooms.length)})` : ''}</option>`).join('')}</select></label>
+     <div style="align-self:end"><button class="btn primary" style="width:100%">Start the escape</button></div></form></div>`;
+  $('#setup').onsubmit = ev => {
+    ev.preventDefault();
+    const name = $('#nm').value.trim(), pace = $('#pace').value;
+    store.set('rev-opts', { name, pace });
+    escapeBegin(id, name, pace);
+  };
+}
+function escapeBegin(id, name, pace) {
+  const E = ESC[id], used = new Set();
+  const letters = shuffle(E.password.split(''));
+  const rooms = E.rooms.map((r, i) => {
+    const pool = shuffle(BANK.filter(q => r.k.includes(q.k) && !used.has(q))).slice(0, PER_ROOM);
+    pool.forEach(q => used.add(q));
+    return Object.assign({}, r, { qs: pool, i: 0, done: false, letter: letters[i] });
+  });
+  const per = PACES.find(p => p[0] === pace)[2];
+  const G = { id, E, name, pace, rooms, hints: 3, total: per * PER_ROOM * rooms.length, left: per * PER_ROOM * rooms.length, start: Date.now(), wrong: 0, over: false, frac: 0 };
+  stopTimer();
+  if (G.total) timer = setInterval(() => {
+    G.left -= 1; G.frac = 1 - G.left / G.total;
+    const c = $('#clk'); if (c) { c.textContent = '⏳ ' + clock(G.left); c.classList.toggle('warn', G.left < 60); }
+    if (G.left <= 0) escapeEnd(G, false);
+  }, 1000);
+  escapeHall(G);
+}
+function topStats(G) {
+  bar.innerHTML = `<span class="stat" id="clk">${G.total ? '⏳ ' + clock(G.left) : '⏳ No timer'}</span> <span class="stat" id="hints">🪙 ${G.hints}</span> <a class="domum" href="#home">⌂ Home</a>`;
+}
+function escapeHall(G) {
+  const E = G.E, all = G.rooms.every(r => r.done);
+  topStats(G);
+  app.innerHTML = `${E.scene(G)}
+   <div class="panel"><h2 style="margin:0 0 4px">${esc(E.title)}</h2><p class="muted" style="margin:0 0 14px">${all ? 'You have every letter. Go to the final door!' : 'Choose a door. ' + E.sub + '.'}</p>
+   <div class="doors">${G.rooms.map((r, i) => `<button class="door ${r.done ? 'open' : ''}" data-i="${i}" ${r.done ? 'aria-disabled="true"' : ''}>
+     ${r.done ? `<span class="ltr">${r.letter}</span><b>${esc(r.name)}</b><small>Unlocked</small>` : `<span class="ic">${r.icon}</span><b>${esc(r.name)}</b><small>🔒 ${PER_ROOM - r.i} lock${PER_ROOM - r.i === 1 ? '' : 's'} left</small>`}</button>`).join('')}
+     <button class="door final ${all ? 'ready' : ''}" id="final" ${all ? '' : 'disabled'}><span class="ic">${E.finalIcon}</span><b>${esc(E.finalName)}</b><small>${all ? 'Enter the password' : 'Locked: find every letter first'}</small></button></div></div>`;
+  app.querySelectorAll('.door[data-i]').forEach(b => b.onclick = () => { const r = G.rooms[b.dataset.i]; if (!r.done) escapeRoom(G, r); });
+  $('#final').onclick = () => all && escapeFinal(G);
+}
+function escapeRoom(G, r) {
+  topStats(G);
+  const Q = r.qs[r.i];
+  app.innerHTML = `<div class="panel"><div class="row" style="margin:0 0 6px;justify-content:space-between"><h2 style="margin:0">${r.icon} ${esc(r.name)}</h2><button class="btn" id="back">← Back to the map</button></div>
+    <p class="muted" style="margin:0 0 10px">${esc(r.line)}</p>
+    <div class="pips">${r.qs.map((_, i) => `<span class="pip ${i < r.i ? 'done' : i === r.i ? 'cur' : ''}">${i < r.i ? '✓' : '🔒'}</span>`).join('')}</div>
+    <div id="lock"></div>
+    <div class="row"><button class="btn" id="hint" ${G.hints ? '' : 'disabled'}>🪙 Use a hint</button><span id="next"></span></div></div>`;
+  $('#back').onclick = () => escapeHall(G);
+  const L = askQ($('#lock'), Q, {
+    rightLine: 'Click! The lock opens.', wrongLine: `The lock holds. You lose ${PENALTY} seconds.`,
+    onWrong() { G.wrong++; if (G.total) { G.left -= PENALTY; const c = $('#clk'); if (c) c.textContent = '⏳ ' + clock(G.left); if (G.left <= 0) escapeEnd(G, false); } },
+    done() {
+      r.i++; $('#hint').disabled = true;
+      if (r.i >= PER_ROOM) { r.done = true; $('#next').innerHTML = `<button class="btn primary" id="go">The door swings open: take the letter <b>${r.letter}</b> →</button>`; }
+      else $('#next').innerHTML = `<button class="btn primary" id="go">Next lock →</button>`;
+      $('#go').onclick = () => r.done ? escapeHall(G) : escapeRoom(G, r);
+      $('#go').focus();
+    }
+  });
+  $('#hint').onclick = () => { if (G.hints > 0 && L.hint()) { G.hints--; $('#hints').textContent = '🪙 ' + G.hints; $('#hint').disabled = true; } };
+}
+function escapeFinal(G) {
+  const E = G.E, tiles = shuffle(G.rooms.map(r => r.letter)), picked = [];
+  topStats(G);
+  const draw = (msg) => {
+    app.innerHTML = `<div class="panel" style="text-align:center"><h2 style="margin:0">${E.finalIcon} ${esc(E.finalName)}</h2>
+     <p>Tap the letters in the right order to spell the password. It is a word linked to the revolution.</p>
+     <div class="tray">${E.password.split('').map((_, i) => `<span class="slot">${picked[i] != null ? tiles[picked[i]] : ''}</span>`).join('')}</div>
+     <div class="tray">${tiles.map((t, i) => `<button class="ltile" data-i="${i}" ${picked.includes(i) ? 'disabled' : ''}>${t}</button>`).join('')}</div>
+     <p class="fb ${msg ? 'bad' : ''}" aria-live="polite">${msg || ''}</p>
+     <div class="row" style="justify-content:center"><button class="btn" id="undo">↶ Undo</button><button class="btn" id="clr">Clear</button><button class="btn" id="back">← Map</button></div></div>`;
+    app.querySelectorAll('.ltile').forEach(b => b.onclick = () => {
+      picked.push(+b.dataset.i);
+      if (picked.length === tiles.length) {
+        const word = picked.map(i => tiles[i]).join('');
+        if (word === E.password) return escapeEnd(G, true);
+        G.wrong++; if (G.total) G.left -= PENALTY;
+        picked.length = 0; return draw(`${word} is not the password. You lose ${PENALTY} seconds. Try again!`);
+      }
+      draw();
+    });
+    $('#undo').onclick = () => { picked.pop(); draw(); };
+    $('#clr').onclick = () => { picked.length = 0; draw(); };
+    $('#back').onclick = () => escapeHall(G);
+  };
+  draw();
+}
+function escapeEnd(G, won) {
+  if (G.over) return; G.over = true; stopTimer();
+  const E = G.E, mins = (Date.now() - G.start) / 1000;
+  bar.innerHTML = '<a class="domum" href="#home">⌂ Home</a>';
+  const when = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  app.innerHTML = `${E.scene(G)}${won ? `<div class="panel cert"><p class="big">ESCAPED!</p>
+    <p style="font-size:1.2rem;margin:4px 0">${G.name ? `<b style="font-size:1.5rem;color:var(--brass-2)">${esc(G.name)}</b> escaped from` : 'You escaped from'}</p><h2 style="margin:0 0 8px">${esc(E.title)}</h2>
+    <p class="tale" style="max-width:640px;margin:0 auto">${E.win}</p>
+    <dl class="facts"><div><dt>Password</dt><dd>${E.password}</dd></div><div><dt>Time taken</dt><dd>${clock(mins)}</dd></div><div><dt>Wrong tries</dt><dd>${G.wrong}</dd></div><div><dt>Hints left</dt><dd>${G.hints} of 3</dd></div><div><dt>Timer</dt><dd>${PACES.find(p => p[0] === G.pace)[1]}</dd></div></dl>
+    <p style="font-weight:700;margin:4px 0">${when}</p><p style="font-family:var(--f-display);color:var(--brass-2)">Show this certificate to your teacher</p></div>`
+    : `<div class="panel" style="text-align:center"><h2>Caught!</h2><p class="tale">${esc(E.lose)}</p><p>You opened ${G.rooms.filter(r => r.done).length} of ${G.rooms.length} doors.</p></div>`}
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><a class="btn" href="#home">Home</a></div>`;
+  $('#again').onclick = () => escapeStart(G.id);
+}
+
+/* ================= quick quiz ================= */
+function quiz() {
+  bar.innerHTML = '<a class="domum" href="#home">⌂ Home</a>';
+  const qs = shuffle(BANK.filter(q => q.t === 'mcq')).slice(0, 10);
+  let i = 0, score = 0;
+  const step = () => {
+    if (i >= qs.length) {
+      const best = Math.max(score, store.get('rev-quiz-best', 0)); store.set('rev-quiz-best', best);
+      app.innerHTML = `<div class="panel" style="text-align:center"><h2>Quick Quiz</h2><p class="score">${score} / ${qs.length}</p><p>${score >= 9 ? 'Outstanding!' : score >= 7 ? 'Very good work.' : score >= 5 ? 'A good effort. Revise the ones you missed.' : 'Keep revising and try again.'}</p><p class="muted">Your best score on this device: ${best} / 10</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">New quiz</button><a class="btn" href="#home">Home</a></div></div>`;
+      $('#again').onclick = quiz; return;
+    }
+    app.innerHTML = `<div class="panel"><h2 style="margin:0 0 8px">❓ Quick Quiz</h2><div class="progress"><i style="width:${i * 10}%"></i></div><p class="muted" style="margin:0">Question ${i + 1} of ${qs.length} · Score ${score}</p><div id="lock"></div><div class="row" id="next"></div></div>`;
+    askQ($('#lock'), qs[i], { reveal: true, done(first) { if (first) score++; $('#next').innerHTML = `<button class="btn primary" id="go">${i === qs.length - 1 ? 'See my score' : 'Next question →'}</button>`; $('#go').onclick = () => { i++; step(); }; $('#go').focus(); } });
+  };
+  step();
+}
+
+/* ================= true or false ================= */
+const TF = [
+  ['The colonists dumped 342 chests of tea into Boston Harbour.', 1, 'Colonists dumped 342 chests of tea in 1773.'],
+  ['British soldiers dumped the tea into Boston Harbour.', 0, 'It was the colonists, as a protest against the Tea Act.'],
+  ['The Seven Years\' War left Britain heavily in debt.', 1, 'It cost about £122 million.'],
+  ['The English Civil War caused the debt that led to new taxes on the colonies.', 0, 'It was the Seven Years\' War (1756–1763).'],
+  ['The Boston Massacre took place in 1770.', 1, 'Correct: 1770.'],
+  ['Ten colonists were killed in the Boston Massacre.', 0, 'Five colonists were killed.'],
+  ['The Declaration of Independence said Britain had complete authority over the colonies.', 0, 'That was the Declaratory Act. The Declaration of Independence did the opposite!'],
+  ['Thomas Jefferson wrote the Declaration of Independence.', 1, 'Correct.'],
+  ['George Washington wrote Common Sense.', 0, 'Thomas Paine wrote Common Sense. Washington led the Continental Army.'],
+  ['The Proclamation of 1763 stopped colonists settling west of the Appalachian Mountains.', 1, 'Correct.'],
+  ['The Stamp Act taxed tea.', 0, 'The Stamp Act taxed printed materials such as newspapers and legal documents.'],
+  ['The Intolerable Acts were also called the Coercive Acts.', 1, 'Correct.'],
+  ['The Intolerable Acts included closing Boston Harbour.', 1, 'Correct, along with the Quartering Act and the Massachusetts Government Act.'],
+  ['The fighting at Lexington and Concord marked the beginning of the Revolutionary War.', 1, 'Correct: "the shot heard round the world", 1775.'],
+  ['The Declaration of Independence was adopted on 4 July 1775.', 0, 'It was adopted on 4 July 1776.'],
+  ['Benjamin Franklin helped to secure support from France.', 1, 'Correct: he was a diplomat.'],
+  ['The Quartering Act forced colonists to house and feed British soldiers.', 1, 'Correct.'],
+  ['The Navigation Acts let colonists trade with any country they liked.', 0, 'They could trade only with Britain.'],
+  ['The colonists had their own representatives in the British government.', 0, 'They had no representation, which is why they were angry about taxes.'],
+  ['After the Boston Tea Party, Britain gave the colonies their independence.', 0, 'Britain punished them with the Intolerable Acts.']
+];
+function truefalse() {
+  bar.innerHTML = '<a class="domum" href="#home">⌂ Home</a>';
+  const list = shuffle(TF).slice(0, 10); let i = 0, score = 0;
+  const step = () => {
+    if (i >= list.length) {
+      app.innerHTML = `<div class="panel" style="text-align:center"><h2>True or False?</h2><p class="score">${score} / ${list.length}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><a class="btn" href="#home">Home</a></div></div>`;
+      $('#again').onclick = truefalse; return;
+    }
+    const [s, a, e] = list[i];
+    app.innerHTML = `<div class="panel"><h2 style="margin:0 0 8px">✔️ True or False?</h2><div class="progress"><i style="width:${i * 10}%"></i></div><p class="muted" style="margin:0">Statement ${i + 1} of ${list.length} · Score ${score}</p>
+      <p class="q">${esc(s)}</p><div class="opts"><button class="opt" data-v="1" style="text-align:center;font-weight:700">True</button><button class="opt" data-v="0" style="text-align:center;font-weight:700">False</button></div><p class="fb"></p><div id="more"></div><div class="row" id="next"></div></div>`;
+    app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.v === a; if (ok) score++;
+      app.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (+x.dataset.v === a) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      const fb = app.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'good' : 'bad'); fb.textContent = ok ? 'Correct!' : `No: it is ${a ? 'true' : 'false'}.`;
+      $('#more').innerHTML = `<p class="explain">${esc(e)}</p>`;
+      $('#next').innerHTML = `<button class="btn primary" id="go">${i === list.length - 1 ? 'See my score' : 'Next →'}</button>`;
+      $('#go').onclick = () => { i++; step(); }; $('#go').focus();
+    });
+  };
+  step();
+}
+
+/* ================= timeline ================= */
+const EVENTS = [['The English Civil War begins', 1642], ['The Seven Years\' War begins', 1756], ['The Proclamation Line is drawn', 1763], ['The Boston Massacre', 1770], ['The Boston Tea Party', 1773], ['The Intolerable Acts are passed', 1774], ['Fighting at Lexington and Concord', 1775], ['The Declaration of Independence is adopted', 1776]];
+function timeline() {
+  bar.innerHTML = '<a class="domum" href="#home">⌂ Home</a>';
+  let order = shuffle(EVENTS), checked = false, tries = 0, shown = false;
+  while (order.every((e, i) => e === EVENTS[i])) order = shuffle(EVENTS);
+  const draw = () => {
+    const right = order.filter((e, i) => e === EVENTS[i]).length, solved = right === EVENTS.length;
+    app.innerHTML = `<div class="panel"><h2 style="margin:0 0 6px">📅 Timeline</h2><p style="margin:0 0 12px">Put the events in order, earliest at the top. Use the arrows to move them, then press <b>Check</b>.</p>
+     <ol class="tl">${order.map((e, i) => `<li class="${checked ? (e === EVENTS[i] ? 'ok' : 'no') : ''}"><span class="n">${i + 1}</span><span class="ev">${esc(e[0])}</span>${solved ? `<span class="yr">${e[1]}</span>` : ''}
+       <button class="mv" data-i="${i}" data-d="-1" aria-label="Move up" ${i === 0 || solved ? 'disabled' : ''}>▲</button><button class="mv" data-i="${i}" data-d="1" aria-label="Move down" ${i === order.length - 1 || solved ? 'disabled' : ''}>▼</button></li>`).join('')}</ol>
+     <p class="fb ${checked ? (solved ? 'good' : 'bad') : ''}" aria-live="polite">${checked ? (solved ? (shown ? 'Here is the correct order, with the years. Press Shuffle again to have another go.' : `Perfect! You did it in ${tries} ${tries === 1 ? 'try' : 'tries'}.`) : `${right} of ${EVENTS.length} are in the right place. The green ones are correct.`) : ''}</p>
+     <div class="row"><button class="btn primary" id="chk" ${solved ? 'disabled' : ''}>Check</button><button class="btn" id="new">Shuffle again</button>${checked && !solved ? '<button class="btn" id="show">Show the answer</button>' : ''}</div></div>`;
+    app.querySelectorAll('.mv').forEach(b => b.onclick = () => { const i = +b.dataset.i, j = i + +b.dataset.d; [order[i], order[j]] = [order[j], order[i]]; checked = false; draw(); app.querySelectorAll('.mv')[j * 2 + (+b.dataset.d > 0 ? 1 : 0)]?.focus(); });
+    $('#chk').onclick = () => { checked = true; tries++; draw(); };
+    $('#new').onclick = timeline;
+    const sh = $('#show'); if (sh) sh.onclick = () => { order = EVENTS.slice(); checked = true; shown = true; draw(); };
+  };
+  draw();
+}
+
+/* ================= match-up ================= */
+const SETS = {
+  'The Acts': [['Stamp Act', 'Taxed printed materials such as newspapers and legal documents'], ['Navigation Acts', 'Colonists could trade only with Britain'], ['Quartering Act', 'Colonists had to house and feed British soldiers'], ['Declaratory Act', 'Britain had complete authority over the colonies'], ['Tea Act', 'Taxed tea, a popular drink in the colonies'], ['Intolerable Acts', 'Punished the colonists after the Boston Tea Party']],
+  'The people': [['Thomas Paine', 'Wrote the pamphlet Common Sense'], ['Thomas Jefferson', 'Wrote the Declaration of Independence'], ['Benjamin Franklin', 'Diplomat who won support from France'], ['George Washington', 'Military leader of the Continental Army'], ['King George III', 'British monarch, seen as oppressive and out of touch'], ['Samuel Adams', 'Spread revolutionary ideas in newspapers and pamphlets']],
+  'The numbers': [['342', 'Chests of tea dumped into Boston Harbour'], ['5', 'Colonists killed in the Boston Massacre'], ['£122 million', 'Cost of the Seven Years\' War'], ['120,000', 'Copies of Common Sense sold in three months'], ['1776', 'Year the Declaration of Independence was adopted'], ['1763', 'Year the Proclamation Line was drawn']]
+};
+function match(setName) {
+  bar.innerHTML = '<a class="domum" href="#home">⌂ Home</a>';
+  setName = setName || store.get('rev-match', 'The Acts'); if (!SETS[setName]) setName = 'The Acts';
+  store.set('rev-match', setName);
+  const pairs = SETS[setName], L = shuffle(pairs.map((p, i) => i)), R = shuffle(pairs.map((p, i) => i));
+  const done = new Set(); let sel = null, tries = 0;
+  const draw = (bad) => {
+    app.innerHTML = `<div class="panel"><h2 style="margin:0 0 6px">🔗 Match-up</h2>
+     <div class="chips">${Object.keys(SETS).map(n => `<button class="chip" data-s="${esc(n)}" aria-pressed="${n === setName}">${esc(n)}</button>`).join('')}</div>
+     <p style="margin:0 0 12px">Tap something on the left, then tap what it matches on the right.</p>
+     <div class="cols"><div>${L.map(i => `<button class="card ${done.has(i) ? 'done' : sel === i ? 'sel' : ''} ${bad && bad[0] === i ? 'no' : ''}" data-l="${i}" ${done.has(i) ? 'disabled' : ''}><b>${esc(pairs[i][0])}</b></button>`).join('')}</div>
+     <div>${R.map(i => `<button class="card ${done.has(i) ? 'done' : ''} ${bad && bad[1] === i ? 'no' : ''}" data-r="${i}" ${done.has(i) ? 'disabled' : ''}>${esc(pairs[i][1])}</button>`).join('')}</div></div>
+     <p class="fb ${done.size === pairs.length ? 'good' : ''}" aria-live="polite">${done.size === pairs.length ? `All matched in ${tries} tries${tries === pairs.length ? ': perfect!' : '.'}` : `${done.size} of ${pairs.length} matched`}</p>
+     <div class="row"><button class="btn" id="again">Start again</button></div></div>`;
+    app.querySelectorAll('.chip').forEach(b => b.onclick = () => match(b.dataset.s));
+    app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { sel = +b.dataset.l; draw(); });
+    app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+      if (sel == null) return; tries++;
+      const r = +b.dataset.r;
+      if (r === sel) { done.add(r); sel = null; draw(); } else { const s = sel; sel = null; draw([s, r]); }
+    });
+    $('#again').onclick = () => match(setName);
+  };
+  draw();
+}
+
+/* ================= home and routing ================= */
+function home() {
+  bar.innerHTML = '';
+  const best = store.get('rev-quiz-best', null);
+  const tiles = [
+    ['#boston', '⚓', 'Escape from Boston, 1773', 'Dodge the redcoats after the Boston Tea Party. Six doors, 18 locks.', 'Escape room', 1],
+    ['#philadelphia', '🪶', 'The Road to Independence, 1776', 'Race across Philadelphia to reach Congress before sunset. Seven stops, 21 locks.', 'Escape room', 1],
+    ['#quiz', '❓', 'Quick Quiz', '10 multiple-choice questions, different every time.' + (best != null ? ` Your best: ${best}/10.` : ''), 'On your own'],
+    ['#truefalse', '✔️', 'True or False?', 'Spot the mistakes people often make about the revolution.', 'On your own'],
+    ['#timeline', '📅', 'Timeline', 'Put eight key events from 1642 to 1776 in order.', 'On your own'],
+    ['#match', '🔗', 'Match-up', 'Match the Acts, the people and the numbers to what they mean.', 'On your own']
+  ];
+  const tile = t => `<a class="tile ${t[5] ? 'big' : ''}" href="${t[0]}"><div class="art">${t[1]}</div><div class="body"><h3>${esc(t[2])}</h3><p>${esc(t[3])}</p><span class="tag ${t[5] ? 'esc' : ''}">${t[4]}</span></div></a>`;
+  app.innerHTML = `<section class="hero"><div><h1>The American Revolution</h1><p>Why did the American colonists become so unhappy with British rule that they declared independence?</p><p class="muted" style="font-family:var(--f-body);font-size:1rem">Revise the ideas, wars, laws, protests and people behind the revolution. Everything here comes from your revision sheet.</p></div>${heroArt()}</section>
+   <h2 class="stitle">Escape rooms</h2><div class="grid">${tiles.slice(0, 2).map(tile).join('')}</div>
+   <h2 class="stitle">Quick activities</h2><div class="grid">${tiles.slice(2).map(tile).join('')}</div>`;
+}
+const ROUTES = { home, boston: () => escapeStart('boston'), philadelphia: () => escapeStart('philadelphia'), quiz, truefalse, timeline, match: () => match() };
+/* the History pages need the password (checked by shared/pw.js); once it is right, this device remembers it */
+const unlocked = () => store.get('ek-history-ok', false) === true;
+function lock() {
+  bar.innerHTML = '';
+  app.innerHTML = `<div class="panel lock"><h2 style="margin:0 0 6px">🔒 History</h2><p>Type the password your teacher gave you.</p>
+   <form id="lf"><input id="lpw" type="password" autocomplete="off" aria-label="Password"><button class="btn primary">Enter</button></form><p class="fb bad" id="lerr" aria-live="polite"></p></div>`;
+  $('#lf').onsubmit = ev => {
+    ev.preventDefault();
+    if (window.EKPW && EKPW.ok('history', $('#lpw').value)) { store.set('ek-history-ok', true); route(); }
+    else { $('#lerr').textContent = 'That is not the password. Try again.'; $('#lpw').select(); }
+  };
+  setTimeout(() => $('#lpw').focus(), 50);
+}
+function route() {
+  stopTimer();
+  if (!unlocked()) return lock();
+  const r = (location.hash || '#home').slice(1);
+  (ROUTES[r] || home)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

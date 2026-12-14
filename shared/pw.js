@@ -10,6 +10,7 @@
    EKPW.ok('teacher', typed)  - the teacher area (Latin: Legatus; Greek: Στρατηγός)
    EKPW.ok('owner', typed)    - opens every seasonal game on this computer
    EKPW.ok('early', typed)    - opens a seasonal game early, in the week before it
+   EKPW.ok('history', typed)  - the History pages (history/), for pupils
 
    TO CHANGE A PASSWORD: open any page of the site, open the browser's
    console, type  EKPW.hash('new password')  and put the number it gives
@@ -25,6 +26,7 @@ const HASHES = {
   teacher: GREEK ? [7686426536572605, 1201973401168630, 4819782305483915] : [4607232819653364],
   owner: GREEK ? [4178206843203614, 3712757356488320] : [8952546302509335],
   early: [7747016082057096],
+  history: [2440309635705409],
 };
 root.EKPW = { hash, ok: (kind, typed) => (HASHES[kind] || []).includes(hash(typed)) };
 })(window);
