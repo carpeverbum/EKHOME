@@ -47,6 +47,8 @@ const PRECACHE = [
   "grave-robbers/",
   "greek/",
   "history/",
+  "history/american/",
+  "history/french/",
   "greek/agora/",
   "greek/alphabet/",
   "greek/auction/",
