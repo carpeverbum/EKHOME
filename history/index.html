@@ -159,71 +159,136 @@ footer{height:130px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.
 <script>
 {
 /* ================= THE FACTS: only what the class revision sheet covers ================= */
-/* k = topic. t: mcq (a + w wrongs), code (number answer), typed (ok = accepted key words). h = hint, e = explanation */
-const BANK = [
-  // Ideas
-  {k:'ideas',t:'mcq',q:'What did the colonists believe they should have in the government that governed them?',a:'Representation',w:['A king of their own','An army in every town','Lower taxes for Britain'],h:'Think of the slogan "no taxation without …"',e:'The colonists believed they should be represented in the government that made their laws.'},
-  {k:'ideas',t:'mcq',q:'The colonists believed they should have the same rights as whom?',a:'British citizens',w:['French settlers','Spanish sailors','British soldiers'],h:'They thought of themselves as British.',e:'They believed in equality, and wanted the same rights as British citizens.'},
-  {k:'ideas',t:'mcq',q:'The colonists did not want to be ruled by…',a:'a distant monarchy',w:['their own elected leaders','their town meetings','their neighbours'],h:'The King lived across the Atlantic Ocean.',e:'They did not want to be ruled by a king far away in Britain.'},
-  {k:'ideas',t:'mcq',q:'What does "no taxation without representation" mean?',a:'No taxes unless the colonists have a say in the government',w:['No taxes at all, ever','Britain should pay the colonists\' taxes','Only soldiers should pay taxes'],h:'"Representation" means having someone to speak for you in government.',e:'They would not pay taxes set by a Parliament in which they had no representatives.'},
-  {k:'ideas',t:'mcq',q:'The colonists believed they should be governed by laws…',a:'they had a hand in making',w:['made only by the King','made by the army','copied from France'],h:'Democracy: the people have a say.',e:'They wanted a say in the laws that affected them.'},
-  // Communication
-  {k:'comms',t:'typed',q:'Who wrote the pamphlet Common Sense?',a:'Thomas Paine',ok:['paine'],h:'His first name was Thomas, but he did not write the Declaration of Independence.',e:'Thomas Paine wrote Common Sense.'},
-  {k:'comms',t:'code',q:'About how many copies of Common Sense were sold in its first three months? Type the full number.',a:'120000',h:'More than 100,000 but fewer than 150,000.',e:'About 120,000 copies were sold in the first three months.'},
-  {k:'comms',t:'mcq',q:'How did leaders like Samuel Adams spread their ideas?',a:'Through newspapers, pamphlets and speeches',w:['Through letters to the King only','Through paintings in churches','Through the British army'],h:'Things that are printed and read by lots of people.',e:'They used newspapers, pamphlets, writings and speeches to win support.'},
-  {k:'comms',t:'mcq',q:'What did Common Sense help to do?',a:'Rally support for independence',w:['Keep colonists loyal to the King','Lower the tax on tea','End the Seven Years\' War'],h:'It was influential in the decision to declare…',e:'It helped rally support for the revolutionary cause and the decision to declare independence.'},
-  {k:'comms',t:'mcq',q:'Samuel Adams, Thomas Jefferson and Thomas Paine spread ideas of…',a:'equality, democracy and representation',w:['monarchy, empire and obedience','loyalty to King George III','higher taxes and stronger armies'],h:'These are the same ideas the colonists believed in.',e:'They spread ideas of equality, democracy and representation.'},
-  // Seven Years' War and earlier
-  {k:'war',t:'mcq',q:'What is the Seven Years\' War also known as in America?',a:'The French and Indian War',w:['The English Civil War','The War of Independence','The Tea War'],h:'Britain fought France and its Native American allies.',e:'The Seven Years\' War is also called the French and Indian War.'},
-  {k:'war',t:'mcq',q:'About how much did the Seven Years\' War cost Britain?',a:'£122 million',w:['£122 billion','£12 million','£1 million'],h:'It was millions, not billions.',e:'It cost an estimated £122 million.'},
-  {k:'war',t:'code',q:'In which year did the Seven Years\' War begin?',a:'1756',h:'It ended in 1763 and lasted seven years.',e:'The Seven Years\' War lasted from 1756 to 1763.'},
-  {k:'war',t:'code',q:'In which year did the Seven Years\' War end?',a:'1763',h:'The same year as the Proclamation Line.',e:'The Seven Years\' War lasted from 1756 to 1763.'},
-  {k:'war',t:'mcq',q:'Why did Britain raise taxes on the colonies after 1763?',a:'To pay the debt from the Seven Years\' War',w:['To pay for the English Civil War','To build a new palace for the King','Because the colonists asked for it'],h:'Wars are very expensive.',e:'The Seven Years\' War left Britain heavily in debt, so it taxed the colonies.'},
-  {k:'war',t:'code',q:'In which year did the English Civil War begin?',a:'1642',h:'It lasted from 16_ _ to 1651.',e:'The English Civil War lasted from 1642 to 1651.'},
-  // Lexington and Concord
-  {k:'lex',t:'mcq',q:'Why were British troops sent to Lexington and Concord?',a:'To confiscate colonial weapons',w:['To collect the tea tax','To arrest King George III','To close Boston Harbour'],h:'They wanted to take something away so the colonists could not fight.',e:'The troops were sent to confiscate (take away) colonial weapons.'},
-  {k:'lex',t:'code',q:'In which year was the fighting at Lexington and Concord?',a:'1775',h:'The year before the Declaration of Independence.',e:'The fighting at Lexington and Concord was in 1775.'},
-  {k:'lex',t:'mcq',q:'The fighting at Lexington and Concord is known as…',a:'"the shot heard round the world"',w:['"the night of the long knives"','"the tea heard round the world"','"the shot at King Street"'],h:'Everyone, everywhere, heard about it.',e:'It is known as "the shot heard round the world".'},
-  {k:'lex',t:'mcq',q:'What did the fighting at Lexington and Concord mark?',a:'The beginning of the Revolutionary War',w:['The end of the Revolutionary War','The start of the Seven Years\' War','The Boston Tea Party'],h:'It was the first fighting of the war.',e:'It marked the beginning of the Revolutionary War.'},
-  // Government
-  {k:'govt',t:'mcq',q:'What did the Proclamation of 1763 forbid?',a:'Settling west of the Appalachian Mountains',w:['Drinking British tea','Printing newspapers','Trading with Britain'],h:'A line was drawn along some mountains.',e:'It stopped colonists settling west of the Appalachian Mountains.'},
-  {k:'govt',t:'mcq',q:'Along which mountains was the Proclamation Line drawn?',a:'The Appalachian Mountains',w:['The Rocky Mountains','The Alps','The Pennines'],h:'It begins with A.',e:'The line was drawn along the crest of the Appalachian Mountains.'},
-  {k:'govt',t:'mcq',q:'What did the Declaratory Act state?',a:'Britain had complete authority over the colonies',w:['The colonies were independent','The colonies could make their own laws','The colonists need not pay taxes'],h:'To "declare" is to state firmly who is in charge.',e:'It stated that the British government had complete authority over the colonies.'},
-  {k:'govt',t:'mcq',q:'Why were the Intolerable Acts passed?',a:'To punish the colonists for the Boston Tea Party',w:['To reward the colonists','To pay for the Seven Years\' War','To end the Boston Massacre'],h:'What had just happened in Boston Harbour?',e:'They were passed in 1774 to punish the colonists for the Boston Tea Party.'},
-  {k:'govt',t:'mcq',q:'What is the other name for the Intolerable Acts?',a:'The Coercive Acts',w:['The Navigation Acts','The Declaratory Acts','The Stamp Acts'],h:'"Coerce" means to force someone.',e:'The Intolerable Acts are also called the Coercive Acts.'},
-  {k:'govt',t:'mcq',q:'Which of these was NOT one of the Intolerable Acts?',a:'The Stamp Act',w:['Closing Boston Harbour','The Quartering Act','The Massachusetts Government Act'],h:'Which one came years earlier and taxed newspapers?',e:'The Stamp Act taxed printed materials. It was not one of the Intolerable Acts.'},
-  {k:'govt',t:'code',q:'In which year were the Intolerable Acts passed?',a:'1774',h:'The year after the Boston Tea Party (1773).',e:'The Intolerable Acts were passed in 1774.'},
-  {k:'govt',t:'code',q:'In which year was the Proclamation Line drawn?',a:'1763',h:'The year the Seven Years\' War ended.',e:'The Proclamation of 1763.'},
-  // Economy
-  {k:'econ',t:'mcq',q:'Which Act taxed printed materials such as newspapers?',a:'The Stamp Act',w:['The Tea Act','The Quartering Act','The Declaratory Act'],h:'Printed papers had to carry one of these.',e:'The Stamp Act taxed printed materials, including legal documents and newspapers.'},
-  {k:'econ',t:'mcq',q:'What did the Navigation Acts say?',a:'Colonists could trade only with Britain',w:['Colonists could trade with anyone','Colonists must build ships for the navy','Colonists must house British soldiers'],h:'They controlled trade.',e:'The colonists had to trade only with Britain and pay taxes on goods from other countries.'},
-  {k:'econ',t:'mcq',q:'Which Act forced colonists to house and feed British soldiers?',a:'The Quartering Act',w:['The Stamp Act','The Navigation Acts','The Tea Act'],h:'"Quarters" are where soldiers live.',e:'The Quartering Act made colonists house and feed British soldiers.'},
-  {k:'econ',t:'mcq',q:'How did colonists see the Navigation, Stamp and Tea Acts?',a:'As an attack on their economic rights',w:['As a fair way to pay for the war','As a gift from the King','As a way to lower their taxes'],h:'They raised taxes and controlled trade.',e:'These Acts raised taxes and were seen as an infringement on their economic rights.'},
-  {k:'econ',t:'mcq',q:'What did the Quartering Act lead to?',a:'A loss of economic freedom and more resentment',w:['Lower taxes for colonists','Independence for the colonies','The end of the Seven Years\' War'],h:'Feeding soldiers costs money.',e:'It led to a loss of economic freedom and further resentment towards British rule.'},
-  // Boston Massacre
-  {k:'massacre',t:'code',q:'In which year did the Boston Massacre take place?',a:'1770',h:'Three years before the Boston Tea Party (1773).',e:'The Boston Massacre was in 1770.'},
-  {k:'massacre',t:'code',q:'How many colonists were killed in the Boston Massacre?',a:'5',h:'Fewer than ten. Count the fingers on one hand.',e:'Five colonists were killed.'},
-  {k:'massacre',t:'mcq',q:'Who killed the colonists in the Boston Massacre?',a:'British soldiers',w:['French soldiers','Other colonists','Tax collectors'],h:'Redcoats.',e:'British soldiers killed five colonists.'},
-  {k:'massacre',t:'mcq',q:'What effect did the Boston Massacre have?',a:'It made tension between the colonies and Britain worse',w:['It made the colonists more loyal','It ended all British taxes','It started the Seven Years\' War'],h:'Would people be calmer or angrier afterwards?',e:'It further escalated tensions between the colonies and the British government.'},
-  // Tea Party
-  {k:'tea',t:'code',q:'How many chests of tea were dumped into Boston Harbour?',a:'342',h:'Between 300 and 350.',e:'342 chests of tea were dumped into the harbour.'},
-  {k:'tea',t:'code',q:'In which year was the Boston Tea Party?',a:'1773',h:'Three years before the Declaration of Independence.',e:'The Boston Tea Party was in 1773.'},
-  {k:'tea',t:'mcq',q:'Who threw the tea into Boston Harbour?',a:'The colonists',w:['British soldiers','The King\'s tax collectors','French sailors'],h:'It was a protest against a British tax.',e:'Colonists dumped the tea as a protest against the Tea Act.'},
-  {k:'tea',t:'mcq',q:'What was the Boston Tea Party protesting against?',a:'The Tea Act',w:['The Stamp Act','The Quartering Act','The Proclamation of 1763'],h:'Look at the name of the event!',e:'It was a protest against the Tea Act.'},
-  {k:'tea',t:'mcq',q:'How did Britain respond to the Boston Tea Party?',a:'It passed the Intolerable Acts',w:['It gave the colonies independence','It removed all taxes','It apologised to the colonists'],h:'Britain wanted to punish Boston.',e:'Britain passed the Intolerable Acts, including closing Boston Harbour.'},
-  // People
-  {k:'people',t:'typed',q:'Who was the British monarch at the time of the revolution? (King …)',a:'King George III',ok:['george'],h:'The same name as Washington\'s first name.',e:'King George III was the British monarch.'},
-  {k:'people',t:'mcq',q:'How did the colonists see King George III?',a:'As oppressive and out of touch',w:['As kind and generous','As a great friend of the colonies','As a brave general in America'],h:'He did not listen to their grievances.',e:'He was seen as an oppressive ruler who was out of touch with the colonies.'},
-  {k:'people',t:'mcq',q:'What did Benjamin Franklin do for the revolution?',a:'He helped to win support from France',w:['He led the Continental Army','He dumped tea in Boston Harbour','He was King of Great Britain'],h:'He was a diplomat.',e:'Franklin was a diplomat who helped secure support from France.'},
-  {k:'people',t:'typed',q:'Who was the military leader of the Continental Army?',a:'George Washington',ok:['washington'],h:'His first name was George, but he was not the King.',e:'George Washington led the Continental Army.'},
-  {k:'people',t:'typed',q:'Which leader, alongside Jefferson and Paine, spread revolutionary ideas in newspapers? (… Adams)',a:'Samuel Adams',ok:['samuel','sam'],h:'His surname was Adams.',e:'Samuel Adams spread ideas through newspapers and pamphlets.'},
-  {k:'people',t:'mcq',q:'Which country did Benjamin Franklin persuade to support the colonists?',a:'France',w:['Spain','Britain','Holland'],h:'Britain\'s old enemy in the Seven Years\' War.',e:'Franklin helped to secure support from France.'},
-  // Declaration
-  {k:'decl',t:'typed',q:'Who wrote the Declaration of Independence?',a:'Thomas Jefferson',ok:['jefferson'],h:'His first name was Thomas, but he did not write Common Sense.',e:'Thomas Jefferson wrote the Declaration of Independence.'},
-  {k:'decl',t:'mcq',q:'On what date was the Declaration of Independence adopted?',a:'4 July 1776',w:['4 July 1775','1 January 1776','4 July 1783'],h:'American Independence Day is on the 4th of July.',e:'It was adopted on 4 July 1776.'},
-  {k:'decl',t:'mcq',q:'Which body adopted the Declaration of Independence?',a:'The Second Continental Congress',w:['The British Parliament','The First Continental Congress','The Boston town council'],h:'The second meeting of the Congress.',e:'The Second Continental Congress adopted it.'},
-  {k:'decl',t:'mcq',q:'What did the Declaration of Independence do?',a:'Listed grievances and declared independence from Britain',w:['Said Britain had complete authority','Taxed printed materials','Closed Boston Harbour'],h:'Not to be confused with the Declaratory Act!',e:'It formally stated the colonists\' grievances and declared independence from Great Britain.'}
-];
+/* Every escape room has its OWN questions: each room below lists 4, and a game uses 3 of them.
+   No question appears in more than one escape room. The Quick Quiz uses all of them.
+   t: mcq (a + w wrongs), code (a number: spaces and commas are ignored), typed (ok = accepted key words).
+   h = hint, e = explanation. */
+const M = (q, a, w, h, e) => ({ t: 'mcq', q, a, w, h, e });
+const N = (q, a, h, e) => ({ t: 'code', q, a, h, e });
+const T = (q, a, ok, h, e) => ({ t: 'typed', q, a, ok, h, e });
+const QS = {
+  boston: [
+    [ // The Old South Meeting House: ideas
+      M('The colonists believed they should have the same rights as whom?', 'British citizens', ['French settlers', 'Spanish sailors', 'British soldiers'], 'They thought of themselves as British.', 'They believed in equality, and wanted the same rights as British citizens.'),
+      M('The colonists did not want to be ruled by…', 'a distant monarchy', ['their own elected leaders', 'their town meetings', 'their neighbours'], 'The King lived across the Atlantic Ocean.', 'They did not want to be ruled by a king far away in Britain.'),
+      M('What does "no taxation without representation" mean?', 'No taxes unless the colonists have a say in the government', ['No taxes at all, ever', 'Britain should pay the colonists\' taxes', 'Only soldiers should pay taxes'], '"Representation" means having someone to speak for you in government.', 'They would not pay taxes set by a government in which they had no representatives.'),
+      M('The colonists believed they should be governed by laws…', 'they had a hand in making', ['made only by the King', 'made by the army', 'copied from France'], 'Democracy: the people have a say.', 'They wanted a say in the laws that affected them.')
+    ],
+    [ // The printing shop: communication
+      M('How did leaders like Samuel Adams spread their ideas?', 'Through newspapers, pamphlets and speeches', ['Through letters to the King only', 'Through paintings in churches', 'Through the British army'], 'Things that are printed and read by lots of people.', 'They used newspapers, pamphlets, writings and speeches.'),
+      M('Samuel Adams, Thomas Jefferson and Thomas Paine spread ideas of…', 'equality, democracy and representation', ['monarchy, empire and obedience', 'loyalty to King George III', 'higher taxes and stronger armies'], 'The same ideas the colonists believed in.', 'They spread ideas of equality, democracy and representation.'),
+      T('Which leader, alongside Jefferson and Paine, spread revolutionary ideas in newspapers? (… Adams)', 'Samuel Adams', ['samuel', 'sam'], 'His surname was Adams.', 'Samuel Adams spread ideas through newspapers and pamphlets.'),
+      M('What did newspapers and pamphlets help the leaders to do?', 'Win support for the revolutionary cause', ['Collect taxes for Britain', 'Recruit soldiers for the King', 'Sell more tea'], 'They wanted more colonists on their side.', 'Newspapers and pamphlets mobilised the colonists and built support for the revolutionary cause.')
+    ],
+    [ // King Street: the Boston Massacre
+      N('In which year did the Boston Massacre take place?', '1770', 'Three years before the Boston Tea Party (1773).', 'The Boston Massacre was in 1770.'),
+      N('How many colonists were killed in the Boston Massacre?', '5', 'Fewer than ten: count the fingers on one hand.', 'Five colonists were killed.'),
+      M('Who killed the colonists in the Boston Massacre?', 'British soldiers', ['French soldiers', 'Other colonists', 'Tax collectors'], 'Redcoats.', 'British soldiers killed five colonists.'),
+      M('What effect did the Boston Massacre have?', 'It made tension between the colonies and Britain worse', ['It made the colonists more loyal', 'It ended all British taxes', 'It started the Seven Years\' War'], 'Would people be calmer or angrier afterwards?', 'It further escalated tensions between the colonies and the British government.')
+    ],
+    [ // The Custom House: economy
+      M('Which Act taxed printed materials such as newspapers?', 'The Stamp Act', ['The Tea Act', 'The Quartering Act', 'The Declaratory Act'], 'Printed papers had to carry one of these.', 'The Stamp Act taxed printed materials, including legal documents and newspapers.'),
+      M('What did the Navigation Acts say?', 'Colonists could trade only with Britain', ['Colonists could trade with anyone', 'Colonists must build ships for the navy', 'Colonists must house British soldiers'], 'They controlled trade.', 'The colonists had to trade only with Britain.'),
+      M('How did colonists see the Navigation, Stamp and Tea Acts?', 'As an attack on their economic rights', ['As a fair way to pay for the war', 'As a gift from the King', 'As a way to lower their taxes'], 'They raised taxes and controlled trade.', 'These Acts raised taxes and were seen as an attack on the colonists\' economic rights.'),
+      M('Under the Navigation Acts, colonists paid taxes on goods imported from…', 'other countries', ['Britain', 'their own farms', 'nowhere: there were no taxes'], 'Britain wanted them to buy British goods.', 'They could trade only with Britain and paid taxes on goods from other countries.')
+    ],
+    [ // Griffin's Wharf: the Boston Tea Party
+      N('How many chests of tea were dumped into Boston Harbour?', '342', 'Between 300 and 350.', '342 chests of tea were dumped into the harbour.'),
+      N('In which year was the Boston Tea Party?', '1773', 'Three years before the Declaration of Independence.', 'The Boston Tea Party was in 1773.'),
+      M('Who threw the tea into Boston Harbour?', 'The colonists', ['British soldiers', 'The King\'s tax collectors', 'French sailors'], 'It was a protest against a British tax.', 'Colonists dumped the tea as a protest against the Tea Act.'),
+      M('What was the Boston Tea Party protesting against?', 'The Tea Act', ['The Stamp Act', 'The Quartering Act', 'The Proclamation of 1763'], 'Look at the name of the event!', 'It was a protest against the Tea Act.')
+    ],
+    [ // The Governor's house: government
+      M('What did the Proclamation of 1763 forbid?', 'Settling west of the Appalachian Mountains', ['Drinking British tea', 'Printing newspapers', 'Trading with Britain'], 'A line was drawn along some mountains.', 'It stopped colonists settling west of the Appalachian Mountains.'),
+      M('What did the Declaratory Act state?', 'Britain had complete authority over the colonies', ['The colonies were independent', 'The colonies could make their own laws', 'The colonists need not pay taxes'], 'To "declare" is to state firmly who is in charge.', 'It stated that the British government had complete authority over the colonies.'),
+      N('In which year was the Proclamation Line drawn?', '1763', 'The year the Seven Years\' War ended.', 'The Proclamation of 1763.'),
+      M('Why did the Proclamation of 1763 anger the colonists?', 'It stopped them expanding westwards', ['It raised the price of tea', 'It closed Boston Harbour', 'It made them house soldiers'], 'Think about land.', 'It cut them off from western expansion, which caused frustration and anger.')
+    ]
+  ],
+  concord: [
+    [ // The Old North Church: the Seven Years' War
+      M('What is the Seven Years\' War also known as in America?', 'The French and Indian War', ['The English Civil War', 'The War of Independence', 'The Tea War'], 'Britain fought France and its Native American allies.', 'The Seven Years\' War is also called the French and Indian War.'),
+      M('About how much did the Seven Years\' War cost Britain?', '£122 million', ['£122 billion', '£12 million', '£1 million'], 'It was millions, not billions.', 'It cost an estimated £122 million.'),
+      N('In which year did the Seven Years\' War begin?', '1756', 'It ended in 1763 and lasted seven years.', 'The Seven Years\' War lasted from 1756 to 1763.'),
+      M('Why did Britain raise taxes on the colonies after 1763?', 'To pay the debt from the Seven Years\' War', ['To pay for the English Civil War', 'To build a new palace for the King', 'Because the colonists asked for it'], 'Wars are very expensive.', 'The Seven Years\' War left Britain heavily in debt, so it taxed the colonies.')
+    ],
+    [ // The Charlestown ferry: the Intolerable Acts
+      M('Why were the Intolerable Acts passed?', 'To punish the colonists for the Boston Tea Party', ['To reward the colonists', 'To pay for the Seven Years\' War', 'To end the Boston Massacre'], 'What had just happened in Boston Harbour?', 'They were passed in 1774 to punish the colonists for the Boston Tea Party.'),
+      M('What is the other name for the Intolerable Acts?', 'The Coercive Acts', ['The Navigation Acts', 'The Declaratory Acts', 'The Stamp Acts'], '"Coerce" means to force someone.', 'The Intolerable Acts are also called the Coercive Acts.'),
+      M('Which of these was NOT one of the Intolerable Acts?', 'The Stamp Act', ['Closing Boston Harbour', 'The Quartering Act', 'The Massachusetts Government Act'], 'Which one taxed newspapers?', 'The Stamp Act taxed printed materials. It was not one of the Intolerable Acts.'),
+      N('In which year were the Intolerable Acts passed?', '1774', 'The year after the Boston Tea Party (1773).', 'The Intolerable Acts were passed in 1774.')
+    ],
+    [ // A farmhouse in Medford: soldiers and rights
+      M('Which Act forced colonists to house and feed British soldiers?', 'The Quartering Act', ['The Stamp Act', 'The Navigation Acts', 'The Tea Act'], '"Quarters" are where soldiers live.', 'The Quartering Act made colonists house and feed British soldiers.'),
+      M('What did the Quartering Act lead to?', 'A loss of economic freedom and more resentment', ['Lower taxes for colonists', 'Independence for the colonies', 'The end of the Seven Years\' War'], 'Feeding soldiers costs money.', 'It led to a loss of economic freedom and further resentment towards British rule.'),
+      M('Which harbour did the Intolerable Acts close?', 'Boston Harbour', ['London Harbour', 'New York Harbour', 'Philadelphia Harbour'], 'Where did the Tea Party happen?', 'The Intolerable Acts closed Boston Harbour.'),
+      M('How did the colonists see the Intolerable Acts?', 'As a direct attack on their rights and freedoms', ['As a fair punishment', 'As a gift from the King', 'As the end of all taxes'], 'They made tensions with Britain worse.', 'They were seen as a direct attack on the colonists\' rights and freedoms.')
+    ],
+    [ // Lexington Green
+      M('Why were British troops sent to Lexington and Concord?', 'To confiscate colonial weapons', ['To collect the tea tax', 'To arrest King George III', 'To close Boston Harbour'], 'They wanted to take something away so the colonists could not fight.', 'The troops were sent to confiscate (take away) colonial weapons.'),
+      N('In which year was the fighting at Lexington and Concord?', '1775', 'The year before the Declaration of Independence.', 'The fighting at Lexington and Concord was in 1775.'),
+      M('The fighting at Lexington and Concord is known as…', '"the shot heard round the world"', ['"the night of the long knives"', '"the tea heard round the world"', '"the shot at King Street"'], 'Everyone, everywhere, heard about it.', 'It is known as "the shot heard round the world".'),
+      M('What did the fighting at Lexington and Concord mark?', 'The beginning of the Revolutionary War', ['The end of the Revolutionary War', 'The start of the Seven Years\' War', 'The Boston Tea Party'], 'It was the first fighting of the war.', 'It marked the beginning of the Revolutionary War.')
+    ],
+    [ // The tavern on the green: the King
+      T('Who was the British monarch at the time of the revolution? (King …)', 'King George III', ['george'], 'The same name as Washington\'s first name.', 'King George III was the British monarch.'),
+      M('How did the colonists see King George III?', 'As oppressive and out of touch', ['As kind and generous', 'As a great friend of the colonies', 'As a brave general in America'], 'He did not understand the colonies.', 'He was seen as an oppressive ruler who was out of touch with the colonies.'),
+      M('King George III was seen as unwilling to…', 'listen to the colonists\' grievances', ['raise taxes', 'send soldiers to America', 'sign the Declaratory Act'], 'A grievance is a complaint.', 'He was seen as unwilling to listen to the colonists\' grievances.'),
+      M('Which of these did the colonists think King George III did NOT understand?', 'The colonies\' concerns', ['How to raise taxes', 'How to send an army', 'How to rule Britain'], 'He was "out of touch" with them.', 'He was seen as not understanding or caring about the colonies\' concerns.')
+    ],
+    [ // The storehouse at Concord: why taxes felt unfair
+      M('Why did the colonists think British taxes were unfair?', 'They had no representation in the British government', ['The taxes were paid in French money', 'The King had never visited America', 'Tea was too cheap'], 'No taxation without…', 'They were taxed by a government in which they had no representatives.'),
+      N('In which year did the English Civil War begin?', '1642', 'It lasted from 16_ _ to 1651.', 'The English Civil War lasted from 1642 to 1651.'),
+      N('In which year did the English Civil War end?', '1651', 'It began in 1642.', 'The English Civil War lasted from 1642 to 1651.'),
+      M('After the Seven Years\' War, Britain was left…', 'heavily in debt', ['richer than ever', 'without an army', 'ruled by France'], 'The war cost about £122 million.', 'The war left Britain heavily in debt, so it raised taxes on the colonies.')
+    ]
+  ],
+  philadelphia: [
+    [ // The bookseller's shop: Common Sense
+      T('Who wrote the pamphlet Common Sense?', 'Thomas Paine', ['paine'], 'His first name was Thomas, but he did not write the Declaration of Independence.', 'Thomas Paine wrote Common Sense.'),
+      N('About how many copies of Common Sense were sold in its first three months? Type the full number.', '120000', 'More than 100,000 but fewer than 150,000.', 'About 120,000 copies were sold in the first three months.'),
+      M('What did Common Sense help to do?', 'Rally support for independence', ['Keep colonists loyal to the King', 'Lower the tax on tea', 'End the Seven Years\' War'], 'It was influential in the decision to declare…', 'It helped rally support for the revolutionary cause and the decision to declare independence.'),
+      M('Which of these did Thomas Paine write?', 'Common Sense', ['The Declaration of Independence', 'The Stamp Act', 'The Declaratory Act'], 'A pamphlet with a two-word title.', 'Thomas Paine wrote Common Sense.')
+    ],
+    [ // Benjamin Franklin's house
+      M('What did Benjamin Franklin do for the revolution?', 'He helped to win support from France', ['He led the Continental Army', 'He dumped tea in Boston Harbour', 'He was King of Great Britain'], 'He was a diplomat.', 'Franklin was a diplomat who helped secure support from France.'),
+      M('Which country did Benjamin Franklin persuade to support the colonists?', 'France', ['Spain', 'Britain', 'Holland'], 'Britain\'s old enemy in the Seven Years\' War.', 'Franklin helped to secure support from France.'),
+      T('Which diplomat helped to secure support from France? (Benjamin …)', 'Benjamin Franklin', ['franklin'], 'His first name was Benjamin.', 'Benjamin Franklin was the diplomat.'),
+      M('Benjamin Franklin\'s job in the revolution was as a…', 'diplomat', ['general', 'king', 'printer of tax stamps'], 'He talked to other countries.', 'He was a diplomat who helped secure support from France.')
+    ],
+    [ // The coffee house: wars
+      N('In which year did the Seven Years\' War end?', '1763', 'The same year as the Proclamation Line.', 'The Seven Years\' War lasted from 1756 to 1763.'),
+      M('Which earlier war, from 1642 to 1651, also affected the American colonies?', 'The English Civil War', ['The Seven Years\' War', 'The Hundred Years\' War', 'The Revolutionary War'], 'It was fought in England.', 'The English Civil War (1642–1651) had a significant impact on the colonies.'),
+      M('Which country did Britain fight in the French and Indian War?', 'France', ['Spain', 'America', 'Ireland'], 'The clue is in the name.', 'The French and Indian War is another name for the Seven Years\' War, fought against France.'),
+      M('What made the Seven Years\' War debt feel worse for the colonists?', 'They had no say in the government taxing them', ['They had to fight in France', 'The King cancelled all trade', 'They had lost the war'], 'Representation!', 'The debt led to taxes, and the colonists had no representation to voice their objections.')
+    ],
+    [ // The harbour: news of British laws
+      M('Along which mountains was the Proclamation Line drawn?', 'The Appalachian Mountains', ['The Rocky Mountains', 'The Alps', 'The Pennines'], 'It begins with A.', 'The line was drawn along the crest of the Appalachian Mountains.'),
+      M('What did the Declaratory Act make the colonists feel?', 'That they had no say in their own government', ['That they were now independent', 'That their taxes were cancelled', 'That the King trusted them'], 'It said Britain had complete authority.', 'It reinforced the idea that the colonists had no say in their own government.'),
+      M('How did the British respond to the Boston Tea Party?', 'They passed the Intolerable Acts', ['They gave the colonies independence', 'They removed all taxes', 'They apologised to the colonists'], 'Britain wanted to punish Boston.', 'Britain passed the Intolerable Acts, including closing Boston Harbour.'),
+      M('The Massachusetts Government Act was one of the…', 'Intolerable Acts', ['Navigation Acts', 'Stamp Acts', 'Tea Acts'], 'Passed in 1774 to punish Massachusetts.', 'It was one of the Intolerable (Coercive) Acts.')
+    ],
+    [ // City Tavern: taxes and protest
+      M('What did the Tea Act do?', 'Placed taxes on tea', ['Banned tea completely', 'Made tea free', 'Closed all tea shops'], 'Tea was a popular drink in the colonies.', 'The Tea Act imposed taxes on tea.'),
+      M('What did the Stamp Act place a tax on?', 'Printed materials, including newspapers', ['Tea', 'Weapons', 'Ships'], 'Legal documents had to carry a stamp.', 'The Stamp Act taxed printed materials, including legal documents and newspapers.'),
+      M('The Boston Tea Party was a turning point because it led to…', 'the Intolerable Acts', ['the Declaratory Act', 'the Proclamation of 1763', 'the Seven Years\' War'], 'Britain\'s punishment came the next year.', 'It led to the passing of the Intolerable Acts in 1774.'),
+      M('Where did the Boston Massacre and the Boston Tea Party both take place?', 'Boston', ['Philadelphia', 'Concord', 'London'], 'Read the names carefully!', 'Both happened in Boston.')
+    ],
+    [ // The army camp
+      T('Who was the military leader of the Continental Army?', 'George Washington', ['washington'], 'His first name was George, but he was not the King.', 'George Washington led the Continental Army.'),
+      M('What was the name of the army George Washington led?', 'The Continental Army', ['The Redcoats', 'The Royal Navy', 'The French Army'], 'Named after the continent.', 'Washington led the Continental Army.'),
+      N('How many years after Lexington and Concord was the Declaration of Independence adopted?', '1', 'Lexington and Concord: 1775. Declaration: 1776.', '1776 − 1775 = 1 year.'),
+      M('What does the sheet say about the leadership of Washington and Franklin?', 'It was instrumental in the success of the revolution', ['It made no difference', 'It helped Britain win', 'It caused the Boston Massacre'], '"Instrumental" means it played a big part.', 'Their leadership and influence were instrumental in the eventual success of the revolution.')
+    ],
+    [ // Jefferson's lodgings: the Declaration
+      T('Who wrote the Declaration of Independence?', 'Thomas Jefferson', ['jefferson'], 'His first name was Thomas, but he did not write Common Sense.', 'Thomas Jefferson wrote the Declaration of Independence.'),
+      M('On what date was the Declaration of Independence adopted?', '4 July 1776', ['4 July 1775', '1 January 1776', '4 July 1783'], 'American Independence Day is on the 4th of July.', 'It was adopted on 4 July 1776.'),
+      M('Which body adopted the Declaration of Independence?', 'The Second Continental Congress', ['The British Parliament', 'The First Continental Congress', 'The Boston town council'], 'The second meeting of the Congress.', 'The Second Continental Congress adopted it.'),
+      M('What did the Declaration of Independence do?', 'Listed grievances and declared independence from Britain', ['Said Britain had complete authority', 'Taxed printed materials', 'Closed Boston Harbour'], 'Not to be confused with the Declaratory Act!', 'It formally stated the colonists\' grievances and declared independence from Great Britain.')
+    ]
+  ]
+};
+const BANK = [].concat(...Object.values(QS).map(rooms => [].concat(...rooms)));
 
 /* ================= small helpers ================= */
 const $ = s => document.querySelector(s);
@@ -336,7 +401,24 @@ function phillyScene(G) {
   </svg>`;
 }
 
-/* ================= the two escape rooms ================= */
+function concordScene(G) {
+  const n = G.rooms.length, done = G.rooms.filter(r => r.done).length, t = G.frac || 0;
+  const x0 = 120, x1 = 640, x = x0 + (x1 - x0) * (done / n);
+  const sky = t > .66 ? ['#f6a46a', '#ffe0b0'] : t > .33 ? ['#3d5a80', '#9fb8d8'] : ['#1c2a4a', '#3d5a80'];
+  return `<svg class="scene" viewBox="0 0 800 260" role="img" aria-label="A night ride from Boston to Concord. ${done} of ${n} stops reached.">
+   <defs><linearGradient id="cs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs>
+   <rect width="800" height="260" fill="url(#cs)"/>${t < .5 ? '<circle cx="640" cy="46" r="20" fill="#fff6c8"/>' : `<circle cx="760" cy="${(190 - t * 90).toFixed(0)}" r="26" fill="#ffd56f"/>`}
+   <rect y="180" width="800" height="80" fill="${t > .5 ? '#7fc35b' : '#3f6a3a'}"/><path d="M0 212 H800" stroke="#c9ad74" stroke-width="20"/>
+   <g transform="translate(40 70)"><rect x="0" y="60" width="50" height="60" fill="#c8553d" stroke="#5a2010" stroke-width="2"/><rect x="15" y="10" width="20" height="50" fill="#fff3d6" stroke="#5a2010" stroke-width="2"/><path d="M15 10 L25-30 L35 10Z" fill="#fff3d6" stroke="#5a2010" stroke-width="2"/><circle cx="21" cy="30" r="4" fill="#ffd56f"/><circle cx="29" cy="30" r="4" fill="#ffd56f"/></g>
+   <g transform="translate(690 168)"><path d="M0 30 Q45 -6 90 30" fill="none" stroke="#7a4a24" stroke-width="8"/><path d="M0 30 V44 M90 30 V44 M22 18 V40 M68 18 V40" stroke="#7a4a24" stroke-width="5"/></g>
+   ${G.rooms.map((r, i) => { const px = x0 + (x1 - x0) * ((i + 1) / n); return `<g transform="translate(${px} 196)"><circle r="11" fill="${r.done ? '#2f9e44' : '#fff'}" stroke="#7a5630" stroke-width="2"/><text y="5" font-size="12" text-anchor="middle" font-family="Cinzel" font-weight="700" fill="${r.done ? '#fff' : '#7a5630'}">${r.done ? r.letter : i + 1}</text></g>`; }).join('')}
+   <g transform="translate(${x.toFixed(0)} 186)"><text font-size="34" text-anchor="middle">🏇</text></g>
+   <g transform="translate(${(60 + t * 520).toFixed(0)} 240)"><text font-size="22" text-anchor="middle">💂💂💂</text></g>
+   <text x="400" y="30" font-size="14" text-anchor="middle" fill="${t > .66 ? '#5a3a10' : '#cfe3ff'}" font-family="Alegreya Sans">${G.over ? '' : t > .66 ? 'Dawn is breaking and the redcoats are close behind!' : 'Two lanterns shine in the church tower: the troops are coming.'}</text>
+  </svg>`;
+}
+
+/* ================= the three escape rooms ================= */
 const ESC = {
   boston: {
     title: 'Escape from Boston, 1773', icon: '⚓', password: 'REVOLT', scene: bostonScene, sub: 'Light every lantern and reach the secret meeting',
@@ -344,16 +426,33 @@ const ESC = {
       'You are a young apprentice who helped carry the chests. Now a patrol of <b>redcoats</b> is searching the streets, and you must reach Samuel Adams at the <b>Green Dragon Tavern</b> before they find you.',
       'Patriot friends have hidden one letter of the tavern\'s secret password in each building. Every door has three locks, and every lock is a history question.'],
     rooms: [
-      { name: 'The Old South Meeting House', icon: '🏛️', line: 'Thousands met here to argue about the tea. What did they believe?', k: ['ideas'] },
-      { name: 'The printing shop', icon: '🖨️', line: 'Patriot newspapers are printed here. How were ideas spread?', k: ['comms'] },
-      { name: 'King Street', icon: '💂', line: 'Three years ago, blood was spilled on this street.', k: ['massacre'] },
-      { name: 'The Custom House', icon: '📜', line: 'The King\'s taxes are collected here. Read the Acts on the wall.', k: ['econ'] },
-      { name: 'Griffin\'s Wharf', icon: '⚓', line: 'Tea chests are still bobbing in the water.', k: ['tea'] },
-      { name: 'The Governor\'s house', icon: '👑', line: 'Search the Governor\'s desk for laws and old war debts.', k: ['govt', 'war'] }
+      { name: 'The Old South Meeting House', icon: '🏛️', line: 'Thousands met here to argue about the tea. What did they believe?' },
+      { name: 'The printing shop', icon: '🖨️', line: 'Patriot newspapers are printed here. How were ideas spread?' },
+      { name: 'King Street', icon: '💂', line: 'Three years ago, blood was spilled on this street.' },
+      { name: 'The Custom House', icon: '📜', line: 'The King\'s taxes are collected here. Read the Acts on the wall.' },
+      { name: 'Griffin\'s Wharf', icon: '⚓', line: 'Tea chests are still bobbing in the water.' },
+      { name: 'The Governor\'s house', icon: '👑', line: 'Search the Governor\'s desk for laws and old war debts.' }
     ],
     finalName: 'The Green Dragon Tavern', finalIcon: '🐉',
     win: 'The door of the Green Dragon creaks open and Samuel Adams pulls you inside just as the patrol marches past. "Well done," he whispers. "Boston will not be ruled without a say."',
     lose: 'A heavy hand lands on your shoulder: the redcoats have caught you! Try again and light the lanterns faster.'
+  },
+  concord: {
+    title: 'Ride to Concord, 1775', icon: '🏇', password: 'RIGHTS', scene: concordScene, sub: 'Warn every town before the redcoats reach Concord',
+    story: ['It is a night in April <b>1775</b>. British troops are about to march out of Boston to Lexington and Concord to <b>confiscate the colonists\' weapons</b>.',
+      'Two lanterns shine in the tower of the Old North Church: the signal that the soldiers are coming. You leap on your horse to warn the towns along the road.',
+      'At each stop, a friend holds one letter of a password. Open their locks, collect the letters, and give the password to the militia at the <b>North Bridge</b> in Concord before the redcoats arrive at dawn.'],
+    rooms: [
+      { name: 'The Old North Church', icon: '⛪', line: 'The sexton lighting the lanterns grumbles about old wars and debts.' },
+      { name: 'The Charlestown ferry', icon: '🚣', line: 'The ferryman talks about Britain\'s punishment for the Tea Party.' },
+      { name: 'A farmhouse in Medford', icon: '🏠', line: 'A family who were made to feed soldiers opens the door.' },
+      { name: 'Lexington Green', icon: '🌳', line: 'The local militia is gathering on the green.' },
+      { name: 'The tavern on the green', icon: '🍺', line: 'Locals are complaining loudly about King George III.' },
+      { name: 'The storehouse at Concord', icon: '📦', line: 'The weapons are hidden here. Why are the colonists so angry?' }
+    ],
+    finalName: 'The North Bridge', finalIcon: '🌅',
+    win: 'You gallop onto the North Bridge as the sun rises. The militia take the password, and the weapons are safely hidden. The fighting at Lexington and Concord marks the beginning of the Revolutionary War: <b>"the shot heard round the world"</b>.',
+    lose: 'Dawn breaks and the redcoats reach Concord before you. Try again and ride faster!'
   },
   philadelphia: {
     title: 'The Road to Independence, 1776', icon: '🪶', password: 'LIBERTY', scene: phillyScene, sub: 'Ride across Philadelphia before Congress closes its doors',
@@ -361,13 +460,13 @@ const ESC = {
       'You are a messenger. Seven people across the city each hold one letter of the password that will let you into the State House with your message for Congress.',
       'Ride from stop to stop, open the locks with what you know about the causes of the revolution, and reach the State House before sunset.'],
     rooms: [
-      { name: 'The bookseller\'s shop', icon: '📰', line: 'A pile of pamphlets called Common Sense is selling fast.', k: ['comms'] },
-      { name: 'Benjamin Franklin\'s house', icon: '🔭', line: 'Franklin is packing for a long voyage. Who\'s who in the revolution?', k: ['people'] },
-      { name: 'The coffee house', icon: '☕', line: 'Merchants are grumbling about old wars and new taxes.', k: ['war'] },
-      { name: 'The harbour', icon: '⛵', line: 'News has arrived from Boston about Britain\'s harsh new laws.', k: ['govt'] },
-      { name: 'City Tavern', icon: '🍺', line: 'Delegates argue over taxes, tea and the Boston Massacre.', k: ['econ', 'massacre', 'tea'] },
-      { name: 'The army camp', icon: '⛺', line: 'Soldiers talk about the first shots of the war.', k: ['lex'] },
-      { name: 'Jefferson\'s lodgings', icon: '🪶', line: 'Ink is still drying on a very important document.', k: ['decl', 'ideas'] }
+      { name: 'The bookseller\'s shop', icon: '📰', line: 'A pile of pamphlets called Common Sense is selling fast.' },
+      { name: 'Benjamin Franklin\'s house', icon: '🔭', line: 'Franklin is packing for a long voyage. Who\'s who in the revolution?' },
+      { name: 'The coffee house', icon: '☕', line: 'Merchants are grumbling about old wars and new taxes.' },
+      { name: 'The harbour', icon: '⛵', line: 'News has arrived from Boston about Britain\'s harsh new laws.' },
+      { name: 'City Tavern', icon: '🍺', line: 'Delegates argue over taxes, tea and the Boston Massacre.' },
+      { name: 'The army camp', icon: '⛺', line: 'Soldiers talk about the first shots of the war.' },
+      { name: 'Jefferson\'s lodgings', icon: '🪶', line: 'Ink is still drying on a very important document.' }
     ],
     finalName: 'The State House', finalIcon: '🔔',
     win: 'The guards step aside and you hand your message to the Second Continental Congress. On <b>4 July 1776</b>, the Declaration of Independence is adopted.',
@@ -399,11 +498,10 @@ function escapeStart(id) {
   };
 }
 function escapeBegin(id, name, pace) {
-  const E = ESC[id], used = new Set();
+  const E = ESC[id];
   const letters = shuffle(E.password.split(''));
   const rooms = E.rooms.map((r, i) => {
-    const pool = shuffle(BANK.filter(q => r.k.includes(q.k) && !used.has(q))).slice(0, PER_ROOM);
-    pool.forEach(q => used.add(q));
+    const pool = shuffle(QS[id][i]).slice(0, PER_ROOM);
     return Object.assign({}, r, { qs: pool, i: 0, done: false, letter: letters[i] });
   });
   const per = PACES.find(p => p[0] === pace)[2];
@@ -616,6 +714,7 @@ function home() {
   const best = store.get('rev-quiz-best', null);
   const tiles = [
     ['#boston', '⚓', 'Escape from Boston, 1773', 'Dodge the redcoats after the Boston Tea Party. Six doors, 18 locks.', 'Escape room', 1],
+    ['#concord', '🏇', 'Ride to Concord, 1775', 'Warn the towns before the redcoats reach Concord at dawn. Six stops, 18 locks.', 'Escape room', 1],
     ['#philadelphia', '🪶', 'The Road to Independence, 1776', 'Race across Philadelphia to reach Congress before sunset. Seven stops, 21 locks.', 'Escape room', 1],
     ['#quiz', '❓', 'Quick Quiz', '10 multiple-choice questions, different every time.' + (best != null ? ` Your best: ${best}/10.` : ''), 'On your own'],
     ['#truefalse', '✔️', 'True or False?', 'Spot the mistakes people often make about the revolution.', 'On your own'],
@@ -624,10 +723,10 @@ function home() {
   ];
   const tile = t => `<a class="tile ${t[5] ? 'big' : ''}" href="${t[0]}"><div class="art">${t[1]}</div><div class="body"><h3>${esc(t[2])}</h3><p>${esc(t[3])}</p><span class="tag ${t[5] ? 'esc' : ''}">${t[4]}</span></div></a>`;
   app.innerHTML = `<section class="hero"><div><h1>The American Revolution</h1><p>Why did the American colonists become so unhappy with British rule that they declared independence?</p><p class="muted" style="font-family:var(--f-body);font-size:1rem">Revise the ideas, wars, laws, protests and people behind the revolution. Everything here comes from your revision sheet.</p></div>${heroArt()}</section>
-   <h2 class="stitle">Escape rooms</h2><div class="grid">${tiles.slice(0, 2).map(tile).join('')}</div>
-   <h2 class="stitle">Quick activities</h2><div class="grid">${tiles.slice(2).map(tile).join('')}</div>`;
+   <h2 class="stitle">Escape rooms</h2><div class="grid">${tiles.slice(0, 3).map(tile).join('')}</div>
+   <h2 class="stitle">Quick activities</h2><div class="grid">${tiles.slice(3).map(tile).join('')}</div>`;
 }
-const ROUTES = { home, boston: () => escapeStart('boston'), philadelphia: () => escapeStart('philadelphia'), quiz, truefalse, timeline, match: () => match() };
+const ROUTES = { home, boston: () => escapeStart('boston'), concord: () => escapeStart('concord'), philadelphia: () => escapeStart('philadelphia'), quiz, truefalse, timeline, match: () => match() };
 /* the History pages need the password (checked by shared/pw.js); once it is right, this device remembers it */
 const unlocked = () => store.get('ek-history-ok', false) === true;
 function lock() {
