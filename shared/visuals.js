@@ -368,6 +368,7 @@ var TILES = {
   'honeycomb': ['meadow', [['hex', 140, 58, 66], ['bee', 204, 44, 34]]],
   'auction': ['fresco', [['coins', 128, 60, 60], ['hammergavel', 190, 58, 52]]],
   'magister': ['fresco', [['desk', 150, 58, 70]]],
+  'starters': ['day', [['tablet', 120, 60, 60], ['sun', 190, 50, 46]]],
   'hannibal': ['day', [['mountain', 96, 62, 66], ['helmet', 160, 62, 50], ['sword', 214, 58, 44]]],
   'verba-confusa': ['fresco', [['scroll', 130, 58, 60], ['question', 192, 58, 44]]],
   'word-ladder': ['day', [['wall', 128, 64, 66], ['helmet', 196, 52, 44]]],
