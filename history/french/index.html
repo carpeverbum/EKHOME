@@ -495,7 +495,7 @@ const ESC = {
     lose: 'The King\'s troops arrive before the crowd reaches the Bastille. Try again!'
   }
 };
-const PACES = [['relaxed', 'Relaxed', 60], ['standard', 'Standard', 40], ['tight', 'Against the clock', 26], ['off', 'No timer', 0]];
+const PACES = [['relaxed', 'Relaxed', 540], ['standard', 'Standard', 330], ['tight', 'Against the clock', 210], ['off', 'No timer', 0]]; /* total seconds for the whole escape: 9, 5½ and 3½ minutes */
 const PENALTY = 20, PER_ROOM = 3;
 
 function escapeStart(id) {
@@ -510,7 +510,7 @@ function escapeStart(id) {
      <li>You have 3 hint coins 🪙. A hint gives you a clue, and on a multiple-choice lock it also crosses out one wrong answer.</li>
      <li>For numbers, type digits only (for example 1773). For names, a surname is enough.</li></ul></details>
     <form class="setup" id="setup"><label>Your name (for the certificate)<input id="nm" value="${esc(o.name)}" maxlength="40" autocomplete="off"></label>
-     <label>Timer<select id="pace">${PACES.map(p => `<option value="${p[0]}" ${p[0] === o.pace ? 'selected' : ''}>${p[1]}${p[2] ? ` (${clock(p[2] * PER_ROOM * E.rooms.length)})` : ''}</option>`).join('')}</select></label>
+     <label>Timer<select id="pace">${PACES.map(p => `<option value="${p[0]}" ${p[0] === o.pace ? 'selected' : ''}>${p[1]}${p[2] ? ` (${clock(p[2])})` : ''}</option>`).join('')}</select></label>
      <div style="align-self:end"><button class="btn primary" style="width:100%">Start the escape</button></div></form></div>`;
   $('#setup').onsubmit = ev => {
     ev.preventDefault();
@@ -527,7 +527,7 @@ function escapeBegin(id, name, pace) {
     return Object.assign({}, r, { qs: pool, i: 0, done: false, letter: letters[i] });
   });
   const per = PACES.find(p => p[0] === pace)[2];
-  const G = { id, E, name, pace, rooms, hints: 3, total: per * PER_ROOM * rooms.length, left: per * PER_ROOM * rooms.length, start: Date.now(), wrong: 0, over: false, frac: 0 };
+  const G = { id, E, name, pace, rooms, hints: 3, total: per, left: per, start: Date.now(), wrong: 0, over: false, frac: 0 };
   stopTimer();
   if (G.total) timer = setInterval(() => {
     G.left -= 1; G.frac = 1 - G.left / G.total;
