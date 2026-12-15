@@ -356,15 +356,20 @@ const ACTS = [
   } },
 
 { id: 'gaps', name: 'Fill the gaps', when: 'both', grammar: true, n: [1, 1, 2],
-  about: 'A table of forms with some of them missing.',
+  about: 'A table of forms with some of them missing. Pupils can type the answers on the board.',
   instr: 'Fill in the missing forms.',
   make(n) {
     const items = tables(null, n).map(p => {
       const cells = p.cells.flat().filter(Boolean), blank = new Set(shuffle(cells).slice(0, Math.ceil(cells.length * 0.55)));
-      const tbl = fill => `<table class="sf-table"><thead><tr><th></th>${p.cols.map(c => `<th>${H(c)}</th>`).join('')}</tr></thead><tbody>${p.rows.map((r, i) => `<tr><th>${esc(r)}</th>${p.cells[i].map(c => !c ? '<td></td>' : blank.has(c) ? (fill ? `<td class="sf-fill">${H(c.f)}</td>` : '<td class="sf-blank"></td>') : `<td>${H(c.f)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-      return { q: `<div class="sf-ask">${H(p.title)}</div>${tbl(false)}`, a: tbl(true), lines: 0, wide: true };
+      /* how: 'print' (empty boxes), 'type' (boxes to type in, each with a corner button to show its answer), 'fill' (the answers) */
+      const cell = (c, how) => !c ? '<td></td>' : !blank.has(c) ? `<td>${H(c.f)}</td>`
+        : how === 'fill' ? `<td class="sf-fill">${H(c.f)}</td>`
+        : how === 'print' ? '<td class="sf-blank"></td>'
+        : `<td class="sf-gap"><input class="sf-in" data-ans="${esc(show(c.f))}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${esc(c.desc || 'missing form')}"><button class="sf-peek" data-act="peek" title="Show this answer" aria-label="Show this answer">?</button></td>`;
+      const tbl = how => `<table class="sf-table"><thead><tr><th></th>${p.cols.map(c => `<th>${H(c)}</th>`).join('')}</tr></thead><tbody>${p.rows.map((r, i) => `<tr><th>${esc(r)}</th>${p.cells[i].map(c => cell(c, how)).join('')}</tr>`).join('')}</tbody></table>`;
+      return { q: `<div class="sf-ask">${H(p.title)}</div>${tbl('print')}`, screen: `<div class="sf-ask">${H(p.title)}</div>${tbl('type')}`, a: tbl('fill'), lines: 0, wide: true, inPlace: true };
     });
-    return { items };
+    return { items, note: 'Type in a box and press Enter to check it (green is right). Click ? in the corner of a box to show that answer.' };
   } }
 ];
 const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
@@ -505,8 +510,8 @@ function drawStage() {
         <div class="sf-fsbtns"><button class="sf-tb" data-act="flip" title="Show or hide all the answers (A)">${cur.all ? '🙈' : '👁'}</button><button class="sf-tb" data-act="make" title="New questions (N)">↻</button><button class="sf-tb" data-act="full" title="Leave full screen (Esc)">✕</button></div>
       </div>
       <p class="sf-instr">${esc(A.instr)}</p>
-      ${cur.items.length ? `<ol class="sf-items${cur.items.some(i => i.wide) ? ' wide' : ''}">${cur.items.map((it, i) => `<li class="sf-item${cur.all || cur.open.has(i) ? ' open' : ''}" data-i="${i}" tabindex="0" role="button" aria-expanded="${cur.all || cur.open.has(i)}">
-        <div class="sf-q">${it.q}</div><div class="sf-a">${it.a}</div><div class="sf-hint">Click to show the answer</div></li>`).join('')}</ol>`
+      ${cur.items.length ? `<ol class="sf-items${cur.items.some(i => i.wide) ? ' wide' : ''}">${cur.items.map((it, i) => `${it.inPlace ? `<li class="sf-item sf-inplace" data-i="${i}">` : `<li class="sf-item${cur.all || cur.open.has(i) ? ' open' : ''}" data-i="${i}" tabindex="0" role="button" aria-expanded="${cur.all || cur.open.has(i)}">`}
+        ${it.inPlace ? `<div class="sf-q">${it.screen}</div>` : `<div class="sf-q">${it.q}</div><div class="sf-a">${it.a}</div><div class="sf-hint">Click to show the answer</div>`}</li>`).join('')}</ol>`
       : '<p>There is nothing to make with these choices. Try more grammar points, more words, or another activity.</p>'}
       ${cur.note ? `<p class="sf-note">${esc(cur.note)}</p>` : ''}
     </div>`;
@@ -561,9 +566,35 @@ function drawSheet() {
 
 /* ---------------- events ---------------- */
 function reveal(li) { const i = +li.dataset.i; if (cur.open.has(i)) cur.open.delete(i); else cur.open.add(i); li.classList.toggle('open', cur.open.has(i) || cur.all); li.setAttribute('aria-expanded', cur.open.has(i) || cur.all); }
-function flip() { cur.all = !cur.all; if (!cur.all) cur.open.clear(); drawStage(); if (fullOn() && document.body.classList.contains('sf-board')) { /* keep the board */ } }
+/* ---------------- typed answers (Fill the gaps) ---------------- */
+const norm = x => { let t = String(x).normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (GREEK && GK.bare) t = GK.bare(t); else t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/j/g, 'i');
+  return t.replace(/[()]/g, ''); };
+function answers(a) { const s = String(a); const opt = s.match(/\((.)\)/); return opt ? [s.replace(/\(.\)/, ''), s.replace(/[()]/g, '')] : [s]; }
+function check(inp) {
+  if (inp.classList.contains('shown')) return;
+  const v = inp.value.trim(); inp.classList.remove('right', 'wrong');
+  if (!v) return;
+  inp.classList.add(answers(inp.dataset.ans).some(a => norm(a) === norm(v)) ? 'right' : 'wrong');
+}
+function showGap(inp, on) {
+  if (on && !inp.classList.contains('shown')) { inp.dataset.typed = inp.value; inp.value = inp.dataset.ans; inp.classList.remove('right', 'wrong'); inp.classList.add('shown'); inp.readOnly = true; }
+  else if (!on && inp.classList.contains('shown')) { inp.value = inp.dataset.typed || ''; inp.classList.remove('shown'); inp.readOnly = false; check(inp); }
+}
+function flip() {
+  cur.all = !cur.all; if (!cur.all) cur.open.clear();
+  document.querySelectorAll('#stage .sf-item:not(.sf-inplace)').forEach(li => { const o = cur.all || cur.open.has(+li.dataset.i); li.classList.toggle('open', o); li.setAttribute('aria-expanded', o); });
+  document.querySelectorAll('#stage .sf-in').forEach(inp => showGap(inp, cur.all));
+  document.querySelectorAll('.sf-tools [data-act="flip"]').forEach(b => { b.textContent = cur.all ? '🙈 Hide the answers' : '👁 Show all the answers'; });
+  document.querySelectorAll('.sf-fsbtns [data-act="flip"]').forEach(b => { b.textContent = cur.all ? '🙈' : '👁'; });
+}
+document.addEventListener('keydown', e => { if (e.target.classList && e.target.classList.contains('sf-in') && e.key === 'Enter') { e.preventDefault(); check(e.target);
+  const all = [...document.querySelectorAll('#stage .sf-in')], nx = all[all.indexOf(e.target) + 1]; if (nx) nx.focus(); } });
+document.addEventListener('focusout', e => { if (e.target.classList && e.target.classList.contains('sf-in')) check(e.target); });
+document.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('sf-in')) e.target.classList.remove('right', 'wrong'); });
 document.addEventListener('click', e => {
-  const li = e.target.closest('.sf-item'); if (li && cur) { reveal(li); return; }
+  const pk = e.target.closest('.sf-peek'); if (pk) { const inp = pk.parentNode.querySelector('.sf-in'); if (inp) showGap(inp, !inp.classList.contains('shown')); return; }
+  const li = e.target.closest('.sf-item'); if (li && cur) { if (!li.classList.contains('sf-inplace')) reveal(li); return; }
   const t = e.target.closest('[data-y],[data-lv],[data-act],[data-list],[data-pos],[data-sub],[data-when],[data-a],[data-size],[data-mins]');
   if (!t || !t.closest('#app')) return;
   const d = t.dataset;

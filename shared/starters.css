@@ -110,3 +110,14 @@ body.sf-board .sf-tb { font-size: .8em; }
   .ws-key { break-before: page; page-break-before: always; }
 }
 .sf-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin-top: 6px; font-size: .95em; }
+/* Fill the gaps on the board: type in the boxes; ? in the corner shows one answer */
+.sf-item.sf-inplace { cursor: default; }
+.sf-table td.sf-gap { position: relative; padding: 3px 4px; background: #fffdf7; }
+.sf-in { font: inherit; font-family: var(--f-latin); font-weight: 700; width: 100%; min-width: 6em; box-sizing: border-box; border: 1px dashed #d9c799; border-radius: 6px; background: #fff; padding: 3px 22px 3px 6px; color: #1d1a14; }
+.sf-in:focus { outline: 2px solid var(--brass); border-style: solid; }
+.sf-in.right { background: #ecfdf0; border: 1px solid #2f9e44; color: #14532d; }
+.sf-in.wrong { background: #fdecea; border: 1px solid #d9483b; color: #8b1d14; }
+.sf-in.shown { background: #ecfdf0; border: 1px solid #9fd8ad; color: #14532d; font-style: italic; }
+.sf-peek { position: absolute; top: 4px; right: 6px; width: 18px; height: 18px; padding: 0; border: 1px solid #e3cf9f; border-radius: 50%; background: #fff8e6; color: #b35a00; font: 700 11px/16px var(--f-body); cursor: pointer; }
+.sf-peek:hover { background: var(--brass); color: #1b1408; }
+body.sf-board .sf-peek { width: .9em; height: .9em; font-size: .7em; line-height: .85em; }
