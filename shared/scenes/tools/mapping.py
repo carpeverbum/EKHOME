@@ -12,4 +12,6 @@ MAP = {
  'greek/derivatives': 'academy', 'greek/unseen': 'acropolis', 'greek/labyrinth': 'knossos', 'greek/ekphyge-knossos': 'knossos',
  'greek/oh-no': 'storm-olympus', 'greek/pandoras-jar': 'olympus-gold', 'greek/grave-robbers': 'pyramid', 'greek/ekphyge-horse': 'troy-horse',
  'greek/ekphyge-thermopylae': 'thermopylae', 'greek/ekphyge-delphi': 'delphi', 'greek/ekphyge-marathon': 'marathon', 'greek/effuge-odysseus': 'odysseus',
+ 'feriae-officina': 'winter-roman', 'feriae-nix': 'winter-roman', 'feriae-mercatus': 'winter-roman', 'feriae-flumen': 'winter-roman', 'feriae-focus': 'winter-roman', 'feriae-via-appia': 'winter-roman', 'feriae-templum': 'winter-roman',
+ 'greek/heortai-hephaistos': 'winter-greek', 'greek/heortai-chionomachia': 'winter-greek', 'greek/heortai-agora': 'winter-greek', 'greek/heortai-potamos': 'winter-greek', 'greek/heortai-hestia': 'winter-greek', 'greek/heortai-periplous': 'winter-greek', 'greek/heortai-naos': 'winter-greek',
 }

@@ -1,0 +1,9 @@
+/* Scene: a snowy Greek winter */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #8ea9cf 0%, #b8cbe2 30%, #dfe8f3 60%, #f4f8fc 90%);
+  --scene-left: url("img/winter-greek-l.svg");
+  --scene-right: url("img/winter-greek-r.svg");
+  --scene-ground: url("img/ground-snow.svg");
+  --scene-pattern: url("img/pattern-snow.svg") 0 0 / auto repeat;
+}

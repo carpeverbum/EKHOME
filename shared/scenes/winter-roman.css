@@ -1,0 +1,9 @@
+/* Scene: a snowy Roman winter */
+@import url("base.css");
+:root {
+  --scene-sky: linear-gradient(180deg, #8fa6c8 0%, #b9c9df 30%, #dfe7f1 60%, #f4f7fb 90%);
+  --scene-left: url("img/winter-roman-l.svg");
+  --scene-right: url("img/winter-roman-r.svg");
+  --scene-ground: url("img/ground-snow.svg");
+  --scene-pattern: url("img/pattern-snow.svg") 0 0 / auto repeat;
+}

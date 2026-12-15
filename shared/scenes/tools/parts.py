@@ -502,3 +502,25 @@ def tablet(x, y, s=1):
 def helmet(x, y, s=1, col='#d9a441', crest='#c8352b'):
     return P(f'M{x - 18*s} {y} Q{x - 22*s} {y - 34*s} {x} {y - 36*s} Q{x + 22*s} {y - 34*s} {x + 18*s} {y} L{x + 8*s} {y} L{x + 8*s} {y - 16*s} L{x - 8*s} {y - 16*s} L{x - 8*s} {y}Z', col, '#8a6010', 2) \
         + P(f'M{x - 24*s} {y - 32*s} Q{x} {y - 66*s} {x + 26*s} {y - 34*s} Q{x} {y - 50*s} {x - 24*s} {y - 32*s}Z', crest, '#7a1a12', 1.5)
+
+# ---------- winter ----------
+def fir(x, y, h=110, fill='#4f7f62', snow='#ffffff', trunk='#7a4f22'):
+    """A snowy fir tree, base-centre at (x, y)."""
+    out = R(x - 5, y - h*.16, 10, h*.16, trunk)
+    for i, (w, top) in enumerate([(.62, .55), (.5, .78), (.36, 1.0)]):
+        bw, by, ty = h*w, y - h*(.12 + i*.2), y - h*top
+        out += P(f'M{x - bw/2:.1f} {by:.1f} L{x:.1f} {ty:.1f} L{x + bw/2:.1f} {by:.1f}Z', fill)
+        out += P(f'M{x - bw*.28:.1f} {ty + (by - ty)*.52:.1f} L{x:.1f} {ty:.1f} L{x + bw*.28:.1f} {ty + (by - ty)*.52:.1f} q{-bw*.1:.1f} {-6} {-bw*.18:.1f} 2 q{-bw*.08:.1f} {-7} {-bw*.2:.1f} 0Z', snow)
+    return out
+
+def snowcap(x, y, w, h=10, fill='#ffffff'):
+    """A lumpy line of snow lying on a ledge from (x, y) to (x + w, y)."""
+    n = max(2, int(w // 26)); step = w / n
+    d = f'M{x - 3:.1f} {y + 2:.1f}' + ''.join(f' q{step/2:.1f} {-h*(1.3 if i % 2 else 1):.1f} {step:.1f} 0' for i in range(n)) + f' l3 {4} H{x - 3:.1f}Z'
+    return P(d, fill)
+
+def snowman(x, y, s=1, scarf='#c8352b'):
+    return (C(x, y - 22*s, 24*s, '#ffffff', '#b9c7d6', 2) + C(x, y - 58*s, 16*s, '#ffffff', '#b9c7d6', 2)
+            + C(x - 5*s, y - 62*s, 2*s, '#2a1e18') + C(x + 5*s, y - 62*s, 2*s, '#2a1e18') + P(f'M{x} {y - 57*s} l{10*s} {3*s} l{-10*s} {2*s}Z', '#f08a24')
+            + P(f'M{x - 15*s} {y - 46*s} h{30*s} v{6*s} h{-30*s}Z', scarf) + P(f'M{x + 8*s} {y - 42*s} v{16*s} h{6*s} v{-16*s}Z', scarf)
+            + C(x, y - 30*s, 2.2*s, '#2a1e18') + C(x, y - 20*s, 2.2*s, '#2a1e18'))
