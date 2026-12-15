@@ -382,6 +382,8 @@ const PRECACHE = [
   "shared/scenes/villa.css",
   "shared/sense.js",
   "shared/style.css",
+  "shared/teacher-tiles.css",
+  "shared/teacher-tiles.js",
   "shared/theme.css",
   "shared/tile-arrange.js",
   "shared/tile-order.js",
