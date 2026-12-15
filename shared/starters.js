@@ -52,7 +52,9 @@ const VOC_OF = { noun: 'voc_noun', verb: 'voc_verb', adjective: 'voc_adj', adver
 const cfg = (extra) => Object.assign({ level: st.level, topics: topicsNow(), sense: 'serious' }, extra || {});
 /* Greek Level 1 is printed without accents, as in the syllabus */
 const show = s => (GREEK && st.level === 'l1' && GK.noAccents) ? GK.noAccents(String(s)) : String(s);
-const H = s => esc(show(s));
+/* Year 5 have not met the genitive: explain declensions by the dictionary form instead */
+const y5Text = s => (!GREEK && st.level === 'y5') ? String(s).replace(/look at the genitive, (\S+?)\./g, 'look at the second form in the dictionary, $1.') : String(s);
+const H = s => esc(show(y5Text(s)));
 const same = (a, b) => (GREEK && GK.bare) ? GK.bare(a) === GK.bare(b) : a === b;
 
 /* the words in the chosen vocabulary sets */
@@ -107,11 +109,30 @@ function unique(form) {
 const countParses = hs => hs.reduce((n, h) => n + h.parses.reduce((m, p) => m + String(p.p).split(/ or |, or /).length, 0), 0);
 
 /* ---------------- tables of forms ---------------- */
+/* only tables of the grammar points chosen: if no noun grammar point is chosen there are no noun
+   tables (the core's fallback would give every case, even in Year 5) */
+const NOUN_TOPICS = GREEK ? ['n1f', 'n1m', 'n2', 'n3'] : ['n1_na', 'n2_na', 'n1_all', 'n2_all', 'n3', 'n4', 'n5'];
+const VERB_TOPICS = GREEK ? ['v_pres', 'v_impf', 'v_fut', 'v_aor'] : ['v_pres12', 'v_pres345', 'v_impf', 'v_perf', 'v_fut', 'v_plup', 'v_pass'];
+function kindsNow() {
+  const t = topicsNow(), k = [];
+  if (t.some(x => VERB_TOPICS.includes(x))) k.push('verb');
+  if (t.some(x => NOUN_TOPICS.includes(x))) k.push('noun');
+  return k;
+}
+/* Year 5 (Latin): only the nominative and accusative, unless "all cases" is chosen */
+const Y5_CASES_ONLY = () => !GREEK && st.level === 'y5' && !['n1_all', 'n2_all'].some(t => topicsNow().includes(t));
+const caseOK = name => !Y5_CASES_ONLY() || /^(nominative|accusative)$/.test(String(name).trim());
 function tables(kind, n) {
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), can = kindsNow();
+  if (kind ? !can.includes(kind) : !can.length) return out;
   for (let i = 0; i < n * 3 && out.length < n; i++) {
-    let p; try { p = LC.paradigm(cfg(), kind ? { kind } : {}); } catch (e) { continue; }
-    if (!p || !p.cells) continue;
+    let p; try { p = LC.paradigm(cfg(), { kind: kind || pick(can) }); } catch (e) { continue; }
+    if (!p || !p.cells || !can.includes(p.kind)) continue;
+    if (p.kind === 'noun') {   /* drop any case the class has not learnt */
+      const keep = p.rows.map((r, i) => caseOK(r) ? i : -1).filter(i => i >= 0);
+      if (!keep.length) continue;
+      p = Object.assign({}, p, { rows: keep.map(i => p.rows[i]), cells: keep.map(i => p.cells[i]) });
+    }
     const k = p.title + p.cols.join(); if (seen.has(k)) continue; seen.add(k); out.push(p);
   }
   return out;
@@ -350,7 +371,8 @@ const ACT = Object.fromEntries(ACTS.map(a => [a.id, a]));
 
 /* odd one out: forms (three of one tense or case and one of another) */
 function oddForm() {
-  const verb = pick([true, false]);
+  const can = kindsNow(); if (!can.length) return null;
+  const verb = pick(can) === 'verb';
   const cells = cellsOf(tables(verb ? 'verb' : 'noun', 5)).filter(c => unique(c.f));
   const by = c => c.kind === 'verb' ? c.col : c.row + ' ' + c.col;   /* tense; or case and number */
   const groups = {}; cells.forEach(c => (groups[by(c)] = groups[by(c)] || []).push(c));
