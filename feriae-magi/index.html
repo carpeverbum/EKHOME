@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Follow the Star · Stella Magorum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* the map and the journey are styled in shared/magi.js */
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/trainer-lang.js"></script>
+<script src="../shared/grammar-terms.js"></script>
+<script src="../shared/grammar-kinds.js"></script>
+<script src="../shared/pw.js"></script>
+<script src="../shared/feriae.js"></script>
+<script src="../shared/magi.js"></script>
+<script>
+/* FOLLOW THE STAR (Stella Magorum): the journey of the Magi from Matthew chapter 2, in Latin.
+   The game itself is in shared/magi.js. Here is the story, in two versions:
+   simple Latin (Year 5 to CE Level 2) and the Vulgate (CE Level 3 and above, with help).
+   Each part: [simple Latin, its English, help, the Vulgate, reference, its English, help]. */
+Magi.run({
+  id: 'nativitas', title: 'Follow the Star', sub: 'Stella Magorum · the journey of the Magi', topic: 'feriae-magi', topicLabel: 'Follow the Star (Matthew 2)',
+  heading: 'Follow the star to Bethlehem',
+  intro: '<p>Matthew’s Gospel tells how wise men (<i>magi</i>) saw a new star rising in the east, and travelled to find the king whose birth it announced. Lead their caravan across the desert, past King Herod in Jerusalem, all the way to Bethlehem.</p>',
+  levels: 'in simple Latin up to CE Level 2, and in the Latin of the Vulgate from CE Level 3',
+  hard: 4,
+  words: { east: 'Oriens', jerusalem: 'Ierusalem', bethlehem: 'Bethlehem', vanished: 'Where is the star?',
+    atJerusalem: 'You reach Jerusalem, but the star has vanished! You must ask King Herod the way.',
+    starBack: 'Herod sends you on to Bethlehem, and look (ecce!): the star appears again!',
+    giftsIntro: 'The star stops over the place where the child is. Offer him your three gifts: what is each one?',
+    dream: 'A dream',
+    end: 'Per aliam viam: home by another road',
+    epiphany: 'The Church remembers the visit of the Magi on 6 January, the feast of the Epiphany (from the Greek ἐπιφάνεια, “showing”). Matthew does not say how many wise men there were, or that they were kings: “three” comes from the three gifts, and the names Caspar, Melchior and Balthasar from later stories.' },
+  parts: [
+    ['magi ex oriente ad urbem Ierusalem veniunt.', 'Wise men come from the east to the city of Jerusalem.', 'magus = wise man · oriens, orientis = the east · urbs = city',
+      'ecce Magi ab oriente venerunt Ierosolymam.', 'Matthew 2:1', 'Look, wise men came from the east to Jerusalem.', 'ecce = look! · magus = wise man · oriens = the east · Ierosolyma = Jerusalem'],
+    ['stellam in caelo spectamus et regem novum quaerimus.', 'We are watching a star in the sky and looking for a new king.', 'stella = star · rex, regis = king',
+      'vidimus enim stellam eius in oriente, et venimus adorare eum.', 'Matthew 2:2', 'For we have seen his star in the east, and have come to worship him.', 'enim = for · eius = his · adoro = I worship · eum = him'],
+    ['Herodes rex magos audit et valde timet.', 'King Herod hears the wise men and is very afraid.', 'Herodes = Herod · rex = king',
+      'audiens autem Herodes rex turbatus est, et omnis Ierosolyma cum illo.', 'Matthew 2:3', 'But when King Herod heard this he was troubled, and all Jerusalem with him.', 'audiens = hearing · turbatus est = was troubled · cum illo = with him'],
+    ['Herodes magis dicit: “puerum quaerite et mihi nuntiate!”', 'Herod says to the wise men: “Look for the boy and tell me!”', 'magis = to the wise men · mihi = to me',
+      'ite, et interrogate diligenter de puero: et cum inveneritis, renuntiate mihi.', 'Matthew 2:8', 'Go, and ask carefully about the child: and when you have found him, bring word back to me.', 'interrogo = I ask · diligenter = carefully · cum inveneritis = when you have found · renuntio = I bring word back'],
+    ['stella magos ad oppidum Bethlehem ducit.', 'The star leads the wise men to the town of Bethlehem.', 'stella = star',
+      'et ecce stella, quam viderant in oriente, antecedebat eos.', 'Matthew 2:9', 'And look, the star which they had seen in the east went on ahead of them.', 'quam viderant = which they had seen · antecedo = I go ahead of · eos = them'],
+    ['magi stellam vident et valde gaudent.', 'The wise men see the star and are very happy.', 'gaudeo = I am happy, I rejoice',
+      'videntes autem stellam gavisi sunt gaudio magno valde.', 'Matthew 2:10', 'And when they saw the star, they rejoiced with very great joy.', 'videntes = seeing · gavisi sunt = they rejoiced (from gaudeo) · gaudium = joy'],
+    ['magi infanti dona dant: aurum, tus, myrrham.', 'The wise men give gifts to the baby: gold, frankincense and myrrh.', 'infans, infantis = baby · donum = gift',
+      'et apertis thesauris suis obtulerunt ei munera, aurum, thus, et myrrham.', 'Matthew 2:11', 'And opening their treasure chests, they offered him gifts: gold, frankincense and myrrh.', 'apertis thesauris = with their treasure chests opened · obtulerunt = they offered (from offero) · munus, muneris = gift · thus = tus, frankincense'],
+    ['magi Herodi non nuntiant, sed per aliam viam domum redeunt.', 'The wise men do not report to Herod, but go back home by another road.', 'Herodi = to Herod · redeo = I go back',
+      'per aliam viam reversi sunt in regionem suam.', 'Matthew 2:12', 'They went back to their own country by another road.', 'reversi sunt = they went back · regio = region, country']
+  ],
+  wrongHome: { simple: ['The wise men go back to Herod in Jerusalem.', 'The wise men stay in Bethlehem with the child.', 'The wise men follow the star to Egypt.'],
+    orig: ['They went back to Herod in Jerusalem.', 'They stayed in Bethlehem with the child.', 'They followed the star to Egypt.'] },
+  gifts: [
+    ['🪙', 'aurum', 'gold', 'A gift for a king. The chemical symbol for gold, Au, comes from aurum.'],
+    ['🔥', 'tus, turis', 'frankincense', 'Sweet-smelling incense, burned in temples: a gift for God. The Vulgate spells it thus. A thurible, which swings incense in church, comes from it.'],
+    ['🏺', 'myrrha', 'myrrh', 'A bitter, precious perfume, also used at burials: a gift that looked ahead to Jesus’ death.']
+  ],
+  wrongGifts: ['gold', 'frankincense', 'myrrh', 'silver']
+});
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

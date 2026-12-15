@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Crackers · Crepitacula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+/* the crackers are styled in shared/crackers.js */
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/trainer-lang.js"></script>
+<script src="../shared/grammar-terms.js"></script>
+<script src="../shared/grammar-kinds.js"></script>
+<script src="../shared/pw.js"></script>
+<script src="../shared/feriae.js"></script>
+<script src="../shared/crackers.js"></script>
+<script>
+/* CHRISTMAS CRACKERS (Crepitacula): Christmas words and the Latin they come from.
+   The game itself is in shared/crackers.js. (A crepitaculum was a Roman baby's rattle:
+   the nearest thing the Romans had to a cracker.)
+   ITEMS: [Latin word, meaning, English word, note, band (0 = Year 5 … 5 = Scholarship), group]. */
+Crackers.run({
+  id: 'nativitas', title: 'Christmas Crackers', sub: 'Crepitacula · Christmas words from Latin', lang: 'Latin', topic: 'feriae-crepitacula', topicLabel: 'Christmas crackers: derivations',
+  heading: 'Pull a Christmas cracker',
+  intro: '<p>Christmas is full of words that come from Latin: <i>Advent</i> is an arrival (<i>adventus</i>), and even <i>Christmas</i> ends in a Latin word. The Romans had no crackers (the nearest thing was a <i>crepitaculum</i>, a baby’s rattle), but they would have loved the jokes. Probably.</p>',
+  bands: t => Math.min(5, t), reverseFrom: 3,
+  items: [
+    ['adventus', 'arrival', 'Advent', 'Advent is the time of waiting for the arrival of Christ at Christmas.', 0],
+    ['natus', 'born', 'nativity', 'The Nativity is the story of Jesus’ birth.', 0, 'nat'],
+    ['stella', 'star', 'constellation', 'A constellation is a group of stars together (con- = together).', 0],
+    ['donum', 'gift', 'donation', 'A donation is a gift, often to a charity.', 0],
+    ['frigidus', 'cold', 'fridge', 'Fridge is short for refrigerator: a machine that makes things cold again (re-).', 0],
+    ['rex, regis', 'king', 'regal', 'Regal means kingly, like the Magi’s gifts.', 0],
+    ['magus', 'wise man, magician', 'magic', 'The Magi were wise men from the East; magic was their art. Magus came into Latin from Persian, through Greek.', 0],
+    ['festum', 'feast, festival', 'festive', 'The festive season is the season of feasts.', 0],
+    ['gloria', 'glory', 'glorious', 'The angels sang “Gloria in excelsis Deo”: glory to God in the highest.', 0],
+    ['decoro', 'I decorate, I make beautiful', 'decoration', 'Decorations make the house beautiful for Christmas.', 0],
+    ['familia', 'household', 'family', 'A Roman familia was the whole household, slaves included.', 0],
+    ['angelus', 'messenger, angel', 'angel', 'Latin borrowed angelus from the Greek ἄγγελος, “messenger”.', 0],
+    ['candela', 'candle', 'chandelier', 'A chandelier holds many candles: French chandelle comes from candela.', 1],
+    ['pastor', 'shepherd', 'pastoral', 'Pastoral things are to do with shepherds and the countryside; a church pastor looks after a “flock”.', 1],
+    ['canto', 'I sing', 'chant', 'A chant is a song. Descant and incantation come from canto too.', 1],
+    ['glacies', 'ice', 'glacier', 'A glacier is a slow river of ice.', 1],
+    ['ignis', 'fire', 'ignite', 'Ignite the Yule log! Ignition comes from ignis too.', 1],
+    ['praesens', 'present, here', 'present', 'A present was first something “presented” to someone who was there in person.', 1],
+    ['caelum', 'sky, heaven', 'celestial', 'Celestial means heavenly, like the angels’ choir.', 2],
+    ['pax, pacis', 'peace', 'pacifist', 'A pacifist refuses to fight. The English word peace comes from pax too.', 2],
+    ['arbor', 'tree', 'arboretum', 'An arboretum is a garden of trees. Bring your own baubles.', 2],
+    ['vigilia', 'a night watch', 'vigil', 'A vigil is a night spent awake, watching and praying, as on Christmas Eve. The shepherds were keeping watch too.', 2],
+    ['natalis', 'of birth; dies natalis = birthday', 'Noël', 'Natalis became the French Noël: Christmas is Christ’s birthday.', 3, 'nat'],
+    ['gaudium', 'joy', 'joy', 'Joy came into English through the French joie, from the Latin gaudia, “joys”. Gaudete! means “Rejoice!”', 3],
+    ['lux, lucis', 'light', 'translucent', 'Something translucent lets light through (trans- = across), like frosted glass.', 3],
+    ['missa', 'the Mass', 'Christmas', 'Christmas is “Christ’s Mass”. Mass comes from the last words of the Latin service: Ite, missa est.', 3],
+    ['aurum', 'gold', 'aureole', 'An aureole is the golden ring of light round a saint’s head in a painting. The chemical symbol for gold, Au, comes from aurum too.', 4],
+    ['puer', 'boy', 'puerile', 'Puerile means childish, like squabbling over who gets the big end of a cracker.', 4],
+    ['convivium', 'feast, dinner party', 'convivial', 'Convivial means friendly and cheerful, as at a good Christmas dinner (con- = together, vivo = I live).', 4],
+    ['Saturnalia', 'the festival of Saturn, in December', 'saturnalian', 'A saturnalian party is a wild one, like the Roman festival with its presents and topsy-turvy rules.', 4],
+    ['tus, turis', 'frankincense', 'thurible', 'A thurible swings burning incense in church. The Vulgate spells the word thus.', 5],
+    ['tintinnabulum', 'bell', 'tintinnabulation', 'Tintinnabulation is the ringing of bells: jingle, jingle!', 5, 'bell'],
+    ['campana', 'bell (in late Latin)', 'campanology', 'Campanology is the art of bell-ringing. Ring in the New Year!', 5, 'bell']
+  ],
+  gifts: [
+    ['🎲', 'tessera', 'a die', 'tessellated: laid in little squares, like a mosaic'],
+    ['⚽', 'pila', 'a ball', 'Roman children played many ball games'],
+    ['💍', 'anulus', 'a ring', 'annular: ring-shaped'],
+    ['🪞', 'speculum', 'a mirror', 'Roman mirrors were made of polished bronze or silver'],
+    ['🔑', 'clavis', 'a key', 'clavicle: the collarbone, a “little key”'],
+    ['🔔', 'tintinnabulum', 'a little bell', 'tintinnabulation: the ringing of bells'],
+    ['🌰', 'nux, nucis', 'a nut', 'Romans played games with nuts at the Saturnalia'],
+    ['🍪', 'crustulum', 'a little pastry', 'crust comes from the same root'],
+    ['🗿', 'sigillum', 'a little figurine', 'sigillaria: the little figures Romans gave at the Saturnalia'],
+    ['✒️', 'stilus', 'a writing stick', 'stylus'],
+    ['🕯️', 'cereus', 'a wax taper', 'Romans gave wax tapers as Saturnalia presents'],
+    ['🍎', 'malum', 'an apple', 'a Christmas stocking classic']
+  ],
+  jokes: [
+    ['What did Julius Caesar say after his Christmas shopping?', '“Veni, vidi, Visa.” (I came, I saw, I paid by card.)'],
+    ['What do you call Father Christmas’s little helpers?', 'Subordinate Clauses.'],
+    ['Which case does Father Christmas use most?', 'The dative: the case for giving. It comes from do, dare, “to give”.'],
+    ['Why did the Roman astronomer stay up all Christmas Eve?', 'He wanted to be a stella pupil.'],
+    ['What do you call a Roman emperor with a Christmas cold?', 'Julius Sneezer.'],
+    ['Why do Latin teachers love the carol “O Christmas Tree”?', 'Because it is in the vocative.'],
+    ['Why couldn’t the Romans write “Happy 2000” on their Christmas cards?', 'It came out as MM, which just sounded like someone enjoying a mince pie.'],
+    ['What did Caesar say when he unwrapped yet another pair of socks?', '“Et tu, Brute?”'],
+    ['Why did the Latin pupil get nothing but coal in his stocking?', 'He kept declining everything.'],
+    ['What is the Latin for “I have eaten too much Christmas pudding”?', '“Plenus sum!” (I am full!)']
+  ]
+});
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

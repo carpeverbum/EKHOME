@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Follow the Star · Οἱ Μάγοι</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+/* the map and the journey are styled in shared/magi.js */
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../../shared/pw.js"></script>
+<script src="../../shared/feriae.js"></script>
+<script src="../../shared/magi.js"></script>
+<script>
+/* FOLLOW THE STAR (Οἱ Μάγοι): the journey of the Magi from Matthew chapter 2, in Greek.
+   The game itself is in ../../shared/magi.js. Here is the story, in two versions:
+   simple Greek with Level 1 grammar, and Matthew's own Greek (Level 2 and GCSE, with help).
+   Each part: [simple Greek, its English, help, Matthew's Greek, reference, its English, help]. */
+Magi.run({
+  id: 'christougenna', title: 'Follow the Star', sub: 'Οἱ Μάγοι · the journey of the Magi', topic: 'feriae-magoi', topicLabel: 'Follow the Star (Matthew 2)',
+  heading: 'Follow the star to Bethlehem',
+  intro: '<p>Matthew’s Gospel, written in Greek, tells how wise men (<span class="lat">μάγοι</span>) saw a new star rising in the east, and travelled to find the king whose birth it announced. Lead their caravan across the desert, past King Herod in Jerusalem, all the way to Bethlehem.</p>',
+  levels: 'in simple Greek at Level 1, and in Matthew’s own Greek from Level 2',
+  hard: 1,
+  words: { east: 'ἡ ἀνατολή', jerusalem: 'Ἱεροσόλυμα', bethlehem: 'Βηθλέεμ', vanished: 'Where is the star?',
+    atJerusalem: 'You reach Jerusalem, but the star has vanished! You must ask King Herod the way.',
+    starBack: 'Herod sends you on to Bethlehem, and look (ἰδού!): the star appears again!',
+    giftsIntro: 'The star stops over the place where the child is. Offer him your three gifts: what is each one?',
+    dream: 'A dream (ὄναρ)',
+    end: 'Δι’ ἄλλης ὁδοῦ: home by another road',
+    epiphany: 'The Church remembers the visit of the Magi on 6 January, the feast of the Epiphany (ἐπιφάνεια, “showing”). In Greece today it is called τὰ Θεοφάνεια. Matthew does not say how many wise men there were, or that they were kings: “three” comes from the three gifts, and the names Caspar, Melchior and Balthasar from later stories.' },
+  parts: [
+    ['οἱ μάγοι ἐκ τῆς ἀνατολῆς εἰς τὰ Ἱεροσόλυμα ἥκουσιν.', 'The wise men come from the east to Jerusalem.', 'ὁ μάγος = wise man · ἡ ἀνατολή = the east · ἥκω = I come, I have come',
+      'ἰδοὺ μάγοι ἀπὸ ἀνατολῶν παρεγένοντο εἰς Ἱεροσόλυμα.', 'Matthew 2:1', 'Look, wise men from the east arrived in Jerusalem.', 'ἰδού = look! · αἱ ἀνατολαί = the east · παρεγένοντο = they arrived'],
+    ['τὸν ἀστέρα βλέπομεν καὶ τὸν νέον βασιλέα ζητοῦμεν.', 'We see the star and we are looking for the new king.', 'ὁ ἀστήρ = star · ὁ βασιλεύς = king · ζητέω = I look for',
+      'εἴδομεν γὰρ αὐτοῦ τὸν ἀστέρα ἐν τῇ ἀνατολῇ καὶ ἤλθομεν προσκυνῆσαι αὐτῷ.', 'Matthew 2:2', 'For we saw his star in the east, and we have come to worship him.', 'εἴδομεν = we saw · αὐτοῦ = his · ἤλθομεν = we came · προσκυνῆσαι = to worship'],
+    ['ὁ Ἡρῴδης τοὺς μάγους ἀκούει καὶ οὐ χαίρει.', 'Herod hears the wise men and is not happy.', 'Ἡρῴδης = Herod · χαίρω = I am happy',
+      'ἀκούσας δὲ ὁ βασιλεὺς Ἡρῴδης ἐταράχθη.', 'Matthew 2:3', 'But when King Herod heard this, he was troubled.', 'ἀκούσας = having heard · ἐταράχθη = he was troubled'],
+    ['ὁ Ἡρῴδης λέγει· ζητεῖτε τὸ παιδίον καὶ ἀγγέλλετέ μοι.', 'Herod says: “Look for the child and report to me!”', 'τὸ παιδίον = little child · ἀγγέλλω = I report, I announce',
+      'πορευθέντες ἐξετάσατε ἀκριβῶς περὶ τοῦ παιδίου· ἐπὰν δὲ εὕρητε, ἀπαγγείλατέ μοι.', 'Matthew 2:8', 'Go and search carefully for the child; and when you find him, report back to me.', 'πορευθέντες = going · ἐξετάσατε = search! · ἀκριβῶς = carefully · ἐπὰν εὕρητε = when you find · ἀπαγγείλατε = report!'],
+    ['ὁ ἀστὴρ τοὺς μάγους εἰς Βηθλέεμ ἄγει.', 'The star leads the wise men to Bethlehem.', 'ἄγω = I lead',
+      'καὶ ἰδοὺ ὁ ἀστὴρ ὃν εἶδον ἐν τῇ ἀνατολῇ προῆγεν αὐτούς.', 'Matthew 2:9', 'And look, the star which they had seen in the east went on ahead of them.', 'ὅν = which · εἶδον = they saw · προῆγεν = it went ahead of · αὐτούς = them'],
+    ['οἱ μάγοι τὸν ἀστέρα βλέπουσι καὶ μάλα χαίρουσιν.', 'The wise men see the star and are very happy.', 'μάλα = very · χαίρω = I am happy',
+      'ἰδόντες δὲ τὸν ἀστέρα ἐχάρησαν χαρὰν μεγάλην σφόδρα.', 'Matthew 2:10', 'And when they saw the star, they rejoiced with very great joy.', 'ἰδόντες = seeing · ἐχάρησαν = they rejoiced · ἡ χαρά = joy · σφόδρα = very much'],
+    ['οἱ μάγοι τῷ παιδίῳ δῶρα φέρουσιν· χρυσὸν καὶ λίβανον καὶ σμύρναν.', 'The wise men bring gifts to the child: gold, frankincense and myrrh.', 'τὸ δῶρον = gift',
+      'καὶ ἀνοίξαντες τοὺς θησαυροὺς αὐτῶν προσήνεγκαν αὐτῷ δῶρα, χρυσὸν καὶ λίβανον καὶ σμύρναν.', 'Matthew 2:11', 'And opening their treasure chests, they offered him gifts: gold, frankincense and myrrh.', 'ἀνοίξαντες = opening · ὁ θησαυρός = treasure chest · προσήνεγκαν = they offered'],
+    ['οἱ μάγοι τῷ Ἡρῴδῃ οὐκ ἀγγέλλουσιν, ἀλλὰ ἄλλῃ ὁδῷ οἴκαδε βαίνουσιν.', 'The wise men do not report to Herod, but go home by another road.', 'ἄλλῃ ὁδῷ = by another road · οἴκαδε = homewards · βαίνω = I go',
+      'δι’ ἄλλης ὁδοῦ ἀνεχώρησαν εἰς τὴν χώραν αὐτῶν.', 'Matthew 2:12', 'They went back to their own country by another road.', 'ἀνεχώρησαν = they went back · ἡ χώρα = country · αὐτῶν = their']
+  ],
+  wrongHome: { simple: ['The wise men go back to Herod in Jerusalem.', 'The wise men stay in Bethlehem with the child.', 'The wise men follow the star to Egypt.'],
+    orig: ['They went back to Herod in Jerusalem.', 'They stayed in Bethlehem with the child.', 'They followed the star to Egypt.'] },
+  gifts: [
+    ['🪙', 'χρυσός', 'gold', 'A gift for a king. The chrysanthemum is the “golden flower” (χρυσός + ἄνθεμον).'],
+    ['🔥', 'λίβανος', 'frankincense', 'Sweet-smelling incense, burned in temples: a gift for God. λίβανος was first the name of the tree it comes from.'],
+    ['🏺', 'σμύρνα', 'myrrh', 'A bitter, precious perfume, also used at burials. The English word myrrh comes from the same eastern word as σμύρνα.']
+  ],
+  wrongGifts: ['gold', 'frankincense', 'myrrh', 'silver']
+});
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

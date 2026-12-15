@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Christmas Story in Latin · Nativitas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } }
+.crib { position: relative; border-radius: 14px; padding: 16px; min-height: 260px; background: linear-gradient(180deg, #1d2a4a 0 45%, #6b4a2b 45% 48%, #c9a46a 48%); overflow: hidden; }
+.crib .star { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 2rem; opacity: .25; transition: opacity .6s; }
+.crib.lit .star { opacity: 1; filter: drop-shadow(0 0 8px #ffe680); }
+.slots { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 70px; }
+.slot { aspect-ratio: 1; border-radius: 12px; border: 2px dashed rgba(255,255,255,.35); display: grid; place-items: center; font-size: 2.4rem; }
+.slot.on { border: 2px solid #ffe680; background: rgba(255,250,220,.25); animation: arrive .6s ease-out; }
+.slot small { display: block; font-size: .7rem; color: #fff; font-family: var(--f-body); }
+@keyframes arrive { from { transform: translateY(-30px) scale(.6); opacity: 0; } }
+.verse { font-family: var(--f-latin); font-size: 1.45rem; line-height: 1.5; color: #24305e; text-align: center; padding: 12px; background: #fffdf5; border: 1px solid #e8d9b0; border-radius: 10px; }
+.ref { text-align: center; color: var(--muted); font-size: .85rem; margin: 4px 0 8px; }
+.gl { font-size: .85rem; color: var(--muted); text-align: center; margin-bottom: 8px; }
+.gl b { font-family: var(--f-latin); color: var(--text); font-weight: 400; font-style: italic; }
+.pics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.pic { font-size: 2.4rem; padding: 10px 4px; border-radius: 12px; border: 2px solid var(--line); background: #fff; cursor: pointer; }
+.pic small { display: block; font-size: .75rem; color: var(--muted); }
+.pic small[hidden] { display: none; }
+.pic.right { background: #e6f5e8; border-color: #2f9e44; } .pic.wrong { background: #fbe4e1; border-color: #d9483b; }
+.pic:disabled { cursor: default; }
+.song { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 54px; padding: 10px; border-radius: 12px; background: #fffaf0; border: 2px dashed #e0c56a; margin-bottom: 12px; }
+.tiles { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.w { font-family: var(--f-latin); font-size: 1.35rem; padding: 6px 12px; border-radius: 10px; border: 2px solid #c9a46a; background: #fff; color: #24305e; cursor: pointer; }
+.w.bad { animation: shake .35s; border-color: #d9483b; }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.big .verse { font-size: 2.2rem; }
+.en { text-align: center; font-style: italic; color: #1f6a2a; margin-top: 8px; min-height: 1.4em; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 8px; }
+.tiers div { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--ink-2, #fffdf5); font-size: .92rem; }
+.tiers b { display: block; font-family: var(--f-display); color: var(--brass-2); }
+@media (prefers-reduced-motion: reduce) { .slot.on, .w.bad { animation: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/trainer-lang.js"></script>
+<script src="../shared/grammar-terms.js"></script>
+<script src="../shared/grammar-kinds.js"></script>
+<script src="../shared/pw.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* THE CHRISTMAS STORY IN LATIN (Nativitas), from Luke chapter 2.
+   The Latin partner of the Greek site's Christmas story. Three versions of the story:
+   - Year 5 and Year 6: simple Latin in the present tense; the second question asks for one key word.
+   - CE Level 1 and CE Level 2: simple Latin in the past tenses; the second question is the translation.
+   - CE Level 3, Scholarship and GCSE: the Vulgate (Jerome's Latin Bible), with help for the hard words.
+   For each part of the story, choose the picture it describes and the figure joins the crib scene.
+   Finally, rebuild the angels' song, Gloria in altissimis Deo. Class mode puts each verse on the board.
+   Each part: [figure, label,
+               present Latin, present English, key word, its meaning, wrong meanings, help,
+               past Latin, past English, help,
+               Vulgate, reference, Vulgate in English, help for the Vulgate]. */
+const TITLE = 'The Christmas Story in Latin', SUB = 'Nativitas · Luke chapter 2';
+const STORY = [
+  ['👑', 'Caesar Augustus',
+    'Augustus nuntios in omnes terras mittit.', 'Augustus sends messengers into all lands.', 'mittit', 'he sends', ['he writes', 'he reads', 'he carries'], 'nuntius = messenger',
+    'Augustus nuntios in omnes terras misit, quod omnes homines numerare volebat.', 'Augustus sent messengers into all lands, because he wanted to count all the people.', 'homo, hominis = person · numero = I count',
+    'exiit edictum a Caesare Augusto ut describeretur universus orbis.', 'Luke 2:1', 'A decree went out from Caesar Augustus that the whole world should be registered.', 'exiit = went out · edictum = decree · describeretur = should be registered · universus orbis = the whole world'],
+  ['🫏', 'the journey',
+    'Ioseph Mariam ad oppidum Bethlehem ducit.', 'Joseph leads Mary to the town of Bethlehem.', 'ducit', 'he leads', ['he sends', 'he finds', 'he carries'], 'Ioseph = Joseph · Maria = Mary',
+    'Ioseph et Maria ex Galilaea ad oppidum Bethlehem iter fecerunt.', 'Joseph and Mary travelled from Galilee to the town of Bethlehem.', 'iter facio = I make a journey, I travel',
+    'ascendit autem et Ioseph a Galilaea … in civitatem David, quae vocatur Bethlehem.', 'Luke 2:4', 'And Joseph also went up from Galilee … into the city of David, which is called Bethlehem.', 'ascendit = went up · autem = and, but · civitas = city · quae vocatur = which is called'],
+  ['🏚️', 'no room at the inn',
+    'in taberna non est locus.', 'There is no room in the inn.', 'locus', 'place, room', ['bed', 'food', 'door'], 'taberna = inn',
+    'in taberna non erat locus, quod multi homines ibi erant.', 'There was no room in the inn, because many people were there.', 'taberna = inn · ibi = there',
+    'quia non erat eis locus in diversorio.', 'Luke 2:7', 'because there was no room for them in the inn.', 'quia = because · eis = for them · diversorium = inn, lodging'],
+  ['👶', 'the baby in the manger',
+    'Maria infantem in praesepio ponit.', 'Mary puts the baby in the manger.', 'ponit', 'she puts', ['she finds', 'she sees', 'she carries'], 'infans, infantis = baby · praesepium = manger (an animals’ feeding trough)',
+    'Maria filium peperit et eum in praesepio posuit.', 'Mary gave birth to a son and put him in the manger.', 'peperit = she gave birth to · eum = him · praesepium = manger',
+    'et peperit filium suum primogenitum, et pannis eum involvit, et reclinavit eum in praesepio.', 'Luke 2:7', 'And she gave birth to her firstborn son, and wrapped him in cloths, and laid him in a manger.', 'peperit = she gave birth to · primogenitus = firstborn · pannus = cloth · involvo = I wrap · reclino = I lay down'],
+  ['🐑', 'the shepherds',
+    'pastores in agris oves custodiunt.', 'The shepherds guard the sheep in the fields.', 'custodiunt', 'they guard', ['they eat', 'they sell', 'they chase'], 'pastor = shepherd · ovis = sheep',
+    'pastores in agris prope Bethlehem per noctem oves custodiebant.', 'Shepherds were guarding their sheep in the fields near Bethlehem through the night.', 'pastor = shepherd · ovis = sheep',
+    'et pastores erant in regione eadem vigilantes, et custodientes vigilias noctis super gregem suum.', 'Luke 2:8', 'And there were shepherds in the same region, staying awake and keeping the watches of the night over their flock.', 'regio = region · vigilo = I stay awake · vigilia = watch (of the night) · grex, gregis = flock'],
+  ['👼', 'the angel',
+    'angelus clamat: “nolite timere, pastores!”', 'The angel shouts: “Do not be afraid, shepherds!”', 'timere', 'to be afraid', ['to run away', 'to shout', 'to sleep'], 'angelus = angel, messenger · nolite = do not',
+    'subito angelus apparuit et pastores valde timebant.', 'Suddenly an angel appeared and the shepherds were very afraid.', 'angelus = angel, messenger · appareo = I appear',
+    'et dixit illis angelus: “nolite timere: ecce enim evangelizo vobis gaudium magnum.”', 'Luke 2:10', 'And the angel said to them: “Do not be afraid: for look, I bring you good news of great joy.”', 'illis = to them · evangelizo = I bring good news · gaudium = joy'],
+  ['✨', 'the host of angels',
+    'multi angeli in caelo cantant.', 'Many angels sing in the sky.', 'cantant', 'they sing', ['they fly', 'they shout', 'they fight'], '',
+    'subito multi angeli in caelo apparuerunt et Deum laudaverunt.', 'Suddenly many angels appeared in the sky and praised God.', 'laudo = I praise',
+    'et subito facta est cum angelo multitudo militiae caelestis laudantium Deum.', 'Luke 2:13', 'And suddenly there was with the angel a crowd of the army of heaven, praising God.', 'facta est = there was (literally “was made”) · multitudo = crowd · militia = army · caelestis = heavenly · laudantium = praising'],
+  ['🏃', 'the shepherds hurry',
+    'pastores ad oppidum Bethlehem festinant et infantem spectant.', 'The shepherds hurry to the town of Bethlehem and look at the baby.', 'festinant', 'they hurry', ['they walk', 'they return', 'they sail'], 'infans, infantis = baby',
+    'pastores ad oppidum Bethlehem festinaverunt et infantem in praesepio invenerunt.', 'The shepherds hurried to the town of Bethlehem and found the baby in the manger.', 'infans, infantis = baby',
+    'et venerunt festinantes, et invenerunt Mariam, et Ioseph, et infantem positum in praesepio.', 'Luke 2:16', 'And they came in a hurry, and found Mary, and Joseph, and the baby lying in the manger.', 'festinantes = hurrying · positum = placed, lying']
+];
+const SONG = { la: ['Gloria', 'in', 'altissimis', 'Deo,', 'et', 'in', 'terra', 'pax', 'hominibus', 'bonae', 'voluntatis.'], en: 'Glory to God in the highest, and on earth peace to people of good will. (Luke 2:14)' };
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let mode = 'solo', G = null;
+try { mode = localStorage.getItem('feriae-nativitas-mode') || 'solo'; } catch (e) {}
+/* 0 = present (Year 5, Year 6), 1 = past (CE 1, CE 2), 2 = the Vulgate (CE 3 and above) */
+const band = () => { const t = Feriae.tier(UI.loadSettings().level); return t >= 4 ? 2 : t >= 2 ? 1 : 0; };
+const BAND = ['simple Latin, present tense', 'simple Latin, past tenses', 'the Vulgate'];
+
+function setup() {
+  document.body.classList.remove('big');
+  UI.topbar(TITLE, SUB);
+  app.innerHTML = `<section class="panel"><h2>The Christmas story, in Latin</h2><p>Luke tells the story of the first Christmas in chapter 2 of his Gospel. He wrote in Greek, but for over a thousand years most people in western Europe heard it in Latin, in the translation made by Saint Jerome around AD 400: the <i>Vulgate</i>. Many carols borrow its words, such as <i>Gloria in excelsis Deo</i>.</p>
+      <p>For each part of the story, choose the picture it describes and the figure joins the crib scene. Then answer one more question. At the end, put the angels’ song back together.</p>
+      <div class="tiers"><div><b>Year 5 and Year 6</b>The story in simple Latin, in the present tense.</div><div><b>CE Level 1 and Level 2</b>The story in simple Latin, in the imperfect and perfect tenses.</div><div><b>CE Level 3 and Scholarship</b>Luke’s story in the Latin of the Vulgate, with help for the hard words.</div></div>
+      <div class="chips" id="md" style="margin-top:12px"><button class="chip" data-m="solo" aria-pressed="${mode === 'solo'}">⭐ Read it myself</button><button class="chip" data-m="class" aria-pressed="${mode === 'class'}">📽️ Read it together on the board</button></div></section>
+    <section class="panel" id="lv"></section>
+    <div class="row end"><button class="btn primary big" id="go">Begin the story</button></div>`;
+  $('md').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; try { localStorage.setItem('feriae-nativitas-mode', mode); } catch (er) {} $('md').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  Feriae.levelChips($('lv'));
+  $('go').onclick = start;
+}
+function start() {
+  G = { i: 0, placed: [], right: 0, asked: 0, band: band(), step: 'pic' };
+  UI.topbar(TITLE, SUB + ' · ' + BAND[G.band], UI.getCfg());
+  if (mode === 'class') document.body.classList.add('big');
+  draw();
+}
+/* the Latin, English and help for the band being read */
+const latinOf = s => [s[2], s[8], s[11]][G.band];
+const englishOf = s => [s[3], s[9], s[13]][G.band];
+const helpOf = s => [s[7], s[10], s[14]][G.band];
+function cribHTML() {
+  return `<div class="crib${G.placed.length >= STORY.length ? ' lit' : ''}" aria-label="The crib scene: ${G.placed.length} of ${STORY.length} figures"><div class="star" aria-hidden="true">⭐</div>
+    <div class="slots">${STORY.map((s, i) => G.placed.includes(i) ? `<div class="slot on">${s[0]}<small>${E(s[1])}</small></div>` : '<div class="slot"></div>').join('')}</div></div>`;
+}
+function verseHTML(s) {
+  const help = helpOf(s);
+  return `<div class="verse lat">${E(latinOf(s))}</div><div class="ref">${G.band === 2 ? E(s[12]) + ', in the Vulgate' : 'Simplified from ' + E(s[12])}</div>${help ? `<div class="gl">${help.split(' · ').map(h => { const [a, b] = h.split(' = '); return `<b>${E(a)}</b> = ${E(b)}`; }).join(' · ')}</div>` : ''}`;
+}
+function record(ok, ask, prompt, answer, given) {
+  if (window.Progress) try { Progress.record({ ok, ask, prompt, answer, given, lat: true, topic: 'feriae-nativitas', topicLabel: 'The Christmas story in Latin' }); } catch (er) {}
+}
+function draw() {
+  if (G.i >= STORY.length) return song();
+  const s = STORY[G.i];
+  if (mode === 'class') {
+    app.innerHTML = `<div class="wrap"><section class="panel">${verseHTML(s)}<div class="en" id="en"></div><div class="row" style="justify-content:center;margin-top:10px"><button class="btn" id="sh">Show the English</button><button class="btn primary" id="pl">Place ${s[0]} in the crib ▶</button></div></section><div>${cribHTML()}</div></div>`;
+    $('sh').onclick = () => { $('en').textContent = englishOf(s); };
+    $('pl').onclick = () => { G.placed.push(G.i); G.i++; draw(); };
+    return;
+  }
+  if (G.step === 'pic') {
+    const choices = Feriae.shuffle([G.i].concat(Feriae.shuffle(STORY.map((x, k) => k).filter(k => k !== G.i && !G.placed.includes(k))).slice(0, 3)));
+    app.innerHTML = `<div class="wrap"><section class="panel"><p class="muted" style="text-align:center">Part ${G.i + 1} of ${STORY.length}: which picture does this describe?</p>${verseHTML(s)}
+      <div class="pics" id="pc">${choices.map(k => `<button class="pic" data-k="${k}" aria-label="Picture ${k + 1}">${STORY[k][0]}<small hidden>${E(STORY[k][1])}</small></button>`).join('')}</div><div class="feedback" id="fb2"></div></section><div>${cribHTML()}</div></div>`;
+    $('pc').onclick = e => { const b = e.target.closest('.pic'); if (!b || b.disabled) return; const ok = +b.dataset.k === G.i;
+      G.asked++; if (ok) G.right++;
+      app.querySelectorAll('.pic').forEach(x => { x.disabled = true; x.querySelector('small').hidden = false; if (+x.dataset.k === G.i) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+      record(ok, 'Which picture does this describe?', latinOf(s), s[1], STORY[+b.dataset.k][1]);
+      UI.say($('fb2'), ok ? 'Recte!' : `Not quite: it is ${E(s[1])}.`, ok);
+      setTimeout(() => { G.placed.push(G.i); G.step = 'q'; draw(); }, ok ? 900 : 2000); };
+    return;
+  }
+  /* the second question: a key word (present tense) or the translation (past tenses and the Vulgate) */
+  let q;
+  if (G.band) q = { ask: 'Which is the best translation?', prompt: latinOf(s), options: Feriae.shuffle([englishOf(s)].concat(Feriae.shuffle(STORY.filter(x => x !== s).map(englishOf)).slice(0, 3))), answer: englishOf(s), lat: true, long: true, topic: 'feriae-nativitas', topicLabel: 'The Christmas story in Latin' };
+  else q = { ask: `What does ${s[4]} mean in this sentence?`, prompt: s[2], options: Feriae.shuffle([s[5]].concat(s[6])), answer: s[5], lat: true, explain: s[3], topic: 'feriae-nativitas', topicLabel: 'The Christmas story in Latin' };
+  app.innerHTML = `<div class="wrap"><section class="panel"><div id="qa"></div></section><div>${cribHTML()}</div></div>`;
+  Feriae.ask($('qa'), q, ok => { G.asked++; if (ok) G.right++; G.i++; G.step = 'pic'; draw(); }, { next: G.i < STORY.length - 1 ? 'On with the story ▶' : 'The angels’ song ▶' });
+}
+/* the angels' song: put the words back in order */
+function song() {
+  let next = 0, tiles = Feriae.shuffle(SONG.la.map((w, i) => i));
+  const draw2 = () => {
+    app.innerHTML = `<div class="wrap"><section class="panel"><h2>The angels’ song</h2><p>The angels sang a song of praise. In the Vulgate it begins <i>Gloria in altissimis Deo</i>; the carols and the Mass say <i>Gloria in excelsis Deo</i>, which means the same. Click the words in the right order to sing it again.</p>
+      <div class="song lat" aria-live="polite">${SONG.la.slice(0, next).map(w => `<span class="w" style="cursor:default">${E(w)}</span>`).join('')}</div>
+      <div class="tiles" id="tl">${tiles.filter(i => i >= next).map(i => `<button class="w lat" data-i="${i}">${E(SONG.la[i])}</button>`).join('')}</div>
+      <p class="en">${next >= SONG.la.length ? E(SONG.en) : ''}</p>${next >= SONG.la.length ? '<div class="row" style="justify-content:center"><button class="btn primary" id="fin">Finish</button></div>' : ''}</section><div>${cribHTML()}</div></div>`;
+    if ($('fin')) $('fin').onclick = finish;
+    $('tl').onclick = e => { const b = e.target.closest('.w'); if (!b) return; const i = +b.dataset.i;
+      /* "in" appears twice: either one will do */
+      if (SONG.la[i] === SONG.la[next]) { tiles = tiles.filter(x => x !== i).map(x => x === next ? i : x); next++; draw2(); }
+      else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); } };
+  };
+  draw2();
+}
+function finish() {
+  app.innerHTML = `<div class="wrap"><section class="panel result"><h2>Felicem diem natalem!</h2><p>Happy Christmas! (Literally, “a happy birthday!”: <i>dies natalis</i> is a birthday, and Christmas is Christ’s birthday. <i>Natalis</i> is where the French word <i>Noël</i> comes from.)</p><p class="verse lat" style="font-size:1.4rem">${E(SONG.la.join(' '))}</p>
+    ${mode === 'solo' ? `<div class="score">${G.right} / ${G.asked}</div>` : ''}<div class="row" style="justify-content:center"><button class="btn primary" id="again">Read it again</button><button class="btn" id="set">Change the level</button></div></section><div>${cribHTML()}</div></div>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  UI.confetti();
+  if (window.Progress && mode === 'solo') try { Progress.gameOver(); } catch (e) {}
+}
+if (Feriae.gate('nativitas', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
