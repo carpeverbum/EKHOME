@@ -40,6 +40,7 @@ const PRECACHE = [
   "feriae-idus/",
   "feriae-lemuria/",
   "feriae-parilia/",
+  "feriae-quod-carmen/",
   "feriae-saturnalia/",
   "forum/",
   "gladiator/",

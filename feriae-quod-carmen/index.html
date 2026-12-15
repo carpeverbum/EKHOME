@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Name That Carol · Quod Carmen Est?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+.lights { height: 14px; margin: -4px 0 12px; background: radial-gradient(circle, #e2655a 3px, transparent 4px) 0 0 / 28px 14px, radial-gradient(circle, #f2c14e 3px, transparent 4px) 14px 0 / 28px 14px; animation: tw 1.4s steps(2) infinite; }
+@keyframes tw { 50% { filter: hue-rotate(90deg) brightness(1.2); } }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.mode { text-align: left; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--ink-3); cursor: pointer; font: inherit; color: inherit; }
+.mode[aria-pressed="true"] { border-color: #b3261e; box-shadow: 0 0 0 3px rgba(179,38,30,.18); }
+.mode b { display: block; font-family: var(--f-display); color: #b3261e; font-size: 1.05rem; margin-bottom: 4px; }
+.mode .e { float: right; font-size: 1.6rem; }
+.label { font-weight: 700; margin: 4px 0 2px; }
+/* the play bar: the answer box, the count and the clock */
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; margin: 0 0 14px; border-radius: 14px; background: var(--ink-2); border: 2px solid #b3261e; box-shadow: 0 6px 16px rgba(0,0,0,.12); }
+.bar input { flex: 1 1 260px; font: inherit; font-size: 1.3rem; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--tablet); color: var(--tablet-ink); }
+.bar input:focus { outline: none; border-color: #b3261e; }
+.bar input.hit { animation: hit .5s; }
+@keyframes hit { 0% { background: #c9f2d0; } 100% { background: var(--tablet); } }
+.bar .big { font-family: var(--f-display); font-size: 1.5rem; color: var(--brass-2); white-space: nowrap; }
+.bar .clock.low { color: #d9483b; }
+.bar .msg { flex-basis: 100%; min-height: 1.2em; font-size: .95rem; color: var(--muted); margin: -4px 0 0; }
+.bar .msg.good { color: #2f9e44; font-weight: 700; }
+/* the list of titles */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.qc { position: relative; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 10px 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink-2); cursor: pointer; font: inherit; color: inherit; min-height: 84px; }
+.qc .n { position: absolute; left: 10px; top: 10px; font-family: var(--f-display); color: var(--muted); font-size: .9rem; }
+.qc .la { font-family: var(--f-latin); font-size: 1.15rem; color: #b3261e; font-weight: 700; line-height: 1.25; }
+.qc .ans { min-height: 1.4em; border-bottom: 2px dashed var(--line); font-size: 1rem; }
+.qc .hint { font-size: .85rem; color: #1f6aa5; line-height: 1.35; }
+.qc .tag { position: absolute; right: 8px; top: 8px; font-size: .9rem; }
+.qc.found { border-color: #2f9e44; background: rgba(47,158,68,.08); }
+.qc.found .ans { border-bottom-color: transparent; color: #2f9e44; font-weight: 700; }
+.qc.missed { border-color: #d9483b; background: rgba(217,72,59,.07); }
+.qc.missed .ans { border-bottom-color: transparent; color: #d9483b; font-weight: 700; }
+.qc.pop { animation: pop .7s; }
+@keyframes pop { 0% { transform: scale(1); } 30% { transform: scale(1.06); box-shadow: 0 0 0 4px rgba(47,158,68,.35); } 100% { transform: scale(1); } }
+.sec { font-family: var(--f-display); color: var(--brass-2); margin: 18px 0 8px; font-size: 1.1rem; letter-spacing: .03em; }
+/* the board */
+body.big .qc .la { font-size: 1.6rem; }
+body.big .qc .ans { font-size: 1.3rem; }
+body.big .bar input { font-size: 1.7rem; }
+body.big .grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+body.big .bar .big { font-size: 2rem; }
+.paused .grid { filter: blur(9px); pointer-events: none; }
+/* the word list at the end */
+.words { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.words li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: var(--ink-2); }
+.words li.missed { border-left: 5px solid #d9483b; }
+.words li.found { border-left: 5px solid #2f9e44; }
+.words .la { font-family: var(--f-latin); font-size: 1.2rem; font-weight: 700; color: #b3261e; }
+.words .en { font-weight: 700; }
+.words dl { margin: 6px 0 4px; display: grid; grid-template-columns: max-content 1fr; gap: 2px 12px; }
+.words dt { font-family: var(--f-latin); font-style: italic; font-weight: 700; }
+.words dd { margin: 0; }
+.words .note { font-size: .92rem; color: var(--muted); margin: 4px 0 0; }
+.stars { font-size: 2rem; letter-spacing: .2em; }
+#printSheet { display: none; }
+@media print {
+  body > *:not(#printSheet) { display: none !important; }
+  #printSheet { display: block; color: #000; background: #fff; font-family: Georgia, 'Times New Roman', serif; }
+  #printSheet h1 { font-size: 20pt; margin: 0 0 4pt; }
+  #printSheet .ins { font-size: 11pt; margin: 0 0 12pt; }
+  #printSheet .nm { font-size: 12pt; margin: 0 0 14pt; display: flex; gap: 8pt; }
+  #printSheet .nm span { flex: 1; border-bottom: 1px solid #000; }
+  #printSheet ol { margin: 0; padding-left: 26pt; }
+  #printSheet li { font-size: 13pt; margin: 0 0 4pt; break-inside: avoid; }
+  #printSheet li .wl { display: block; border-bottom: 1px solid #000; height: 20pt; margin: 0 0 6pt; }
+  #printSheet .key { break-before: page; }
+  #printSheet .key li { margin: 0 0 3pt; }
+}
+@media (prefers-reduced-motion: reduce) { .lights { animation: none; } .qc.pop, .bar input.hit { animation: none; } }
+</style>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<div id="printSheet"></div>
+<script src="../shared/latin-data.js"></script>
+<script src="../shared/latin-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../shared/trainer-lang.js"></script>
+<script src="../shared/grammar-terms.js"></script>
+<script src="../shared/grammar-kinds.js"></script>
+<script src="../shared/pw.js"></script>
+<script src="../shared/feriae.js"></script>
+<script>
+/* NAME THAT CAROL (Quod carmen est?): a timed list quiz.
+   Every Latin title on the list is a Christmas carol or song. Type the English title into the box,
+   in any order: when it matches, it pops into place and the box empties. Find them all before
+   the time runs out. Two lists:
+     T: English carols and songs put into Latin for this game (our own Latin, not a copy of anyone's quiz);
+     V: carols that really were written or sung in Latin, to put into English.
+   lv: 0 = Year 5 and 6 vocabulary, 1 = CE Level 1 and 2 grammar, 2 = CE Level 3 and Scholarship grammar.
+   A pupil plays every title at or below their level.
+   acc: other English answers that count. w: [Latin word(s), meaning] for the word list and the hints.
+   Board mode: the same quiz in big type for the whole class; the teacher types what the class calls out.
+   A printable sheet (Latin titles, a full-width line under each, answers on page 2) is on the setup page. */
+const TITLE = 'Name That Carol', SUB = 'Quod carmen est? · Christmas songs in Latin';
+const T = [
+  { la: 'Tinnite, Tintinnabula!', en: 'Jingle Bells', lv: 0, w: [['tinnite', 'ring! jingle! (an order to more than one: the plural imperative of tinnio)'], ['tintinnabula', 'bells (vocative plural of tintinnabulum: the bells are being spoken to)']], note: 'The ringing of bells is called tintinnabulation in English.' },
+  { la: 'O Abies!', en: 'O Christmas Tree', acc: ['O Tannenbaum'], lv: 0, w: [['O', 'O! (used when speaking to someone or something)'], ['abies', 'fir tree (abies, abietis, f.)']], note: 'The German song is O Tannenbaum, “O fir tree”, which is exactly what O abies means.' },
+  { la: 'Pruinosus, Vir Niveus', en: 'Frosty the Snowman', lv: 0, w: [['Pruinosus', 'frosty (from pruina, frost)'], ['vir', 'man'], ['niveus', 'snowy, made of snow (from nix, nivis, snow)']], note: 'Frigus means “the cold” (a noun), so for “frosty” we need an adjective: pruinosus.' },
+  { la: 'Rudolphus, Rangifer Naso Rubro', en: 'Rudolph the Red-Nosed Reindeer', acc: ['Rudolf the Red-Nosed Reindeer'], lv: 1, w: [['Rudolphus', 'Rudolph'], ['rangifer', 'reindeer (its scientific name is Rangifer tarandus)'], ['naso', 'with a nose (ablative of nasus)'], ['rubro', 'red (ablative of ruber, agreeing with naso)']], note: 'Naso rubro is an ablative of description: “with a red nose”. The poet Ovid’s full name was Publius Ovidius Naso.' },
+  { la: 'Nox Tacita', en: 'Silent Night', acc: ['Stille Nacht'], lv: 0, w: [['nox', 'night'], ['tacita', 'silent (feminine, agreeing with nox)']], note: 'Tacitus, “silent”, gives us tacit. The carol was first sung in German, in Austria, in 1818.' },
+  { la: 'O Parvum Oppidum Bethlehem', en: 'O Little Town of Bethlehem', lv: 0, w: [['parvum', 'little (neuter, agreeing with oppidum)'], ['oppidum', 'town'], ['Bethlehem', 'Bethlehem (its ending never changes)']] },
+  { la: 'Ornate Aulas!', en: 'Deck the Halls', acc: ['Deck the Hall', 'Deck the Halls with Boughs of Holly'], lv: 0, w: [['ornate', 'decorate! (plural imperative of orno)'], ['aulas', 'halls (accusative plural of aula: the object)']], note: 'Orno gives us ornament and ornate.' },
+  { la: 'Felicem Diem Natalem Vobis Optamus', en: 'We Wish You a Merry Christmas', lv: 1, w: [['felicem', 'happy (accusative of felix)'], ['diem natalem', 'birthday: here Christmas Day, Christ’s birthday (accusative: the object)'], ['vobis', 'to you, for you (dative plural of tu)'], ['optamus', 'we wish (opto)']], note: 'Dies natalis means “birthday”, so Christmas Day is dies natalis Christi, or just Natalis.' },
+  { la: 'Duodecim Dies Natalicii', en: 'The Twelve Days of Christmas', lv: 0, w: [['duodecim', 'twelve'], ['dies', 'days (nominative plural of dies)'], ['natalicii', 'of Christmas (natalicius, “to do with a birthday”, agreeing with dies)']] },
+  { la: 'Procul in Praesepi', en: 'Away in a Manger', lv: 0, w: [['procul', 'far away'], ['in', 'in'], ['praesepi', 'a manger, a crib (ablative of praesepe after in)']], note: 'Italians still call a Christmas crib scene a presepe.' },
+  { la: 'Audite! Angeli Nuntii Cantant', en: 'Hark! The Herald Angels Sing', lv: 1, w: [['audite', 'listen! hark! (plural imperative of audio)'], ['angeli', 'angels (nominative plural of angelus)'], ['nuntii', 'messengers, heralds (agreeing with angeli)'], ['cantant', 'they sing']], note: 'Angelus comes from the Greek ἄγγελος, which itself means “messenger”.' },
+  { la: 'Olim in Urbe Regia Davidis', en: 'Once in Royal David’s City', lv: 1, w: [['olim', 'once, once upon a time'], ['in urbe', 'in the city (ablative of urbs after in)'], ['regia', 'royal (ablative, agreeing with urbe)'], ['Davidis', 'of David (genitive of David)']] },
+  { la: 'Dum Pastores Greges Suos Custodiunt', en: 'While Shepherds Watched Their Flocks', acc: ['While Shepherds Watched Their Flocks by Night', 'While Shepherds Watched'], lv: 2, w: [['dum', 'while'], ['pastores', 'shepherds (nominative plural of pastor)'], ['greges', 'flocks (accusative plural of grex)'], ['suos', 'their own'], ['custodiunt', 'they guard, they watch over']], note: 'Dum meaning “while” takes the present tense in Latin, even where English says “watched”.' },
+  { la: 'Aquifolium et Hedera', en: 'The Holly and the Ivy', lv: 0, w: [['aquifolium', 'holly (its scientific name is Ilex aquifolium)'], ['et', 'and'], ['hedera', 'ivy']] },
+  { la: 'Bonus Rex Wenceslaus', en: 'Good King Wenceslas', acc: ['Good King Wenceslaus'], lv: 0, w: [['bonus', 'good'], ['rex', 'king'], ['Wenceslaus', 'Wenceslas']], note: 'The tune comes from a Latin spring carol, Tempus adest floridum, “the time of flowers is here”.' },
+  { la: 'Tres Naves Vidi', en: 'I Saw Three Ships', acc: ['I Saw Three Ships Come Sailing In'], lv: 0, w: [['tres', 'three'], ['naves', 'ships (accusative plural of navis)'], ['vidi', 'I saw (perfect of video)']], note: 'Vidi is the “I saw” of Julius Caesar’s veni, vidi, vici.' },
+  { la: 'Nos Tres Reges', en: 'We Three Kings', acc: ['We Three Kings of Orient Are'], lv: 0, w: [['nos', 'we'], ['tres', 'three'], ['reges', 'kings (nominative plural of rex)']] },
+  { la: 'Gaudium Mundo', en: 'Joy to the World', lv: 1, w: [['gaudium', 'joy (from gaudeo, I rejoice)'], ['mundo', 'to the world (dative of mundus)']] },
+  { la: 'Ninguat!', en: 'Let It Snow!', acc: ['Let It Snow! Let It Snow! Let It Snow!'], lv: 2, w: [['ninguat', 'let it snow (present subjunctive of ninguit, “it snows”: a wish or command)']], note: 'Ninguit has no subject, like pluit, “it is raining”.' },
+  { la: 'Sanctus Nicolaus in Urbem Venit', en: 'Santa Claus Is Coming to Town', acc: ['Santa Claus Is Comin’ to Town', 'Santa Is Coming to Town'], lv: 1, w: [['Sanctus Nicolaus', 'Saint Nicholas: the name Santa Claus comes from the Dutch Sinterklaas'], ['in urbem', 'into the city (in + accusative: going into)'], ['venit', 'comes, is coming']] },
+  { la: 'Natalis Candidus', en: 'White Christmas', lv: 1, w: [['Natalis', 'birthday: here Christmas, Christ’s birthday'], ['candidus', 'shining white']], note: 'A Roman candidate wore a toga whitened with chalk, the toga candida.' },
+  { la: 'Terra Hiemalis Mirabilis', en: 'Winter Wonderland', acc: ['Walking in a Winter Wonderland'], lv: 1, w: [['terra', 'land'], ['hiemalis', 'wintry (from hiems, winter)'], ['mirabilis', 'wonderful (from miror, I wonder at)']] },
+  { la: 'Asellus', en: 'Little Donkey', lv: 0, w: [['asellus', 'a little donkey: asinus, donkey, with -ellus on the end to make it small']] },
+  { la: 'Primus Natalis', en: 'The First Noel', acc: ['The First Nowell'], lv: 0, w: [['primus', 'first'], ['Natalis', 'birthday, Christmas']], note: 'The French word Noël comes from natalis.' },
+  { la: 'Media Hieme Aspera', en: 'In the Bleak Midwinter', lv: 2, w: [['media', 'the middle of (agreeing with hieme)'], ['hieme', 'in winter (ablative of hiems: time when)'], ['aspera', 'harsh, bleak (agreeing with hieme)']], note: 'No word for “in” is needed: the ablative by itself says when something happens.' },
+  { la: 'Circum Abietem Saltantes', en: 'Rockin’ Around the Christmas Tree', acc: ['Rocking Around the Christmas Tree'], lv: 1, w: [['circum', 'around (+ accusative)'], ['abietem', 'the fir tree (accusative of abies)'], ['saltantes', 'dancing (present participle of salto)']] },
+  { la: 'Ad Natalem Nihil Volo Nisi Te', en: 'All I Want for Christmas Is You', lv: 2, w: [['ad Natalem', 'for Christmas'], ['nihil', 'nothing'], ['volo', 'I want (volo, velle)'], ['nisi', 'except'], ['te', 'you (accusative of tu)']], note: 'Word for word: “For Christmas I want nothing except you.”' },
+  { la: 'Sciuntne Natalem Esse?', en: 'Do They Know It’s Christmas?', lv: 2, w: [['sciuntne', 'do they know? (-ne turns it into a question)'], ['Natalem esse', 'that it is Christmas (accusative and infinitive: an indirect statement)']] },
+  { la: 'Raedam Domum ad Natalem Agens', en: 'Driving Home for Christmas', lv: 2, w: [['raedam', 'a carriage (accusative of raeda: the nearest thing the Romans had to a car)'], ['domum', 'home, homewards (no preposition needed with domum)'], ['ad Natalem', 'for Christmas'], ['agens', 'driving (present participle of ago)']] },
+  { la: 'Puer Mariae', en: 'Mary’s Boy Child', lv: 1, w: [['puer', 'boy, child'], ['Mariae', 'of Mary (genitive of Maria)']] },
+  { la: 'Tintinnabula Argentea', en: 'Silver Bells', lv: 0, w: [['tintinnabula', 'bells'], ['argentea', 'silver, made of silver (from argentum, silver)']], note: 'The chemical symbol for silver, Ag, comes from argentum.' },
+  { la: 'Media Nocte Serena Advenit', en: 'It Came Upon the Midnight Clear', lv: 2, w: [['media nocte', 'at midnight (ablative: time when)'], ['serena', 'clear, calm (agreeing with nocte)'], ['advenit', 'it came, it arrived']], note: 'Serenus gives us serene.' },
+  { la: 'Deus Vos Laetos Servet, Viri Boni', en: 'God Rest Ye Merry, Gentlemen', acc: ['God Rest You Merry, Gentlemen'], lv: 2, w: [['Deus', 'God'], ['vos', 'you (accusative plural)'], ['laetos', 'merry, happy (agreeing with vos)'], ['servet', 'may he keep (present subjunctive of servo: a wish)'], ['viri boni', 'good men, gentlemen (vocative)']], note: 'Mind the comma: it means “God keep you merry, gentlemen”, not “God rest you, merry gentlemen”.' },
+  { la: 'Per Aerem Ambulans', en: 'Walking in the Air', lv: 1, w: [['per', 'through (+ accusative)'], ['aerem', 'the air (accusative of aer)'], ['ambulans', 'walking (present participle of ambulo)']] },
+  { la: 'Felicem Natalem Omnibus', en: 'Merry Xmas Everybody', acc: ['Merry Christmas Everybody', 'Merry Christmas Everyone', 'Merry Xmas Everyone'], lv: 1, w: [['felicem', 'happy (accusative of felix)'], ['Natalem', 'Christmas (accusative)'], ['omnibus', 'to everyone (dative plural of omnis)']], note: 'There is no verb: “(We wish) a happy Christmas to everyone.”' },
+  { la: 'Viscum et Vinum', en: 'Mistletoe and Wine', lv: 0, w: [['viscum', 'mistletoe'], ['et', 'and'], ['vinum', 'wine']] },
+  { la: 'Angeli e Regnis Gloriae', en: 'Angels from the Realms of Glory', lv: 1, w: [['angeli', 'angels'], ['e', 'out of, from (+ ablative)'], ['regnis', 'kingdoms, realms (ablative plural of regnum)'], ['gloriae', 'of glory (genitive of gloria)']] },
+  { la: 'Parvus Puer Tympanista', en: 'The Little Drummer Boy', lv: 0, w: [['parvus', 'little'], ['puer', 'boy'], ['tympanista', 'drummer (from tympanum, a drum)']] },
+  { la: 'Cum Puer Nascitur', en: 'When a Child Is Born', lv: 2, w: [['cum', 'when'], ['puer', 'boy, child'], ['nascitur', 'is born (nascor: a deponent verb)']], note: 'Nascor gives us native, nation and nature.' },
+  { la: 'Audisne Quod Ego Audio?', en: 'Do You Hear What I Hear?', lv: 2, w: [['audisne', 'do you hear? (-ne asks a question)'], ['quod', 'what, that which'], ['ego', 'I'], ['audio', 'I hear']] },
+  { la: 'Castaneae in Igne Aperto Tostae', en: 'Chestnuts Roasting on an Open Fire', acc: ['The Christmas Song', 'Chestnuts Roasting on an Open Fire (The Christmas Song)'], lv: 2, w: [['castaneae', 'chestnuts'], ['in igne', 'on the fire (ablative of ignis)'], ['aperto', 'open (agreeing with igne)'], ['tostae', 'roasted (perfect passive participle of torreo)']] },
+  { la: 'O Nox Sancta', en: 'O Holy Night', lv: 0, w: [['nox', 'night'], ['sancta', 'holy (feminine, agreeing with nox)']] },
+  { la: 'Tempus Anni Mirabilissimum', en: 'It’s the Most Wonderful Time of the Year', acc: ['The Most Wonderful Time of the Year', 'Most Wonderful Time of the Year'], lv: 2, w: [['tempus', 'time'], ['anni', 'of the year (genitive of annus)'], ['mirabilissimum', 'most wonderful (superlative of mirabilis)']] }
+];
+const V = [
+  { la: 'Adeste Fideles', en: 'O Come, All Ye Faithful', acc: ['O Come All You Faithful'], lv: 0, w: [['adeste', 'be here! come! (plural imperative of adsum)'], ['fideles', 'faithful ones (vocative plural of fidelis)']], note: 'Written in Latin in the 1740s, probably by John Francis Wade. Frederick Oakeley put it into English in 1841.' },
+  { la: 'Veni, Veni, Emmanuel', en: 'O Come, O Come, Emmanuel', acc: ['O Come, O Come, Immanuel'], lv: 0, w: [['veni', 'come! (singular imperative of venio)'], ['Emmanuel', 'Emmanuel: Hebrew for “God with us”']], note: 'Based on the “O Antiphons”, sung in the last week of Advent. John Mason Neale translated it in 1851.' },
+  { la: 'Gaudete!', en: 'Rejoice!', lv: 0, w: [['gaudete', 'rejoice! (plural imperative of gaudeo)']], note: 'Printed in Piae Cantiones, a book of songs from 1582. Steeleye Span made it a hit in the 1970s.' },
+  { la: 'Puer Natus in Bethlehem', en: 'A Boy Is Born in Bethlehem', acc: ['A Child Is Born in Bethlehem', 'A Boy Was Born in Bethlehem', 'A Child Was Born in Bethlehem'], lv: 0, w: [['puer', 'boy'], ['natus', 'born (perfect participle of nascor)'], ['in Bethlehem', 'in Bethlehem']], note: 'A medieval carol with an alleluia in every verse.' },
+  { la: 'In Dulci Iubilo', en: 'In Sweet Rejoicing', acc: ['Good Christian Men, Rejoice', 'Good Christian Friends, Rejoice', 'In Sweet Jubilation', 'In Sweet Joy'], lv: 1, w: [['in', 'in'], ['dulci', 'sweet (ablative of dulcis)'], ['iubilo', 'joy, a shout of joy (ablative of iubilum: compare jubilation)']], note: 'A 14th-century carol that mixes German and Latin. John Mason Neale’s English version is Good Christian Men, Rejoice.' },
+  { la: 'Personent Hodie', en: 'On This Day Earth Shall Ring', acc: ['Let the Voices Ring Out Today', 'Let Them Ring Out Today'], lv: 1, w: [['personent', 'let (them) ring out (present subjunctive of persono)'], ['hodie', 'today']], note: 'Also from Piae Cantiones (1582). Jane Joseph wrote the English words and Gustav Holst arranged the tune.' },
+  { la: 'Corde Natus ex Parentis', en: 'Of the Father’s Love Begotten', acc: ['Of the Father’s Heart Begotten', 'Born from the Parent’s Heart', 'Born of the Father’s Heart'], lv: 2, w: [['corde', 'heart (ablative of cor, after ex)'], ['natus', 'born'], ['ex', 'out of, from (+ ablative: it goes with corde)'], ['parentis', 'of the parent (genitive of parens): God the Father']], note: 'Word for word: “born from the parent’s heart”. Written by the Roman poet Prudentius in about AD 400.' },
+  { la: 'Puer Nobis Nascitur', en: 'Unto Us a Boy Is Born', acc: ['Unto Us Is Born a Son', 'Unto Us a Child Is Born', 'To Us a Boy Is Born', 'A Boy Is Born to Us'], lv: 1, w: [['puer', 'boy'], ['nobis', 'to us, for us (dative of nos)'], ['nascitur', 'is born (nascor)']] },
+  { la: 'Gloria in Excelsis Deo', en: 'Glory to God in the Highest', acc: ['Glory to God on High'], lv: 0, w: [['gloria', 'glory'], ['in excelsis', 'in the highest (places) (ablative plural of excelsus)'], ['Deo', 'to God (dative of deus)']], note: 'The angels’ song to the shepherds in Luke’s Gospel. It is the chorus of Angels We Have Heard on High and Ding Dong Merrily on High.' },
+  { la: 'O Magnum Mysterium', en: 'O Great Mystery', lv: 0, w: [['magnum', 'great'], ['mysterium', 'mystery']], note: 'Sung at Christmas since the Middle Ages. Victoria set it to music in 1572.' },
+  { la: 'Hodie Christus Natus Est', en: 'Today Christ Is Born', acc: ['Christ Is Born Today', 'Today Christ Was Born', 'Today Christ Has Been Born'], lv: 0, w: [['hodie', 'today'], ['Christus', 'Christ'], ['natus est', 'was born, has been born (perfect of nascor)']], note: 'Benjamin Britten begins A Ceremony of Carols (1942) with it.' },
+  { la: 'Angelus ad Virginem', en: 'The Angel to the Virgin', acc: ['The Angel Came to the Virgin', 'An Angel to the Virgin', 'Gabriel, from Heaven’s King'], lv: 2, w: [['angelus', 'angel'], ['ad', 'to (+ accusative)'], ['virginem', 'virgin (accusative of virgo)']], note: 'A 13th-century carol about the angel Gabriel coming to Mary. In Chaucer’s Miller’s Tale, the student Nicholas sings it.' },
+  { la: 'Veni, Redemptor Gentium', en: 'Come, Redeemer of the Nations', acc: ['Come, Thou Redeemer of the Earth', 'Saviour of the Nations, Come', 'Savior of the Nations, Come', 'Redeemer of the Nations, Come'], lv: 2, w: [['veni', 'come! (singular imperative of venio)'], ['redemptor', 'redeemer (from redimo, I buy back)'], ['gentium', 'of the nations, of the peoples (genitive plural of gens)']], note: 'By St Ambrose, Bishop of Milan, in the 4th century.' }
+];
+T.forEach(x => x.set = 'T'); V.forEach(x => x.set = 'V');
+const ALL = T.concat(V);
+
+/* ---------- matching typed answers ----------
+   Case, accents, apostrophes and punctuation are ignored, and so are the little words
+   the, a, an, o, oh. Numbers can be typed as figures; xmas = christmas; ye = you. */
+const SKIP = new Set(['the', 'a', 'an', 'o', 'oh']);
+const SAME = { xmas: 'christmas', ye: 'you', thee: 'you', rockin: 'rocking', comin: 'coming', round: 'around', '3': 'three', '12': 'twelve', '1st': 'first', st: 'saint', nowell: 'noel', wenceslaus: 'wenceslas', immanuel: 'emmanuel', savior: 'saviour', jubilation: 'rejoicing' };
+const key = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'`‘]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(w => w && !SKIP.has(w)).map(w => SAME[w] || w).join('');
+ALL.forEach(x => x.keys = [x.en].concat(x.acc || []).map(key));
+
+const $ = id => document.getElementById(id), app = $('app'), E = Feriae.esc;
+let S = { list: 'T', mode: 'solo', mins: 6, hints: true };
+try { Object.assign(S, JSON.parse(localStorage.getItem('feriae-quod-carmen') || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem('feriae-quod-carmen', JSON.stringify(S)); } catch (e) {} };
+/* three bands, as in Carol Builder: 0 = Year 5 and 6, 1 = CE 1 and 2, 2 = CE 3 and Scholarship */
+const band = () => { const t = Feriae.tier(UI.loadSettings().level); return t <= 1 ? 0 : t <= 3 ? 1 : 2; };
+const listFor = (list, b) => (list === 'T' ? T : list === 'V' ? V : ALL).filter(x => x.lv <= b);
+const LISTS = [['T', '🎅', 'Songs put into Latin', 'English carols and Christmas songs, put into Latin. Work out the English title.'],
+  ['V', '🎼', 'Real Latin carols', 'Carols that were written or sung in Latin. Translate the title into English.'],
+  ['B', '🎄', 'Both lists', 'Everything, all mixed together. A big challenge!']];
+const TIMES = [[3, '3 minutes'], [6, '6 minutes'], [10, '10 minutes'], [15, '15 minutes'], [0, 'No time limit']];
+
+function setup() {
+  document.body.classList.remove('big');
+  UI.topbar(TITLE, SUB);
+  const chips = (id, arr, cur) => `<div class="chips" id="${id}">${arr.map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
+  app.innerHTML = `<div class="lights" aria-hidden="true"></div>
+    <section class="panel"><h2>Quod carmen est? Which song is it?</h2>
+      <p>Every title below is a Christmas carol or song in Latin. Type the English title into the box, in any order you like. When you get one right it pops into place and the box empties, ready for the next. Can you name them all before the time runs out?</p>
+      <div class="modes" id="ls">${LISTS.map(([v, e, n, a]) => `<button class="mode" data-v="${v}" aria-pressed="${S.list === v}"><span class="e">${e}</span><b>${n}</b>${a}<br><span class="small muted" data-count="${v}"></span></button>`).join('')}</div></section>
+    <section class="panel" id="lv"></section>
+    <section class="panel"><h2>How to play</h2>
+      <div class="label">Who is playing?</div>${chips('md', [['solo', '🧑 On my own'], ['class', '🎶 The whole class, on the board']], S.mode)}
+      <p class="small muted" id="mdAbout"></p>
+      <div class="label">Time limit</div>${chips('tm', TIMES, S.mins)}
+      <div class="label">Help</div>${chips('hn', [['1', '💡 Click a title to see what its words mean'], ['0', 'No help']], S.hints ? '1' : '0')}
+    </section>
+    <div class="row end"><button class="btn" id="print">🖨️ Print a quiz sheet</button><button class="btn primary big" id="go">Begin</button></div>`;
+  const counts = () => { const b = band(); app.querySelectorAll('[data-count]').forEach(s => { s.textContent = listFor(s.dataset.count, b).length + ' titles at this level'; }); };
+  const about = () => { $('mdAbout').textContent = S.mode === 'solo' ? 'Type the answers yourself. Spelling matters a little, but capital letters, punctuation and little words like “the” do not.' : 'The titles go up in big type. The class calls out the answers and the teacher types them in. Press Pause to hide the list while you talk about a title.'; };
+  const bind = (id, fn) => { $(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; fn(b.dataset.v); save(); $(id).querySelectorAll('[data-v]').forEach(x => x.setAttribute('aria-pressed', x === b)); about(); }; };
+  bind('ls', v => S.list = v); bind('md', v => S.mode = v); bind('tm', v => S.mins = +v); bind('hn', v => S.hints = v === '1');
+  Feriae.levelChips($('lv'), counts);
+  counts(); about();
+  $('go').onclick = start;
+  $('print').onclick = printSheet;
+}
+
+/* ---------- the quiz ---------- */
+let G = null, tick = null;
+function start() {
+  const items = listFor(S.list, band());
+  /* the real carols first, then the songs, each in a random order */
+  const order = Feriae.shuffle(items.filter(x => x.set === 'V')).concat(Feriae.shuffle(items.filter(x => x.set === 'T')));
+  G = { items: order.map(x => ({ x, found: false, hint: false })), left: S.mins * 60, start: Date.now(), over: false, paused: false };
+  UI.topbar(TITLE, SUB, UI.getCfg());
+  document.body.classList.toggle('big', S.mode === 'class');
+  draw();
+  if (S.mins) tick = setInterval(() => { if (G.paused || G.over) return; G.left--; clock(); if (G.left <= 0) end(); }, 1000);
+}
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+function clock() { const c = $('clk'); if (!c) return; if (!S.mins) { c.textContent = fmt(Math.floor((Date.now() - G.start) / 1000)); return; } c.textContent = fmt(Math.max(0, G.left)); c.classList.toggle('low', G.left <= 30); }
+const found = () => G.items.filter(i => i.found).length;
+function cardHTML(it, k) {
+  const x = it.x, cls = it.found ? ' found' : G.over ? ' missed' : '';
+  const hint = it.hint && !it.found && !G.over ? `<span class="hint">${x.w.map(([l, m]) => `<i>${E(l)}</i>: ${E(m)}`).join('<br>')}</span>` : '';
+  return `<button class="qc${cls}" data-k="${k}" type="button"${G.over || it.found || !S.hints ? ' tabindex="-1"' : ` title="Click for what the words mean"`}><span class="n">${k + 1}</span>${it.hint ? '<span class="tag" title="You used a hint">💡</span>' : ''}
+    <span class="la" lang="la">${E(x.la)}</span><span class="ans">${it.found || G.over ? E(x.en) : ''}</span>${hint}</button>`;
+}
+function draw() {
+  const n = G.items.length, both = S.list === 'B';
+  const sec = (set, label) => { const rows = G.items.map((it, k) => [it, k]).filter(([it]) => it.x.set === set); return rows.length ? `${both ? `<h3 class="sec">${label}</h3>` : ''}<div class="grid">${rows.map(([it, k]) => cardHTML(it, k)).join('')}</div>` : ''; };
+  app.innerHTML = `<div class="lights" aria-hidden="true"></div>
+    <div class="bar" id="bar"><input id="in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an English title…" aria-label="Type the English title of a carol">
+      <span class="big" title="Found so far">${'<span id="cnt">' + found() + '</span>'} / ${n}</span><span class="big clock" id="clk" title="${S.mins ? 'Time left' : 'Time taken'}"></span>
+      <button class="btn" id="pause">⏸ Pause</button><button class="btn" id="give">Give up</button>
+      <p class="msg" id="msg" role="status"></p></div>
+    <div id="lists">${sec('V', 'Real Latin carols')}${sec('T', 'Songs put into Latin')}</div>`;
+  clock();
+  const inp = $('in'); inp.focus();
+  inp.oninput = () => check(inp);
+  $('lists').onclick = e => { const b = e.target.closest('.qc'); if (!b || !S.hints || G.over) return; const it = G.items[+b.dataset.k]; if (it.found || it.hint) return; it.hint = true; b.outerHTML = cardHTML(it, +b.dataset.k); inp.focus(); };
+  $('pause').onclick = () => { G.paused = !G.paused; app.classList.toggle('paused', G.paused); $('pause').textContent = G.paused ? '▶ Carry on' : '⏸ Pause'; inp.disabled = G.paused; if (!G.paused) inp.focus(); };
+  $('give').onclick = () => { if (confirmGive()) end(); };
+}
+/* a second press confirms giving up (no pop-up dialogs) */
+let giveArmed = 0;
+function confirmGive() { if (Date.now() - giveArmed < 4000) return true; giveArmed = Date.now(); $('give').textContent = 'Sure? Press again'; setTimeout(() => { const g = $('give'); if (g) g.textContent = 'Give up'; }, 4000); return false; }
+function check(inp) {
+  const k = key(inp.value); if (!k) { say(''); return; }
+  const hit = G.items.findIndex(it => !it.found && it.x.keys.includes(k));
+  if (hit < 0) { if (G.items.some(it => it.found && it.x.keys.includes(k))) say('You have found that one already.'); else say(''); return; }
+  const it = G.items[hit]; it.found = true;
+  inp.value = ''; inp.classList.remove('hit'); void inp.offsetWidth; inp.classList.add('hit');
+  const card = app.querySelector(`.qc[data-k="${hit}"]`); card.outerHTML = cardHTML(it, hit);
+  const c2 = app.querySelector(`.qc[data-k="${hit}"]`); c2.classList.add('pop'); if (S.mode === 'class') c2.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  $('cnt').textContent = found();
+  say(`✓ ${it.x.en} = <i>${E(it.x.la)}</i>`, true);
+  if (found() === G.items.length) setTimeout(end, 700);
+}
+function say(html, good) { const m = $('msg'); if (!m) return; m.innerHTML = html; m.className = 'msg' + (good ? ' good' : ''); }
+function end() {
+  if (G.over) return; G.over = true; clearInterval(tick); app.classList.remove('paused');
+  const n = G.items.length, f = found(), clean = G.items.filter(i => i.found && !i.hint).length;
+  const secs = Math.round((Date.now() - G.start) / 1000);
+  if (window.Progress && Progress.record) G.items.filter(i => i.found).forEach(i => { try { Progress.record({ ok: i.found && !i.hint, prompt: i.x.la, answer: i.x.en, given: i.found ? i.x.en : '', lat: true, ask: 'Which Christmas song is this?', explain: i.x.w.map(([l, m]) => `${l}: ${m}`).join('; '), topic: 'feriae-quod-carmen', topicLabel: 'Name That Carol: Christmas songs in Latin' }); } catch (e) {} });
+  const pc = f / n, stars = pc === 1 ? 3 : pc >= .7 ? 2 : pc >= .4 ? 1 : 0;
+  const verdict = pc === 1 ? (S.mins ? `Every one, with ${fmt(Math.max(0, G.left))} to spare. Optime! Io!` : 'Every one. Optime! Io!') : pc >= .7 ? 'Bene! A fine score.' : pc >= .4 ? 'A good start. Read the words below and try again.' : 'These are tricky! Read the words below, then try again.';
+  const li = G.items.slice().sort((a, b) => (a.found - b.found)).map(i => `<li class="${i.found ? 'found' : 'missed'}"><span class="la" lang="la">${E(i.x.la)}</span> = <span class="en">${E(i.x.en)}</span>${i.found ? (i.hint ? ' 💡' : ' ✓') : ''}
+      <dl>${i.x.w.map(([l, m]) => `<dt lang="la">${E(l)}</dt><dd>${E(m)}</dd>`).join('')}</dl>${i.x.note ? `<p class="note">${E(i.x.note)}</p>` : ''}</li>`).join('');
+  app.innerHTML = `<div class="lights" aria-hidden="true"></div><section class="panel result"><h2>${f === n ? 'You named them all!' : G.left <= 0 && S.mins ? 'Time is up!' : 'Finished'}</h2>
+      <div class="score">${f} / ${n}</div><div class="stars" aria-label="${stars} stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+      <p>${verdict}${clean < f ? ` (${f - clean} with a hint.)` : ''} Time: ${fmt(Math.min(secs, S.mins ? S.mins * 60 : secs))}.</p>
+      <div class="row" style="justify-content:center"><button class="btn primary" id="again">Play again</button><button class="btn" id="set">Change the list or level</button></div></section>
+    <section class="panel"><h2>Verba: the words in the titles</h2><p class="muted small">The ones you missed come first.</p><ul class="words">${li}</ul></section>`;
+  $('again').onclick = start; $('set').onclick = setup;
+  if (pc >= .7) UI.confetti();
+  if (window.Progress && Progress.gameOver) try { Progress.gameOver(); } catch (e) {}
+}
+
+/* ---------- the printed sheet: a full-width answer line under each title, answers on page 2 ---------- */
+function printSheet() {
+  const items = listFor(S.list, band());
+  const lv = (UI.loadSettings && LC.LEVEL[UI.loadSettings().level]) ? LC.LEVEL[UI.loadSettings().level].name : '';
+  $('printSheet').innerHTML = `<h1>Quod carmen est? Name That Carol</h1>
+    <div class="nm"><b>Name:</b><span></span><b>Date:</b><span style="flex:.5"></span></div>
+    <p class="ins">Each title is a Christmas carol or song in Latin. Write its English title on the line below it.${lv ? ` (${E(lv)})` : ''}</p>
+    <ol>${items.map(x => `<li><i>${E(x.la)}</i><span class="wl"></span></li>`).join('')}</ol>
+    <div class="key"><h1>Answers</h1><ol>${items.map(x => `<li><i>${E(x.la)}</i>: ${E(x.en)}</li>`).join('')}</ol></div>`;
+  window.print();
+}
+
+if (Feriae.gate('natalis', TITLE, SUB)) setup();
+</script>
+<script src="../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
