@@ -132,6 +132,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 <script src="shared/famous.js"></script>
 <script src="shared/ending-wheel-mini.js" defer></script>
 <link rel="stylesheet" href="shared/hodie.css">
+<link rel="stylesheet" href="shared/teacher-tiles.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#18201f">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -488,6 +489,7 @@ function latinDate(dt){
 document.getElementById('ldate').textContent = latinDate(new Date());
 </script>
 <script src="shared/grammar-filter.js"></script>
+<script src="shared/teacher-tiles.js"></script>
 <script>
 /* "Practise one grammar point" on the year pages and the teacher page: see shared/grammar-filter.js */
 GrammarFilter({ levels: { year5: 'y5', year6: 'y6', year7: 'ce1', year8: 'ce2' }, teacherLevels: ['y5', 'y6', 'ce1', 'ce2', 'ce3', 'sch', 'gcse'], load: done => {
