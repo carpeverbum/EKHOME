@@ -208,7 +208,7 @@ const QS = {
       M('Which country did Marie Antoinette come from?', 'Austria', ['Britain', 'Spain', 'America'], 'France\'s old enemy.', 'Marie Antoinette came from Austria.'),
       M('What nickname did people give Marie Antoinette?', '"Madame Deficit"', ['"Madame Liberty"', '"The People\'s Queen"', '"Madame Bastille"'], 'A deficit is when you spend more than you have.', 'She was blamed for France\'s debts and nicknamed "Madame Deficit".'),
       M('Why was Marie Antoinette unpopular?', 'She was blamed for spending money on clothes, jewels and parties', ['She wanted to give the Third Estate more votes', 'She led the army against Britain', 'She wrote revolutionary pamphlets'], 'Think about money.', 'She was blamed for spending on clothes, jewels and parties.'),
-      T('Who was Louis XVI\'s queen? (Marie …)', 'Marie Antoinette', ['antoinette'], 'Her first name was Marie.', 'Louis XVI\'s queen was Marie Antoinette.')
+      M('How would you describe Louis XVI as a ruler?', 'Weak and indecisive', ['Strong and ruthless', 'Cruel and warlike', 'Clever and decisive'], 'He kept changing his mind.', 'Louis XVI was well-meaning but weak and indecisive.')
     ],
     [ // The royal chapel: the First Estate
       M('Who made up the First Estate?', 'The clergy (churchmen)', ['The nobles', 'The peasants', 'The lawyers and merchants'], 'It was the Church.', 'The First Estate was the clergy.'),
@@ -226,12 +226,12 @@ const QS = {
       M('Which war did France join in 1778, at great cost?', 'The American War of Independence', ['The Seven Years\' War', 'The English Civil War', 'The Hundred Years\' War'], 'France helped the Americans against Britain.', 'France joined the American War of Independence in 1778.'),
       M('Roughly how much did helping the Americans cost France?', 'More than 1 billion livres', ['About 100 livres', 'About 1,000 livres', 'Nothing: America paid it all back'], 'A huge sum, mostly borrowed.', 'It cost more than 1 billion livres, most of it borrowed.'),
       M('By 1788, about how much of government spending went on interest on debts?', 'About half', ['About a tenth', 'Almost none', 'All of it'], 'A very large share.', 'About half of government spending went on interest on the debts.'),
-      N('In which year did France join the American War of Independence?', '1778', 'Two years after the Americans declared independence in 1776.', 'France joined the war in 1778.')
+      M('Which country was France fighting in the American War of Independence?', 'Britain', ['Spain', 'Austria', 'America'], 'The same enemy as in the Seven Years\' War.', 'France helped the Americans fight Britain.')
     ],
     [ // The kitchens: the Third Estate
       M('What share of the population was the Third Estate?', 'About 97%', ['About 2%', 'Under 1%', 'About half'], 'Almost everyone.', 'The Third Estate was about 97% of the people.'),
       M('What was the gabelle?', 'A tax on salt', ['A tax on bread', 'A tax paid to the Church', 'Unpaid work on the roads'], 'It was needed to preserve food.', 'The gabelle was a tax on salt.'),
-      M('What was the corvée?', 'Unpaid work on the roads', ['A tax on salt', 'A land tax', 'A list of complaints'], 'It was work, not money.', 'The corvée was unpaid work on the roads.'),
+      M('Which group in the Third Estate was rich and educated but had no political power?', 'The bourgeoisie', ['The peasants', 'The clergy', 'The nobles'], 'Lawyers, doctors and merchants.', 'The bourgeoisie were rich and educated, but had no political power.'),
       M('Who paid nearly all the taxes in France?', 'The Third Estate', ['The First Estate', 'The Second Estate', 'The King'], 'The biggest and poorest group.', 'The Third Estate paid nearly all the taxes.')
     ]
   ],
@@ -239,14 +239,14 @@ const QS = {
     [ // The locked hall: the Estates-General
       N('In which year had the Estates-General last met before 1789?', '1614', 'Over 170 years earlier, in the 1600s.', 'The Estates-General had not met since 1614.'),
       M('How did voting work at the Estates-General?', 'Each Estate had one vote', ['Every member had one vote', 'Only the Third Estate could vote', 'The King had all the votes'], 'Three Estates, three votes.', 'Each Estate had one vote.'),
-      M('Why was the Third Estate angry about the voting?', 'The First and Second Estates could outvote it two to one', ['It had more votes than the others', 'It was not allowed to attend', 'The meeting was held in Paris'], 'Two Estates against one.', 'The First and Second Estates could outvote the Third two to one.'),
-      M('On what date did the Estates-General meet at Versailles?', '5 May 1789', ['14 July 1789', '5 May 1614', '20 June 1788'], 'In the spring of 1789.', 'It met on 5 May 1789.')
+      M('Where did the Estates-General meet in 1789?', 'At the palace of Versailles', ['In the Bastille', 'In a tennis court', 'In London'], 'The King\'s great palace.', 'It met at Versailles.'),
+      M('On what date did the Estates-General first meet?', '5 May 1789', ['14 July 1789', '5 May 1614', '20 June 1788'], 'In the spring of 1789.', 'It met on 5 May 1789.')
     ],
     [ // The bookshop: Sieyès
       T('Who wrote the pamphlet What is the Third Estate? (the Abbé …)', 'The Abbé Sieyès', ['siey'], 'His name begins "Sie…".', 'The Abbé Sieyès wrote What is the Third Estate?'),
       M('In What is the Third Estate?, what did Sieyès say the Third Estate was?', '"Everything"', ['"Nothing"', '"Something"', '"The King\'s servants"'], 'The biggest possible answer.', 'He answered: "Everything."'),
       N('In which year did Sieyès write What is the Third Estate?', '1789', 'In the January of the year of the revolution.', 'He wrote it in January 1789.'),
-      M('Sieyès argued that the Third Estate…', 'was the nation', ['should obey the nobles', 'should pay more taxes', 'should leave France'], 'It was 97% of the people.', 'He argued that the Third Estate was the nation.')
+      M('Which book by Montesquieu argued for the separation of powers?', 'The Spirit of the Laws', ['The Social Contract', 'What is the Third Estate?', 'Common Sense'], 'It is about laws.', 'Montesquieu wrote The Spirit of the Laws (1748).')
     ],
     [ // The café: the Enlightenment
       M('What were the Enlightenment thinkers called?', 'The philosophes', ['The notables', 'The deputies', 'The bourgeoisie'], 'It is the French for "philosophers".', 'They were called the philosophes.'),
@@ -256,35 +256,35 @@ const QS = {
     ],
     [ // A deputy's lodgings: grievances and the Assembly
       M('What were the cahiers de doléances?', 'Lists of complaints for the Estates-General', ['Taxes on salt', 'The King\'s orders', 'Newspapers from America'], '"Doléances" means grievances.', 'They were lists of complaints for representatives to take to Versailles.'),
-      M('Who wrote cahiers de doléances?', 'People all over France', ['Only the King', 'Only the Queen', 'Only foreign visitors'], 'Every town and village could write one.', 'People all over France wrote them.'),
+      M('Where did the deputies swear their famous oath?', 'In an indoor tennis court', ['In the Bastille', 'In the Hall of Mirrors', 'In a church'], 'The clue is in the name of the oath.', 'They met in a tennis court near their locked hall.'),
       M('What did the Third Estate declare itself on 17 June 1789?', 'The National Assembly', ['The Estates-General', 'The Assembly of Notables', 'The First Estate'], 'It claimed to speak for the whole nation.', 'It declared itself the National Assembly.'),
       M('What did the deputies swear in the Tennis Court Oath?', 'Not to separate until France had a new constitution', ['To obey the King in everything', 'To storm the Bastille', 'To pay the King\'s debts'], 'They would keep meeting until…', 'They swore not to separate until France had a new constitution.')
     ],
     [ // The market: harvest and bread
       M('What destroyed crops on 13 July 1788?', 'A terrible hailstorm', ['A flood', 'A fire', 'An invasion'], 'Ice falling from the sky.', 'A hailstorm destroyed the crops.'),
       M('What happened to the price of bread in 1788–89?', 'It soared', ['It fell', 'It stayed the same', 'Bread became free'], 'There was less grain.', 'The price of bread soared.'),
-      M('In 1789, how much of his daily wage might a worker spend on bread?', 'More than half', ['Less than a tenth', 'None at all', 'Exactly a quarter'], 'Most of it.', 'A worker could spend more than half his daily wage on bread.'),
+      M('Which Estate was hit hardest by the failed harvest?', 'The Third Estate', ['The First Estate', 'The Second Estate', 'The royal family'], 'Peasants and workers.', 'The peasants and workers of the Third Estate suffered most.'),
       M('What came after the failed harvest of 1788?', 'A very cold winter', ['A heatwave', 'A very good harvest', 'A war with Spain'], 'It made things even worse.', 'A very cold winter followed.')
     ],
     [ // The road from Paris: news from America
       M('Which French soldier fought in America and came home with ideas of liberty?', 'The Marquis de Lafayette', ['Louis XVI', 'Necker', 'Voltaire'], 'He was a marquis.', 'The Marquis de Lafayette fought in America.'),
       M('What did French soldiers see in America?', 'That a people could overthrow a king\'s rule', ['That taxes should be higher', 'That kings rule by divine right', 'That Britain could never be beaten'], 'The Americans had won independence.', 'They saw that a people could overthrow a king\'s rule.'),
       M('Which war did France lose to Britain between 1756 and 1763?', 'The Seven Years\' War', ['The American War of Independence', 'The English Civil War', 'The Napoleonic Wars'], 'It lasted seven years.', 'France lost the Seven Years\' War.'),
-      N('In which year did the Seven Years\' War end?', '1763', 'It began in 1756 and lasted seven years.', 'The Seven Years\' War lasted from 1756 to 1763.')
+      N('In which year did France join the American War of Independence?', '1778', 'Two years after the Americans declared independence.', 'France joined the war in 1778.')
     ]
   ],
   bastille: [
     [ // The Palais-Royal gardens
       T('Which journalist urged the crowd at the Palais-Royal to take up arms? (Camille …)', 'Camille Desmoulins', ['desmoulin'], 'His surname begins "Des…".', 'Camille Desmoulins made the speech on 12 July 1789.'),
       M('Which popular minister did Louis XVI dismiss on 11 July 1789?', 'Jacques Necker', ['Calonne', 'Turgot', 'Sieyès'], 'A Swiss banker.', 'Louis XVI dismissed Necker.'),
-      M('Where did Camille Desmoulins make his famous speech?', 'In the gardens of the Palais-Royal', ['In the Hall of Mirrors', 'In the tennis court', 'Inside the Bastille'], 'A palace garden in Paris.', 'He spoke in the gardens of the Palais-Royal.'),
-      M('Why were Parisians angry on 12 July 1789?', 'News had spread that Necker had been dismissed', ['The King had cut taxes', 'The harvest had been excellent', 'Bread had become free'], 'A popular minister had gone.', 'They were angry that Necker had been dismissed.')
+      M('What did Desmoulins urge the crowd to do?', 'Take up arms', ['Go home quietly', 'Pay their taxes', 'Pray for the King'], 'They needed weapons.', 'He urged the crowd to take up arms.'),
+      M('Which finance minister, like Turgot, tried to make the nobles and clergy pay taxes?', 'Calonne', ['Necker', 'Sieyès', 'Lafayette'], 'He asked the Assembly of Notables in 1787.', 'Calonne tried to make the privileged pay, but was dismissed.')
     ],
     [ // A bakery
       M('Why was bread so expensive in 1789?', 'The 1788 harvest had failed', ['The King had banned bakeries', 'There were too many bakers', 'Britain taxed French bread'], 'Think about the weather in 1788.', 'The harvest failed, so bread prices soared.'),
       M('What was special about the price of bread on 14 July 1789?', 'It was the highest it had been for many years', ['It was the lowest for many years', 'Bread was free that day', 'It was the same as in 1614'], 'The same day as the Bastille.', 'Bread in Paris was the dearest it had been for many years.'),
       M('Why did high bread prices matter so much to workers?', 'They could spend more than half their wage on bread', ['They never ate bread', 'Bread was paid for by the King', 'They were paid in bread'], 'Most of their money went on it.', 'Workers could spend more than half their daily wage on bread.'),
-      M('Which Estate suffered most from high bread prices?', 'The Third Estate', ['The First Estate', 'The Second Estate', 'The royal family'], 'The poorest people.', 'The Third Estate, the poorest people, suffered most.')
+      M('While Parisians went hungry, what was very expensive for the King to run?', 'The royal court at Versailles', ['The Bastille', 'The bakeries of Paris', 'The National Assembly'], 'Where the King and Queen lived.', 'The court at Versailles was very expensive to run.')
     ],
     [ // The Invalides
       M('What did the crowd take from the Invalides?', 'Weapons', ['Bread', 'Gold', 'Prisoners'], 'They wanted to arm themselves.', 'The crowd took weapons from the Invalides.'),
@@ -301,11 +301,11 @@ const QS = {
     [ // A workshop in the Faubourg Saint-Antoine
       M('What was the taille?', 'A land tax', ['A tax on salt', 'A tax paid to the Church', 'A list of complaints'], 'Paid on land.', 'The taille was a land tax paid by the Third Estate.'),
       M('Who were the bourgeoisie?', 'The middle class, such as lawyers, doctors and merchants', ['The nobles', 'The clergy', 'The King\'s guards'], 'Part of the Third Estate.', 'The bourgeoisie were the middle class.'),
-      M('Why were many of the bourgeoisie angry?', 'They were rich and educated but had no political power', ['They paid no taxes', 'They were nobles', 'They lived at Versailles'], 'Money, but no say.', 'They had no political power and were shut out of the top jobs.'),
+      M('What was the corvée?', 'Unpaid work on the roads', ['A tax on salt', 'A land tax', 'A list of complaints'], 'It was work, not money.', 'The corvée was unpaid work on the roads.'),
       M('As well as taxes, what did peasants owe their local lords?', 'Fees and labour', ['Nothing at all', 'Their houses', 'Their votes'], 'Money and work.', 'Peasants owed fees and labour to their lords.')
     ],
     [ // The Hôtel de Ville: news from Versailles
-      N('On what date in June 1789 was the Tennis Court Oath sworn? (Type the day)', '20', 'Three days after the National Assembly was declared on the 17th.', 'The oath was sworn on 20 June 1789.'),
+      N('On what day in May 1789 did the Estates-General meet? (Type the day)', '5', 'Early in May.', 'The Estates-General met on 5 May 1789.'),
       M('Why did the deputies meet in a tennis court on 20 June 1789?', 'They found their meeting hall locked', ['It was the biggest room in Paris', 'The King invited them to play', 'The hall had burned down'], 'They could not get in.', 'They found their hall locked, so they met in a tennis court.'),
       M('Which Estate formed the National Assembly?', 'The Third Estate', ['The First Estate', 'The Second Estate', 'All three, on the King\'s orders'], 'The one with 97% of the people.', 'The Third Estate declared itself the National Assembly.'),
       M('In August 1788, why did Louis XVI agree to call the Estates-General?', 'The government had run out of money', ['He wanted to start a war', 'The Queen asked him to', 'The Bastille had fallen'], 'Think about the treasury.', 'The government had run out of money.')
