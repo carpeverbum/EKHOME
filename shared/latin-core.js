@@ -116,6 +116,35 @@ const TOPICS = [
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
 const LEVEL_ORDER = ALL_LEVELS.map(l => l.id);
 const lvIndex = id => LEVEL_ORDER.indexOf(id);
+/* Ready-made choices of grammar points for part of a level. "Year 5 part 1" is
+   the first half of Year 5: 1st declension nouns (subject and object) and the
+   present tense of 1st and 2nd conjugation verbs and sum. The 2nd declension,
+   the other conjugations, adjectives, adverbs and conjunctions come later in
+   the year. Ids that a page has not loaded (voc_n1… are in grammar-kinds.js)
+   are left out, and voc_noun / voc_verb stand in for them. */
+const PRESETS = {
+  y5: [{ id: 'y5p1', label: 'Year 5 part 1', about: 'The first half of Year 5: 1st declension nouns (subject and object), and the present tense of 1st and 2nd conjugation verbs and sum.',
+    topics: ['voc_n1', 'voc_v1', 'voc_v2', 'v_pres12', 'v_sum', 'n1_na', 's_svo'], fallback: { voc_n1: 'voc_noun', voc_v1: 'voc_verb', voc_v2: 'voc_verb' } }]
+};
+function presetsFor(level) { return PRESETS[level] || []; }
+function presetTopics(p) { return uniq(p.topics.map(id => TOPIC[id] ? id : (p.fallback || {})[id]).filter(id => id && TOPIC[id])); }
+/* At Year 5 the words follow the grammar points switched on: with only the
+   1st declension on, no 2nd declension nouns turn up in vocabulary questions or
+   sentences; with only the 1st and 2nd conjugations on, no 3rd, 4th or mixed
+   conjugation verbs. (With no noun or verb grammar point on, every word is used.) */
+function y5Decls(cfg) {
+  if (!cfg || cfg.level !== 'y5' || !cfg.topics) return null;
+  const d = uniq(cfg.topics.map(t => (nounTopicInfo(t) || [])[0]).filter(Boolean));
+  return d.length ? d : null;
+}
+function y5Conjs(cfg) {
+  if (!cfg || cfg.level !== 'y5' || !cfg.topics) return null;
+  const a = cfg.topics.includes('v_pres12'), b = cfg.topics.includes('v_pres345');
+  return a === b ? null : a ? [1, 2] : [3, 4, 5];
+}
+const nounOK = (cfg, n) => { const d = y5Decls(cfg); return !d || d.includes(n.decl); };
+const verbOK = (cfg, v) => { const c = y5Conjs(cfg); return !c || c.includes(v.conj); };
+
 /* Year 5 and Year 6 leave out some things by default; they can be added back */
 const DEFAULT_OFF = { y5: [], y6: ['v_impf', 'v_perf', 'v_sumpast', 'voc_pp'] };
 
@@ -755,7 +784,8 @@ function prepQuestion(cfg) {
 }
 function numQuestion(cfg) {
   const tier = Math.max(2, tierOf(cfg)), nums = D.NUMBERS.filter(r => +r[2] <= tier).map(r => [r[0], +r[1]]);
-  const k = rnd(tier >= 2 ? 4 : 3);
+  /* ordinals (primus to decimus) are CE Level 2 words, as in the Word Lookup */
+  const k = rnd(tier >= 3 ? 4 : 3);
   if (k === 3) {
     const [o, en] = pick(D.ORDINALS);
     return mcq('num', 'What does this mean?', o, true, en, D.ORDINALS.map(x => x[1]), `${o} is an ordinal number: ${en}.`);
@@ -771,11 +801,11 @@ function numQuestion(cfg) {
 }
 
 /* vocabulary */
-function vocabList(topic, tier) {
+function vocabList(topic, tier, cfg) {
   const R = (rows) => rows.map(r => ({ lat: r[0], en: r[1], tier: +r[r.length - 1] }));
   switch (topic) {
-    case 'voc_noun': return pool(D.NOUNS, tier).map(n => ({ lat: n.nom, en: n.en === 'enemy' ? 'enemy' : n.en, tier: n.tier, dict: `${n.nom}, ${n.gen}, ${n.g}.` }));
-    case 'voc_verb': return pool(D.VERBS, tier).map(v => ({ lat: v.lemma, en: v.gl, tier: v.tier, dict: verbDict(v) }))
+    case 'voc_noun': return pool(D.NOUNS, tier, n => nounOK(cfg, n)).map(n => ({ lat: n.nom, en: n.en === 'enemy' ? 'enemy' : n.en, tier: n.tier, dict: `${n.nom}, ${n.gen}, ${n.g}.` }));
+    case 'voc_verb': return pool(D.VERBS, tier, v => verbOK(cfg, v)).map(v => ({ lat: v.lemma, en: v.gl, tier: v.tier, dict: verbDict(v) }))
       .concat(tier >= 5 ? D.DEPONENTS.map(v => ({ lat: v.lemma, en: v.gl, tier: 5, dict: verbDict(v) })) : []);
     case 'voc_adj': return pool(ADJ, tier).map(a => ({ lat: a.lemma, en: a.en, tier: a.tier, dict: a.dict.split(' ').join(', ') }));
     case 'voc_adv': return pool(R(D.ADVERBS), tier);
@@ -792,7 +822,7 @@ const overlaps = (a, b) => { const sa = senses(a), sb = senses(b); return sa.som
 const SYNONYMS = [['ubi', 'cum'], ['tum', 'deinde'], ['interficio', 'neco', 'occido']];
 const synonyms = (a, b) => SYNONYMS.some(g => g.includes(a) && g.includes(b));
 function vocabQuestion(cfg, topic, dir) {
-  const list0 = vocabList(topic, tierOf(cfg)), w = pick(list0);
+  const list0 = vocabList(topic, tierOf(cfg), cfg), w = pick(list0);
   const list = list0.filter(x => x === w || (!overlaps(x.en, w.en) && !synonyms(x.lat, w.lat)));
   dir = dir || pick(['toEn', 'toEn', 'toLat']);
   const name = { voc_noun: 'noun', voc_verb: 'verb', voc_adj: 'adjective', voc_adv: 'adverb', voc_conj: 'conjunction', voc_prep: 'preposition', voc_other: 'word' }[topic];
@@ -854,7 +884,7 @@ function svoParams(cfg) {
   const tenses = enabledTenses(cfg);
   const pass = on(cfg, 'v_pass') && rnd(3) === 0, silly = sillyNow(cfg), tense = pick(tenses);
   const people = sentenceNouns(cfg, { person: true }), all = sentenceNouns(cfg, {});
-  const verbs = pool(D.VERBS, tierOf(cfg), v => v.t && v.lemma !== 'do' && v.lemma !== 'intro');
+  const verbs = pool(D.VERBS, tierOf(cfg), v => v.t && v.lemma !== 'do' && v.lemma !== 'intro' && verbOK(cfg, v));
   /* passive: the subject is the thing acted on, and the agent (a/ab + ablative) is a person */
   if (pass) { const A = pick(people), r = verbAndObject(verbs, all, silly, [A]);
     return { S: r.O, O: A, V: r.V, sn: nounNum(r.O), on: nounNum(A), tense, pass, adj: null, adjA: null, silly }; }
@@ -1187,7 +1217,7 @@ function sortRound(cfg, size) {
   const add = (text, good, why) => { if (!items.some(i => i.text === text)) items.push({ text, good, why }); };
   if (kind === 'pos') {
     const groups = [['noun', 'voc_noun'], ['verb', 'voc_verb'], ['adjective', 'voc_adj'], ['adverb', 'voc_adv'], ['conjunction', 'voc_conj'], ['preposition', 'voc_prep']]
-      .map(([n, t]) => [n, vocabList(t, tierOf(cfg))]).filter(g => g[1].length);
+      .map(([n, t]) => [n, vocabList(t, tierOf(cfg), cfg)]).filter(g => g[1].length);
     const target = pick(groups.slice(0, 4));
     const ambiguous = new Set(['ubi', 'cum', 'hic', 'quod']);
     for (let i = 0; i < size * 3 && items.length < size; i++) {
@@ -1314,7 +1344,7 @@ function wordleWords(cfg, len) {
   /* vocabulary in groups (grammar-kinds.js: voc_n1, voc_v3, voc_adj3…) uses the whole list of its part of speech here */
   const base = t => /^voc_n\d/.test(t) ? 'voc_noun' : /^voc_v(\d|dep)/.test(t) ? 'voc_verb' : /^voc_adj\d/.test(t) ? 'voc_adj' : t;
   const vocTopics = uniq(cfg.topics.filter(t => t.startsWith('voc_') && t !== 'voc_pp').map(base));
-  (vocTopics.length ? vocTopics : ['voc_noun', 'voc_verb', 'voc_adj']).forEach(t => vocabList(t, tier).forEach(w => {
+  (vocTopics.length ? vocTopics : ['voc_noun', 'voc_verb', 'voc_adj']).forEach(t => vocabList(t, tier, cfg).forEach(w => {
     const lat = w.lat.replace(/[?\s/-]/g, ''); if (lat.length === len && /^[a-z]+$/.test(lat)) out.push({ word: lat, clue: `${w.dict || w.lat}: ${w.en}` }); }));
   if (tier >= 3 && cfg.wordleForms) {
     for (let i = 0; i < 200; i++) { const q = question(cfg, { noSentences: true, dir: 'parse' }); const f = String(q.prompt);
@@ -1347,7 +1377,7 @@ function derivativeQuestion(cfg) {
   return mcq('deriv', `Which Latin word does “${word}” come from?`, word, false, d.lat, wrongs, `${word} comes from ${d.lat}, “${d.meaning}”.`, { meaningOf: Object.fromEntries(P.map(x => [x.lat, x.meaning])) });
 }
 
-root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
+root.LC = { LEVELS, ALL_LEVELS, levelsFor, topicsFor, LEVEL, TOPICS, TOPIC, defaultTopics, presetsFor, presetTopics, nounOK, verbOK, extensionTopics, lvIndex, question, questions, sortRound, paradigm, sentence, dictionary, wordleWords,
   derivativeQuestion, derivativePool, enabledTenses, decline, verbCells, adjForms, D, IRR, rnd, pick, shuffle, uniq, cap, _enVerb: enVerb };
 root.LC.addTopics = addTopics; root.LC.questionOfKind = questionOfKind; root.LC.verbDict = verbDict; root.LC.conjLabel = conjLabel; root.LC.kindOf = kindOf;
 /* the building blocks the Word Lookup (shared/lookup-latin.js) uses to list every form of every word */
