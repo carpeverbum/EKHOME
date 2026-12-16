@@ -19,8 +19,10 @@
    iota subscripts: one square holds ἁ or ᾳ. The pupil types the letter and
    then [ (rough), ] (smooth) or \ (iota subscript); see addMark().
 
-   The page sets window.PUZZLE_MODE = 'crossword' or 'search' before
-   loading this file; the pupil can switch on the settings screen.
+   Hangman:     the same clues, one word at a time; guess its letters.
+
+   The page sets window.PUZZLE_MODE = 'crossword', 'search' or 'hangman'
+   before loading this file; the pupil can switch on the settings screen.
    House rules: UK case order (nom, voc, acc, gen, dat, abl); verbs are
    named by their first principal part (capio), never the infinitive.
    ===================================================================== */
@@ -35,12 +37,15 @@ const LANG = GREEK ? 'Greek' : 'Latin';
 
 const NAMES = {
   crossword: { title: 'Crosswords', sub: GREEK ? 'λέξεις χιασταί · a new crossword every time' : 'Verba Decussata · a new crossword every time' },
-  search: { title: 'Word Searches', sub: GREEK ? 'λέξεις κρυπταί · find the hidden words' : 'Verba Latentia · find the hidden words' }
+  search: { title: 'Word Searches', sub: GREEK ? 'λέξεις κρυπταί · find the hidden words' : 'Verba Latentia · find the hidden words' },
+  hangman: { title: 'Hangman', sub: GREEK ? 'εἴκαζε τὴν λέξιν · guess the word, letter by letter' : 'Verbum Divina · guess the word, letter by letter' }
 };
+const MODES = ['crossword', 'search', 'hangman'];
 const OPTKEY = GREEK ? 'gk-puzzle-opts' : 'puzzle-opts';
-const opt = { mode: window.PUZZLE_MODE === 'search' ? 'search' : 'crossword', set: GREEK ? 'n2' : 'n1', marks: 'on', conj: 'all', size: 'm', dirs: '', showWords: false, onlyNew: false, answers: true };
+const opt = { mode: MODES.includes(window.PUZZLE_MODE) ? window.PUZZLE_MODE : 'crossword', lives: 8, set: GREEK ? 'n2' : 'n1', marks: 'on', conj: 'all', size: 'm', dirs: '', showWords: false, onlyNew: false, answers: true };
 try { Object.assign(opt, JSON.parse(localStorage.getItem(OPTKEY) || '{}')); } catch (e) {}
-if (window.PUZZLE_MODE) opt.mode = window.PUZZLE_MODE === 'search' ? 'search' : 'crossword';
+if (window.PUZZLE_MODE) opt.mode = MODES.includes(window.PUZZLE_MODE) ? window.PUZZLE_MODE : 'crossword';
+if (!MODES.includes(opt.mode)) opt.mode = 'crossword';
 const saveOpt = () => { try { localStorage.setItem(OPTKEY, JSON.stringify(opt)); } catch (e) {} };
 
 /* ---------------- the level (shared with every other activity) ---------------- */
@@ -155,7 +160,7 @@ const CONJ = [['all', 'All'], ['1', '1st'], ['2', '2nd'], ['3', '3rd'], ['4', '4
   if (sets.length === 1) opt.set = sets[0];
   else if (sets.length > 1 && sets.every(s => /^v_/.test(s))) opt.set = 'v_all';
   else if (sets.length > 1 && sets.every(s => /^n/.test(s))) opt.set = 'nall';
-  if (u.get('mode') === 'search' || u.get('mode') === 'crossword') opt.mode = u.get('mode');
+  if (MODES.includes(u.get('mode'))) opt.mode = u.get('mode');
 })();
 
 /* ---------------- clues: vocabulary (across) ---------------- */
@@ -482,19 +487,23 @@ function setup() {
   const groups = uniq(setsNow().map(s => s.group));
   const later = SETS.filter(s => !atLeast(s.from));
   const across = opt.mode === 'crossword' ? 'Across clues' : 'Half the clues';
-  const how = set.kind === 'small'
+  const HMN = opt.mode === 'hangman';
+  const how = HMN ? (set.kind === 'small'
+    ? `Each word has an English clue: work out the ${LANG}, then guess it letter by letter.`
+    : `Each word has a clue. <b>Half the clues</b> are vocabulary: English into ${LANG} (“${GREEK ? 'I loosen' : 'I capture'}” → <span class="lat">${GREEK ? 'λύω' : 'capio'}</span>). <b>The rest</b> are grammar (“3rd person plural, present tense of ${GREEK ? 'λύω' : 'facio'}” → <span class="lat">${GREEK ? 'λύουσι' : 'faciunt'}</span>). Work out the word, then guess it letter by letter.`)
+    : set.kind === 'small'
     ? `All the clues are vocabulary: English into ${LANG}.`
     : `<b>${across}</b> are vocabulary: English into ${LANG} (“${GREEK ? 'I loosen' : 'I capture'}” → <span class="lat">${GREEK ? 'λύω' : 'capio'}</span>). <b>${opt.mode === 'crossword' ? 'Down clues' : 'The rest'}</b> are grammar: the forms of the words (“3rd person plural, present tense of ${GREEK ? 'λύω' : 'facio'}” → <span class="lat">${GREEK ? 'λύουσι' : 'faciunt'}</span>).`;
   app.innerHTML = `<div class="pz-setup">
     <section class="panel"><h2>Which puzzle?</h2>
-      <div class="chips" id="pzMode">${[['crossword', '✏️ Crossword'], ['search', '🔎 Word search']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.mode === v}">${l}</button>`).join('')}</div>
+      <div class="chips" id="pzMode">${[['crossword', '✏️ Crossword'], ['search', '🔎 Word search'], ['hangman', '🪢 Hangman']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.mode === v}">${l}</button>`).join('')}</div>
       <p class="muted small">Every puzzle is new: the words and the clues are chosen afresh each time, even for the same grammar.</p></section>
     <section class="panel"><h2>Level <span>the words on your list up to this level</span></h2>
       <div class="chips" id="pzLv">${LC.levelsFor(lv).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === lv}">${esc(l.name)}</button>`).join('')}</div>
       <p class="lv-about">${esc(LC.LEVEL[lv].about)}</p>
       ${GREEK ? `<div class="label">Accents in the clues and answers</div><div class="chips" id="pzAcc">${[['auto', 'As in the syllabus'], ['on', 'Always show'], ['off', 'Never show']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${UI.loadSettings().accents === v}">${l}</button>`).join('')}</div>
       <div class="label">Breathings and iota subscripts in the grid</div><div class="chips" id="pzMarks">${[['on', 'Put them in'], ['off', 'Leave them out']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${(opt.marks === 'off' ? 'off' : 'on') === v}">${l}</button>`).join('')}</div>
-      <p class="muted small">The grid never has accents, and you never type them. ${opt.marks === 'off' ? 'With breathings and iota subscripts left out, every square is a plain letter (ἁ, ἀ and ᾳ are all just α).' : `Breathings and iota subscripts are part of the word: ${opt.mode === 'crossword' ? 'type the letter, then <kbd>[</kbd> for a rough breathing, <kbd>]</kbd> for a smooth one or <kbd>\\</kbd> for an iota subscript (or use the buttons under the grid). Press the same key again to take it off.' : 'look for ἁ, ἀ or ᾳ, not just α.'}`}</p>` : ''}</section>
+      <p class="muted small">${HMN ? (opt.marks === 'off' ? 'The word is shown with plain letters: no accents, breathings or iota subscripts.' : 'The word is shown with its breathings and iota subscripts but no accents. You only guess the letter: guess α and every α, ἀ, ἁ and ᾳ in the word appears.') : `The grid never has accents, and you never type them. ${opt.marks === 'off' ? 'With breathings and iota subscripts left out, every square is a plain letter (ἁ, ἀ and ᾳ are all just α).' : `Breathings and iota subscripts are part of the word: ${opt.mode === 'crossword' ? 'type the letter, then <kbd>[</kbd> for a rough breathing, <kbd>]</kbd> for a smooth one or <kbd>\\</kbd> for an iota subscript (or use the buttons under the grid). Press the same key again to take it off.' : 'look for ἁ, ἀ or ᾳ, not just α.'}`}`}</p>` : ''}</section>
     <section class="panel"><h2>What do you want to practise?</h2>
       ${groups.map(g => `<div class="pz-group"><h4>${esc(g)}</h4><div class="chips">${setsNow().filter(s => s.group === g).map(s => `<button class="chip" data-set="${s.id}" aria-pressed="${s.id === set.id}">${esc(s.label)}</button>`).join('')}</div></div>`).join('')}
       ${set.kind === 'verb' && !GREEK ? `<div class="pz-group"><h4>Which conjugation?</h4><div class="chips" id="pzConj">${CONJ.map(([v, l]) => `<button class="chip" data-conj="${v}" aria-pressed="${opt.conj === v}">${l}</button>`).join('')}</div></div>` : ''}
@@ -502,7 +511,9 @@ function setup() {
       <p class="pz-how">${how}${!GREEK && lv === 'y5' && ['noun', 'adj', 'mix'].includes(set.kind) ? ' At Year 5 the grammar clues use the nominative and accusative only.' : ''}</p></section>
     <section class="panel"><h2>Options</h2>
       <div class="label">Size</div>
-      <div class="chips" id="pzSize">${Object.entries(SIZES).map(([v, z]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.size === v}">${z.label} (${opt.mode === 'crossword' ? 'about ' + z.words : WS[v].words} words)</button>`).join('')}</div>
+      <div class="chips" id="pzSize">${Object.entries(SIZES).map(([v, z]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.size === v}">${HMN ? HM[v].label : z.label} (${opt.mode === 'crossword' ? 'about ' + z.words : HMN ? HM[v].words : WS[v].words} words)</button>`).join('')}</div>
+      ${HMN ? `<div class="label">Wrong guesses allowed for each word</div>
+      <div class="chips" id="pzLives">${LIVES.map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${livesNow() === v}">${l}</button>`).join('')}</div>` : ''}
       <div class="label">Words from</div>
       <div class="chips" id="pzNew"><button class="chip" data-v="0" aria-pressed="${!opt.onlyNew}">Every list up to ${esc(LC.LEVEL[lv].name)}</button><button class="chip" data-v="1" aria-pressed="${!!opt.onlyNew}">Only the new words for ${esc(LC.LEVEL[lv].name)}</button></div>
       ${opt.mode === 'search' ? `<div class="label">Which ways can words run?</div>
@@ -510,7 +521,7 @@ function setup() {
       <div class="label">The list of words to find</div>
       <div class="chips" id="pzShow"><button class="chip" data-v="0" aria-pressed="${!opt.showWords}">Clues only: work out the ${LANG} first</button><button class="chip" data-v="1" aria-pressed="${!!opt.showWords}">Show the ${LANG} words too (easier)</button></div>` : ''}
     </section>
-    <div class="row end"><button class="btn primary big" id="go">${opt.mode === 'crossword' ? 'Make my crossword' : 'Make my word search'}</button></div></div>`;
+    <div class="row end"><button class="btn primary big" id="go">${opt.mode === 'crossword' ? 'Make my crossword' : HMN ? 'Start hangman' : 'Make my word search'}</button></div></div>`;
   const chipRow = (id, fn) => { const el = $(id); if (el) el.onclick = e => { const c = e.target.closest('.chip'); if (!c) return; fn(c); saveOpt(); setup(); }; };
   chipRow('pzMode', c => { opt.mode = c.dataset.v; });
   chipRow('pzLv', c => { setLevel(c.dataset.lv); });
@@ -521,8 +532,9 @@ function setup() {
   chipRow('pzNew', c => { opt.onlyNew = c.dataset.v === '1'; });
   chipRow('pzDirs', c => { opt.dirs = c.dataset.v; });
   chipRow('pzShow', c => { opt.showWords = c.dataset.v === '1'; });
+  chipRow('pzLives', c => { opt.lives = +c.dataset.v; });
   app.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => { opt.set = b.dataset.set; saveOpt(); setup(); }; });
-  $('go').onclick = () => { opt.set = curSet().id; saveOpt(); opt.mode === 'crossword' ? newCrossword() : newSearch(); };
+  $('go').onclick = () => { opt.set = curSet().id; saveOpt(); opt.mode === 'crossword' ? newCrossword() : opt.mode === 'hangman' ? newHangman() : newSearch(); };
 }
 
 /* ======================= PLAYING A CROSSWORD ======================= */
@@ -736,7 +748,7 @@ function record(w, ok) {
   ok = ok && !w.helped;
   try {
     if (w.kind === 'voc') Progress.record({ ok, ask: `${LANG} for this English`, prompt: w.en, answer: w.show, lat: true, explain: `${w.dict || w.show} means “${w.en}”.`, topic: w.topic, topicLabel: LC.TOPIC[w.topic] ? LC.TOPIC[w.topic].label : 'Vocabulary' });
-    else Progress.record({ ok, ask: 'Give the form', prompt: w.clue, answer: w.show, lat: true, explain: w.explain || '', topic: w.topic, topicLabel: LC.TOPIC[w.topic] ? LC.TOPIC[w.topic].label : P.set.label });
+    else Progress.record({ ok, ask: 'Give the form', prompt: w.clue, answer: w.show, lat: true, explain: w.explain || '', topic: w.topic, topicLabel: LC.TOPIC[w.topic] ? LC.TOPIC[w.topic].label : (P || H).set.label });
   } catch (e) {}
 }
 function finishCw(gaveUp) {
@@ -897,6 +909,193 @@ function endSearch(gaveUp) {
   $('ovNew').focus();
 }
 
+/* ======================= HANGMAN ======================= */
+/* A round of words, one at a time. Each word has a clue (vocabulary or
+   grammar, as in the crossword) and a row of blanks. The pupil guesses a
+   letter at a time, on the screen or the keyboard; each wrong letter adds a
+   piece to the drawing. Greek: the pupil guesses only the bare letter, and α
+   brings out every α, ἀ, ἁ and ᾳ in the word, with its breathing or iota
+   subscript (unless those are turned off on the settings screen). */
+const HM = { s: { words: 5, label: 'Short' }, m: { words: 8, label: 'Medium' }, l: { words: 12, label: 'Long' } };
+const LIVES = [[10, '10 (easier)'], [8, '8'], [6, '6 (harder)']];
+const livesNow = () => [6, 8, 10].includes(+opt.lives) ? +opt.lives : 8;
+const LATIN_ROWS = ['abcdefghi', 'jklmnopqr', 'stuvwxyz'].map(r => [...r]);
+const GREEK_ROWS = UI.KEYROWS ? UI.KEYROWS.map(r => r.filter(ch => ch !== 'ς')) : [];
+/* the bare letter that a guess is about: ἁ → α, ς → σ */
+const hmBase = ch => { const b = baseOf(ch); return b === 'ς' ? 'σ' : b; };
+let H = null;
+function hangmanWords(set) {
+  const [A, D] = cluePools(set);
+  const pickFrom = (pool, min) => pool.filter(c => c.g.length >= min);
+  let a = pickFrom(A, 4), d = pickFrom(D, 4);
+  if (a.length + d.length < 6) { a = pickFrom(A, 3); d = pickFrom(D, 3); }
+  const n = (HM[opt.size] || HM.m).words, out = [], seenG = new Set(), seenLem = new Set();
+  const take = c => { if (!c || seenG.has(c.g) || seenLem.has(c.lem)) return false; seenG.add(c.g); seenLem.add(c.lem); out.push(Object.assign({}, c)); return true; };
+  let i = 0, j = 0;
+  /* vocabulary and grammar take turns */
+  while (out.length < n && (i < a.length || j < d.length)) {
+    if (out.length % 2 === 0) { while (i < a.length && !take(a[i++])); if (out.length % 2 === 0) while (j < d.length && !take(d[j++])); }
+    else { while (j < d.length && !take(d[j++])); if (out.length % 2 === 1) while (i < a.length && !take(a[i++])); }
+  }
+  return out;
+}
+function newHangman() {
+  const set = curSet(), words = hangmanWords(set);
+  if (words.length < 3) return noPuzzle();
+  H = { set, words, idx: 0, lives: livesNow(), done: false };
+  UI.topbar(NAMES.hangman.title, NAMES.hangman.sub, { level: level() });
+  startWord();
+  window.scrollTo(0, 0);
+}
+function startWord() {
+  const w = H.words[H.idx];
+  w.guessed = new Set(); w.wrong = 0; w.over = false;
+  drawHangman();
+}
+/* the letters still hidden in the word, as bare letters */
+const hmLeft = w => uniq([...w.g].map(hmBase).filter(b => !w.guessed.has(b)));
+function hmShow(w, ch, i) {
+  let c = marksOn() ? ch : hmBase(ch);
+  if (GREEK && hmBase(ch) === 'σ' && i === [...w.g].length - 1) c = 'ς';
+  return c;
+}
+/* the gallows and the figure, drawn piece by piece: 8 pieces, shared out over the wrong guesses allowed */
+function hmPicture(wrong, lives) {
+  const shown = Math.round(wrong * 8 / lives);
+  const P8 = [
+    '<line x1="10" y1="150" x2="110" y2="150"/>',
+    '<line x1="30" y1="150" x2="30" y2="12"/>',
+    '<line x1="30" y1="12" x2="92" y2="12"/><line x1="30" y1="34" x2="52" y2="12"/>',
+    '<line x1="92" y1="12" x2="92" y2="32" class="rope"/>',
+    '<circle cx="92" cy="44" r="12"/>',
+    '<line x1="92" y1="56" x2="92" y2="98"/>',
+    '<line x1="92" y1="66" x2="74" y2="84"/><line x1="92" y1="66" x2="110" y2="84"/>',
+    '<line x1="92" y1="98" x2="76" y2="126"/><line x1="92" y1="98" x2="108" y2="126"/>'
+  ];
+  return `<svg class="hm-pic" viewBox="0 0 120 160" role="img" aria-label="${wrong} wrong guess${wrong === 1 ? '' : 'es'} out of ${lives}">${P8.map((p, i) => `<g class="${i < shown ? 'on' : ''}">${p}</g>`).join('')}</svg>`;
+}
+function drawHangman() {
+  const w = H.words[H.idx], N = H.words.length, small = H.set.kind === 'small';
+  const solved = H.words.filter(x => x.solved).length;
+  const rows = GREEK ? GREEK_ROWS : LATIN_ROWS;
+  const kindLabel = w.kind === 'voc' ? `Vocabulary: English into ${LANG}` : 'Grammar: give the form';
+  const li = (x, k) => `<li class="${x.solved ? 'solved' : x.lost ? 'revealed' : ''}${k === H.idx ? ' active' : ''}"><b>${k + 1}</b> <span class="ct">${k <= H.idx ? esc(x.clue) : '…'}</span>${x.over ? ` <span class="lat ans">${esc(showForm(x.show))}</span>` : ''}</li>`;
+  app.innerHTML = `<div class="pz-head"><span class="pz-topic">${esc(H.set.label)}${!GREEK && H.set.kind === 'verb' && opt.conj !== 'all' ? ` · ${esc(CONJ.find(c => c[0] === opt.conj)[1])} conjugation` : ''}</span>
+      <span class="muted small">Word ${H.idx + 1} of ${N} · ${solved} solved</span></div>
+    <div class="cw-wrap">
+      <div class="cw-left hm-left">
+        <div class="cw-bar" id="hmBar"><small class="hm-kind">${small ? 'Vocabulary' : esc(kindLabel)}</small><br><b>${esc(w.clue)}</b> <span class="len">(${[...w.g].length} letters)</span></div>
+        <div class="hm-stage">
+          <div id="hmPic">${hmPicture(w.wrong, H.lives)}</div>
+          <div class="hm-side">
+            <div class="hm-word${GREEK ? ' gk' : ''}" id="hmWord" aria-live="polite"></div>
+            <p class="hm-lives" id="hmLives"></p>
+          </div>
+        </div>
+        <div class="feedback" id="fb" role="status"></div>
+        <div class="hm-kb${GREEK ? ' gk' : ''}" id="hmKb">${rows.map(r => `<div class="hm-kr">${r.map(ch => `<button type="button" class="hm-key" data-c="${ch}" aria-label="${ch}">${ch}</button>`).join('')}</div>`).join('')}</div>
+        <div class="row cw-btns">
+          <button class="btn" id="hmLetter">Show a letter</button>
+          <button class="btn" id="hmGive">Show the word</button>
+          <button class="btn primary" id="hmNext" hidden>${H.idx + 1 < N ? 'Next word →' : 'See my score'}</button>
+        </div>
+        <div class="row cw-btns">
+          <button class="btn" id="hmNew">🔄 New game</button>
+          <button class="btn" id="hmSet">Change the settings</button>
+        </div>
+      </div>
+      <div class="cw-clues hm-clues"><section><h3>This game <small>${N} words</small></h3><ol>${H.words.map(li).join('')}</ol></section></div>
+    </div>`;
+  $('hmKb').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) guess(b.dataset.c); });
+  $('hmLetter').onclick = hmShowLetter;
+  $('hmGive').onclick = () => { if (!w.over) endWord(false, true); };
+  $('hmNext').onclick = nextHangman;
+  $('hmNew').onclick = newHangman;
+  $('hmSet').onclick = () => { H = null; setup(); };
+  paintHangman();
+}
+function paintHangman() {
+  const w = H.words[H.idx];
+  $('hmWord').innerHTML = [...w.g].map((ch, i) => {
+    const got = w.guessed.has(hmBase(ch)), show = got || w.over;
+    return `<span class="hm-l${show && !got ? ' missed' : ''}">${show ? esc(hmShow(w, ch, i)) : '&nbsp;'}</span>`;
+  }).join('');
+  $('hmPic').innerHTML = hmPicture(w.wrong, H.lives);
+  const left = H.lives - w.wrong;
+  $('hmLives').textContent = w.over ? '' : `${left} wrong guess${left === 1 ? '' : 'es'} left`;
+  app.querySelectorAll('#hmKb button[data-c]').forEach(b => {
+    const c = b.dataset.c, tried = w.guessed.has(c);
+    b.disabled = tried || w.over;
+    b.classList.toggle('hit', tried && [...w.g].some(ch => hmBase(ch) === c));
+    b.classList.toggle('miss', tried && ![...w.g].some(ch => hmBase(ch) === c));
+  });
+  $('hmLetter').disabled = $('hmGive').disabled = w.over;
+  $('hmNext').hidden = !w.over;
+}
+function guess(ch) {
+  if (!H || H.done) return;
+  const w = H.words[H.idx]; if (w.over) return;
+  const b = hmBase(ch); if (!b || w.guessed.has(b)) return;
+  w.guessed.add(b);
+  const n = [...w.g].filter(x => hmBase(x) === b).length;
+  if (n) UI.say($('fb'), `✓ ${n === 1 ? 'There is one' : `There are ${n}`} <span class="lat">${esc(b === 'σ' && GREEK ? 'σ/ς' : b)}</span>.`, true);
+  else { w.wrong++; UI.say($('fb'), `✗ No <span class="lat">${esc(b)}</span> in this word.`, false); }
+  paintHangman();
+  if (!hmLeft(w).length) endWord(true);
+  else if (w.wrong >= H.lives) endWord(false);
+}
+function hmShowLetter() {
+  const w = H.words[H.idx]; if (!w || w.over) return;
+  const left = hmLeft(w); if (!left.length) return;
+  w.helped = true;
+  const b = pick(left); w.guessed.add(b);
+  UI.say($('fb'), `Here is a letter: <span class="lat">${esc(b)}</span>.`, null);
+  paintHangman();
+  if (!hmLeft(w).length) endWord(true);
+}
+function endWord(won, gaveUp) {
+  const w = H.words[H.idx]; if (w.over) return;
+  w.over = true; w.solved = won; w.lost = !won;
+  record(w, won);
+  const word = `<b class="lat">${esc(showForm(w.show))}</b>`;
+  const more = w.kind === 'voc' ? ` ${esc(w.dict || w.show)} means “${esc(w.en)}”.` : w.explain ? ` ${esc(w.explain)}` : '';
+  if (won) UI.say($('fb'), `✓ ${w.helped ? 'Done' : (GREEK ? 'Εὖγε!' : 'Optime!')} The word is ${word}.${more}`, true);
+  else UI.say($('fb'), `${gaveUp ? 'The word is' : '✗ Out of guesses. The word was'} ${word}.${more}`, false);
+  paintHangman();
+  /* the clue list shows the answer */
+  const li = app.querySelectorAll('.hm-clues li')[H.idx];
+  if (li) { li.classList.add(won ? 'solved' : 'revealed'); li.insertAdjacentHTML('beforeend', ` <span class="lat ans">${esc(showForm(w.show))}</span>`); }
+  const nx = $('hmNext'); if (nx) nx.focus();
+}
+function nextHangman() {
+  if (H.idx + 1 < H.words.length) { H.idx++; startWord(); return; }
+  H.done = true;
+  const N = H.words.length, own = H.words.filter(w => w.solved && !w.helped).length;
+  const review = H.words.filter(w => !w.solved || w.helped);
+  if (window.Progress && Progress.gameOver) try { Progress.gameOver(); } catch (e) {}
+  if (own / N >= .8) UI.confetti();
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="card pz-done"><h2>${GREEK ? 'Εὖγε!' : 'Optime!'} Game finished</h2>
+    <div class="score">${own} / ${N}</div><p>words guessed without help</p>
+    ${review.length ? `<div class="review"><h3>Worth another look</h3><ul>${review.map(w => `<li>${esc(w.clue)}: <b class="lat">${esc(showForm(w.show))}</b></li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="ovNew">Play again</button><button class="btn" id="ovSet">Change the settings</button></div></div>`;
+  document.body.appendChild(ov);
+  $('ovNew').onclick = () => { ov.remove(); newHangman(); };
+  $('ovSet').onclick = () => { ov.remove(); H = null; setup(); };
+  $('ovNew').focus();
+}
+/* the computer keyboard: a letter guesses it (Greek pages use the Greek keyboard), Enter goes on to the next word */
+document.addEventListener('keydown', e => {
+  if (!H || H.done || !$('hmKb') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  if (document.querySelector('.overlay')) return;
+  const w = H.words[H.idx];
+  if (e.key === 'Enter' && w.over) { e.preventDefault(); nextHangman(); return; }
+  if (t && t.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  const l = keyLetter(e.key);
+  if (l) { e.preventDefault(); guess(l); }
+});
+
 /* ======================= PRINTING ======================= */
 /* A blank puzzle with its clues, then (if wanted) the answers on a second page. */
 function printPuzzle(kind) {
@@ -935,7 +1134,7 @@ function printPuzzle(kind) {
 }
 
 /* expose the generators for testing in node or the console */
-window.PuzzleMaker = { cluePools: s => cluePools(SET[s] || curSet()), buildCrossword, finishCrossword, buildSearch, SETS, opt, state: () => ({ P, S }) };
+window.PuzzleMaker = { cluePools: s => cluePools(SET[s] || curSet()), buildCrossword, finishCrossword, buildSearch, hangmanWords: s => hangmanWords(SET[s] || curSet()), SETS, opt, state: () => ({ P, S, H }) };
 /* typing reaches the crossword even after a click on a clue or a button */
 document.addEventListener('keydown', e => {
   const inp = $('cwIn'); if (!inp || !P || e.target === inp) return;

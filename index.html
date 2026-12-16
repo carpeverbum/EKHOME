@@ -258,6 +258,8 @@ const GAMES = [
     about: 'A new crossword every time for the grammar you choose: the across clues are vocabulary (English into Latin), the down clues are grammar (“3rd person plural, present tense of facio”). Print it too.' },
   { href: 'word-search/', group: 'puzzles', emoji: '🔎', title: 'Word Searches', latin: 'Verba Latentia', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
     about: 'Work out the Latin for each clue, then find it hidden in the grid. Half the clues are vocabulary, half are grammar. A new grid every time; print it too.' },
+  { href: 'hangman/', group: 'puzzles', emoji: '🪢', title: 'Hangman', latin: 'Verbum Divina', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
+    about: 'Read the clue, work out the Latin, then guess it letter by letter before the drawing is finished. Half the clues are vocabulary, half are grammar, for the grammar you choose.' },
   { href: 'oh-no/', gf: 'all', emoji: '😱', title: 'Oh No!', latin: 'Eheu!', years: [5, 6, 7, 8], type: ['teacher'], players: '2–4 teams', tags: ['All levels'],
     about: 'Pick a numbered square and answer the question behind it. Then see your reward: points, Double, Swap, or Eheu!, which wipes out your score.' },
   { href: 'grave-robbers/', gf: 'all', emoji: '🪲', title: 'Grammar Grave Robbers', latin: 'Effuge e Pyramide', years: [5, 6, 7, 8], type: ['teacher'], players: 'Whole class', tags: ['All levels'],
@@ -342,7 +344,7 @@ const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.include
 const GROUPS = [
   { id: 'learn', title: 'Learn', sub: 'Disce', about: 'Learn the words and the grammar, a little at a time.' },
   { id: 'practise', title: 'Practise', sub: 'Exerce', about: 'Quick games to sharpen what you know.' },
-  { id: 'puzzles', title: 'Crosswords and word searches', sub: 'Aenigmata', about: 'Choose a grammar point or a set of words: every puzzle is new, even for the same grammar.' },
+  { id: 'puzzles', title: 'Crosswords, word searches and hangman', sub: 'Aenigmata', about: 'Choose a grammar point or a set of words: every puzzle is new, even for the same grammar.' },
   { id: 'translate', title: 'Translate', sub: 'Verte', about: '' },
   { id: 'help', title: 'Helpers', sub: 'Auxilia', about: 'Tools to keep open while you learn words and translate.' },
   { id: 'together', title: 'Play together', sub: 'Ludite ūnā', about: 'Games for two or more players, or against the computer.' },
