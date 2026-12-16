@@ -303,7 +303,8 @@ function artHTML(g) { const a = window.EK && EK.tile ? EK.tile(g.href) : ''; ret
 function roomTile(r, from) {
   const teacher = isTeacher();
   const tags = ['<span class="tag solo">Solo</span>'].concat(teacher ? ['<span class="tag lvl">Year 5 to Scholarship</span>'] : [], r.tags.filter(t => teacher || !isLevelTag(t)).map(t => `<span class="tag${isLevelTag(t) ? ' lvl' : ''}">${esc(t)}</span>`));
-  return `<a class="tile" href="${r.href}?from=${from}">
+  /* escape rooms take any grammar point, so the "Practise one grammar point" search lights them up too */
+  return `<a class="tile" href="${r.href}?from=${from}"${r.tags.includes('Any grammar') ? ' data-gf="all"' : ''}>
     ${artHTML(r)}
     <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.latin)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
@@ -427,12 +428,21 @@ function viewTeacher() {
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">Verba Nova</div><p>Add words that are not on the syllabus (carols, inscriptions, a passage you are reading) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
       <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">Verba Confusa</div><p>Change the list of easily confused words (and false friends) that pupils practise in Hannibal ad portas! Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a></div>
     <div class="gfilter"></div>
+    <div class="ttabs" role="tablist" aria-label="Activities"><button type="button" role="tab" data-ttab="class">Class activities</button><button type="button" role="tab" data-ttab="pupil">All pupil activities</button><button type="button" role="tab" data-ttab="effuge">Escape rooms</button><button type="button" role="tab" data-ttab="feriae">Feriae: seasonal games</button><button type="button" role="tab" data-ttab="all">All activities</button><span class="ttabs-note">Showing what practises this grammar point, from every tab</span></div>
+    <section class="tsec" data-tsec="class">
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
+    </section>
+    <section class="tsec" data-tsec="pupil">
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
+    </section>
+    <section class="tsec" data-tsec="feriae">
     ${window.Feriae ? `<h3 class="section-title">Feriae: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
+    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}
+    </section>
+    <section class="tsec" data-tsec="effuge">
     <h3 class="section-title">Effuge! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>
-    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}`;
+    </section>`;
 }
 
 function route() {
