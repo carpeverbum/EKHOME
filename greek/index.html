@@ -295,7 +295,8 @@ function artHTML(g) { const a = window.EK && EK.tile ? EK.tile(g.href) : ''; ret
 function roomTile(r, from) {
   const teacher = isTeacher();
   const tags = ['<span class="tag solo">Solo</span>'].concat(teacher ? ['<span class="tag lvl">Years 7–8</span>'] : [], r.tags.filter(t => teacher || !isLevelTag(t)).map(t => `<span class="tag${isLevelTag(t) ? ' lvl' : ''}">${esc(t)}</span>`));
-  return `<a class="tile" href="${r.href}?from=${from}">
+  /* escape rooms take any grammar point, so the "Practise one grammar point" search lights them up too */
+  return `<a class="tile" href="${r.href}?from=${from}"${r.tags.includes('Any grammar') ? ' data-gf="all"' : ''}>
     ${artHTML(r)}
     <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.greek)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
@@ -415,13 +416,22 @@ function viewTeacher() {
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">λέξεις καιναί</div><p>Add words that are not on the syllabus (a passage you are reading, a word from a myth) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
       <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">λέξεις συγκεχυμέναι</div><p>Change the list of easily confused Greek words that pupils practise in Οἱ Πέρσαι (The Persian Wars). It starts with a list drawn from the CE vocabulary. Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a></div>
     <div class="gfilter"></div>
+    <div class="ttabs" role="tablist" aria-label="Activities"><button type="button" role="tab" data-ttab="class">Class activities</button><button type="button" role="tab" data-ttab="pupil">All pupil activities</button><button type="button" role="tab" data-ttab="effuge">Escape rooms</button><button type="button" role="tab" data-ttab="feriae">Ἑορταί: seasonal games</button><button type="button" role="tab" data-ttab="all">All activities</button><span class="ttabs-note">Showing what practises this grammar point, from every tab</span></div>
+    <section class="tsec" data-tsec="class">
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
+    </section>
+    <section class="tsec" data-tsec="pupil">
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
     <h3 class="section-title">Οἱ πρέσβεις: Latin and Greek together</h3><div class="grid"><a class="tile" href="presbeis/?from=teacher">${artHTML({ href: 'presbeis/', emoji: '📜' })}<div class="body"><h3>The Diplomats</h3><div class="latin">Οἱ πρέσβεις</div><p>Six missions for pupils who learn both languages: Roman and Greek gods, word cousins, word for word, form for form, comparing the grammar, and translating sentences between Latin and Greek. Novice to Scholarship.</p><div class="tags"><span class="tag solo">Solo</span><span class="tag">Years 5–8</span><span class="tag">Latin + Greek</span></div></div></a></div>
+    </section>
+    <section class="tsec" data-tsec="feriae">
     ${window.Feriae ? `<h3 class="section-title">Ἑορταί: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
+    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}
+    </section>
+    <section class="tsec" data-tsec="effuge">
     <h3 class="section-title">ἔκφυγε! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>
-    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}`;
+    </section>`;
 }
 function route() {
   const h = location.hash.slice(1), app = document.getElementById('app');

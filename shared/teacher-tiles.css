@@ -59,3 +59,25 @@ html.ek-nox #app.tview .tile .body > p { background: #2a2018; color: #f1e4c8; bo
   html.ek-nox #app.tview .tile.ti-open .tinfo { background: var(--brass); color: #2a1800; }
 }
 @media (prefers-reduced-motion: reduce) { #app.tview .tile .body > p { transition: none; } }
+
+/* ---------- the tabs below the Teacher's desk ---------- */
+#app .ttabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 26px 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--line); }
+#app .ttabs button {
+  font: inherit; font-family: var(--f-display); font-weight: 700; font-size: .9rem; letter-spacing: .04em;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+}
+#app .ttabs button:hover, #app .ttabs button:focus-visible { border-color: var(--brass); color: var(--text); outline: none; }
+#app .ttabs button.on { background: var(--brass); border-color: var(--brass); color: #2a1800; }
+#app .ttabs-note { display: none; font-style: italic; color: var(--muted); font-size: .9rem; margin-left: 6px; }
+#app .tsec { display: none; }
+#app .tsec.tsec-on { display: block; }
+/* a grammar point is chosen: everything that practises it, from every tab */
+#app.gf-on .ttabs button.on { background: var(--panel); border-color: var(--line); color: var(--muted); }
+#app.gf-on .ttabs-note { display: inline; }
+#app.gf-on .tsec { display: block; }
+#app.gf-on .tsec.tsec-none { display: none; }
+#app.gf-on .tsec .tile.gf-no { display: none; }
+html.ek-nox #app .ttabs button { background: #2a2018; }
+html.ek-nox #app .ttabs button.on { background: var(--brass); color: #2a1800; }
+@media (max-width: 520px) { #app .ttabs button { font-size: .8rem; padding: 6px 11px; } }
