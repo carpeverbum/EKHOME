@@ -35,7 +35,7 @@
   box-shadow: 0 10px 26px rgba(60, 40, 10, .22);
   opacity: 0; pointer-events: none; transition: opacity .15s;
 }
-@media (hover: hover) {
+@media (any-hover: hover) {
   #app.tview .tile:hover .body > p { opacity: 1; }
 }
 #app.tview .tile:focus-visible .body > p,
@@ -43,9 +43,10 @@
 #app.tview .tile:hover, #app.tview .tile:focus-visible, #app.tview .tile.ti-open { z-index: 5; }
 html.ek-nox #app.tview .tile .body > p { background: #2a2018; color: #f1e4c8; box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
 
-/* the ⓘ button for touch screens (on a computer, the mouse does the job) */
+/* the ⓘ button only on touch-only screens (phones, tablets). Any device with
+   a mouse or trackpad, touch-screen laptops included, uses hover instead. */
 #app.tview .tinfo { display: none; }
-@media (hover: none) {
+@media (any-hover: none) {
   #app.tview .tinfo {
     position: absolute; top: 6px; right: 6px; z-index: 7;
     display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
