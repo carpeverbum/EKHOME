@@ -19,6 +19,7 @@ def grounds():
     g['ash'] = strip(6, '#b9aca0', '#9c8f84', ''.join(C(20 + i*37 % 400, 30 + (i*11) % 30, 2.2, '#7c7066') for i in range(14)))
     g['rock'] = strip(4, '#a9a594', '#8f8b7a')
     g['nightGrass'] = strip(4, '#8fb487', '#6f9a6a')
+    g['snow'] = strip(4, '#ffffff', '#e4eef8', ''.join(C(20 + i*53 % 400, 40 + (i*17) % 24, 1.6, '#c9d8ea') for i in range(10)))
     g['beach'] = svg(400, 70, P('M0 14 Q100 6 200 14 T400 14 V40 H0Z', '#7cc0ea') + P('M0 12 q25 -4 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0', 'none', '#fff', 2, ' opacity=".7"') + P('M0 36 Q100 26 200 34 T400 34 V70 H0Z', '#f3dca6') )
     return g
 
@@ -34,6 +35,8 @@ def patterns():
     p['leaves'] = svg(400, 400, leaves(0, 0, 14, 380, 380, 21))
     p['bees'] = svg(500, 400, bee(60, 80, 1.1) + bee(300, 40, .9) + bee(420, 220, 1) + bee(160, 300, .9) + P('M70 80 q30 20 60 -10 t70 0', 'none', '#3a2a10', 1, ' stroke-dasharray="3 5" opacity=".5"'))
     p['sparkle'] = svg(300, 300, ''.join(P(f'M{x} {y-6} L{x+1.5} {y-1.5} L{x+6} {y} L{x+1.5} {y+1.5} L{x} {y+6} L{x-1.5} {y+1.5} L{x-6} {y} L{x-1.5} {y-1.5}Z', '#fff3b0', extra=' opacity=".8"') for x, y in [(40, 40), (200, 70), (120, 160), (260, 220), (60, 250)]))
+    rnd.seed(13)
+    p['snow'] = svg(300, 300, ''.join(C(rnd.uniform(0, 300), rnd.uniform(0, 300), rnd.choice([1.6, 2.2, 3]), '#ffffff', op=rnd.choice([.6, .8, .95])) for _ in range(44)))
     p['mist'] = svg(600, 300, E(150, 80, 160, 26, '#ffffff', op=.45) + E(460, 180, 180, 30, '#ffffff', op=.4) + E(250, 260, 140, 22, '#ffffff', op=.35))
     return p
 
@@ -289,3 +292,17 @@ scene('marathon', 'linear-gradient(180deg, #ffe0a0 0%, #fff0cc 40%, #fbf8e8 85%)
       sun(110, 90, 36, '#ffc857') + mountain(-40, B - 20, 420, 150, '#c8c0d8') + runner(330, B, 1.6) + olive(460, B, 1),
       mountain(160, B - 20, 420, 140, '#c8c0d8') + hill(f'M220 {B-10} Q380 {B-150} 560 {B-120} V{B}Z', '#c9b48a', '#a68a5a') + temple(380, B - 136, 120, 70, 8) + milestone(160, B, 1.2) + olive(60, B, 1.1),
       ground='road', note='the road from Marathon to Athens')
+
+# ===================== WINTER (the Bruma / Χειμών games, on both sites) =====================
+scene('winter-roman', 'linear-gradient(180deg, #8fa6c8 0%, #b9c9df 30%, #dfe7f1 60%, #f4f7fb 90%)',
+      mountain(-60, B - 10, 460, 190, '#a9b6cc', snow='#ffffff') + temple(50, B, 250, 190, 6, '#efe6d6', '#fbf7ee', '#8a8f9f', podium=50, roof='#d6dbe6') + snowcap(40, B - 50 - 190*.94 + 2, 270, 12)
+      + snowcap(44, B - 50, 262, 8) + fir(360, B, 130) + fir(430, B, 100) + house(470, B, 80, 60, '#efe2cf', '#b8573a', '#8a5a3a') + snowcap(460, B - 60, 100, 10),
+      fir(60, B, 120) + fir(120, B, 90) + snowman(220, B, 1.2) + house(290, B, 120, 80, '#efe2cf', '#b8573a', '#8a5a3a', win=2) + snowcap(278, B - 80, 144, 12)
+      + mountain(300, B - 10, 320, 160, '#a9b6cc', snow='#ffffff') + fir(470, B, 140) + moon(470, 70, 20, '#fffaf0'),
+      ground='snow', pattern='snow', note='a snowy Roman winter')
+scene('winter-greek', 'linear-gradient(180deg, #8ea9cf 0%, #b8cbe2 30%, #dfe8f3 60%, #f4f8fc 90%)',
+      mountain(-40, B - 10, 480, 220, '#a7b5cf', snow='#ffffff') + hill(f'M0 {B} L40 {B-110} L330 {B-118} L380 {B}Z', '#c9cfdc', '#8f98ad') + temple(60, B - 116, 230, 100, 8, '#f3eee4', '#fbf8f2', '#8a8f9f')
+      + snowcap(52, B - 116 - 100*.94 + 2, 246, 10) + snowcap(40, B - 110, 290, 10) + fir(420, B, 120) + fir(490, B, 90),
+      fir(50, B, 110) + snowman(150, B, 1.1, '#2f7fc1') + pithos(240, B, 1) + snowcap(222, B - 78, 36, 8) + mountain(250, B - 10, 340, 170, '#a7b5cf', snow='#ffffff') + house(330, B, 120, 80, '#f3ead8', '#d9704a', '#8a5a3a', win=2)
+      + snowcap(318, B - 80, 144, 12) + fir(500, B, 130) + moon(110, 70, 20, '#fffaf0'),
+      ground='snow', pattern='snow', note='a snowy Greek winter')
