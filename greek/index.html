@@ -208,6 +208,8 @@ const GAMES = [
     about: 'A new crossword every time for the grammar you choose: the across clues are vocabulary (English into Greek), the down clues are grammar (“3rd person plural, present tense of λύω”). Type on the Greek keyboard; no accents needed.' },
   { href: 'word-search/', group: 'puzzles', emoji: '🔎', title: 'Word Searches', greek: 'λέξεις κρυπταί', years: [7, 8], type: ['solo'], tags: ['Vocabulary', 'Grammar'],
     about: 'Work out the Greek for each clue, then find it hidden in the grid. Half the clues are vocabulary, half are grammar. A new grid every time; print it too.' },
+  { href: 'hangman/', group: 'puzzles', emoji: '🪢', title: 'Hangman', greek: 'εἴκαζε τὴν λέξιν', years: [7, 8], type: ['solo'], tags: ['Vocabulary', 'Grammar'],
+    about: 'Read the clue, work out the Greek, then guess it letter by letter before the drawing is finished. Breathings appear with their letters; no accents needed.' },
   { href: 'word-ladder/', gf: 'all', group: 'practise', emoji: '🪜', title: 'Word Ladder', greek: 'κλῖμαξ', years: [7, 8], type: ['solo'], tags: ['Grammar'],
     about: 'Climb from one form of a word to another, changing one thing at a time: the case, the number, the person or the tense. Type each new form on the Greek keyboard, or choose it.' },
   { href: 'speed-sort/', gf: 'all', group: 'practise', emoji: '🗃️', title: 'Speed Sort', greek: 'ταχέως', years: [7, 8], type: ['solo'], tags: ['Grammar', 'Vocabulary'],
@@ -335,7 +337,7 @@ const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.include
 const GROUPS = [
   { id: 'learn', title: 'Learn', sub: 'μάνθανε', about: 'Learn the alphabet, the words and the grammar, a little at a time.' },
   { id: 'practise', title: 'Practise', sub: 'ἄσκει', about: 'Quick games to sharpen what you know.' },
-  { id: 'puzzles', title: 'Crosswords and word searches', sub: 'αἰνίγματα', about: 'Choose a grammar point or a set of words: every puzzle is new, even for the same grammar.' },
+  { id: 'puzzles', title: 'Crosswords, word searches and hangman', sub: 'αἰνίγματα', about: 'Choose a grammar point or a set of words: every puzzle is new, even for the same grammar.' },
   { id: 'translate', title: 'Translate', sub: 'μετάφραζε', about: '' },
   { id: 'help', title: 'Helpers', sub: 'βοηθήματα', about: 'Tools to keep open while you learn words and translate.' },
   { id: 'together', title: 'Play together', sub: 'παίζετε ὁμοῦ', about: 'Games for two players, or against the computer.' },

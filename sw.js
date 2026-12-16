@@ -433,6 +433,8 @@ const PRECACHE = [
   "word-search/",
   "greek/crossword/",
   "greek/word-search/",
+  "hangman/",
+  "greek/hangman/",
   "shared/crossword.js",
   "shared/crossword.css",
   "speed-sort/",
