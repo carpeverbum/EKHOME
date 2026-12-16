@@ -38,7 +38,7 @@ const LANG = GREEK ? 'Greek' : 'Latin';
 const NAMES = {
   crossword: { title: 'Crosswords', sub: GREEK ? 'λέξεις χιασταί · a new crossword every time' : 'Verba Decussata · a new crossword every time' },
   search: { title: 'Word Searches', sub: GREEK ? 'λέξεις κρυπταί · find the hidden words' : 'Verba Latentia · find the hidden words' },
-  hangman: { title: 'Hangman', sub: GREEK ? 'εἴκαζε τὴν λέξιν · guess the word, letter by letter' : 'Verbum Divina · guess the word, letter by letter' }
+  hangman: null /* set with STORY, in the Save Rome from the Gauls section */
 };
 const MODES = ['crossword', 'search', 'hangman'];
 const OPTKEY = GREEK ? 'gk-puzzle-opts' : 'puzzle-opts';
@@ -176,7 +176,7 @@ function vocabClue(w) {
   const head = String(w.ans[0] || w.head).split(/\s*\/\s*|,\s*/)[0];
   const g = gridOf(head);
   if (!okLetters(g) || g.length < 2) return null;
-  return { g, show: GREEK ? head : head, clue: w.en, kind: 'voc', lem: 'voc:' + g, topic: TL.topicOf(w), dict: w.dict, en: w.en };
+  return { g, show: GREEK ? head : head, clue: w.en, kind: 'voc', lem: 'voc:' + g, topic: TL.topicOf(w), dict: w.dict, en: w.en, pos: w.pos };
 }
 function acrossPool(set) {
   let pos, test = null;
@@ -208,11 +208,11 @@ function nounsFor(set) {
     const declOf = n => n.t[0] === '3' ? '3' : n.t[0] === '2' ? '2' : (n.t === '1m' || n.t === '1ma') ? '1m' : '1f';
     let tt = t, list = [];
     for (; tt <= 3 && list.length < 4; tt++) list = GK.NOUNS.filter(n => n.t !== 'x' && !n.proper && n.tier <= tt && (!set.decl || set.decl.includes(declOf(n))));
-    return list.map(n => ({ lem: n.nom, dict: GK.nounDict(n), en: n.enS || n.en, forms: GK.decline(n), cases: GK.CASES, decl: declOf(n) }));
+    return list.map(n => ({ lem: n.nom, dict: GK.nounDict(n), en: n.enS || n.en, forms: GK.decline(n), cases: GK.CASES, decl: declOf(n), g: n.g }));
   }
   let tt = t, list = [];
   for (; tt <= 6 && list.length < 4; tt++) list = LC.D.NOUNS.filter(n => n.tier <= tt && (!set.decl || set.decl.includes(n.decl)));
-  return list.map(n => ({ lem: n.nom, dict: `${n.nom}, ${n.gen}, ${n.g}.`, en: n.en, forms: LC.decline(n), cases: LC.kit.CASES, decl: n.decl }));
+  return list.map(n => ({ lem: n.nom, dict: `${n.nom}, ${n.gen}, ${n.g}.`, en: n.en, forms: LC.decline(n), cases: LC.kit.CASES, decl: n.decl, g: n.g }));
 }
 /* Year 5 learns the subject and object (nominative and accusative) only */
 const casesAllowed = () => (!GREEK && level() === 'y5') ? ['nom', 'acc'] : ['nom', 'voc', 'acc', 'gen', 'dat', 'abl'];
@@ -221,9 +221,20 @@ function nounTopic(n) {
   if (n.decl <= 2) return `n${n.decl}_${level() === 'y5' ? 'na' : 'all'}`;
   return 'n' + n.decl;
 }
+/* For Save Rome from the Gauls: every way a form can be parsed (puellae: genitive or dative singular, or nominative or vocative plural),
+   so that any right answer to the bonus question counts. */
+const gendersOf = g => g === 'c' ? ['m', 'f'] : String(g || '').split(/[\/ ]/).filter(x => 'mfn'.includes(x) && x);
+function nounParses(n) {
+  const map = new Map();
+  ['sg', 'pl'].forEach(num => (n.forms[num] || []).forEach((f, i) => {
+    if (!f) return; const k = gridOf(f); if (!map.has(k)) map.set(k, []);
+    gendersOf(n.g).forEach(gender => map.get(k).push({ case: n.cases[i], num, gender }));
+  }));
+  return map;
+}
 function nounDowns(set) {
   const out = [], allowed = casesAllowed();
-  nounsFor(set).forEach(n => ['sg', 'pl'].forEach(num => {
+  nounsFor(set).forEach(n => { const pm = nounParses(n); ['sg', 'pl'].forEach(num => {
     const arr = n.forms[num]; if (!arr) return;
     arr.forEach((f, i) => {
       const c = n.cases[i]; if (!allowed.includes(c) || !f) return;
@@ -232,9 +243,10 @@ function nounDowns(set) {
       /* a vocative is only worth asking for where it differs from the nominative (serve, λόγε) */
       if (c === 'voc' && gridOf(f) === gridOf(arr[n.cases.indexOf('nom')])) return;
       out.push({ g: gridOf(f), show: showForm(f), clue: `${CASE_NAME[c]} ${NUM_NAME[num]} of ${n.lem}`, kind: 'gram', lem: n.lem, topic: nounTopic(n),
-        explain: `${showForm(f)} is the ${CASE_NAME[c]} ${NUM_NAME[num]} of ${n.dict} (${n.en}).` });
+        explain: `${showForm(f)} is the ${CASE_NAME[c]} ${NUM_NAME[num]} of ${n.dict} (${n.en}).`,
+        pos: 'noun', fields: ['case', 'num', 'gender'], parses: pm.get(gridOf(f)), dict: n.dict, en: n.en });
     });
-  }));
+  }); });
   return out;
 }
 function tensesFor(set) {
@@ -254,26 +266,36 @@ function verbDowns(set) {
   if (GREEK) {
     let list = [];
     for (let tt = t; tt <= 3 && list.length < 4; tt++) list = GK.VERBS.filter(v => v.tier <= tt && !/\s/.test(v.lemma) && GK.tenseForms(v, 'pres'));
-    list.forEach(v => tenses.forEach(tn => {
+    const allT = uniq(tenses.concat(tensesFor({ tenses: null })));
+    list.forEach(v => {
+      const pm = new Map();
+      allT.forEach(tn => (GK.tenseForms(v, tn) || []).forEach((f, p) => { if (!f) return; const k = gridOf(f); if (!pm.has(k)) pm.set(k, []); pm.get(k).push({ person: String(p % 3 + 1), num: p < 3 ? 'sg' : 'pl', tense: tn }); }));
+      tenses.forEach(tn => {
       const F = GK.tenseForms(v, tn); if (!F) return;
       F.forEach((f, p) => {
         if (!f || (tn === 'pres' && p === 0)) return;
         out.push({ g: gridOf(f), show: showForm(f), clue: `${PERS[p]}, ${TENSE_NAME[tn]} tense of ${v.lemma}`, kind: 'gram', lem: v.lemma, topic: verbTopic(v, tn),
-          explain: `${showForm(f)} is the ${PERS[p]}, ${TENSE_NAME[tn]} tense of ${v.lemma} (I ${v.en}).` });
+          explain: `${showForm(f)} is the ${PERS[p]}, ${TENSE_NAME[tn]} tense of ${v.lemma} (I ${v.en}).`,
+          pos: 'verb', fields: ['person', 'num', 'tense'], parses: pm.get(gridOf(f)), dict: v.lemma, en: 'I ' + v.en });
       });
-    }));
+    }); });
     return out;
   }
   const conjOK = v => opt.conj === 'all' || String(v.conj) === opt.conj;
   let list = [];
   for (let tt = t; tt <= 6 && list.length < 4; tt++) list = LC.D.VERBS.filter(v => v.tier <= tt && conjOK(v) && (!set.pass || v.t));
   if (opt.conj === 'all' && !set.pass) list = list.concat(Object.values(LC.IRR).filter(v => v.tier <= t && tenses.some(tn => v.t[tn])));
+  const allT = uniq(tenses.concat(tensesFor({ tenses: null })));
   list.forEach(v => {
     const cells = LC.verbCells(v, { tenses: tenses.filter(tn => !v.irr || v.t[tn]), pass: !!set.pass }).filter(c => c.voice === (set.pass ? 'pass' : 'act'));
+    const pm = new Map();
+    LC.verbCells(v, { tenses: allT.filter(tn => !v.irr || v.t[tn]), pass: !!set.pass }).filter(c => c.voice === (set.pass ? 'pass' : 'act') && (!c.mood || c.mood === 'ind') && c.p != null)
+      .forEach(c => { const k = gridOf(c.f); if (!pm.has(k)) pm.set(k, []); pm.get(k).push({ person: String(c.p % 3 + 1), num: c.p < 3 ? 'sg' : 'pl', tense: c.tense }); });
     cells.forEach(c => {
       if (/\s/.test(c.f) || c.f === v.lemma) return;
       out.push({ g: gridOf(c.f), show: c.f, clue: `${PERS[c.p]}, ${TENSE_NAME[c.tense]} ${set.pass ? 'passive' : 'tense'} of ${v.lemma}`, kind: 'gram', lem: v.lemma, topic: verbTopic(v, c.tense, set.pass),
-        explain: `${c.f} is the ${PERS[c.p]}, ${TENSE_NAME[c.tense]} ${set.pass ? 'passive' : 'tense'} of ${v.lemma}${c.en ? `: “${c.en}”` : ''}.` });
+        explain: `${c.f} is the ${PERS[c.p]}, ${TENSE_NAME[c.tense]} ${set.pass ? 'passive' : 'tense'} of ${v.lemma}${c.en ? `: “${c.en}”` : ''}.`,
+        pos: 'verb', fields: ['person', 'num', 'tense'], parses: pm.get(gridOf(c.f)), dict: v.lemma, en: 'I ' + v.en });
     });
   });
   return out;
@@ -286,13 +308,16 @@ function adjDowns(set) {
   const CASES = GREEK ? GK.CASES : LC.kit.CASES;
   list.forEach(a => {
     const F = GREEK ? GK.adjForms(a) : LC.adjForms(a);
+    const pm = new Map();
+    ['m', 'f', 'n'].forEach(gd => ['sg', 'pl'].forEach(num => ((F[gd] && F[gd][num]) || []).forEach((f, i) => { if (!f) return; const k = gridOf(f); if (!pm.has(k)) pm.set(k, []); pm.get(k).push({ gender: gd, case: CASES[i], num }); })));
     ['m', 'f', 'n'].forEach(gd => ['sg', 'pl'].forEach(num => {
       const arr = F[gd] && F[gd][num]; if (!arr) return;
       arr.forEach((f, i) => {
         const c = CASES[i]; if (!allowed.includes(c) || !f || gridOf(f) === gridOf(a.lemma)) return;
         if (c === 'voc' && gridOf(f) === gridOf(arr[CASES.indexOf('nom')])) return;
         out.push({ g: gridOf(f), show: showForm(f), clue: `${G_NAME[gd]} ${CASE_NAME[c]} ${NUM_NAME[num]} of ${a.lemma}`, kind: 'gram', lem: a.lemma,
-          topic: GREEK ? 'adj' : (a.type === 12 ? 'adj12' : 'adj3'), explain: `${showForm(f)} is the ${G_NAME[gd]} ${CASE_NAME[c]} ${NUM_NAME[num]} of ${a.lemma} (${a.en}).` });
+          topic: GREEK ? 'adj' : (a.type === 12 ? 'adj12' : 'adj3'), explain: `${showForm(f)} is the ${G_NAME[gd]} ${CASE_NAME[c]} ${NUM_NAME[num]} of ${a.lemma} (${a.en}).`,
+          pos: 'adjective', fields: ['gender', 'case', 'num'], parses: pm.get(gridOf(f)), dict: a.lemma, en: a.en });
       });
     }));
   });
@@ -302,8 +327,8 @@ function compDowns() {
   const t = tier(), out = [];
   const tierOfAdj = lem => { const a = LC.kit.ADJ.find(x => x.lemma === lem); return a ? a.tier : 3; };
   LC.D.COMPARISON.filter(r => tierOfAdj(r[0]) <= Math.max(t, 3)).forEach(r => {
-    out.push({ g: gridOf(r[1]), show: r[1], clue: `comparative of ${r[0]} (nominative singular)`, kind: 'gram', lem: r[0], topic: 'comp', explain: `${r[1]} is the comparative of ${r[0]}: “${r[4]}”.` });
-    out.push({ g: gridOf(r[2]), show: r[2], clue: `superlative of ${r[0]} (masculine nominative singular)`, kind: 'gram', lem: r[0], topic: 'comp', explain: `${r[2]} is the superlative of ${r[0]}: “${r[5]}”.` });
+    out.push({ g: gridOf(r[1]), show: r[1], clue: `comparative of ${r[0]} (nominative singular)`, kind: 'gram', lem: r[0], topic: 'comp', explain: `${r[1]} is the comparative of ${r[0]}: “${r[4]}”.`, pos: 'adjective', fields: ['degree'], parses: [{ degree: 'comp' }] });
+    out.push({ g: gridOf(r[2]), show: r[2], clue: `superlative of ${r[0]} (masculine nominative singular)`, kind: 'gram', lem: r[0], topic: 'comp', explain: `${r[2]} is the superlative of ${r[0]}: “${r[5]}”.`, pos: 'adjective', fields: ['degree'], parses: [{ degree: 'sup' }] });
   });
   return out;
 }
@@ -488,16 +513,14 @@ function setup() {
   const later = SETS.filter(s => !atLeast(s.from));
   const across = opt.mode === 'crossword' ? 'Across clues' : 'Half the clues';
   const HMN = opt.mode === 'hangman';
-  const how = HMN ? (set.kind === 'small'
-    ? `Each word has an English clue: work out the ${LANG}, then guess it letter by letter.`
-    : `Each word has a clue. <b>Half the clues</b> are vocabulary: English into ${LANG} (“${GREEK ? 'I loosen' : 'I capture'}” → <span class="lat">${GREEK ? 'λύω' : 'capio'}</span>). <b>The rest</b> are grammar (“3rd person plural, present tense of ${GREEK ? 'λύω' : 'facio'}” → <span class="lat">${GREEK ? 'λύουσι' : 'faciunt'}</span>). Work out the word, then guess it letter by letter.`)
+  const how = HMN ? `There are no clues: guess the hidden ${LANG} word letter by letter. ${STORY.how} Then win bonus points: what part of speech is it?${opt.hmWords === 'forms' && set.kind !== 'small' ? ' With forms of the words, say its case, number and gender, or its person, number and tense, for more.' : ''}`
     : set.kind === 'small'
     ? `All the clues are vocabulary: English into ${LANG}.`
     : `<b>${across}</b> are vocabulary: English into ${LANG} (“${GREEK ? 'I loosen' : 'I capture'}” → <span class="lat">${GREEK ? 'λύω' : 'capio'}</span>). <b>${opt.mode === 'crossword' ? 'Down clues' : 'The rest'}</b> are grammar: the forms of the words (“3rd person plural, present tense of ${GREEK ? 'λύω' : 'facio'}” → <span class="lat">${GREEK ? 'λύουσι' : 'faciunt'}</span>).`;
   app.innerHTML = `<div class="pz-setup">
     <section class="panel"><h2>Which puzzle?</h2>
-      <div class="chips" id="pzMode">${[['crossword', '✏️ Crossword'], ['search', '🔎 Word search'], ['hangman', '🪢 Hangman']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.mode === v}">${l}</button>`).join('')}</div>
-      <p class="muted small">Every puzzle is new: the words and the clues are chosen afresh each time, even for the same grammar.</p></section>
+      <div class="chips" id="pzMode">${[['crossword', '✏️ Crossword'], ['search', '🔎 Word search'], ['hangman', STORY.chip]].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.mode === v}">${l}</button>`).join('')}</div>
+      <p class="muted small">${HMN ? STORY.myth : 'Every puzzle is new: the words and the clues are chosen afresh each time, even for the same grammar.'}</p></section>
     <section class="panel"><h2>Level <span>the words on your list up to this level</span></h2>
       <div class="chips" id="pzLv">${LC.levelsFor(lv).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === lv}">${esc(l.name)}</button>`).join('')}</div>
       <p class="lv-about">${esc(LC.LEVEL[lv].about)}</p>
@@ -509,9 +532,10 @@ function setup() {
       ${set.kind === 'verb' && !GREEK ? `<div class="pz-group"><h4>Which conjugation?</h4><div class="chips" id="pzConj">${CONJ.map(([v, l]) => `<button class="chip" data-conj="${v}" aria-pressed="${opt.conj === v}">${l}</button>`).join('')}</div></div>` : ''}
       ${later.length ? `<p class="muted small">Later levels add: ${later.map(s => `${esc(s.label.charAt(0).toLowerCase() + s.label.slice(1))} (${esc(LC.LEVEL[s.from].short)})`).join('; ')}.</p>` : ''}
       <p class="pz-how">${how}${!GREEK && lv === 'y5' && ['noun', 'adj', 'mix'].includes(set.kind) ? ' At Year 5 the grammar clues use the nominative and accusative only.' : ''}</p></section>
+    ${HMN ? hmSetupPanels(set) : ''}
     <section class="panel"><h2>Options</h2>
-      <div class="label">Size</div>
-      <div class="chips" id="pzSize">${Object.entries(SIZES).map(([v, z]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.size === v}">${HMN ? HM[v].label : z.label} (${opt.mode === 'crossword' ? 'about ' + z.words : HMN ? HM[v].words : WS[v].words} words)</button>`).join('')}</div>
+      <div class="label">${HMN ? 'How many words?' : 'Size'}</div>
+      <div class="chips" id="pzSize">${Object.entries(SIZES).map(([v, z]) => `<button class="chip" data-v="${v}" aria-pressed="${opt.size === v}">${HMN ? hmSizeLabel(v) : `${z.label} (${opt.mode === 'crossword' ? 'about ' + z.words : WS[v].words} words)`}</button>`).join('')}</div>
       ${HMN ? `<div class="label">Wrong guesses allowed for each word</div>
       <div class="chips" id="pzLives">${LIVES.map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${livesNow() === v}">${l}</button>`).join('')}</div>` : ''}
       <div class="label">Words from</div>
@@ -521,7 +545,7 @@ function setup() {
       <div class="label">The list of words to find</div>
       <div class="chips" id="pzShow"><button class="chip" data-v="0" aria-pressed="${!opt.showWords}">Clues only: work out the ${LANG} first</button><button class="chip" data-v="1" aria-pressed="${!!opt.showWords}">Show the ${LANG} words too (easier)</button></div>` : ''}
     </section>
-    <div class="row end"><button class="btn primary big" id="go">${opt.mode === 'crossword' ? 'Make my crossword' : HMN ? 'Start hangman' : 'Make my word search'}</button></div></div>`;
+    <div class="row end"><button class="btn primary big" id="go">${opt.mode === 'crossword' ? 'Make my crossword' : HMN ? STORY.go : 'Make my word search'}</button></div></div>`;
   const chipRow = (id, fn) => { const el = $(id); if (el) el.onclick = e => { const c = e.target.closest('.chip'); if (!c) return; fn(c); saveOpt(); setup(); }; };
   chipRow('pzMode', c => { opt.mode = c.dataset.v; });
   chipRow('pzLv', c => { setLevel(c.dataset.lv); });
@@ -533,6 +557,12 @@ function setup() {
   chipRow('pzDirs', c => { opt.dirs = c.dataset.v; });
   chipRow('pzShow', c => { opt.showWords = c.dataset.v === '1'; });
   chipRow('pzLives', c => { opt.lives = +c.dataset.v; });
+  chipRow('pzWords', c => { opt.hmWords = c.dataset.v; });
+  chipRow('pzPlay', c => { opt.hmPlay = c.dataset.v; });
+  chipRow('pzPlayers', c => { opt.hmN = +c.dataset.v; });
+  app.querySelectorAll('.hm-name').forEach(inp => { inp.oninput = () => { opt.hmNames = opt.hmNames || []; opt.hmNames[+inp.dataset.i] = inp.value; saveOpt(); }; });
+  hmTeams = null;
+  if ($('pzTeams')) hmTeams = UI.teamSetup($('pzTeams'), { min: 1, max: 4, n: 1 });
   app.querySelectorAll('[data-set]').forEach(b => { b.onclick = () => { opt.set = b.dataset.set; saveOpt(); setup(); }; });
   $('go').onclick = () => { opt.set = curSet().id; saveOpt(); opt.mode === 'crossword' ? newCrossword() : opt.mode === 'hangman' ? newHangman() : newSearch(); };
 }
@@ -909,47 +939,134 @@ function endSearch(gaveUp) {
   $('ovNew').focus();
 }
 
-/* ======================= HANGMAN ======================= */
-/* A round of words, one at a time. Each word has a clue (vocabulary or
-   grammar, as in the crossword) and a row of blanks. The pupil guesses a
-   letter at a time, on the screen or the keyboard; each wrong letter adds a
-   piece to the drawing. Greek: the pupil guesses only the bare letter, and α
-   brings out every α, ἀ, ἁ and ᾳ in the word, with its breathing or iota
-   subscript (unless those are turned off on the settings screen). */
-const HM = { s: { words: 5, label: 'Short' }, m: { words: 8, label: 'Medium' }, l: { words: 12, label: 'Long' } };
+/* ======================= SAVE ROME FROM THE GAULS (hangman) ======================= */
+/* Latin: Save Rome from the Gauls! (the Capitoline geese, 390 BC: Livy 5.47).
+   Greek: Sail past the Sirens! (Odyssey 12).
+   No clues: the pupil guesses the hidden word letter by letter. Each wrong
+   letter brings the Gauls further up the cliff (or the ship nearer the
+   Sirens' rocks); the drawing is in hangman-scenes.js. Guess the word and the
+   geese wake (the crew rows clear). Then the bonus: the part of speech, and,
+   with "forms of the words", the case, number and gender or the person, number
+   and tense. Any right parsing counts (puellae can be genitive singular or
+   nominative plural).
+   Solo, 2–4 players taking turns on one screen, or the whole class on the
+   board (one team, or up to four teams). Words go round the players in turn.
+   Greek: the pupil guesses only the bare letter; α brings out every α, ἀ, ἁ
+   and ᾳ, with its breathing or iota subscript (unless those are turned off). */
+const STORY = GREEK ? {
+  title: 'Sail past the Sirens!', chip: '⛵ Sail past the Sirens', go: 'Set sail',
+  sub: 'αἱ Σειρῆνες · guess the word before the ship reaches the rocks',
+  myth: 'Odysseus wanted to hear the Sirens sing, so he had his crew tie him to the mast and stop their own ears with wax. Guess each word to keep the ship off the rocks.',
+  how: 'Every wrong letter carries the ship nearer to the Sirens’ rocks. Guess the word and the crew row the ship safely past.',
+  won: 'The crew row hard and the ship slips past the Sirens!', lost: 'The ship has drifted onto the Sirens’ rocks!', saved: n => `The ship got past the Sirens ${n} time${n === 1 ? '' : 's'}.`
+} : {
+  title: 'Save Rome from the Gauls!', chip: '🪿 Save Rome from the Gauls', go: 'Defend the Capitol',
+  sub: 'Anseres Capitolini · guess the word before the Gauls reach the top',
+  myth: 'In 390 BC the Gauls climbed the Capitoline Hill by night. The guards and even the dogs slept, but Juno’s sacred geese woke and cackled, and Marcus Manlius threw the Gauls back down the cliff.',
+  how: 'Every wrong letter brings the Gauls further up the cliff. Guess the word and the geese wake up and save Rome.',
+  won: 'The geese wake up and cackle: Manlius throws the Gauls back down the cliff!', lost: 'The Gauls have reached the top of the Capitol!', saved: n => `Rome was saved ${n} time${n === 1 ? '' : 's'}.`
+};
+NAMES.hangman = { title: STORY.title, sub: STORY.sub };
+const HM = { s: { words: 5, each: 2, label: 'Short' }, m: { words: 8, each: 3, label: 'Medium' }, l: { words: 12, each: 4, label: 'Long' } };
 const LIVES = [[10, '10 (easier)'], [8, '8'], [6, '6 (harder)']];
 const livesNow = () => [6, 8, 10].includes(+opt.lives) ? +opt.lives : 8;
+const hmPlay = () => ['solo', 'players', 'class'].includes(opt.hmPlay) ? opt.hmPlay : 'solo';
+const hmPlayers = () => Math.min(4, Math.max(2, +opt.hmN || 2));
+let hmTeams = null;
+function hmSizeLabel(v) {
+  const z = HM[v];
+  return hmPlay() === 'players' ? `${z.label} (${z.each} words each)` : hmPlay() === 'class' ? `${z.label} (${z.words} words, or ${z.each} each for teams)` : `${z.label} (${z.words} words)`;
+}
+function hmSetupPanels(set) {
+  const play = hmPlay(), n = hmPlayers(), names = opt.hmNames || [];
+  return `<section class="panel"><h2>Which words?</h2>
+      <div class="chips" id="pzWords">${[['words', `The words as they are on the list (${GREEK ? 'λόγος, λύω' : 'puella, capio'})`], ['forms', `Challenge: forms of the words (${GREEK ? 'λόγους, λύουσι' : 'puellas, capiunt'})`]].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${(opt.hmWords === 'forms' ? 'forms' : 'words') === v}">${l}</button>`).join('')}</div>
+      <p class="muted small">${set.kind === 'small' ? 'Adverbs, conjunctions and prepositions do not change their endings, so these are always the words as they are on the list.' : 'Bonus points for every word you guess: 1 for its part of speech. In the challenge, 1 more for each of its case, number and gender (nouns and adjectives) or its person, number and tense (verbs).'}</p></section>
+    <section class="panel"><h2>Who is playing?</h2>
+      <div class="chips" id="pzPlay">${[['solo', '🙋 On my own'], ['players', '👥 2–4 players, taking turns'], ['class', '🏫 The whole class, on the board']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${play === v}">${l}</button>`).join('')}</div>
+      ${play === 'players' ? `<div class="label">How many players?</div><div class="chips" id="pzPlayers">${[2, 3, 4].map(k => `<button class="chip" data-v="${k}" aria-pressed="${n === k}">${k}</button>`).join('')}</div>
+        <div class="label">Names</div><div class="hm-names">${Array.from({ length: n }, (_, i) => `<input class="hm-name" data-i="${i}" maxlength="20" placeholder="Player ${i + 1}" value="${esc(names[i] || '')}">`).join('')}</div>
+        <p class="muted small">The words go round the players in turn. Each player guesses the letters of their own word and wins its points.</p>` : ''}
+      ${play === 'class' ? `<div id="pzTeams" class="hm-teams"></div><p class="muted small">With 1 team the whole class plays together against ${GREEK ? 'the Sirens' : 'the Gauls'}: call out letters and the teacher taps them. With more teams, the words go round the teams in turn.</p>` : ''}
+    </section>`;
+}
+function hangmanWords(set) {
+  const forms = opt.hmWords === 'forms' && set.kind !== 'small';
+  let pool = forms ? (downPool(set) || []) : acrossPool(set);
+  if (!pool.length) pool = acrossPool(set);
+  let list = pool.filter(c => c.g.length >= 4);
+  if (list.length < 6) list = pool.filter(c => c.g.length >= 3);
+  const play = hmPlay(), z = HM[opt.size] || HM.m;
+  const teams = play === 'players' ? hmPlayers() : play === 'class' && H && H.players ? H.players.length : 1;
+  const n = teams === 1 ? z.words : z.each * teams;
+  const out = [], seenG = new Set(), seenLem = new Set();
+  /* one form of each word first, then a second form if the list runs short */
+  [true, false].forEach(strict => list.forEach(c => {
+    if (out.length >= n || seenG.has(c.g) || (strict && seenLem.has(c.lem))) return;
+    seenG.add(c.g); seenLem.add(c.lem); out.push(Object.assign({}, c));
+  }));
+  return shuffle(out);
+}
 const LATIN_ROWS = ['abcdefghi', 'jklmnopqr', 'stuvwxyz'].map(r => [...r]);
 const GREEK_ROWS = UI.KEYROWS ? UI.KEYROWS.map(r => r.filter(ch => ch !== 'ς')) : [];
 /* the bare letter that a guess is about: ἁ → α, ς → σ */
 const hmBase = ch => { const b = baseOf(ch); return b === 'ς' ? 'σ' : b; };
+const SOLVE_PTS = 3, HELPED_PTS = 1;
 let H = null;
-function hangmanWords(set) {
-  const [A, D] = cluePools(set);
-  const pickFrom = (pool, min) => pool.filter(c => c.g.length >= min);
-  let a = pickFrom(A, 4), d = pickFrom(D, 4);
-  if (a.length + d.length < 6) { a = pickFrom(A, 3); d = pickFrom(D, 3); }
-  const n = (HM[opt.size] || HM.m).words, out = [], seenG = new Set(), seenLem = new Set();
-  const take = c => { if (!c || seenG.has(c.g) || seenLem.has(c.lem)) return false; seenG.add(c.g); seenLem.add(c.lem); out.push(Object.assign({}, c)); return true; };
-  let i = 0, j = 0;
-  /* vocabulary and grammar take turns */
-  while (out.length < n && (i < a.length || j < d.length)) {
-    if (out.length % 2 === 0) { while (i < a.length && !take(a[i++])); if (out.length % 2 === 0) while (j < d.length && !take(d[j++])); }
-    else { while (j < d.length && !take(d[j++])); if (out.length % 2 === 1) while (i < a.length && !take(a[i++])); }
-  }
-  return out;
+
+/* ---------- the bonus questions ---------- */
+const POS = [['noun', 'Noun'], ['verb', 'Verb'], ['adjective', 'Adjective'], ['adverb', 'Adverb'], ['conjunction', 'Conjunction'], ['preposition', 'Preposition']].concat(GREEK ? [['pronoun', 'Pronoun']] : []);
+const FIELD = {
+  case: { label: 'Case', opts: () => (GREEK ? GK.CASES : casesAllowed()).map(c => [c, CASE_NAME[c]]) },
+  num: { label: 'Number', opts: () => [['sg', 'singular'], ['pl', 'plural']] },
+  gender: { label: 'Gender', opts: () => [['m', 'masculine'], ['f', 'feminine'], ['n', 'neuter']] },
+  person: { label: 'Person', opts: () => [['1', '1st person'], ['2', '2nd person'], ['3', '3rd person']] },
+  tense: { label: 'Tense', opts: () => uniq(tensesFor({ tenses: null }).concat(H ? H.tenses : [])).map(t => [t, TENSE_NAME[t]]) },
+  degree: { label: 'Which is it?', opts: () => [['comp', 'comparative'], ['sup', 'superlative']] }
+};
+/* the questions worth asking about this word: a field with only one possible answer at this level is left out */
+const hmFields = w => (opt.hmWords === 'forms' && w.fields && w.parses && w.parses.length ? w.fields : []).filter(f => FIELD[f].opts().length > 1);
+function parseText(p, w) {
+  const v = (f, x) => { const o = FIELD[f].opts().find(y => y[0] === x) || [x, f === 'tense' ? TENSE_NAME[x] : f === 'case' ? CASE_NAME[x] : x]; return o[1]; };
+  if (w.pos === 'verb') return `${v('person', p.person)} ${v('num', p.num)}, ${v('tense', p.tense)} tense`;
+  if (p.degree) return v('degree', p.degree);
+  if (w.pos === 'noun') return `${v('case', p.case)} ${v('num', p.num)}`;
+  return `${v('gender', p.gender)} ${v('case', p.case)} ${v('num', p.num)}`;
 }
+/* the right answers, said once each (puellae: genitive singular, dative singular or nominative plural) */
+function parsesSaid(w) {
+  const allowedCase = GREEK ? GK.CASES : casesAllowed();
+  const ps = (w.parses || []).filter(p => !p.case || allowedCase.includes(p.case));
+  const list = uniq(ps.map(p => parseText(p, w)));
+  const out = list.length > 1 ? list.slice(0, -1).join(', ') + ' or ' + list[list.length - 1] : list[0] || '';
+  const gens = w.pos === 'noun' ? uniq(ps.map(p => G_NAME[p.gender])) : [];
+  return out + (gens.length ? ` (${gens.join(' or ')})` : '');
+}
+
+/* ---------- starting ---------- */
 function newHangman() {
-  const set = curSet(), words = hangmanWords(set);
-  if (words.length < 3) return noPuzzle();
-  H = { set, words, idx: 0, lives: livesNow(), done: false };
-  UI.topbar(NAMES.hangman.title, NAMES.hangman.sub, { level: level() });
+  const set = curSet(), play = hmPlay();
+  let players;
+  if (play === 'solo') players = [{ name: 'You', score: 0, icon: '🙋', solo: true }];
+  else if (play === 'players') players = Array.from({ length: hmPlayers() }, (_, i) => ({ name: ((opt.hmNames || [])[i] || '').trim() || `Player ${i + 1}`, score: 0, icon: ['🔵', '🔴', '🟢', '🟡'][i], colour: ['#5b9be0', '#e2655a', '#6fbf73', '#e0b84a'][i] }));
+  else {
+    players = hmTeams ? hmTeams() : [{ name: 'Team 1', score: 0 }];
+    if (players.length === 1) players = [{ name: 'The whole class', en: '', icon: '🏫', score: 0, colour: '#c9a227', whole: true }];
+  }
+  H = { set, players, idx: 0, lives: livesNow(), done: false, play, tenses: set.tenses || [] };
+  H.words = hangmanWords(set);
+  if (H.words.length < Math.max(3, players.length)) { H = null; return noPuzzle(); }
+  /* everyone gets the same number of words */
+  if (players.length > 1) H.words = H.words.slice(0, H.words.length - H.words.length % players.length);
+  UI.topbar(STORY.title, STORY.sub, { level: level() });
   startWord();
   window.scrollTo(0, 0);
 }
+const hmWho = () => H.players[H.idx % H.players.length];
+const hmName = p => p.solo ? 'You' : `${p.icon ? p.icon + ' ' : ''}${esc(p.name)}`;
 function startWord() {
   const w = H.words[H.idx];
-  w.guessed = new Set(); w.wrong = 0; w.over = false;
+  w.guessed = new Set(); w.wrong = 0; w.over = false; w.phase = 'guess'; w.pts = 0; w.who = H.idx % H.players.length;
   drawHangman();
 }
 /* the letters still hidden in the word, as bare letters */
@@ -959,59 +1076,43 @@ function hmShow(w, ch, i) {
   if (GREEK && hmBase(ch) === 'σ' && i === [...w.g].length - 1) c = 'ς';
   return c;
 }
-/* the gallows and the figure, drawn piece by piece: 8 pieces, shared out over the wrong guesses allowed */
-function hmPicture(wrong, lives) {
-  const shown = Math.round(wrong * 8 / lives);
-  const P8 = [
-    '<line x1="10" y1="150" x2="110" y2="150"/>',
-    '<line x1="30" y1="150" x2="30" y2="12"/>',
-    '<line x1="30" y1="12" x2="92" y2="12"/><line x1="30" y1="34" x2="52" y2="12"/>',
-    '<line x1="92" y1="12" x2="92" y2="32" class="rope"/>',
-    '<circle cx="92" cy="44" r="12"/>',
-    '<line x1="92" y1="56" x2="92" y2="98"/>',
-    '<line x1="92" y1="66" x2="74" y2="84"/><line x1="92" y1="66" x2="110" y2="84"/>',
-    '<line x1="92" y1="98" x2="76" y2="126"/><line x1="92" y1="98" x2="108" y2="126"/>'
-  ];
-  return `<svg class="hm-pic" viewBox="0 0 120 160" role="img" aria-label="${wrong} wrong guess${wrong === 1 ? '' : 'es'} out of ${lives}">${P8.map((p, i) => `<g class="${i < shown ? 'on' : ''}">${p}</g>`).join('')}</svg>`;
-}
 function drawHangman() {
-  const w = H.words[H.idx], N = H.words.length, small = H.set.kind === 'small';
-  const solved = H.words.filter(x => x.solved).length;
+  const w = H.words[H.idx], N = H.words.length, multi = H.players.length > 1, board = H.play === 'class';
   const rows = GREEK ? GREEK_ROWS : LATIN_ROWS;
-  const kindLabel = w.kind === 'voc' ? `Vocabulary: English into ${LANG}` : 'Grammar: give the form';
-  const li = (x, k) => `<li class="${x.solved ? 'solved' : x.lost ? 'revealed' : ''}${k === H.idx ? ' active' : ''}"><b>${k + 1}</b> <span class="ct">${k <= H.idx ? esc(x.clue) : '…'}</span>${x.over ? ` <span class="lat ans">${esc(showForm(x.show))}</span>` : ''}</li>`;
-  app.innerHTML = `<div class="pz-head"><span class="pz-topic">${esc(H.set.label)}${!GREEK && H.set.kind === 'verb' && opt.conj !== 'all' ? ` · ${esc(CONJ.find(c => c[0] === opt.conj)[1])} conjugation` : ''}</span>
-      <span class="muted small">Word ${H.idx + 1} of ${N} · ${solved} solved</span></div>
-    <div class="cw-wrap">
+  const who = hmWho();
+  const li = (x, k) => `<li class="${x.over ? (x.solved ? 'solved' : 'revealed') : ''}${k === H.idx ? ' active' : ''}"><b>${k + 1}</b> ${x.over ? `<span class="lat ans">${esc(showForm(x.show))}</span>${x.pts ? ` <span class="hm-pts">+${x.pts}</span>` : ''}` : k === H.idx ? '<span class="ct">guessing now…</span>' : '<span class="ct muted">…</span>'}${multi ? ` <span class="hm-whose">${hmName(H.players[k % H.players.length])}</span>` : ''}</li>`;
+  app.innerHTML = `<div class="pz-head"><span class="pz-topic">${esc(H.set.label)}${opt.hmWords === 'forms' && H.set.kind !== 'small' ? ' · challenge' : ''}</span>
+      <span class="muted small">Word ${H.idx + 1} of ${N}</span></div>
+    ${multi ? `<div class="hm-teams-bar">${UI.teamsBar(H.players, w.who)}</div>` : ''}
+    <div class="cw-wrap hm-wrap${board ? ' hm-board' : ''}">
       <div class="cw-left hm-left">
-        <div class="cw-bar" id="hmBar"><small class="hm-kind">${small ? 'Vocabulary' : esc(kindLabel)}</small><br><b>${esc(w.clue)}</b> <span class="len">(${[...w.g].length} letters)</span></div>
-        <div class="hm-stage">
-          <div id="hmPic">${hmPicture(w.wrong, H.lives)}</div>
-          <div class="hm-side">
-            <div class="hm-word${GREEK ? ' gk' : ''}" id="hmWord" aria-live="polite"></div>
-            <p class="hm-lives" id="hmLives"></p>
-          </div>
-        </div>
+        <div class="cw-bar" id="hmBar">${multi && !who.whole ? `<b>${hmName(who)}</b>: your word. ` : ''}Guess the ${LANG} word: <b>${[...w.g].length} letters</b>.</div>
+        <div class="hm-scene" id="hmScene">${HangmanScene.html(GREEK)}</div>
+        <div class="hm-word${GREEK ? ' gk' : ''}" id="hmWord" aria-live="polite"></div>
+        <p class="hm-lives" id="hmLives"></p>
         <div class="feedback" id="fb" role="status"></div>
-        <div class="hm-kb${GREEK ? ' gk' : ''}" id="hmKb">${rows.map(r => `<div class="hm-kr">${r.map(ch => `<button type="button" class="hm-key" data-c="${ch}" aria-label="${ch}">${ch}</button>`).join('')}</div>`).join('')}</div>
+        <div id="hmPlayArea"></div>
         <div class="row cw-btns">
           <button class="btn" id="hmLetter">Show a letter</button>
-          <button class="btn" id="hmGive">Show the word</button>
-          <button class="btn primary" id="hmNext" hidden>${H.idx + 1 < N ? 'Next word →' : 'See my score'}</button>
+          <button class="btn" id="hmGive">Give up on this word</button>
+          <button class="btn primary" id="hmNext" hidden>${H.idx + 1 < N ? 'Next word →' : 'See the scores'}</button>
         </div>
         <div class="row cw-btns">
           <button class="btn" id="hmNew">🔄 New game</button>
           <button class="btn" id="hmSet">Change the settings</button>
         </div>
       </div>
-      <div class="cw-clues hm-clues"><section><h3>This game <small>${N} words</small></h3><ol>${H.words.map(li).join('')}</ol></section></div>
+      <div class="cw-clues hm-clues">
+        ${!multi ? `<section class="hm-score"><h3>Score</h3><div class="hm-big" id="hmScore">${H.players[0].score}</div><p class="muted small">${SOLVE_PTS} points for each word, plus the bonus. Only ${HELPED_PTS} if you used <i>Show a letter</i>.</p></section>` : `<section><h3>Points</h3><p class="muted small">${SOLVE_PTS} for each word guessed (${HELPED_PTS} with <i>Show a letter</i>), plus the bonus.</p></section>`}
+        <section><h3>The words <small>${N} in this game</small></h3><ol>${H.words.map(li).join('')}</ol></section>
+      </div>
     </div>`;
-  $('hmKb').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) guess(b.dataset.c); });
   $('hmLetter').onclick = hmShowLetter;
-  $('hmGive').onclick = () => { if (!w.over) endWord(false, true); };
+  $('hmGive').onclick = () => { if (w.phase === 'guess') endWord(false, true); };
   $('hmNext').onclick = nextHangman;
-  $('hmNew').onclick = newHangman;
+  $('hmNew').onclick = () => { H = null; newHangman(); };
   $('hmSet').onclick = () => { H = null; setup(); };
+  H.rows = rows;
   paintHangman();
 }
 function paintHangman() {
@@ -1020,21 +1121,27 @@ function paintHangman() {
     const got = w.guessed.has(hmBase(ch)), show = got || w.over;
     return `<span class="hm-l${show && !got ? ' missed' : ''}">${show ? esc(hmShow(w, ch, i)) : '&nbsp;'}</span>`;
   }).join('');
-  $('hmPic').innerHTML = hmPicture(w.wrong, H.lives);
+  HangmanScene.update($('hmScene'), { t: w.wrong / H.lives, outcome: w.over ? (w.solved ? 'won' : 'lost') : null });
   const left = H.lives - w.wrong;
   $('hmLives').textContent = w.over ? '' : `${left} wrong guess${left === 1 ? '' : 'es'} left`;
-  app.querySelectorAll('#hmKb button[data-c]').forEach(b => {
-    const c = b.dataset.c, tried = w.guessed.has(c);
-    b.disabled = tried || w.over;
-    b.classList.toggle('hit', tried && [...w.g].some(ch => hmBase(ch) === c));
-    b.classList.toggle('miss', tried && ![...w.g].some(ch => hmBase(ch) === c));
-  });
-  $('hmLetter').disabled = $('hmGive').disabled = w.over;
-  $('hmNext').hidden = !w.over;
+  const area = $('hmPlayArea');
+  if (w.phase === 'guess') {
+    if (!area.querySelector('.hm-kb')) {
+      area.innerHTML = `<div class="hm-kb${GREEK ? ' gk' : ''}" id="hmKb">${H.rows.map(r => `<div class="hm-kr">${r.map(ch => `<button type="button" class="hm-key" data-c="${ch}" aria-label="${ch}">${ch}</button>`).join('')}</div>`).join('')}</div>`;
+      $('hmKb').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (b) guess(b.dataset.c); });
+    }
+    area.querySelectorAll('button[data-c]').forEach(b => {
+      const c = b.dataset.c, tried = w.guessed.has(c), there = [...w.g].some(ch => hmBase(ch) === c);
+      b.disabled = tried; b.classList.toggle('hit', tried && there); b.classList.toggle('miss', tried && !there);
+    });
+  }
+  $('hmLetter').hidden = $('hmGive').hidden = w.phase !== 'guess';
+  $('hmNext').hidden = w.phase !== 'done';
+  const sc = $('hmScore'); if (sc) sc.textContent = H.players[0].score;
 }
 function guess(ch) {
   if (!H || H.done) return;
-  const w = H.words[H.idx]; if (w.over) return;
+  const w = H.words[H.idx]; if (w.phase !== 'guess') return;
   const b = hmBase(ch); if (!b || w.guessed.has(b)) return;
   w.guessed.add(b);
   const n = [...w.g].filter(x => hmBase(x) === b).length;
@@ -1045,53 +1152,139 @@ function guess(ch) {
   else if (w.wrong >= H.lives) endWord(false);
 }
 function hmShowLetter() {
-  const w = H.words[H.idx]; if (!w || w.over) return;
+  const w = H.words[H.idx]; if (!w || w.phase !== 'guess') return;
   const left = hmLeft(w); if (!left.length) return;
   w.helped = true;
   const b = pick(left); w.guessed.add(b);
-  UI.say($('fb'), `Here is a letter: <span class="lat">${esc(b)}</span>.`, null);
+  UI.say($('fb'), `Here is a letter: <span class="lat">${esc(b)}</span>. This word is now worth ${HELPED_PTS} point${HELPED_PTS === 1 ? '' : 's'} (the bonus still counts).`, null);
   paintHangman();
   if (!hmLeft(w).length) endWord(true);
 }
+const hmWord = w => `<b class="lat">${esc(showForm(w.show))}</b>`;
+function addPts(w, n) { w.pts += n; H.players[w.who].score += n; }
 function endWord(won, gaveUp) {
   const w = H.words[H.idx]; if (w.over) return;
-  w.over = true; w.solved = won; w.lost = !won;
-  record(w, won);
-  const word = `<b class="lat">${esc(showForm(w.show))}</b>`;
-  const more = w.kind === 'voc' ? ` ${esc(w.dict || w.show)} means “${esc(w.en)}”.` : w.explain ? ` ${esc(w.explain)}` : '';
-  if (won) UI.say($('fb'), `✓ ${w.helped ? 'Done' : (GREEK ? 'Εὖγε!' : 'Optime!')} The word is ${word}.${more}`, true);
-  else UI.say($('fb'), `${gaveUp ? 'The word is' : '✗ Out of guesses. The word was'} ${word}.${more}`, false);
+  w.over = true; w.solved = won;
+  $('hmPlayArea').innerHTML = '';
+  if (!won) {
+    w.phase = 'done';
+    UI.say($('fb'), `${gaveUp ? '' : '✗ '}${STORY.lost} The word was ${hmWord(w)}.${hmMeaning(w)}`, false);
+    paintHangman(); hmListUpdate();
+    const nx = $('hmNext'); if (nx) nx.focus();
+    return;
+  }
+  addPts(w, w.helped ? HELPED_PTS : SOLVE_PTS);
+  UI.say($('fb'), `✓ ${STORY.won} The word is ${hmWord(w)}. <b>+${w.helped ? HELPED_PTS : SOLVE_PTS}</b>`, true);
   paintHangman();
-  /* the clue list shows the answer */
-  const li = app.querySelectorAll('.hm-clues li')[H.idx];
-  if (li) { li.classList.add(won ? 'solved' : 'revealed'); li.insertAdjacentHTML('beforeend', ` <span class="lat ans">${esc(showForm(w.show))}</span>`); }
+  askPos();
+}
+function hmMeaning(w) {
+  if (w.kind === 'voc') return ` ${esc(w.dict || w.show)} means “${esc(w.en)}”.`;
+  return w.dict ? ` It comes from ${esc(w.dict)} (${esc(w.en)}).` : '';
+}
+/* bonus 1: the part of speech */
+function askPos() {
+  const w = H.words[H.idx];
+  if (!POS.some(p => p[0] === w.pos)) return askParse();
+  w.phase = 'pos'; paintHangman();
+  const area = $('hmPlayArea');
+  area.innerHTML = `<div class="hm-bonus"><h3>⭐ Bonus: what part of speech is ${hmWord(w)}?</h3>
+    <div class="chips" id="hmPos">${POS.map(([v, l]) => `<button class="chip" data-v="${v}">${l}</button>`).join('')}</div><div class="feedback" id="hmBfb"></div></div>`;
+  $('hmPos').onclick = e => {
+    const c = e.target.closest('.chip'); if (!c || w.posDone) return; w.posDone = true;
+    const ok = c.dataset.v === w.pos; w.posOk = ok;
+    $('hmPos').querySelectorAll('.chip').forEach(b => { b.disabled = true; if (b.dataset.v === w.pos) b.classList.add('right'); else if (b === c) b.classList.add('wrong'); });
+    if (ok) addPts(w, 1);
+    const name = POS.find(p => p[0] === w.pos)[1].toLowerCase();
+    const an = /^[aeiou]/.test(name) ? 'an' : 'a';
+    UI.say($('hmBfb'), ok ? `✓ Yes, it is ${an} ${name}. <b>+1</b>` : `✗ It is ${an} ${name}.`, ok);
+    paintHangman();
+    setTimeout(askParse, ok ? 700 : 1300);
+  };
+}
+/* bonus 2 (challenge only): case, number and gender, or person, number and tense */
+function askParse() {
+  const w = H.words[H.idx], fields = hmFields(w);
+  if (!fields.length) return finishWord();
+  w.phase = 'parse'; paintHangman();
+  const pick1 = {};
+  $('hmPlayArea').innerHTML = `<div class="hm-bonus"><h3>⭐ Bonus: parse ${hmWord(w)}</h3><p class="muted small">1 point for each one you get right.${(w.parses || []).length > 1 ? ' Careful: this form can be more than one thing. Any right answer counts.' : ''}</p>
+    ${fields.map(f => `<div class="hm-field"><div class="label">${FIELD[f].label}</div><div class="chips" data-f="${f}">${FIELD[f].opts().map(([v, l]) => `<button class="chip" data-v="${v}">${esc(l)}</button>`).join('')}</div></div>`).join('')}
+    <div class="row"><button class="btn primary" id="hmCheck" disabled>Check</button></div><div class="feedback" id="hmBfb"></div></div>`;
+  const area = $('hmPlayArea');
+  area.querySelectorAll('[data-f]').forEach(row => { row.onclick = e => {
+    const c = e.target.closest('.chip'); if (!c || w.parseDone) return;
+    pick1[row.dataset.f] = c.dataset.v;
+    row.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', b === c));
+    $('hmCheck').disabled = fields.some(f => !pick1[f]);
+  }; });
+  $('hmCheck').onclick = () => {
+    if (w.parseDone) return; w.parseDone = true;
+    const ps = w.parses;
+    /* the parsing closest to what was chosen decides which answers are right */
+    const best = ps.slice().sort((a, b) => fields.filter(f => b[f] === pick1[f]).length - fields.filter(f => a[f] === pick1[f]).length)[0];
+    let got = 0;
+    area.querySelectorAll('[data-f]').forEach(row => { const f = row.dataset.f, ok = best[f] === pick1[f]; if (ok) got++;
+      row.querySelectorAll('.chip').forEach(b => { b.disabled = true; if (b.dataset.v === best[f]) b.classList.add('right'); else if (b.dataset.v === pick1[f]) b.classList.add('wrong'); }); });
+    w.parseOk = got === fields.length;
+    if (got) addPts(w, got);
+    UI.say($('hmBfb'), `${got === fields.length ? '✓ ' : got ? '' : '✗ '}${got} of ${fields.length} right${got ? ` <b>+${got}</b>` : ''}. ${hmWord(w)} is ${esc(parsesSaid(w))}.`, got === fields.length ? true : got ? null : false);
+    paintHangman();
+    finishWord();
+  };
+}
+function finishWord() {
+  const w = H.words[H.idx];
+  w.phase = 'done';
+  const fb = $('fb'); if (fb) fb.innerHTML += `<br><span class="muted">${hmMeaning(w)}</span>`;
+  hmRecord(w);
+  paintHangman(); hmListUpdate();
+  if (H.players.length > 1) { const bar = app.querySelector('.hm-teams-bar'); if (bar) bar.innerHTML = UI.teamsBar(H.players, w.who); }
   const nx = $('hmNext'); if (nx) nx.focus();
+}
+function hmListUpdate() {
+  const w = H.words[H.idx], li = app.querySelectorAll('.hm-clues ol li')[H.idx]; if (!li) return;
+  li.classList.add(w.solved ? 'solved' : 'revealed');
+  const ct = li.querySelector('.ct'); if (ct) ct.outerHTML = `<span class="lat ans">${esc(showForm(w.show))}</span>${w.pts ? ` <span class="hm-pts">+${w.pts}</span>` : ''}`;
+}
+/* Progressus meus: only a pupil playing on their own (not the class on the teacher's screen) */
+function hmRecord(w) {
+  if (H.play !== 'solo' || w.recorded || !window.Progress) return; w.recorded = true;
+  try {
+    const topicLabel = LC.TOPIC[w.topic] ? LC.TOPIC[w.topic].label : H.set.label;
+    if (hmFields(w).length) Progress.record({ ok: !!(w.posOk && w.parseOk), ask: 'Parse this form', prompt: showForm(w.show), answer: parsesSaid(w), lat: true, explain: w.explain || '', topic: w.topic, topicLabel });
+    else if (w.posDone) Progress.record({ ok: !!w.posOk, ask: 'What part of speech is this?', prompt: showForm(w.show), answer: w.pos, lat: true, explain: hmMeaning(w).trim(), topic: w.topic, topicLabel });
+  } catch (e) {}
 }
 function nextHangman() {
   if (H.idx + 1 < H.words.length) { H.idx++; startWord(); return; }
   H.done = true;
-  const N = H.words.length, own = H.words.filter(w => w.solved && !w.helped).length;
-  const review = H.words.filter(w => !w.solved || w.helped);
-  if (window.Progress && Progress.gameOver) try { Progress.gameOver(); } catch (e) {}
-  if (own / N >= .8) UI.confetti();
+  const N = H.words.length, saved = H.words.filter(w => w.solved).length;
+  const review = H.words.filter(w => !w.solved);
+  if (window.Progress && Progress.gameOver && H.play === 'solo') try { Progress.gameOver(); } catch (e) {}
+  if (saved / N >= .8) UI.confetti();
+  const multi = H.players.length > 1;
   const ov = document.createElement('div'); ov.className = 'overlay';
-  ov.innerHTML = `<div class="card pz-done"><h2>${GREEK ? 'Εὖγε!' : 'Optime!'} Game finished</h2>
-    <div class="score">${own} / ${N}</div><p>words guessed without help</p>
-    ${review.length ? `<div class="review"><h3>Worth another look</h3><ul>${review.map(w => `<li>${esc(w.clue)}: <b class="lat">${esc(showForm(w.show))}</b></li>`).join('')}</ul></div>` : ''}
-    <div class="row" style="justify-content:center"><button class="btn primary big" id="ovNew">Play again</button><button class="btn" id="ovSet">Change the settings</button></div></div>`;
+  ov.innerHTML = `<div class="card pz-done"><h2>${GREEK ? 'Εὖγε!' : 'Optime!'} ${GREEK ? 'The voyage is over' : 'The night is over'}</h2>
+    ${multi ? `${UI.teamsBar(H.players, -1)}<p><b>${UI.winnerLine(H.players)}</b></p>` : `<div class="score">${H.players[0].score}</div><p>points</p>`}
+    <p>${saved} of ${N} words guessed. ${STORY.saved(saved)}</p>
+    ${review.length ? `<div class="review"><h3>Worth another look</h3><ul>${review.map(w => `<li><b class="lat">${esc(showForm(w.show))}</b>${hmMeaning(w)}</li>`).join('')}</ul></div>` : ''}
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="ovNew">Play again</button><button class="btn" id="ovSee">See the words</button><button class="btn" id="ovSet">Change the settings</button></div></div>`;
   document.body.appendChild(ov);
-  $('ovNew').onclick = () => { ov.remove(); newHangman(); };
+  $('ovNew').onclick = () => { ov.remove(); H = null; newHangman(); };
+  $('ovSee').onclick = () => ov.remove();
   $('ovSet').onclick = () => { ov.remove(); H = null; setup(); };
   $('ovNew').focus();
 }
 /* the computer keyboard: a letter guesses it (Greek pages use the Greek keyboard), Enter goes on to the next word */
 document.addEventListener('keydown', e => {
-  if (!H || H.done || !$('hmKb') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!H || H.done || !$('hmPlayArea') || e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
   if (document.querySelector('.overlay')) return;
   const w = H.words[H.idx];
-  if (e.key === 'Enter' && w.over) { e.preventDefault(); nextHangman(); return; }
+  if (e.key === 'Enter' && w.phase === 'done') { e.preventDefault(); nextHangman(); return; }
   if (t && t.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
+  if (w.phase !== 'guess') return;
   const l = keyLetter(e.key);
   if (l) { e.preventDefault(); guess(l); }
 });
