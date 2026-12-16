@@ -91,7 +91,11 @@ function Maker(o) {
       return true;
     });
   }
-  const wordFits = (w, lv) => !lv || (w.tier <= lv.tier && String(w.lat).split('/').every(p => partOK(w, p.trim(), lv)));
+  /* a level can keep to some kinds of word: Year 5 part 1 has only 1st declension
+     nouns, 1st and 2nd conjugation verbs and sum ({ only: ['1st declension noun', …] },
+     matched against the start of the Word Lookup's description of the word) */
+  const kindOK = (w, lv) => !lv.only || (!!w.h && lv.only.some(k => String(w.h.cls || '').startsWith(k) || (w.h.dict && String(w.h.dict).split(',')[0] === k)));
+  const wordFits = (w, lv) => !lv || (w.tier <= lv.tier && kindOK(w, lv) && String(w.lat).split('/').every(p => partOK(w, p.trim(), lv)));
   const setFits = (s, lv) => s.w.every(w => wordFits(w, lv));
 
   /* the forms used for hard questions at this level */

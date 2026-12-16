@@ -460,7 +460,7 @@ function render() {
     <div class="label">Level</div><div class="chips">${LEVELS.map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === st.level}">${esc(l.name)}</button>`).join('')}</div>
     <p class="muted small">${esc(LC.LEVEL[st.level].about)}</p>
     <details class="more" open><summary><b>Grammar points</b> <span class="muted">(${on.length} chosen)</span></summary>
-      <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
+      <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button>${(LC.presetsFor ? LC.presetsFor(st.level) : []).map(p => `<button class="btn sm" data-preset="${p.id}" title="${esc(p.about)}">${esc(p.label)}</button>`).join('')}<button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
       ${box(nowT)}
       ${later.length ? `<details class="more"${later.some(t => on.includes(t.id)) ? ' open' : ''}><summary>Grammar points from later levels</summary>${box(later)}</details>` : ''}
     </details>
@@ -595,7 +595,7 @@ document.addEventListener('input', e => { if (e.target.classList && e.target.cla
 document.addEventListener('click', e => {
   const pk = e.target.closest('.sf-peek'); if (pk) { const inp = pk.parentNode.querySelector('.sf-in'); if (inp) showGap(inp, !inp.classList.contains('shown')); return; }
   const li = e.target.closest('.sf-item'); if (li && cur) { if (!li.classList.contains('sf-inplace')) reveal(li); return; }
-  const t = e.target.closest('[data-y],[data-lv],[data-act],[data-list],[data-pos],[data-sub],[data-when],[data-a],[data-size],[data-mins]');
+  const t = e.target.closest('[data-y],[data-lv],[data-act],[data-list],[data-pos],[data-sub],[data-when],[data-a],[data-size],[data-mins],[data-preset]');
   if (!t || !t.closest('#app')) return;
   const d = t.dataset;
   if (d.act === 'full') { toggleFull(); return; }
@@ -608,6 +608,7 @@ document.addEventListener('click', e => {
   if (d.y) { st.year = +d.y; st.level = YEAR_LEVEL[st.year]; st.topics = null; st.lists = null; }
   else if (d.lv) { st.level = d.lv; st.topics = null; st.lists = null; const y = Object.keys(YEAR_LEVEL).find(k => YEAR_LEVEL[k] === d.lv); if (y) st.year = +y; }
   else if (d.act === 'def') st.topics = null;
+  else if (d.preset) { const P = (LC.presetsFor ? LC.presetsFor(st.level) : []).find(x => x.id === d.preset); if (P) { st.topics = LC.presetTopics(P).filter(id => GRAMMAR.some(g => g.id === id)); st.lists = [0]; st.pos = ['noun', 'verb']; st.subs = { noun: { decl: ['1'] }, verb: { conj: ['1', '2', 'irr'] } }; } }
   else if (d.act === 'all') st.topics = GRAMMAR.filter(x => lvIndex(x.from) <= lvIndex(st.level)).map(x => x.id);
   else if (d.act === 'none') st.topics = [];
   else if (d.list != null) { const v = +d.list; let l = listsNow().slice(); l = l.includes(v) ? l.filter(x => x !== v) : l.concat([v]); st.lists = l; }

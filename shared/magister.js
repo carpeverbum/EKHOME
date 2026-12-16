@@ -75,7 +75,7 @@ function render() {
     <p class="muted small">${esc(LC.LEVEL[st.level].about)}</p>
     ${LC.LEVEL[st.level].teacher ? `<p class="muted small"><b>Teachers only for now:</b> pupils cannot choose ${esc(LC.LEVEL[st.level].name)} in the games. A link made here still opens the game at this level, so use it on the board, or send it only when you want pupils to try it. GCSE grammar points win no ${GREEK ? 'cities' : 'legion standards'} yet. The extra words are ${GREEK ? 'OCR GCSE Classical Greek (J292) words' : 'the OCR GCSE Latin (J282) Defined Vocabulary List words'} that the CE lists do not have.</p>` : ''}
     <div class="label">Grammar points and vocabulary lists <span class="muted">(${on.length} chosen)</span></div>
-    <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
+    <div class="row" style="margin:6px 0 10px"><button class="btn sm" data-act="def">Level defaults</button>${(LC.presetsFor ? LC.presetsFor(st.level) : []).map(p => `<button class="btn sm" data-preset="${p.id}" title="${esc(p.about)}">${esc(p.label)}</button>`).join('')}<button class="btn sm" data-act="all">Everything at this level</button><button class="btn sm" data-act="none">Clear</button></div>
     ${box(nowT)}
     ${later.length ? `<details class="more"${later.some(t => on.includes(t.id)) ? ' open' : ''}><summary>Grammar points from later levels</summary>${box(later)}</details>` : ''}
     <div class="label">Serious or silly sentences?</div><div class="chips" id="sense">${LC.SENSES.map(([v, l]) => `<button class="chip" data-sense="${v}" aria-pressed="${v === st.sense}">${l}</button>`).join('')}</div>
@@ -163,7 +163,7 @@ function drawSheet() {
 
 /* ---------------- events ---------------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-y],[data-lv],[data-m],[data-n],[data-s],[data-src],[data-sense],[data-act]');
+  const t = e.target.closest('[data-y],[data-lv],[data-m],[data-n],[data-s],[data-src],[data-sense],[data-act],[data-preset]');
   if (!t || !t.closest('#app')) return;
   const d = t.dataset;
   if (d.y) { st.year = +d.y; st.level = YEAR_LEVEL[st.year]; st.topics = null; }
@@ -174,6 +174,7 @@ document.addEventListener('click', e => {
   else if (d.src) st.source = d.src;
   else if (d.sense) st.sense = d.sense;
   else if (d.act === 'def') st.topics = null;
+  else if (d.preset) { const P = (LC.presetsFor ? LC.presetsFor(st.level) : []).find(x => x.id === d.preset); if (P) { st.topics = LC.presetTopics(P); } }
   else if (d.act === 'all') st.topics = LC.TOPICS.filter(x => lvIndex(x.from) <= lvIndex(st.level)).map(x => x.id);
   else if (d.act === 'none') st.topics = [];
   else if (d.act === 'copy') { const v = $('link').value; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { $('copied').textContent = 'Copied. Paste it into an email, Teams, Google Classroom or a document.'; }, () => { $('link').select(); document.execCommand('copy'); $('copied').textContent = 'Copied.'; }); return; }

@@ -119,7 +119,8 @@ function settingsPanel(el, opts) {
       <div class="chips" role="group" aria-label="Level">${(LC.levelsFor ? LC.levelsFor(cfg.level) : LC.LEVELS).map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === cfg.level}">${esc(l.name)}</button>`).join('')}</div>
       <p class="lv-about">${esc(LC.LEVEL[cfg.level].about)}</p>
       <div class="row"><span class="tsummary">${n} grammar point${n === 1 ? '' : 's'} switched on.</span><span class="spacer" style="flex:1"></span>
-        <button class="btn sm" data-act="default">Level defaults</button><button class="btn sm" data-act="all">Everything at this level</button></div>
+        <button class="btn sm" data-act="default">Level defaults</button>${(LC.presetsFor ? LC.presetsFor(cfg.level) : []).filter(p => LC.presetTopics(p).some(id => usable.some(u => u.id === id))).map(p => `<button class="btn sm" data-preset="${p.id}" title="${esc(p.about)}">${esc(p.label)}</button>`).join('')}<button class="btn sm" data-act="all">Everything at this level</button></div>
+      ${(LC.presetsFor ? LC.presetsFor(cfg.level) : []).filter(p => { const t = LC.presetTopics(p).filter(id => usable.some(u => u.id === id)); return t.length && t.length === n && t.every(id => cfg.topics.includes(id)); }).map(p => `<p class="muted small">${esc(p.about)}</p>`).join('')}
       ${block(now)}
       ${later.length ? `<details class="more"${later.some(t => cfg.topics.includes(t.id)) ? ' open' : ''}><summary>Add grammar points from later levels</summary>${block(later)}</details>` : ''}
       ${usable.some(t => SENSE_TOPIC(t)) ? senseRow(esc) : ''}`;
@@ -133,6 +134,8 @@ function settingsPanel(el, opts) {
     const sn = e.target.closest('[data-sense]');
     if (sn) { const s = loadSettings(); s.sense = sn.dataset.sense; saveSettings(s); render(); if (opts.onChange) opts.onChange(getCfg()); }
     if (only) setTopics([only.dataset.only]);
+    const pre = e.target.closest('[data-preset]');
+    if (pre) { const p = LC.presetsFor(getCfg().level).find(x => x.id === pre.dataset.preset); if (p) setTopics(LC.presetTopics(p)); }
     if (act) {
       const cfg = getCfg(), li = LC.lvIndex(cfg.level), ext = LC.extensionTopics(cfg.level);
       if (act.dataset.act === 'default') setTopics(LC.defaultTopics(cfg.level));
