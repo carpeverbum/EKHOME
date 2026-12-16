@@ -63,6 +63,37 @@ function Maker(o) {
   const falsi = (o.falsi || []).filter(f => f && f.lat && f.en && f.not).map(f => Object.assign({ tier: (resolve(f) || { tier: o.unknownTier }).tier }, f));
   const setTier = s => Math.max(...s.w.map(w => w.tier));
 
+  /* Is a word in the list within a level? Its headword must be on the level's
+     list, and a word given as a FORM (erat, posui, misit/miserunt, sto/steti)
+     must be a tense and case the level has met: erat is the imperfect of sum,
+     so it is not a Year 5 or Year 6 word even though sum is. */
+  const TENSE_WORD = { pres: 'present', impf: 'imperfect', perf: 'perfect', fut: 'future', plup: 'pluperfect', aor: 'aorist' };
+  const TENSE_WORDS = Object.values(TENSE_WORD);
+  function partOK(w, part, lv) {
+    const h = w.h, k = K(part);
+    if (!h || !h.dict) return true;
+    const dict = String(h.dict).split(/,\s*/).map(x => K(x.replace(/\(.*?\)|\b(m|f|n)\.$/g, '').trim()));
+    const di = dict.indexOf(k);
+    const isVerb = /verb/.test(h.pos || '');
+    /* the dictionary form is always fine; a verb's perfect (and supine) principal parts need the perfect tense */
+    if (di === 0 || (di > 0 && !isVerb)) return true;
+    if (di >= 2 && isVerb) return !lv.tenses || lv.tenses.includes('perf');
+    if (di === 1) return true;
+    let parses = [];
+    look(part).forEach(x => { if (x.h === h) parses = parses.concat(x.parses.map(p => String(p.p || ''))); });
+    if (!parses.length) return true;
+    return parses.some(p => {
+      const t = TENSE_WORDS.find(tw => new RegExp('\\b' + tw + '\\b').test(p) && !(tw === 'perfect' && /pluperfect/.test(p)));
+      if (t && lv.tenses && !lv.tenses.some(x => TENSE_WORD[x] === t)) return false;
+      if (/subjunctive|passive|participle|optative/.test(p) && (lv.tier || 0) < 4) return false;
+      const cs = ['nominative', 'vocative', 'accusative', 'genitive', 'dative', 'ablative'].filter(c => p.includes(c));
+      if (cs.length && lv.cases && !cs.some(c => lv.cases.includes(c))) return false;
+      return true;
+    });
+  }
+  const wordFits = (w, lv) => !lv || (w.tier <= lv.tier && String(w.lat).split('/').every(p => partOK(w, p.trim(), lv)));
+  const setFits = (s, lv) => s.w.every(w => wordFits(w, lv));
+
   /* the forms used for hard questions at this level */
   function formsOf(w, lv) {
     if (!w.h || !w.h.forms || /preposition|conjunction|adverb|particle|interjection/.test(w.h.pos)) return [];
@@ -75,13 +106,18 @@ function Maker(o) {
   }
   const inflects = (w, lv) => formsOf(w, lv).length > 0;
 
+  /* only the pairs the level has met (never the whole list, which would put
+     CE words in front of Year 5) */
   function poolFor(lv) {
-    const ss = sets.filter(s => setTier(s) <= lv.tier);
-    return ss.length >= 6 ? ss : sets.slice();
+    if (lv.tier >= 99) return sets.slice();
+    return sets.filter(s => setFits(s, lv));
   }
-  /* look-alike words from elsewhere in the list, closest spelling first */
-  function lookalikes(w, not, n) {
-    return words.filter(x => !not.some(y => y === x || y.key === x.key || overlap(y.en, x.en)))
+  /* look-alike words from elsewhere in the list, closest spelling first:
+     only words the level has met, so the extra options never need a word
+     the pupils have not learnt yet */
+  function lookalikes(w, not, n, lv) {
+    const fits = lv && lv.tier < 99 ? x => wordFits(x, lv) : () => true;
+    return words.filter(x => fits(x) && !not.some(y => y === x || y.key === x.key || overlap(y.en, x.en)))
       .map(x => [x, lev(w.key, x.key) + Math.random() * 1.5]).sort((a, b) => a[1] - b[1]).slice(0, n).map(x => x[0]);
   }
   const uniqOpts = a => { const seen = new Set(); return a.filter(x => { const k = String(x).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); };
@@ -104,14 +140,14 @@ function Maker(o) {
     return { kind: 'easy', set: s, ask: o.t.whichWord, prompt: t.en, lat: false, optLat: true, answer: showLat(t), options: shuffle(uniqOpts([showLat(t)].concat(others.map(showLat)))),
       explain: s.w.map(w => `<b class="${o.latClass}">${esc(w.lat)}</b> = ${esc(w.en)}`).join(' · ') };
   }
-  function falsoQ(f, hard) {
-    const decoys = hard ? lookalikes({ key: K(f.lat), en: f.en }, [], 4).map(w => w.en).filter(e => !overlap(e, f.en) && !overlap(e, f.not)).slice(0, 2) : [];
+  function falsoQ(f, hard, lv) {
+    const decoys = hard ? lookalikes({ key: K(f.lat), en: f.en }, [], 4, lv).map(w => w.en).filter(e => !overlap(e, f.en) && !overlap(e, f.not)).slice(0, 2) : [];
     return { kind: hard ? 'medium' : 'easy', falso: f, ask: o.t.falseFriend, prompt: f.lat, lat: true, answer: f.en, options: shuffle(uniqOpts([f.en, f.not].concat(decoys))),
       explain: `<b class="${o.latClass}">${esc(f.lat)}</b> ${esc(o.t.doesNotMean)} “${esc(f.not)}”: it means “${esc(f.en)}”.` };
   }
-  function medium(s) {
+  function medium(s, lv) {
     const t = pick(s.w), others = s.w.filter(w => w !== t);
-    const extra = lookalikes(t, s.w, 4 - s.w.length);
+    const extra = lookalikes(t, s.w, 4 - s.w.length, lv);
     const all = s.w.concat(extra);
     const explain = all.map(w => `<b class="${o.latClass}">${esc(w.lat)}</b> = ${esc(w.en)}`).join(' · ');
     if (Math.random() < .5) {
@@ -147,7 +183,7 @@ function Maker(o) {
         }
         /* adjectives and the like: which word is this a form of? */
         const label = w => `${w.lat} (${w.en})`;
-        const extra = lookalikes(t, s.w, Math.max(0, 3 - s.w.length)).filter(w => !(w.h && heads.includes(w.h)));
+        const extra = lookalikes(t, s.w, Math.max(0, 3 - s.w.length), lv).filter(w => !(w.h && heads.includes(w.h)));
         const opts = uniqOpts([label(t)].concat(others.concat(extra).map(label)));
         if (opts.length < 2) continue;
         return { kind: 'hard', set: s, ask: o.t.fromWhich, prompt: x.f, lat: true, answer: label(t), options: shuffle(opts),
@@ -156,7 +192,7 @@ function Maker(o) {
     }
     return null;
   }
-  return { sets, falsi, words, setTier, poolFor, formsOf, inflects, easy, medium, hard, falsoQ, resolve };
+  return { sets, falsi, words, setTier, wordFits, setFits, poolFor, formsOf, inflects, easy, medium, hard, falsoQ, resolve };
 }
 
 /* ---------------------------------------------------------------------
@@ -346,9 +382,9 @@ root.ConfusaGame = function (o) {
       }
       tierId = 'medium';
     }
-    if (G.falsi.length && Math.random() < (tierId === 'medium' ? .14 : .08)) return M.falsoQ(pick(G.falsi), tierId === 'medium');
+    if (G.falsi.length && Math.random() < (tierId === 'medium' ? .14 : .08)) return M.falsoQ(pick(G.falsi), tierId === 'medium', lvl);
     const s = nextSet(() => true);
-    return tierId === 'easy' ? M.easy(s) : M.medium(s);
+    return tierId === 'easy' ? M.easy(s) : M.medium(s, lvl);
   }
   function ask(tierId) {
     const q = makeQ(tierId), t = TIERS.find(x => x.id === tierId);

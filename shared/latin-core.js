@@ -755,7 +755,8 @@ function prepQuestion(cfg) {
 }
 function numQuestion(cfg) {
   const tier = Math.max(2, tierOf(cfg)), nums = D.NUMBERS.filter(r => +r[2] <= tier).map(r => [r[0], +r[1]]);
-  const k = rnd(tier >= 2 ? 4 : 3);
+  /* ordinals (primus to decimus) are CE Level 2 words, as in the Word Lookup */
+  const k = rnd(tier >= 3 ? 4 : 3);
   if (k === 3) {
     const [o, en] = pick(D.ORDINALS);
     return mcq('num', 'What does this mean?', o, true, en, D.ORDINALS.map(x => x[1]), `${o} is an ordinal number: ${en}.`);
