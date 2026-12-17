@@ -498,7 +498,9 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const fresh = await fetch(req);
+      /* revalidate with the server every time (a quick "not modified" if nothing changed),
+         so a change to the site reaches pupils at once, not after the browser's 10-minute cache */
+      const fresh = await fetch(!sameSite ? req : req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' }));
       if (fresh && (fresh.ok || fresh.type === 'opaque')) cache.put(req, fresh.clone());
       return fresh;
     } catch (err) {
