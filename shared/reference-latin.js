@@ -56,11 +56,11 @@ const TABLES = [
   { id: 'preps', group: PP, from: 'y6', kind: 'preps', title: 'Prepositions and their cases', short: 'Prepositions',
     note: '<i>in</i> means “into, onto” with the accusative and “in, on” with the ablative.' },
   /* ---------- verbs ---------- */
-  { id: 'pres', group: V, from: 'y5', kind: 'verbs', title: 'Present tense: the five conjugations', short: 'Present tense', words: FIVE, sec: ACT, tense: 'Present',
-    note: '1st <i>amo</i> (love), 2nd <i>moneo</i> (warn), 3rd <i>rego</i> (rule), 4th <i>audio</i> (hear), mixed <i>capio</i> (take). The endings are <i>-o, -s, -t, -mus, -tis, -nt</i>.' },
+  { id: 'pres', group: V, from: 'y5', kind: 'verbs', title: 'Present tense: the five conjugations', short: 'Present tense', words: FIVE, sec: ACT, tense: 'Present', stem: 'first',
+    note: '1st <i>amo</i> (love), 2nd <i>moneo</i> (warn), 3rd <i>rego</i> (rule), 4th <i>audio</i> (hear), mixed <i>capio</i> (take). The stem is the “I” form without <i>-o</i>, <i>-eo</i> or <i>-io</i>: <i>am-</i>, <i>mon-</i>, <i>reg-</i>, <i>aud-</i>, <i>cap-</i>.' },
   { id: 'sum', group: V, from: 'y5', kind: 'tenses', word: 'sum', sec: 'Indicative', title: 'sum (I am)', short: 'sum',
     cols: [['Present', 'y5'], ['Imperfect', 'ce1'], ['Future', 'ce2'], ['Perfect', 'ce1'], ['Pluperfect', 'ce2'], ['Future perfect', 'sch']] },
-  { id: 'imper', group: V, from: 'y6', kind: 'items', title: 'Imperatives (commands)', short: 'Imperatives', words: FIVE.concat('sum'), sec: 'Imperative',
+  { id: 'imper', group: V, from: 'y6', kind: 'items', title: 'Imperatives (commands)', short: 'Imperatives', words: FIVE.concat('sum'), sec: 'Imperative', stem: 'first',
     rows: [['To one person', /imperative singular/], ['To more than one', /imperative plural/]],
     note: '“Don’t …!” is <i>noli</i> (to one person) or <i>nolite</i> (to more than one) with an infinitive: <i>noli currere!</i> “don’t run!”' },
   { id: 'inf', group: V, from: 'y6', kind: 'items', title: 'Infinitives (“to …”)', short: 'Infinitives', words: FIVE.concat('sum'), sec: 'Infinitives',
@@ -68,7 +68,7 @@ const TABLES = [
       ['Perfect passive', /^perfect infinitive passive/, 'sch'], ['Future active', /^future infinitive/, 'sch']] },
   { id: 'amo', group: V, from: 'ce1', kind: 'tenses', word: 'amo', sec: 'Indicative active', title: 'One verb, every tense: amo (I love)', short: 'amo: every tense',
     cols: [['Present', 'ce1'], ['Imperfect', 'ce1'], ['Future', 'ce2'], ['Perfect', 'ce1'], ['Pluperfect', 'ce2'], ['Future perfect', 'sch']],
-    note: 'The present, imperfect and future are made from the present stem (<i>ama-</i>); the perfect and pluperfect from the perfect stem (<i>amav-</i>), the third principal part.' },
+    note: 'The present, imperfect and future are made from the first principal part (<i>amo</i>: <i>amabam</i>, <i>amabo</i>); the perfect and pluperfect from the perfect stem in the third principal part (<i>amavi</i> → <i>amav-</i>).' },
   { id: 'impf', group: V, from: 'ce1', kind: 'verbs', title: 'Imperfect tense (“was …ing”)', short: 'Imperfect', words: FIVE, sec: ACT, tense: 'Imperfect' },
   { id: 'perf', group: V, from: 'ce1', kind: 'verbs', title: 'Perfect tense (“…ed”, “have …ed”)', short: 'Perfect', words: FIVE, sec: ACT, tense: 'Perfect' },
   { id: 'fut', group: V, from: 'ce2', kind: 'verbs', title: 'Future tense (“shall …”, “will …”)', short: 'Future', words: FIVE, sec: ACT, tense: 'Future',
@@ -88,9 +88,9 @@ const TABLES = [
     rows: [['Present (…ing)', /^present participle/], ['Perfect (having been …ed)', /^perfect (passive )?participle/], ['Future (about to …)', /^future participle/, 'sch'], ['Gerundive (needing to be …ed)', /^gerundive/, 'gcse']],
     note: 'Participles are adjectives: the perfect and future go like <i>bonus</i>, and the present like <i>ingens</i> (<i>amans, amantis</i>).' },
   { id: 'subj1', group: V, from: 'ce3', kind: 'verbs', title: 'Imperfect subjunctive', short: 'Imperfect subjunctive', words: FIVE.concat('sum'), sec: SUBJ, tense: 'Imperfect',
-    note: 'The present infinitive + <i>-m, -s, -t, -mus, -tis, -nt</i>: <i>amare</i> → <i>amarem</i>.' },
+    note: 'Look for <i>-re-</i> just before the ending: <i>am-a-re-m</i>, <i>mon-e-re-m</i>, <i>reg-e-re-m</i>, <i>aud-i-re-m</i>, <i>cap-e-re-m</i>; <i>sum</i> gives <i>essem</i>.' },
   { id: 'subj2', group: V, from: 'sch', kind: 'verbs', title: 'Pluperfect subjunctive', short: 'Pluperfect subjunctive', words: FIVE.concat('sum'), sec: SUBJ, tense: 'Pluperfect',
-    note: 'The perfect infinitive + <i>-m, -s, -t, -mus, -tis, -nt</i>: <i>amavisse</i> → <i>amavissem</i>.' },
+    note: 'The perfect stem (from the third principal part) + <i>-isse-</i> + <i>-m, -s, -t, -mus, -tis, -nt</i>: <i>amav-isse-m</i>, <i>rex-isse-m</i>, <i>fu-isse-m</i>.' },
   { id: 'dep', group: V, from: 'sch', kind: 'tenses', word: 'conor', sec: 'Indicative', title: 'A deponent verb: conor (I try)', short: 'Deponents', cols: SAME('sch'),
     note: 'Other deponents on the list: <i>hortor</i> (encourage), <i>miror</i> (wonder at), <i>loquor</i> (speak), <i>sequor</i> (follow), <i>proficiscor</i> (set out), <i>patior</i> (suffer), <i>morior</i> (die), <i>ingredior</i> (enter), <i>egredior</i> (go out), <i>progredior</i> (advance).' },
   { id: 'subjpres', group: V, from: 'gcse', kind: 'verbs', title: 'Present subjunctive', short: 'Present subjunctive', words: FIVE.concat('sum'), sec: SUBJ, tense: 'Present' },
@@ -102,12 +102,12 @@ const TABLES = [
 const NOTES = {
   voc_pp: 'The principal parts give you the stems for every tense: <i>amo, amare, amavi, amatum</i>. The third part gives the perfect stem (<i>amav-</i>), and the fourth gives the perfect participle (<i>amatus</i>).',
 
-  v_pres12: 'Take <i>-re</i> off the infinitive to find the stem (<i>amare</i> → <i>ama-</i>, <i>monere</i> → <i>mone-</i>) and add <i>-o, -s, -t, -mus, -tis, -nt</i>. In the 1st conjugation the <i>a</i> disappears before <i>-o</i>: <i>amo</i>, “I love” or “I am loving”.',
-  v_pres345: 'The 3rd conjugation puts a short vowel before the endings: <i>rego, regis, regit, regimus, regitis, regunt</i>. The 4th (<i>audio</i>) and mixed (<i>capio</i>) keep an <i>i</i> before <i>-o</i> and <i>-unt</i>: <i>audiunt, capiunt</i>.',
+  v_pres12: 'Learn each verb by its “I” form and its conjugation: <i>amo</i> (1), <i>moneo</i> (2). Take off <i>-o</i> or <i>-eo</i> to find the stem (<i>am-</i>, <i>mon-</i>) and add the endings: 1st <i>-o, -as, -at, -amus, -atis, -ant</i> (<i>amo, amas, amat</i>, “I love” or “I am loving”); 2nd <i>-eo, -es, -et, -emus, -etis, -ent</i> (<i>moneo, mones, monet</i>).',
+  v_pres345: 'Take off <i>-o</i> or <i>-io</i> to find the stem: <i>rego</i> (3) → <i>reg-</i>, <i>audio</i> (4) → <i>aud-</i>, <i>capio</i> (mixed) → <i>cap-</i>. The 3rd conjugation adds <i>-o, -is, -it, -imus, -itis, -unt</i> (<i>rego, regis, regit</i>); the 4th and mixed add <i>-io, -is, -it, -imus, -itis, -iunt</i> (<i>audio, audis, audit</i>; <i>capio, capis, capit</i>).',
   v_sum: '<i>sum</i> (I am) is irregular, so learn it by heart: <i>sum, es, est, sumus, estis, sunt</i>. The word after it is in the nominative, not the accusative: <i>Marcus est servus</i>.',
-  v_imper: 'An imperative gives an order. To one person, use the stem (<i>ama!</i>, <i>audi!</i>, but <i>rege!</i>); to more than one, add <i>-te</i> (<i>amate!</i>, <i>audite!</i>, <i>regite!</i>).',
-  v_inf: 'The present infinitive means “to …”: <i>amare</i> (to love), <i>monere</i>, <i>regere</i>, <i>audire</i>, <i>capere</i>; <i>esse</i> means “to be”. It is the second principal part.',
-  v_impf: 'The imperfect means “was …ing” or “used to …”: add <i>-bam, -bas, -bat, -bamus, -batis, -bant</i> to the present stem (<i>amabam</i>, <i>regebam</i>, <i>audiebam</i>). It describes something going on, or happening again and again, in the past.',
+  v_imper: 'An imperative gives an order. To one person: <i>amo</i> → <i>ama!</i>, <i>moneo</i> → <i>mone!</i>, <i>rego</i> → <i>rege!</i>, <i>audio</i> → <i>audi!</i>, <i>capio</i> → <i>cape!</i> To more than one, add <i>-te</i> (<i>amate!</i>, <i>monete!</i>, <i>audite!</i>), but the 3rd and mixed conjugations use <i>-ite</i> (<i>regite!</i>, <i>capite!</i>).',
+  v_inf: 'The present infinitive means “to …” and ends in <i>-re</i>: <i>amare</i> (to love), <i>monere</i>, <i>regere</i>, <i>audire</i>, <i>capere</i>; <i>esse</i> means “to be”. It often follows verbs such as <i>possum</i> and <i>volo</i>, and <i>noli</i> / <i>nolite</i>: <i>noli currere!</i> “don’t run!”',
+  v_impf: 'The imperfect means “was …ing” or “used to …”: add <i>-bam, -bas, -bat, -bamus, -batis, -bant</i> to the present stem, from the first principal part (<i>amabam</i>, <i>monebam</i>, <i>regebam</i>, <i>audiebam</i>). It describes something going on, or happening again and again, in the past.',
   v_perf: 'The perfect means “I …ed” or “I have …ed”: add <i>-i, -isti, -it, -imus, -istis, -erunt</i> to the perfect stem, from the third principal part (<i>amav-i</i>, <i>rex-i</i>).',
   v_sumpast: '<i>sum</i> in the imperfect is <i>eram, eras, erat, eramus, eratis, erant</i> (I was); in the perfect it is <i>fui, fuisti, fuit, fuimus, fuistis, fuerunt</i> (I was, I have been).',
   v_fut: 'The future means “I shall …” or “I will …”. The 1st and 2nd conjugations add <i>-bo, -bis, -bit, -bimus, -bitis, -bunt</i> (<i>amabo</i>); the 3rd, 4th and mixed use <i>-am, -es, -et, -emus, -etis, -ent</i> (<i>regam, audiam</i>).',
@@ -116,9 +116,9 @@ const NOTES = {
   v_pass: 'In the passive the subject has the action done to it: <i>amor</i>, “I am loved”. The present, imperfect and future use the endings <i>-r, -ris, -tur, -mur, -mini, -ntur</i>; the perfect and pluperfect use the perfect participle with <i>sum</i> or <i>eram</i>. “By” a person is <i>a / ab</i> + ablative.',
   v_irreg3: '<i>volo</i> (I want) and <i>nolo</i> (I do not want) are irregular and usually take an infinitive: <i>volo, vis, vult, volumus, vultis, volunt</i>. <i>fero</i> (I carry) is 3rd conjugation but drops a vowel in some forms: <i>fers, fert, fertis, ferre</i>.',
   v_part: 'A participle is an adjective made from a verb. The present participle (<i>amans</i>) means “…ing”; the perfect participle (<i>amatus, -a, -um</i>) means “having been …ed”. Both agree with their noun.',
-  v_subj1: 'The imperfect subjunctive is the present infinitive + <i>-m, -s, -t, -mus, -tis, -nt</i> (<i>amarem</i>, <i>regerem</i>, <i>essem</i>). It is used in clauses such as purpose clauses and indirect commands, and how you translate it depends on the clause.',
+  v_subj1: 'You can spot the imperfect subjunctive by the <i>-re-</i> just before its ending: <i>amarem, monerem, regerem, audirem, caperem</i>; <i>sum</i> gives <i>essem</i>. It is used in clauses such as purpose clauses and indirect commands, and how you translate it depends on the clause.',
   v_dep: 'Deponent verbs look passive but mean something active: <i>conor</i>, “I try”; <i>sequor</i>, “I follow”. They have only three principal parts: <i>conor, conari, conatus sum</i>.',
-  v_subj2: 'The pluperfect subjunctive is the perfect infinitive + <i>-m, -s, -t, -mus, -tis, -nt</i> (<i>amavissem</i>, <i>fuissem</i>). It is often used in <i>cum</i> clauses: <i>cum hoc fecisset</i>, “when he had done this”.',
+  v_subj2: 'The pluperfect subjunctive is the perfect stem (from the third principal part) + <i>-isse-</i> + <i>-m, -s, -t, -mus, -tis, -nt</i> (<i>amavissem</i>, <i>rexissem</i>, <i>fuissem</i>). It is often used in <i>cum</i> clauses: <i>cum hoc fecisset</i>, “when he had done this”.',
   v_infall: 'Besides the present infinitive, there are the perfect active (<i>amavisse</i>, “to have loved”), the present passive (<i>amari</i>, <i>regi</i>), the perfect passive (<i>amatus esse</i>) and the future active (<i>amaturus esse</i>). They are used mostly in indirect statement.',
   v_futpart: 'The future participle is the supine stem + <i>-urus, -ura, -urum</i>: <i>amaturus</i>, “about to love” or “going to love”. It agrees with its noun, like <i>bonus</i>.',
 
@@ -164,5 +164,16 @@ const SEE = {
 };
 
 /* principal parts sit with the verbs on the Grammar tab */
-root.REF_LATIN = { tables: TABLES, notes: NOTES, see: SEE, groupOf: { voc_pp: 'Verbs' } };
+/* Before CE Level 1 (Year 7) pupils have not met principal parts, so verbs are listed the UK way,
+   "amo (1)", with their conjugation, and the word list's tip says only what those years learn */
+const early = lv => root.LC.lvIndex(lv) < root.LC.lvIndex('ce1');
+function dictFor(h, lv) {
+  if (!early(lv) || h.pos !== 'verb') return h.dict;
+  const m = String(h.cls).match(/^(\d)\w\w conjugation/);
+  return m ? `${h.lat} (${m[1]})` : /^mixed/.test(h.cls) ? `${h.lat} (mixed)` : h.lat;
+}
+const wordsTip = lv => lv === 'y5' ? 'Learn each noun with its gender, and each verb with its conjugation, e.g. amo (1).'
+  : lv === 'y6' ? 'Learn each noun with its genitive and gender, and each verb with its conjugation, e.g. amo (1).'
+  : 'Learn nouns with their genitive and gender, and verbs with their principal parts.';
+root.REF_LATIN = { tables: TABLES, notes: NOTES, see: SEE, groupOf: { voc_pp: 'Verbs' }, dictFor, wordsTip };
 })(window);

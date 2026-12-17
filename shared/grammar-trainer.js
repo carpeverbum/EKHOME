@@ -53,7 +53,7 @@ const SPECIAL_ALL = [
   { id: 'g_decl', label: 'Sort by declension', icon: '📦', about: G ? 'Nouns and adjectives into their declensions. An adjective like καλός, -ή, -όν goes in two boxes.' : 'Nouns and adjectives into their declensions. An adjective like bonus, -a, -um goes in two boxes.' },
   { id: 'g_gender', label: 'Sort by gender', icon: '⚖️', about: 'Nouns into masculine, feminine and neuter.' },
   G ? { id: 'g_conj', label: 'Sort the aorists', icon: '🔧', about: 'Verbs with a weak aorist (ἔλυσα) and verbs with a strong aorist (ἔλαβον).' }
-    : { id: 'g_conj', label: 'Sort by conjugation', icon: '🔧', about: 'Verbs into their conjugations, from their principal parts.' },
+    : { id: 'g_conj', label: 'Sort by conjugation', icon: '🔧', about: 'Verbs into their conjugations, from their endings.' },
   { id: 'g_tense', label: 'Sort by tense', icon: '⏳', about: G ? 'Verb forms into present, imperfect, future and aorist.' : 'Verb forms into present, imperfect, perfect and the other tenses.' },
   { id: 'g_person', label: 'Sort by person', icon: '👥', about: 'Verb forms by their personal endings: I, you, he, she or it, we, you, they.' },
   { id: 'g_case', label: 'Case endings that look the same', icon: '🔍', about: G ? 'Put each form in every box it could be: χώρας can be genitive singular or accusative plural.' : 'Put each form in every box it could be: puellae can be genitive singular, dative singular or nominative plural.' },
@@ -566,7 +566,7 @@ function sortEnd() {
 const HOW = {
   g_decl: G ? 'Put each noun or adjective in its declension. Look at the genitive! An adjective like καλός, -ή, -όν goes in two boxes.' : 'Put each noun or adjective in its declension. Look at the genitive! An adjective like bonus, -a, -um goes in two boxes.',
   g_gender: G ? 'Put each noun in its gender. A noun that can be either (like παῖς, child) goes in both boxes.' : 'Put each noun in its gender.',
-  g_conj: G ? 'Put each verb in the box for its kind of aorist. The last principal part tells you.' : 'Put each verb in its conjugation. The first two principal parts tell you.',
+  g_conj: G ? 'Put each verb in the box for its kind of aorist. The last principal part tells you.' : 'Put each verb in its conjugation. Look at the endings.',
   g_tense: 'Put each verb in the box for its tense.',
   g_person: G ? 'Put each verb in the box for its person. Some forms (like ἔλυον) could be two persons: put them in both boxes.' : 'Put each verb in the box for its person: who is doing the action?',
   g_case: 'Put each form in every box it could be. Some endings look the same, so some forms go in two, three or more boxes.'

@@ -531,7 +531,7 @@ const PAIR_TIPS = GREEK ? {
   'tense:imperfect~pluperfect': 'The pluperfect is built on the perfect stem with -era-: portabat “was carrying”, portaverat “had carried”.',
   'tense:present~imperfect': 'The imperfect has -ba- before the ending: portat “he carries”, portabat “he was carrying”.',
   'tense:future~perfect': 'The future is built on the present stem (portabit), the perfect on the perfect stem (portavit).',
-  'mood:indicative~subjunctive': 'The imperfect subjunctive is the infinitive plus an ending (portare + t = portaret). The pluperfect subjunctive has -isse- (portavisset).',
+  'mood:indicative~subjunctive': 'The imperfect subjunctive has -re- just before its ending (portaret). The pluperfect subjunctive has -isse- after the perfect stem (portavisset).',
   'mood:indicative~imperative': 'An order has no person ending: porta! (to one person), portate! (to more than one). portat means “he carries”.',
   'mood:indicative~infinitive': 'The present infinitive ends -re (portare, monere, regere, audire) and means “to …”.'
 };

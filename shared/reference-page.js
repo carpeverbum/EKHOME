@@ -137,12 +137,12 @@ root.RefPage = function (o) {
         <h2>${onlyNew ? 'New words at ' : 'Words for '}${esc(lvName)}</h2>
         <input id="wq" class="rf-search" type="search" placeholder="Find a word (${esc(o.lang)} or English)" value="${esc(query)}" aria-label="Find a word" spellcheck="false" autocapitalize="off">
       </div>
-      <p class="muted small rf-count"${emptyNew ? ' hidden' : ''}>${total} word${total === 1 ? '' : 's'}${!onlyNew && fresh ? `, of which ${fresh} ${fresh === 1 ? 'is' : 'are'} new at this level (marked ${NEW})` : ''}. ${GREEK ? '' : 'Learn nouns with their genitive and gender, and verbs with their principal parts.'} Tap a word to see all its forms in the Word Lookup.</p>
+      <p class="muted small rf-count"${emptyNew ? ' hidden' : ''}>${total} word${total === 1 ? '' : 's'}${!onlyNew && fresh ? `, of which ${fresh} ${fresh === 1 ? 'is' : 'are'} new at this level (marked ${NEW})` : ''}. ${S.wordsTip ? esc(S.wordsTip(level)) : ''} Tap a word to see all its forms in the Word Lookup.</p>
       ${emptyNew}${!total && !emptyNew ? `<p>No words match “${esc(query)}”.</p>` : ''}
       <nav class="rf-jump">${groups.map(([name, l]) => `<a href="#w-${name.replace(/\W+/g, '')}">${esc(name)} <small>${l.length}</small></a>`).join('')}</nav>
       ${groups.map(([name, l]) => `<h3 class="rf-pos" id="w-${name.replace(/\W+/g, '')}">${esc(name)} <small>${l.length}</small></h3>
         <table class="rf-vocab"><thead><tr><th>${esc(o.lang)}</th><th>English</th><th class="rf-cls">Type</th><th class="rf-lvl">First met</th></tr></thead><tbody>
-        ${l.map(h => `<tr${h._new && !onlyNew ? ' class="rf-isnew"' : ''}><td class="lat"><a href="../lookup/?q=${encodeURIComponent(h.lat.replace(/[?;]/g, ''))}">${esc(show(h.dict))}</a>${h._new && !onlyNew ? ' ' + NEW : ''}</td><td>${esc(h.en)}</td><td class="rf-cls">${esc(h.cls)}</td><td class="rf-lvl">${esc(h.level || '')}</td></tr>`).join('')}
+        ${l.map(h => `<tr${h._new && !onlyNew ? ' class="rf-isnew"' : ''}><td class="lat"><a href="../lookup/?q=${encodeURIComponent(h.lat.replace(/[?;]/g, ''))}">${esc(show(S.dictFor ? S.dictFor(h, level) : h.dict))}</a>${h._new && !onlyNew ? ' ' + NEW : ''}</td><td>${esc(h.en)}</td><td class="rf-cls">${esc(h.cls)}</td><td class="rf-lvl">${esc(h.level || '')}</td></tr>`).join('')}
         </tbody></table>`).join('')}
     </section>`;
   }
@@ -152,10 +152,14 @@ root.RefPage = function (o) {
   E.headwords.forEach(h => { if (!h.beyond && !HW.has(h.lat)) HW.set(h.lat, h); });
   const hw = lat => HW.get(lat);
   const tableOf = (h, re) => (h ? E.table(h) : []).find(s => (re instanceof RegExp ? re.test(s.title) : s.title === re));
-  function coloured(h, f) {
+  /* stem: 'first' cuts the stem from the "I" form (amo → am-, moneo → mon-, audio → aud-), the way pupils
+     learn it before they meet principal parts; otherwise the Word Lookup's stems are used */
+  const firstStem = h => h && h.pos === 'verb' && /conjugation/.test(h.cls) ? h.lat.slice(0, /^(2nd|4th|mixed)/.test(h.cls) ? -2 : -1) : '';
+  function coloured(h, f, how) {
     if (!f) return '<span class="rf-none">–</span>';
     return String(f).split(' / ').map(x => {
-      const s = h && E.split && E.split(h, x);
+      const fs = how === 'first' && firstStem(h);
+      const s = fs && x.startsWith(fs) && x.length > fs.length ? [fs, x.slice(fs.length), ''] : h && E.split && E.split(h, x);
       return s ? `<span class="lk-st">${esc(show(s[0]))}</span><span class="lk-end">${esc(show(s[1]))}</span>${s[2] ? `<span class="lk-aux">${esc(show(s[2]))}</span>` : ''}` : esc(show(x));
     }).join(' / ');
   }
@@ -194,7 +198,7 @@ root.RefPage = function (o) {
       const ws = t.words.map(hw).filter(Boolean), tabs = ws.map(h => tableOf(h, t.sec instanceof RegExp ? t.sec : new RegExp('^' + t.sec + '$')));
       const base = tabs.find(Boolean); if (!base) return '';
       const j0 = tabs.map(s => s ? s.cols.indexOf(t.tense) : -1);
-      return grid(ws.map(h => ({ head: esc(show(h.lat)), sub: esc(show(h.en.replace(/^I /, '').split(/[,;]/)[0])) })), [{ rows: base.rows.map((r, i) => [PERSON[r] || r, ws.map((h, k) => tabs[k] && j0[k] >= 0 ? coloured(h, tabs[k].cells[i][j0[k]]) : '–')]) }]);
+      return grid(ws.map(h => ({ head: esc(show(h.lat)), sub: esc(show(h.en.replace(/^I /, '').split(/[,;]/)[0])) })), [{ rows: base.rows.map((r, i) => [PERSON[r] || r, ws.map((h, k) => tabs[k] && j0[k] >= 0 ? coloured(h, tabs[k].cells[i][j0[k]], t.stem) : '–')]) }]);
     },
     tenses(t) {
       const h = hw(t.word), s = tableOf(h, new RegExp('^' + t.sec + '$')); if (!s) return '';
@@ -206,7 +210,7 @@ root.RefPage = function (o) {
       const rows = t.rows.filter(r => upTo(r[2] || t.from));
       return grid(ws.map(h => ({ head: esc(show(h.lat)), sub: esc(show(h.en.replace(/^I /, '').split(/[,;]/)[0])) })), [{ rows: rows.map(([lab, re, from]) => [lab + (from && from !== t.from && isNew(from) ? ' ★' : ''), ws.map(h => {
         const s = tableOf(h, t.sec); const f = s && s.items ? s.items.filter(it => re.test(it[1])).map(it => it[0]) : [];
-        return f.length ? coloured(h, f.join(' / ')) : '–';
+        return f.length ? coloured(h, f.join(' / '), t.stem) : '–';
       })]) }]);
     },
     compare(t) {
