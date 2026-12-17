@@ -117,5 +117,69 @@ function update(el, s) {
     ship.style.transform = `translate(${x}px, ${y}px)${extra}`;
   }
 }
-window.HangmanScene = { html: isGreek => isGreek ? greek() : latin(), update };
+
+/* ---------- the close-up when a word is solved: it pops up over the scene for a few seconds ----------
+   Latin: three geese, beaks wide open, honking at a Gaul who tumbles backwards off the cliff edge.
+   Greek: the crew pull hard at the oars, ears full of wax, as the Sirens sulk on their rock. */
+function bigGoose(x, y, s, d) {
+  return `<g class="hv-goose" style="animation-delay:${d}s" transform="translate(${x},${y}) scale(${s})">
+    <ellipse cx="14" cy="0" rx="22" ry="13" fill="#fdfcf7" stroke="#6f6f66" stroke-width="1.4"/>
+    <path d="M24 -8 q16 -10 22 -2 q-8 8 -20 6z" fill="#ecebe2" stroke="#6f6f66" stroke-width="1.2"/>
+    <path d="M30 -4 q8 -2 12 2 M28 0 q8 0 12 4" stroke="#b9b8ae" stroke-width="1.2" fill="none"/>
+    <path d="M0 -6 q-10 -14 -4 -34" stroke="#6f6f66" stroke-width="12.6" fill="none" stroke-linecap="round"/>
+    <path d="M0 -6 q-10 -14 -4 -34" stroke="#fdfcf7" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="-4" cy="-40" r="8" fill="#fdfcf7" stroke="#6f6f66" stroke-width="1.2"/>
+    <path d="M-10 -43 l-14 -5 l2 5z" fill="#f0902a" stroke="#b5601a" stroke-width=".8"/>
+    <path d="M-10 -39 l-13 5 l2 -5z" fill="#f0902a" stroke="#b5601a" stroke-width=".8"/>
+    <circle cx="-5" cy="-43" r="1.7" fill="#222"/><path d="M-8 -47 l5 2" stroke="#222" stroke-width="1.4" stroke-linecap="round"/>
+    <path d="M6 12 v10 l-5 3 M18 12 v10 l-5 3" stroke="#f0902a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+function vignetteLatin() {
+  const lines = (x, y) => `<g class="hv-honkl" transform="translate(${x},${y})"><path d="M0 0 q-6 -6 -12 -2 M0 6 h-16 M0 12 q-6 6 -12 2" stroke="#ffe27a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>`;
+  return `<svg class="hv hv-latin" viewBox="0 0 320 190" aria-hidden="true">
+    <rect width="320" height="190" fill="#16213f"/>
+    <path d="M150 190 L176 120 L320 120 L320 190Z" fill="#7a6a55"/><rect x="176" y="116" width="144" height="6" fill="#5c4e3d"/>
+    ${bigGoose(214, 90, .95, 0)}${bigGoose(258, 96, .85, .12)}${bigGoose(296, 100, .75, .24)}
+    ${lines(186, 44)}${lines(232, 54)}
+    <g class="hv-word" ><text x="96" y="34" font-size="20" font-weight="700" fill="#ffe27a" font-family="Georgia,serif" transform="rotate(-8 96 34)">GA! GA! GA!</text></g>
+    <g class="hv-gaul"><g transform="translate(110,112) rotate(-38) scale(2.1)">
+      <path d="M-3 0 l1.5 -7 M3 0 l-1.5 -7" stroke="#3d2b1c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-4.5 -7 h9 l-1.2 -9 h-6.6z" fill="#3f7a4a"/><path d="M-3.5 -14 l7 5 M-4 -10 l6 -5" stroke="#c9a227" stroke-width=".8"/>
+      <path d="M-4 -14 l-7 -5 M4 -14 l7 -6" stroke="#f0c9a0" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="0" cy="-19" r="3.6" fill="#f0c9a0"/><ellipse cx="0" cy="-17.6" rx="1.2" ry="1.4" fill="#5a2a1a"/><circle cx="-1.3" cy="-20" r=".6" fill="#222"/><circle cx="1.3" cy="-20" r=".6" fill="#222"/>
+      <path d="M-2.8 -18.4 q-1.4 1.8 -3 1.4 M2.8 -18.4 q1.4 1.8 3 1.4" stroke="#c98a3a" stroke-width="1.1" fill="none"/>
+      <path d="M-3.8 -20.4 a3.8 3.8 0 0 1 7.6 0z" fill="#9aa5ad"/>
+    </g></g>
+    <g class="hv-shield"><ellipse cx="62" cy="150" rx="8" ry="15" fill="#a33a2a" stroke="#3d2b1c" stroke-width="1.2" transform="rotate(30 62 150)"/></g>
+    <text x="160" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Georgia,serif" class="hv-cap">The sacred geese save Rome!</text>
+  </svg>`;
+}
+function vignetteGreek() {
+  const rower = (x, d) => `<g class="hv-rower" style="animation-delay:${d}s" transform="translate(${x},104)">
+    <circle cx="0" cy="-20" r="7" fill="#f0c9a0"/><path d="M-7 -24 q7 -9 14 0z" fill="#3d2b1c"/><circle cx="6.4" cy="-19" r="2.2" fill="#f4e6a8" stroke="#c9a227" stroke-width=".6"/>
+    <path d="M-7 -12 h14 v14 h-14z" fill="#2f5f9a"/><g class="hv-oar"><line x1="4" y1="-6" x2="-26" y2="40" stroke="#caa36a" stroke-width="3" stroke-linecap="round"/><path d="M-26 40 l-6 10 l8 -2z" fill="#caa36a"/></g></g>`;
+  return `<svg class="hv hv-greek" viewBox="0 0 320 190" aria-hidden="true">
+    <rect width="320" height="190" fill="#f6d3a0"/><rect y="128" width="320" height="62" fill="#2f7fa8"/>
+    <path d="M0 140 q12 -5 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#bfe3f5" stroke-width="2" fill="none" class="hv-waves"/>
+    <path d="M10 106 L230 106 Q222 132 196 136 L40 136 Q20 132 6 96 Z" fill="#7a4a24" stroke="#4a2c14" stroke-width="1.5"/><path d="M18 118 h200" stroke="#c9a227" stroke-width="3"/>
+    <circle cx="214" cy="114" r="4" fill="#fff"/><circle cx="214" cy="114" r="1.8" fill="#222"/>
+    ${rower(50, 0)}${rower(100, .12)}${rower(150, .24)}
+    <g transform="translate(196,40)"><line x1="0" y1="0" x2="0" y2="66" stroke="#5a3a1c" stroke-width="4"/><circle cx="0" cy="18" r="7" fill="#f0c9a0"/><path d="M-6 26 h12 v22 h-12z" fill="#a33a2a"/><path d="M-8 32 h16 M-8 42 h16" stroke="#c9a227" stroke-width="2.4"/><path d="M-3 16 q3 3 6 0" stroke="#5a2a1a" stroke-width="1.2" fill="none"/></g>
+    <text x="250" y="34" font-size="18" font-weight="700" fill="#7a3b8a" class="hv-sad">♪?</text>
+    <text x="150" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#4a2c14" font-family="Georgia,serif" class="hv-word">ῥυππαπαῖ! Row!</text>
+    <text x="160" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Georgia,serif" class="hv-cap">Wax in their ears, the crew row past the Sirens!</text>
+  </svg>`;
+}
+/* show the close-up over the scene; it fades away by itself (tap to close it sooner) */
+function celebrate(el) {
+  const svg = el.querySelector('svg.hs'); if (!svg || el.querySelector('.hv-wrap')) return;
+  const box = document.createElement('div'); box.className = 'hv-wrap';
+  box.innerHTML = svg.classList.contains('hs-latin') ? vignetteLatin() : vignetteGreek();
+  el.style.position = 'relative'; el.appendChild(box);
+  const go = () => { box.classList.add('out'); setTimeout(() => box.remove(), 500); };
+  box.onclick = go;
+  setTimeout(go, 3200);
+}
+window.HangmanScene = { html: isGreek => isGreek ? greek() : latin(), update, celebrate };
 })();
