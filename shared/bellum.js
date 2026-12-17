@@ -164,6 +164,17 @@ const formsKey = f => String(f).split(/\s*\/\s*/).map(x => TL.normT(x));
 /* a word that changes enough at this level to be drilled with forms */
 const inflects = h => new Set(cellsOf(h).map(c => formsKey(c.f)[0])).size >= 4;
 const maxRank = h => inflects(h) ? 3 : 2;
+const cardMax = c => c.sp ? 1 : maxRank(byId(c.id));
+
+/* ---------- special cards: superlatives (from adjectives) and imperatives (from verbs) ---------- */
+const taught = id => !!(LC.TOPIC && LC.TOPIC[id]) && LI >= LC.lvIndex(LC.TOPIC[id].from);
+function itemsOf(h, title) {
+  try { const t = E.table(h).find(s => s.items && new RegExp('^' + title, 'i').test(s.title)); return t ? t.items : []; } catch (e) { return []; }
+}
+const supOf = h => { const it = itemsOf(h, 'Comparison').find(x => /superlative/.test(x[1])); return it ? it[0] : ''; };
+const impsOf = h => itemsOf(h, 'Imperative').filter(x => /singular|plural/.test(x[1])).map(x => ({ f: x[0], num: /plural/.test(x[1]) ? 'plural' : 'singular', en: x[2] }));
+const SUP_COST = 4;
+const firstEn = h => String(h.en).split(/[,;]/)[0].replace(/\(.*?\)/g, '').trim();
 
 /* =====================================================================
    CARD POWER
@@ -176,26 +187,34 @@ const KIND = {
   adv: { name: 'Adverb', short: 'make your next verb stronger.', icon: '🔥', colour: '#d9822b', what: p => `Your next verb attacks for ${p} more.` },
   conj: { name: 'Conjunction', short: 'give you an extra order.', icon: '🔗', colour: '#7a4bb3', what: (p, r) => `Joins orders: +${r >= 2 ? 2 : 1} extra order this turn.` },
   prep: { name: 'Preposition', short: 'are free and draw more cards.', icon: '🧭', colour: '#1f8a8a', what: (p, r) => `Free: draw ${r >= 2 ? 3 : 2} cards.` },
-  other: { name: 'Little word', short: 'attack and defend a little.', icon: '🎯', colour: '#6b604c', what: p => `Attack for ${p} and defend for ${p}.` }
+  other: { name: 'Little word', short: 'attack and defend a little.', icon: '🎯', colour: '#6b604c', what: p => `Attack for ${p} and defend for ${p}.` },
+  sup: { name: 'Superlative', pl: 'Superlatives', short: `triple your next verb, noun or little word, for ${SUP_COST} morale.`, icon: '👑', colour: '#b8860b', what: () => `Triples your next verb, noun or little word. Costs ${SUP_COST} morale.` },
+  imp: { name: 'Rally!', pl: 'Imperatives (Rally!)', short: 'restore morale.', icon: '📣', colour: '#c2255c', what: p => `Rally! Restore ${p} morale.` }
 };
+const cardKind = c => c.sp || kindOf(byId(c.id));
 function power(card) {
-  const h = byId(card.id), r = rarity(h), k = kindOf(h);
-  const base = (k === 'verb' || k === 'noun') ? 4 + 2 * r : k === 'other' ? 1 + r : 2 + r;
+  const h = byId(card.id), r = rarity(h), k = cardKind(card);
+  const base = (k === 'verb' || k === 'noun') ? 4 + 2 * r : k === 'other' ? 1 + r : k === 'imp' ? 4 + 2 * r : k === 'sup' ? 3 : 2 + r;
   return Math.round(base * MULT[card.rank]);
 }
 const POS_LABEL = h => ({ 'question word': 'question word' })[h.pos] || h.pos;
+/* the word a card shows: the superlative or the imperative for special cards */
+const cardWord = c => { const h = byId(c.id); if (c.sp === 'sup') return supOf(h) || h.lat; if (c.sp === 'imp') { const i = impsOf(h)[0]; return (i ? i.f : h.lat) + '!'; } return h.lat; };
 function cardHTML(card, o) {
   o = o || {};
-  const h = byId(card.id), k = KIND[kindOf(h)], r = rarity(h), p = power(card);
+  const h = byId(card.id), k = KIND[cardKind(card)], r = rarity(h), p = power(card);
   const stars = '★'.repeat(r);
-  const pips = ['', 'I', 'II', 'III'][card.rank];
-  return `<button class="card${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
-    <span class="ctop"><span class="cicon" aria-hidden="true">${k.icon}</span><span class="crank" title="Rank ${pips}">${pips}</span></span>
+  const pips = card.sp ? '★' : ['', 'I', 'II', 'III'][card.rank];
+  /* a special card shows its dictionary word, so the superlative or imperative is not given away */
+  const pos = card.sp === 'sup' ? 'superlative card' : card.sp === 'imp' ? 'Rally! card' : POS_LABEL(h);
+  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
+  return `<button class="card${card.sp ? ' special' : ''}${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
+    <span class="ctop"><span class="cicon" aria-hidden="true">${k.icon}</span><span class="crank" title="${card.sp ? 'Special card' : 'Rank ' + pips}">${pips}</span></span>
     <span class="cword lat">${esc(h.lat)}</span>
-    <span class="cpos">${esc(POS_LABEL(h))}</span>
-    ${o.meaning ? `<span class="cen">${esc0(h.en)}</span>` : ''}
+    <span class="cpos">${esc(pos)}</span>
+    ${o.meaning ? `<span class="cen">${esc0(en)}</span>` : ''}
     <span class="cwhat">${esc0(k.what(p, card.rank))}</span>
-    <span class="cfoot"><span class="cstars" title="Rarity: ${r} of ${TIERS.length} (${esc0(E.TIER_NAME ? (E.TIER_NAME[h.tier] || '') : '')} word)">${stars}</span><span class="cpow">${['adj', 'adv', 'verb', 'noun', 'other'].includes(kindOf(h)) ? p : ''}</span></span>
+    <span class="cfoot"><span class="cstars" title="Rarity: ${r} of ${TIERS.length} (${esc0(E.TIER_NAME ? (E.TIER_NAME[h.tier] || '') : '')} word)">${stars}</span><span class="cpow">${card.sp === 'sup' ? '×3' : ['adj', 'adv', 'verb', 'noun', 'other', 'imp'].includes(cardKind(card)) ? p : ''}</span></span>
   </button>`;
 }
 
@@ -286,26 +305,67 @@ function qIdentify(h) {
   return qChooseMeaning(h);
 }
 /* rank III: make a form */
-function qMake(h) {
-  const cells = cellsOf(h).filter(c => TL.normT(String(c.f).split(/\s*\/\s*/)[0]) !== TL.normT(h.lat) || LC.rnd(4) === 0);
-  const c = LC.pick(cells.length ? cells : cellsOf(h));
+const cellForms = c => String(c.f).split(/\s*\/\s*/);
+const tablesTopic = h => h.pos === 'verb' ? ['tables:verb', 'Verb tables'] : ['tables:noun', 'Noun tables'];
+function qMakeFrom(h, cells) {
+  const pool = cells.filter(c => TL.normT(cellForms(c)[0]) !== TL.normT(h.lat) || LC.rnd(4) === 0);
+  const c = LC.pick(pool.length ? pool : cells), [tp, tl] = tablesTopic(h);
   return { kind: 'type', ask: `Type this form of ${h.pos === 'verb' ? h.lat : (h.dict || h.lat)} (“${h.en}”)`, prompt: c.d, lat: false, greekInput: GR, answer: c.f, show: c.f,
-    check: t => TL.matchTarget(t, c.f) ? 'exact' : '', explain: `The ${c.d} of ${h.lat} is ${c.f}.`, topic: h.pos === 'verb' ? 'tables:verb' : 'tables:noun', topicLabel: h.pos === 'verb' ? 'Verb tables' : 'Noun tables' };
+    check: t => TL.matchTarget(t, c.f) ? 'exact' : '', explain: `The ${c.d} of ${h.lat} is ${c.f}.`, topic: tp, topicLabel: tl };
 }
-/* the question for playing a card, by its rank */
+function qMake(h) { return qMakeFrom(h, cellsOf(h)); }
+/* a form whose description passes test, or null if the word has none at this level */
+function qMakeWhere(h, test) { const cells = cellsOf(h).filter(c => test(c.d)); return cells.length ? qMakeFrom(h, cells) : null; }
+/* rank III adjectives: make the adjective agree with a noun ("bonus" with "puellas") */
+const genderOf = n => { const m = /noun, (masculine|feminine|neuter)$/.exec(n.cls || ''); return m ? m[1] : ''; };
+function qAgree(adj) {
+  const acells = cellsOf(adj), nouns = POOL.filter(x => x.pos === 'noun' && genderOf(x));
+  for (let tries = 0; tries < 20 && nouns.length; tries++) {
+    const n = LC.pick(nouns), g = genderOf(n), ncells = cellsOf(n);
+    if (!ncells.length) continue;
+    const c = LC.pick(ncells), form = LC.pick(cellForms(c)), fk = TL.normT(form);
+    const parses = LC.uniq(ncells.filter(x => formsKey(x.f).includes(fk)).map(x => x.d));
+    const answers = LC.uniq(acells.filter(a => parses.some(d => a.d === g + ' ' + d)).flatMap(cellForms));
+    if (!answers.length) continue;
+    const main = acells.find(a => a.d === g + ' ' + c.d), ans = main ? cellForms(main)[0] : answers[0];
+    return { kind: 'type', ask: `Make ${adj.lat} (“${adj.en}”) agree with this noun`, prompt: form, lat: true, greekInput: GR, answer: ans, show: answers.join(' or '), agree: true,
+      check: t => TL.matchTarget(t, answers) ? 'exact' : '',
+      explain: `${form} (“${n.en}”) is ${g} ${parses.join(' or ')}, so ${adj.lat} becomes ${answers.join(' or ')}.`, topic: 'tables:noun', topicLabel: 'Adjective agreement' };
+  }
+  return qMake(adj);
+}
+const rank3Q = h => h.pos === 'adjective' ? qAgree(h) : qMake(h);
+/* special cards */
+function qSup(h) {
+  const s = supOf(h);
+  return { kind: 'type', ask: `Type the superlative of this adjective (“very ${firstEn(h)}”)`, prompt: h.dict || h.lat, lat: true, greekInput: GR, answer: s, show: s,
+    check: t => TL.matchTarget(t, s) ? 'exact' : '', explain: `The superlative of ${h.lat} is ${s}, “very ${firstEn(h)}”.`, topic: 'comp', showExplain: true };
+}
+function qImp(h) {
+  const i = LC.pick(impsOf(h));
+  return { kind: 'type', ask: `Type the imperative ${i.num} of this verb (“${i.en}”)`, prompt: h.lat, lat: true, greekInput: GR, answer: i.f, show: i.f,
+    check: t => TL.matchTarget(t, i.f) ? 'exact' : '', explain: `The imperative ${i.num} of ${h.lat} is ${i.f}, “${i.en}”.`, topic: 'v_imper', showExplain: true };
+}
+const specialQ = c => c.sp === 'sup' ? qSup(byId(c.id)) : qImp(byId(c.id));
+/* the question for playing a card, by its rank (a boss's trial can change it) */
 function battleQ(card) {
   const h = byId(card.id);
-  if (card.rank >= 3) return qMake(h);
+  if (card.sp) return specialQ(card);
+  const T = B && B.F && B.F.trial;
+  if (T && T.k === 'tense' && h.pos === 'verb') { const q = qMakeWhere(h, d => T.re.test(d) && !/subjunctive|passive/.test(d)); if (q) return Object.assign(q, { trial: true }); }
+  if (T && T.k === 'case' && h.pos === 'noun') { const q = qMakeWhere(h, d => d.startsWith(T.c + ' ')); if (q) return Object.assign(q, { trial: true }); }
+  if (card.rank >= 3) return rank3Q(h);
   if (card.rank === 2) return inflects(h) ? qIdentify(h) : qTypeWord(h);
   return qChooseMeaning(h);
 }
 /* the questions for drilling a card up to the next rank */
-const drillQ = (h, toRank) => toRank === 3 ? qMake(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
+const drillQ = (h, toRank) => toRank === 3 ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
 
-/* ask a question in el; done(ok, close) after the pupil answers */
+/* ask a question in el; done(ok, feedbackEl, timeLeft 0–1) after the pupil answers.
+   o.secs: a timer (a late answer counts as wrong) */
 function ask(el, q, done, o) {
   o = o || {};
-  let finished = false;
+  let finished = false, raf = 0, t0 = 0;
   if (q.kind === 'mc') {
     el.innerHTML = UI.questionHTML(q);
     el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -331,14 +391,38 @@ function ask(el, q, done, o) {
     inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
     inp.focus({ preventScroll: true });
   }
-  function finish(ok, close, given) {
+  if (q.trial) el.querySelector('.qbox').insertAdjacentHTML('afterbegin', '<div class="trialq">📜 The enemy’s trial</div>');
+  let left = 1;
+  if (o.secs) {
+    el.querySelector('.qbox').insertAdjacentHTML('afterbegin', '<div class="timer" id="tmr"><i></i></div>');
+    const bar = el.querySelector('#tmr');
+    t0 = performance.now();
+    const tick = now => {
+      if (finished || !bar.isConnected) return;
+      left = Math.max(0, 1 - (now - t0) / (o.secs * 1000));
+      bar.firstElementChild.style.width = left * 100 + '%'; bar.classList.toggle('hurry', left < .25);
+      if (left <= 0) {
+        finished = true;
+        if (q.kind === 'mc') UI.markOptions(el, q, -1);
+        else { el.querySelector('#ans').disabled = true; el.querySelector('#chk').disabled = true; }
+        finish(false, false, '(too slow)', true);
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+  function finish(ok, close, given, late) {
+    cancelAnimationFrame(raf);
+    if (o.secs && !late) left = Math.max(0, 1 - (performance.now() - t0) / (o.secs * 1000));
     if (window.Progress) Progress.record({ ok, given, ask: q.ask, prompt: q.prompt, answer: q.show, lat: q.lat, explain: q.explain, topic: q.topic, topicLabel: q.topicLabel || topicLabel(q.topic) });
     if (RUN) { RUN.asked++; if (ok) RUN.right++; }
     const fb = el.querySelector('#fb');
     const ans = `<b class="${q.english ? '' : 'lat'}">${esc(String(q.show).replace(/\.$/, ''))}</b>`;
-    UI.say(fb, ok ? (close ? `Right! (Check the spelling: ${ans}.)` : 'Right!') + (q.kind === 'mc' && q.long ? ` ${esc0(q.explain)}` : '')
-      : `Not quite: it is ${ans}. ${q.kind === 'mc' && q.long ? esc0(q.explain) : ''}`, ok);
-    done(ok, fb);
+    const why = (q.kind === 'mc' && q.long) || q.agree || q.showExplain ? ' ' + esc0(q.explain) : '';
+    UI.say(fb, ok ? (close ? `Right! (Check the spelling: ${ans}.)` : 'Right!') + ((q.kind === 'mc' && q.long) ? why : '')
+      : `${late ? 'Too slow! ' : 'Not quite: '}it is ${ans}.${why}`, ok);
+    done(ok, fb, late ? 0 : left);
   }
 }
 /* a "carry on" button after a wrong answer, or a short pause after a right one */
@@ -358,13 +442,13 @@ function clearTimers() { TIMERS.splice(0).forEach(clearTimeout); }
    THE CAMPAIGN, saved on this device
    ===================================================================== */
 let RUN = null;
-let fame = { best: 0, won: 0, played: 0 };
+let fame = { best: 0, won: 0, played: 0, endless: 0 };
 try { Object.assign(fame, JSON.parse(localStorage.getItem(STORE + '-fame') || '{}')); } catch (e) {}
 const saveFame = () => { try { localStorage.setItem(STORE + '-fame', JSON.stringify(fame)); } catch (e) {} };
 function saveRun() {
   try {
     if (!RUN) { localStorage.removeItem(STORE + '-run'); return; }
-    const r = Object.assign({}, RUN, { deck: RUN.deck.map(c => ({ id: c.id, lat: byId(c.id).lat, rank: c.rank })) });
+    const r = Object.assign({}, RUN, { deck: RUN.deck.map(c => ({ id: c.id, lat: byId(c.id).lat, rank: c.rank, sp: c.sp })) });
     localStorage.setItem(STORE + '-run', JSON.stringify(r));
   } catch (e) {}
 }
@@ -372,13 +456,13 @@ function loadRun() {
   try {
     const r = JSON.parse(localStorage.getItem(STORE + '-run') || 'null');
     if (!r || !SIDES[r.side] || !LC.LEVEL[r.level]) return null;
-    r.deck = (r.deck || []).filter(c => byId(c.id) && byId(c.id).lat === c.lat).map(c => ({ id: c.id, rank: c.rank || 1 }));
+    r.deck = (r.deck || []).filter(c => byId(c.id) && byId(c.id).lat === c.lat).map(c => (c.sp ? { id: c.id, rank: 1, sp: c.sp } : { id: c.id, rank: c.rank || 1 }));
     if (r.deck.length < 4) return null;
     r.missed = (r.missed || []).filter(id => byId(id));
     return r;
   } catch (e) { return null; }
 }
-const opt = { side: GR ? 'athens' : 'sulla' };
+const opt = { side: GR ? 'athens' : 'sulla', mode: 'campaign', diff: 'normal', timer: 'off' };
 try { Object.assign(opt, JSON.parse(localStorage.getItem(STORE + '-opts') || '{}')); } catch (e) {}
 if (!SIDES[opt.side]) opt.side = Object.keys(SIDES)[0];
 const saveOpt = () => { try { localStorage.setItem(STORE + '-opts', JSON.stringify(opt)); } catch (e) {} };
@@ -415,10 +499,26 @@ const sideBust = (s, o) => bustSVG(SIDES[s].colour, SIDES[s].crest, GR, SIDES[s]
 
 /* the climb: seven floors, the first at the bottom */
 function towerHTML(side, at, done) {
-  const F = FLOORS[side];
-  return `<ol class="tower" aria-label="The seven battles">${F.map((f, i) => `<li class="fl${i < done ? ' done' : ''}${i === at ? ' now' : ''}${BOSS.includes(i) ? ' boss' : ''}">
-    <span class="fn">${i + 1}</span><span class="fp">${esc0(f[0])}</span><span class="fc${GR ? ' lat' : ''}">${i < done ? '✓ ' : BOSS.includes(i) ? '👑 ' : ''}${esc(GR ? f[2] : f[1])}</span></li>`).reverse().join('')}</ol>`;
+  const F = FLOORS[side], base = Math.floor(at / 7) * 7;
+  return `<ol class="tower" aria-label="The battles">${F.map((f, j) => { const i = base + j;
+    return `<li class="fl${i < done ? ' done' : ''}${i === at ? ' now' : ''}${BOSS.includes(j) ? ' boss' : ''}">
+    <span class="fn">${i + 1}</span><span class="fp">${esc0(f[0])}</span><span class="fc${GR ? ' lat' : ''}">${i < done ? '✓ ' : BOSS.includes(j) ? '👑 ' : ''}${esc(GR ? f[2] : f[1])}</span></li>`; }).reverse().join('')}</ol>`;
 }
+
+/* =====================================================================
+   SETTINGS
+   ===================================================================== */
+const DIFF = {
+  easy: { name: 'Easy', hp: .75, atk: .75, morale: 50, about: 'weaker enemies and 50 morale' },
+  normal: { name: 'Normal', hp: 1, atk: 1, morale: 40, about: '40 morale' },
+  hard: { name: 'Hard', hp: 1.25, atk: 1.25, morale: 35, about: 'stronger enemies and only 35 morale' }
+};
+const MODES = { campaign: ['Campaign', GR ? 'seven battles to win the war' : 'seven battles to take Rome'], endless: ['Endless', 'battle after battle, each one harder: how far can you get?'] };
+const TIMER_SECS = 20;
+const endless = () => RUN && RUN.mode === 'endless';
+const battleName = i => `Battle ${i + 1}${endless() ? '' : ' of 7'}`;
+/* every third camp is a grand camp: recruit, drill and rest, once each */
+const grandCamp = () => RUN.floor % 3 === 0;
 
 /* =====================================================================
    SETUP
@@ -431,35 +531,46 @@ function setup() {
   UI.topbar(TITLE, SUB);
   const sideCards = Object.entries(SIDES).map(([id, S]) => `<button class="sidec" data-side="${id}" aria-pressed="${opt.side === id}" style="--sc:${S.colour}">
       <span class="bust">${sideBust(id)}</span><b>${esc0(S.name)}</b><span class="lat">${esc(S.native)}</span><span class="small">${esc0(S.about)}</span></button>`).join('');
+  const chips = (key, list) => `<div class="chips" data-key="${key}">${Object.entries(list).map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${opt[key] === v}">${esc0(l)}</button>`).join('')}</div>`;
   app.innerHTML = `
-    ${saved ? `<section class="panel resume"><h2>Your campaign</h2>
-      <p>You are fighting for <b>${esc0(SIDES[saved.side].name)}</b> at ${esc0(LC.LEVEL[saved.level].name)}, with ${saved.deck.length} cards, ${saved.morale} morale, and ${saved.floor} of 7 battles won.</p>
-      <div class="row"><button class="btn primary big" id="resume">Carry on the campaign</button><button class="btn" id="abandon">Give it up and start again</button></div></section>` : ''}
+    ${saved ? `<section class="panel resume"><h2>Your ${saved.mode === 'endless' ? 'endless campaign' : 'campaign'}</h2>
+      <p>You are fighting for <b>${esc0(SIDES[saved.side].name)}</b> at ${esc0(LC.LEVEL[saved.level].name)} (${esc0((DIFF[saved.diff] || DIFF.normal).name)}), with ${saved.deck.length} cards and ${saved.morale} morale. ${saved.floor} battle${saved.floor === 1 ? '' : 's'} won${saved.mode === 'endless' ? '' : ' of 7'}.</p>
+      <div class="row"><button class="btn primary big" id="resume">Carry on</button><button class="btn" id="abandon">Give it up and start again</button></div></section>` : ''}
     <section class="panel"><h2>Choose your side</h2><div class="sides">${sideCards}</div></section>
     <section class="panel"><h2>Level</h2>
       <div class="chips" id="lv">${levels().map(l => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === LEVEL}">${esc0(l.name)}</button>`).join('')}</div>
       <p class="note">The level decides which words you can recruit and which forms you are asked about. ${esc0(LC.LEVEL[LEVEL].about || '')}</p></section>
+    <section class="panel"><h2>Your war</h2>
+      <div class="setgrid">
+        <div><div class="label">Length</div>${chips('mode', Object.fromEntries(Object.entries(MODES).map(([k, v]) => [k, v[0]])))}<p class="note">${esc0(MODES[opt.mode][1])}.</p></div>
+        <div><div class="label">Difficulty</div>${chips('diff', Object.fromEntries(Object.entries(DIFF).map(([k, v]) => [k, v.name])))}<p class="note">${esc0(DIFF[opt.diff].name)}: ${esc0(DIFF[opt.diff].about)}.</p></div>
+        <div><div class="label">Timer</div>${chips('timer', { off: 'No timer', on: `${TIMER_SECS} seconds` })}<p class="note">${opt.timer === 'on' ? `In battle you have ${TIMER_SECS} seconds for each question. Answer in the first half of the time for a ⚡ Swift bonus (×1.5).` : 'Take as long as you need.'}</p></div>
+      </div></section>
     <section class="panel how"><h2>How it works</h2><div class="howgrid">
       <div><b>1. Recruit.</b> You are shown ${LANG} words. Type what a word means and it joins your army as a card.</div>
       <div><b>2. Fight.</b> Each turn you draw five cards and have three orders. To play a card, answer a question on its word.</div>
-      <div><b>3. Drill.</b> At camp, drill a card to rank II by identifying its forms, then rank III by making them.</div>
-      <div><b>4. Climb.</b> Win seven battles, one floor at a time, to ${GR ? 'win the war' : 'take Rome'}.</div></div>
-      <div class="kinds">${Object.values(KIND).map(k => `<span class="kind" style="--kc:${k.colour}">${k.icon} <b>${k.name}s</b> ${esc0(k.short)}</span>`).join('')}</div>
-      <p class="note">Rarer words are stronger: ★ is a ${GR ? 'Level 1' : 'Year 5'} word, and each later word list adds a ★. ${fame.played ? `Campaigns: <b>${fame.played}</b> · won: <b>${fame.won}</b> · best: floor <b>${fame.best}</b>.` : ''}</p></section>
-    <div class="row end"><button class="btn primary big" id="go">${saved ? 'Start a new campaign' : 'Start the campaign!'}</button></div>`;
+      <div><b>3. Camp.</b> After each battle, recruit, drill a card (rank II: identify its forms; rank III: make them) or rest. Every third camp you can do all three.</div>
+      <div><b>4. Climb.</b> ${opt.mode === 'endless' ? 'Keep winning battles for as long as you can.' : `Win seven battles to ${GR ? 'win the war' : 'take Rome'}.`} 👑 Great battles have a grammar trial.</div></div>
+      <div class="kinds">${Object.values(KIND).map(k => `<span class="kind" style="--kc:${k.colour}">${k.icon} <b>${esc0(k.pl || k.name + 's')}</b> ${esc0(k.short)}</span>`).join('')}</div>
+      <p class="note">Rarer words are stronger: ★ is a ${GR ? 'Level 1' : 'Year 5'} word, and each later word list adds a ★. Superlative and Rally! cards can be recruited at camp once you have learnt ${GR ? 'imperatives (Level 1) and comparison (Level 2)' : 'imperatives (Year 6) and comparison (CE Level 2)'}.</p>
+      ${fame.played ? `<p class="note">Campaigns: <b>${fame.played}</b> · won: <b>${fame.won}</b> · furthest in a campaign: battle <b>${fame.best}</b>${fame.endless ? ` · endless record: <b>${fame.endless}</b> battles` : ''}.</p>` : ''}</section>
+    <div class="row end"><button class="btn primary big" id="go">${saved ? 'Start again' : opt.mode === 'endless' ? 'Start the endless war!' : 'Start the campaign!'}</button></div>`;
   app.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { opt.side = b.dataset.side; saveOpt(); const y = scrollY; setup(); scrollTo(0, y); });
+  app.querySelectorAll('[data-key]').forEach(g => g.onclick = e => { const c = e.target.closest('[data-v]'); if (!c) return; opt[g.dataset.key] = c.dataset.v; saveOpt(); const y = scrollY; setup(); scrollTo(0, y); });
   $('lv').onclick = e => { const c = e.target.closest('[data-lv]'); if (!c) return; const s = UI.loadSettings(); s.level = c.dataset.lv; UI.saveSettings(s); const y = scrollY; setup(); scrollTo(0, y); };
   if ($('resume')) $('resume').onclick = () => { RUN = saved; setLevel(RUN.level); buildPool(); RUN.phase === 'camp' ? camp() : floorIntro(); };
   if ($('abandon')) $('abandon').onclick = () => { RUN = null; saveRun(); setup(); };
+  let confirmed = false;
   $('go').onclick = () => {
-    if (saved && !confirmed) { confirmed = true; $('go').textContent = 'Press again to give up your saved campaign'; return; }
+    if (saved && !confirmed) { confirmed = true; $('go').textContent = 'Press again to give up your saved war'; return; }
     newRun();
   };
-  let confirmed = false;
 }
 function newRun() {
   buildPool();
-  RUN = { side: opt.side, level: LEVEL, floor: 0, morale: START_MORALE, max: START_MORALE, deck: [], missed: [], asked: 0, right: 0, phase: 'recruit', seen: [] };
+  const D = DIFF[opt.diff] || DIFF.normal;
+  RUN = { side: opt.side, level: LEVEL, mode: opt.mode, diff: opt.diff, timer: opt.timer === 'on', floor: 0, morale: D.morale, max: D.morale,
+    deck: [], missed: [], asked: 0, right: 0, phase: 'recruit', seen: [], done: [] };
   fame.played++; saveFame();
   recruitStart();
 }
@@ -469,7 +580,7 @@ function newRun() {
    ===================================================================== */
 /* words to offer: some rarer ones from the top of the level, some common; words got wrong come back first */
 function offerWords(n, want) {
-  const inDeck = new Set(RUN.deck.map(c => c.id));
+  const inDeck = new Set(RUN.deck.filter(c => !c.sp).map(c => c.id));
   const fresh = POOL.filter(h => !inDeck.has(h.id) && !RUN.seen.includes(h.id));
   const pool = fresh.length >= n ? fresh : POOL.filter(h => !inDeck.has(h.id));
   const out = [];
@@ -477,25 +588,31 @@ function offerWords(n, want) {
   if (back.length) out.push(LC.pick(back));
   const top = pool.filter(h => h.tier === Math.max(...pool.map(x => x.tier)));
   while (out.length < n) {
-    const kinds = want && want.length ? want : null;
     let from = LC.rnd(5) < 2 && top.length ? top : pool;
-    if (kinds) { const k = kinds[out.length % kinds.length]; const f = from.filter(h => kindOf(h) === k); if (f.length) from = f; else { const g = pool.filter(h => kindOf(h) === k); if (g.length) from = g; } }
+    if (want && want.length) { const k = want[out.length % want.length]; const f = from.filter(h => kindOf(h) === k); if (f.length) from = f; else { const g = pool.filter(h => kindOf(h) === k); if (g.length) from = g; } }
     const h = LC.pick(from); if (!h) break;
     if (!out.includes(h)) out.push(h);
     if (out.length >= pool.length) break;
   }
   return out;
 }
-/* the start: recruit until the army has at least six cards, two of them verbs */
+/* a superlative or Rally! card to offer, if the level has reached them */
+function specialOffer() {
+  const opts = [];
+  if (taught('comp')) { const a = POOL.filter(h => h.pos === 'adjective' && supOf(h)); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); }
+  if (taught('v_imper')) { const v = POOL.filter(h => h.pos === 'verb' && impsOf(h).length); if (v.length) opts.push({ sp: 'imp', h: LC.pick(v) }); }
+  return opts.length ? LC.pick(opts) : null;
+}
+/* the start: recruit until the army has at least seven cards, two of them verbs */
 function recruitStart() {
   RUN.phase = 'recruit';
-  const verbs = () => RUN.deck.filter(c => kindOf(byId(c.id)) === 'verb').length;
+  const verbs = () => RUN.deck.filter(c => cardKind(c) === 'verb').length;
   let tries = 0;
   const next = () => {
     if (RUN.deck.length >= 7 && verbs() >= 2) return ready();
     if (tries >= 14) return topUp();
     tries++;
-    const want = verbs() < 2 ? ['verb'] : RUN.deck.filter(c => kindOf(byId(c.id)) === 'noun').length < 2 ? ['noun'] : ['adj', 'adv', 'conj', 'prep', 'other', 'noun', 'verb'];
+    const want = verbs() < 2 ? ['verb'] : RUN.deck.filter(c => cardKind(c) === 'noun').length < 2 ? ['noun'] : ['adj', 'adv', 'conj', 'prep', 'other', 'noun', 'verb'];
     const h = offerWords(1, [LC.pick(want)])[0];
     recruitOne(h, `Raise your army: ${RUN.deck.length} of 7 cards`, next);
   };
@@ -504,9 +621,10 @@ function recruitStart() {
 /* if a pupil has struggled, some veterans join anyway (with their meanings shown) */
 function topUp() {
   const add = [];
-  while (RUN.deck.length + add.length < 6 || RUN.deck.concat(add).filter(c => kindOf(byId(c.id)) === 'verb').length < 2) {
-    const needVerb = RUN.deck.concat(add).filter(c => kindOf(byId(c.id)) === 'verb').length < 2;
-    const h = LC.pick(POOL.filter(x => x.tier === POOL.reduce((m, y) => Math.min(m, y.tier), 9) && (!needVerb || kindOf(x) === 'verb') && !RUN.deck.concat(add).some(c => c.id === x.id)));
+  const all = () => RUN.deck.concat(add), nVerbs = () => all().filter(c => cardKind(c) === 'verb').length;
+  while (all().length < 6 || nVerbs() < 2) {
+    const needVerb = nVerbs() < 2, low = POOL.reduce((m, y) => Math.min(m, y.tier), 9);
+    const h = LC.pick(POOL.filter(x => x.tier === low && (!needVerb || kindOf(x) === 'verb') && !all().some(c => c.id === x.id)));
     if (!h) break; add.push({ id: h.id, rank: 1 });
   }
   RUN.deck.push(...add);
@@ -515,17 +633,17 @@ function topUp() {
     <div class="row end"><button class="btn primary big" id="nx">Onwards!</button></div></section>`;
   $('nx').onclick = ready;
 }
-function ready() { RUN.phase = 'floor'; saveRun(); floorIntro(); }
-function recruitOne(h, heading, next) {
-  RUN.seen.push(h.id);
+function ready() { RUN.phase = 'floor'; RUN.done = []; saveRun(); floorIntro(); }
+function recruitOne(h, heading, next, sp) {
+  if (!sp) RUN.seen.push(h.id);
   UI.topbar(TITLE, GR ? 'Κατάλογος · recruit your army' : 'Dilectus · recruit your army');
-  const card = { id: h.id, rank: 1 };
-  app.innerHTML = `<section class="panel"><h2>${esc0(heading)}</h2>
-    <div class="recruit"><div class="rcard">${cardHTML(card, { disabled: true, cls: 'big' })}</div><div class="rq" id="q"></div></div>
+  const card = sp ? { id: h.id, rank: 1, sp } : { id: h.id, rank: 1 };
+  app.innerHTML = `<section class="panel"><h2>${esc0(heading)}${sp ? ' <span>a special card!</span>' : ''}</h2>
+    <div class="recruit"><div class="rcard">${cardHTML(sp ? Object.assign({}, card) : card, { disabled: true, cls: 'big' })}</div><div class="rq" id="q"></div></div>
     <h3 class="decklabel">Your army (${RUN.deck.length})</h3><div class="hand small">${RUN.deck.map(c => cardHTML(c, { disabled: true })).join('') || '<span class="note">No one yet.</span>'}</div></section>`;
-  ask($('q'), qTypeMeaning(h), (ok, fb) => {
-    if (ok) { RUN.deck.push(card); unmiss(h.id); UI.say(fb, fb.innerHTML + ` <b>${esc(h.lat)}</b> joins your army!`, true); }
-    else { miss(h.id); fb.innerHTML += ' This word will come back later.'; }
+  ask($('q'), sp ? specialQ(card) : qTypeMeaning(h), (ok, fb) => {
+    if (ok) { RUN.deck.push(card); if (!sp) unmiss(h.id); fb.innerHTML += ` <b class="lat">${esc(cardWord(card))}</b> joins your army!`; const r = app.querySelector('.rcard .card'); if (r) r.classList.add('joined'); }
+    else { if (!sp) { miss(h.id); fb.innerHTML += ' This word will come back later.'; } }
     then(fb, ok, next, 'Next recruit');
   }, { button: 'Recruit!' });
 }
@@ -533,18 +651,28 @@ function recruitOne(h, heading, next) {
 /* =====================================================================
    A FLOOR: the battle
    ===================================================================== */
+/* a great battle's grammar trial, by how many great battles have come before */
+function trialFor(k) {
+  if (k % 2 === 0) {
+    const t = GR ? (LI >= 1 ? 'aorist' : 'imperfect') : (LI >= 2 ? 'perfect' : 'present');
+    return { k: 'tense', t, re: new RegExp(', ' + t + '( |$)'), text: `Only verbs in the ${t} tense can hurt this enemy. To play a verb, you must make a ${t} form of it, and little words do no damage.` };
+  }
+  const c = GR ? 'dative' : (LI >= 1 ? 'ablative' : 'accusative');
+  return { k: 'case', c, text: `This enemy’s army only gives way to the ${c}. To play a noun, you must put it in the ${c}.` };
+}
 function foeFor(i) {
-  const f = FLOORS[RUN.side][i], boss = BOSS.includes(i), n = i + 1;
-  const hp = Math.round((16 + 9 * n) * (boss ? 1.25 : 1));
-  const atk = 3 + 2 * n;
-  return { place: f[0], name: f[1], full: f[2], about: f[3], boss, hp, max: hp, block: 0, atk, step: 0,
+  const j = i % 7, lap = Math.floor(i / 7), f = FLOORS[RUN.side][j], boss = BOSS.includes(j), n = i + 1, D = DIFF[RUN.diff] || DIFF.normal;
+  const hp = Math.round((16 + 9 * n) * (boss ? 1.25 : 1) * D.hp);
+  const atk = Math.max(2, Math.round((3 + 2 * n) * D.atk));
+  return { place: f[0], name: f[1], full: f[2], about: lap ? `back with a bigger army (round ${lap + 1})` : f[3], boss, hp, max: hp, block: 0, atk, step: 0,
+    trial: boss ? trialFor(lap * BOSS.length + BOSS.indexOf(j)) : null,
     plan: boss ? ['atk', 'big', 'fort', 'atk', 'big', 'atk'] : (n < 3 ? ['atk', 'atk', 'fort'] : ['atk', 'fort', 'atk', 'big']) };
 }
 function intentOf(F) {
-  const k = F.plan[F.step % F.plan.length];
+  const k = F.plan[F.step % F.plan.length], blk = Math.round((3 + 2 * (RUN.floor + 1)) * ((DIFF[RUN.diff] || DIFF.normal).hp));
   if (k === 'atk') return { k, n: F.atk, text: `will attack for ${F.atk}`, icon: '⚔️' };
   if (k === 'big') return { k, n: Math.round(F.atk * 1.7), text: `is charging: will attack for ${Math.round(F.atk * 1.7)}`, icon: '💥' };
-  return { k, n: 3 + 2 * (RUN.floor + 1), text: `will dig in (block ${3 + 2 * (RUN.floor + 1)}) and attack for ${Math.ceil(F.atk / 2)}`, icon: '🏰' };
+  return { k, n: blk, text: `will dig in (block ${blk}) and attack for ${Math.ceil(F.atk / 2)}`, icon: '🏰' };
 }
 function floorIntro() {
   clearTimers();
@@ -553,10 +681,11 @@ function floorIntro() {
   UI.topbar(TITLE, SUB);
   app.innerHTML = `<section class="panel intro"><div class="introgrid">
       <div>${towerHTML(RUN.side, RUN.floor, RUN.floor)}</div>
-      <div class="foeintro"><div class="bust big">${bustSVG(fs.colour, fs.crest, GR, fs.emblem)}</div>
-        <h2>Battle ${RUN.floor + 1} of 7: ${esc0(F.place)}</h2>
+      <div class="foeintro"><div class="bust big enter">${bustSVG(fs.colour, fs.crest, GR, fs.emblem)}</div>
+        <h2>${battleName(RUN.floor)}: ${esc0(F.place)}</h2>
         <p>${F.boss ? '👑 <b>A great battle!</b> ' : ''}You face <b class="${GR ? 'lat' : ''}">${esc(F.full)}</b>, ${esc0(F.about)}.</p>
-        <p class="note">Their strength: ${F.hp} · Your morale: ${RUN.morale} of ${RUN.max} · Your army: ${RUN.deck.length} cards</p>
+        ${F.trial ? `<p class="trialbar">📜 <b>Grammar trial:</b> ${esc0(F.trial.text)}</p>` : ''}
+        <p class="note">Their strength: ${F.hp} · Your morale: ${RUN.morale} of ${RUN.max} · Your army: ${RUN.deck.length} cards${RUN.timer ? ` · ⏱ ${TIMER_SECS} seconds a question` : ''}</p>
         <div class="row"><button class="btn primary big" id="fight">${GR ? 'Into battle! (εἰς μάχην)' : 'Ad arma! (to arms)'}</button><button class="btn" id="quit">Save and leave</button></div></div></div></section>`;
   $('fight').onclick = () => battle(F);
   $('quit').onclick = setup;
@@ -565,7 +694,7 @@ function floorIntro() {
 let B = null;
 function battle(F) {
   RUN.phase = 'floor';
-  B = { F, draw: LC.shuffle(RUN.deck.map(c => c)), hand: [], discard: [], orders: 0, block: 0, bNoun: 0, bVerb: 0, turn: 0, busy: false, log: [] };
+  B = { F, draw: LC.shuffle(RUN.deck.map(c => c)), hand: [], discard: [], orders: 0, block: 0, bNoun: 0, bVerb: 0, triple: false, turn: 0, busy: false, log: [], shown: { me: RUN.morale, foe: F.hp } };
   startTurn();
 }
 function drawCards(n) {
@@ -574,29 +703,38 @@ function drawCards(n) {
     B.hand.push(B.draw.pop());
   }
 }
-function startTurn() {
+function startTurn(msg, fx) {
   B.turn++; B.orders = 3; B.block = 0; B.bNoun = 0; B.bVerb = 0;
   drawCards(5 - B.hand.length);
-  render();
+  B.deal = true;
+  render(msg, fx);
 }
-function render(msg) {
+/* fx: { foe: [[text, cls]], me: [[text, cls]], foeCls, meCls } for the animations */
+function render(msg, fx) {
+  fx = fx || {};
   const F = B.F, fs = SIDES[SIDES[RUN.side].foeSide], me = SIDES[RUN.side], I = intentOf(F);
-  UI.topbar(TITLE, `Battle ${RUN.floor + 1} of 7 · ${F.place}`);
-  const bar = (n, m, cls) => `<div class="hp ${cls || ''}"><i style="width:${Math.max(0, n / m * 100)}%"></i><span>${Math.max(0, n)} / ${m}</span></div>`;
+  UI.topbar(TITLE, `${battleName(RUN.floor)} · ${F.place}`);
+  const bar = (id, n, m, was, cls) => `<div class="hp ${cls || ''}" id="${id}"><i style="width:${Math.max(0, was / m * 100)}%" data-w="${Math.max(0, n / m * 100)}"></i><span>${Math.max(0, n)} / ${m}</span></div>`;
+  const floats = list => (list || []).map(([t, c], k) => `<span class="float ${c}" style="animation-delay:${k * .25}s">${esc0(t)}</span>`).join('');
   app.innerHTML = `<div class="field">
-      <div class="side me"><div class="bust">${sideBust(RUN.side)}</div><div class="sinfo"><b>${esc0(me.name)}</b> <span class="note">morale</span>${bar(RUN.morale, RUN.max, RUN.morale < RUN.max / 3 ? 'low' : '')}
-        <div class="status">${B.block ? `<span class="tag blk">🛡️ ${B.block}</span>` : ''}${B.bNoun ? `<span class="tag">✨ next noun +${B.bNoun}</span>` : ''}${B.bVerb ? `<span class="tag">🔥 next verb +${B.bVerb}</span>` : ''}</div></div></div>
+      <div class="side me ${fx.meCls || ''}"><div class="bust">${sideBust(RUN.side)}${floats(fx.me)}</div><div class="sinfo"><b>${esc0(me.name)}</b> <span class="note">morale</span>${bar('hpMe', RUN.morale, RUN.max, B.shown.me, RUN.morale < RUN.max / 3 ? 'low' : '')}
+        <div class="status">${B.block ? `<span class="tag blk">🛡️ ${B.block}</span>` : ''}${B.bNoun ? `<span class="tag">✨ next noun +${B.bNoun}</span>` : ''}${B.bVerb ? `<span class="tag">🔥 next verb +${B.bVerb}</span>` : ''}${B.triple ? '<span class="tag tri">👑 next card ×3</span>' : ''}</div></div></div>
       <div class="vs">vs</div>
-      <div class="side foe" id="foe"><div class="bust">${bustSVG(fs.colour, fs.crest, GR, fs.emblem)}</div><div class="sinfo"><b class="${GR ? 'lat' : ''}">${esc(GR ? F.full : F.name)}</b>${F.boss ? ' 👑' : ''} <span class="note">strength</span>${bar(F.hp, F.max, 'foe')}
+      <div class="side foe ${fx.foeCls || ''}" id="foe"><div class="bust">${bustSVG(fs.colour, fs.crest, GR, fs.emblem)}${floats(fx.foe)}</div><div class="sinfo"><b class="${GR ? 'lat' : ''}">${esc(GR ? F.full : F.name)}</b>${F.boss ? ' 👑' : ''} <span class="note">strength</span>${bar('hpFoe', F.hp, F.max, B.shown.foe, 'foe')}
         <div class="status">${F.block ? `<span class="tag blk">🏰 ${F.block}</span>` : ''}<span class="tag intent" title="What they will do at the end of your turn">${I.icon} ${esc0(I.text)}</span></div></div></div>
     </div>
     <section class="panel play">
+      ${F.trial ? `<p class="trialbar small">📜 <b>Grammar trial:</b> ${esc0(F.trial.text)}</p>` : ''}
       <div class="row orders"><span class="ord">Orders left: ${'<i class="o on"></i>'.repeat(B.orders)}${'<i class="o"></i>'.repeat(Math.max(0, 3 - B.orders))}</span>
-        <span class="note">Draw pile ${B.draw.length} · used ${B.discard.length}</span><span class="spacer" style="flex:1"></span><button class="btn" id="end">End turn</button></div>
-      <p class="note msg" id="msg" aria-live="polite">${msg || (B.orders ? 'Choose a card to play. You must answer a question on its word.' : 'No orders left: end your turn.')}</p>
-      <div class="hand" id="hand">${B.hand.map((c, i) => cardHTML(c, { attr: `data-i="${i}"`, disabled: !B.orders })).join('')}</div>
+        <span class="note">Draw pile ${B.draw.length} · used ${B.discard.length}${RUN.timer ? ` · ⏱ ${TIMER_SECS}s` : ''}</span><span class="spacer" style="flex:1"></span><button class="btn" id="end">End turn</button></div>
+      <p class="note msg" id="msg" aria-live="polite">${esc0(msg || (B.orders ? 'Choose a card to play. You must answer a question on its word.' : 'No orders left: end your turn.'))}</p>
+      <div class="hand${B.deal ? ' deal' : ''}" id="hand">${B.hand.map((c, i) => cardHTML(c, { attr: `data-i="${i}"`, disabled: !B.orders || (c.sp === 'sup' && RUN.morale <= SUP_COST) })).join('')}</div>
       <div id="q" class="bq"></div>
     </section>`;
+  app.querySelectorAll('#hand .card').forEach((c, i) => c.style.setProperty('--d', i * .07 + 's'));
+  B.deal = false;
+  B.shown = { me: RUN.morale, foe: F.hp };
+  requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll('.hp i[data-w]').forEach(i => { i.style.width = i.dataset.w + '%'; })));
   $('end').onclick = () => { if (!B.busy) foeTurn(); };
   app.querySelectorAll('#hand .card').forEach(b => b.onclick = () => playCard(+b.dataset.i));
   if (!B.orders || !B.hand.length) $('end').classList.add('primary');
@@ -604,69 +742,89 @@ function render(msg) {
 function playCard(i) {
   if (B.busy || !B.orders) return;
   const card = B.hand[i]; if (!card) return;
+  if (card.sp === 'sup' && RUN.morale <= SUP_COST) return;
   B.busy = true;
   app.querySelectorAll('#hand .card').forEach((b, k) => { b.disabled = true; if (k === i) b.classList.add('chosen'); });
   $('end').disabled = true;
   const h = byId(card.id), q = battleQ(card);
-  $('q').scrollIntoView && later(() => $('q') && $('q').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
-  ask($('q'), q, (ok, fb) => {
+  later(() => $('q') && $('q').scrollIntoView && $('q').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+  ask($('q'), q, (ok, fb, left) => {
     B.orders--;
     B.hand.splice(i, 1); B.discard.push(card);
-    let msg;
-    if (ok) { unmiss(h.id); msg = apply(card); fb.innerHTML += ' ' + msg; }
-    else { miss(h.id); B.log.push(h.id); msg = `${h.lat} lost its nerve: the order is wasted.`; fb.innerHTML += ' The order is wasted.'; }
+    let msg, fx = {};
+    if (ok) {
+      if (!card.sp) unmiss(h.id);
+      const swift = RUN.timer && left > .5;
+      const r = apply(card, swift); msg = r.msg; fx = r.fx;
+      fb.innerHTML += ' ' + esc0(msg);
+    } else {
+      if (!card.sp) { miss(h.id); B.log.push(h.id); }
+      msg = `${cardWord(card)} lost its nerve: the order is wasted.`; fb.innerHTML += ' The order is wasted.';
+    }
     then(fb, ok, () => {
       B.busy = false;
-      if (B.F.hp <= 0) return won();
-      if (!B.orders || !B.hand.length) { render(msg); later(foeTurn, 700); return; }
-      render(msg);
+      if (B.F.hp <= 0) { render(msg, fx); return later(won, 900); }
+      if (!B.orders || !B.hand.length) { render(msg, fx); later(foeTurn, 900); return; }
+      render(msg, fx);
     }, 'Carry on');
-  });
+  }, { secs: RUN.timer ? TIMER_SECS : 0 });
 }
-function hitFoe(n) {
+function hitFoe(n, fx) {
   const F = B.F, blocked = Math.min(F.block, n);
   F.block -= blocked; F.hp -= (n - blocked);
+  fx.foe.push([`-${n - blocked}`, 'dmg']); if (blocked) fx.foe.push([`🏰 ${blocked}`, 'blk']);
+  fx.foeCls = n - blocked > 0 ? 'hit' : 'blocked';
   return blocked ? `${n - blocked} damage (${blocked} blocked)` : `${n} damage`;
 }
-function apply(card) {
-  const h = byId(card.id), p = power(card), k = kindOf(h);
-  if (k === 'verb') { const n = p + B.bVerb; const boosted = B.bVerb; B.bVerb = 0; return `⚔️ ${h.lat} strikes: ${hitFoe(n)}${boosted ? ` (with +${boosted} from your adverb)` : ''}!`; }
-  if (k === 'noun') { const n = p + B.bNoun; const boosted = B.bNoun; B.bNoun = 0; B.block += n; return `🛡️ ${h.lat} defends: +${n} block${boosted ? ` (with +${boosted} from your adjective)` : ''}.`; }
-  if (k === 'adj') { B.bNoun += p; return `✨ Your next noun will defend for ${p} more.`; }
-  if (k === 'adv') { B.bVerb += p; return `🔥 Your next verb will attack for ${p} more.`; }
-  if (k === 'conj') { const x = card.rank >= 2 ? 2 : 1; B.orders += 1 + x; return `🔗 ${h.lat} joins your orders: +${x} order${x > 1 ? 's' : ''}.`; }
-  if (k === 'prep') { B.orders += 1; const x = card.rank >= 2 ? 3 : 2; drawCards(x); return `🧭 Free order: you draw ${x} cards.`; }
-  B.block += p; return `🎯 ${h.lat}: ${hitFoe(p)}, and +${p} block.`;
+function apply(card, swift) {
+  const h = byId(card.id), k = cardKind(card), fx = { foe: [], me: [] }, sw = swift ? 1.5 : 1, p = Math.round(power(card) * sw);
+  const T = B.F.trial;
+  const tri = ['verb', 'noun', 'other'].includes(k) && B.triple ? 3 : 1; if (tri > 1) B.triple = false;
+  const tag = (swift ? ' ⚡ Swift!' : '') + (tri > 1 ? ' 👑 Tripled!' : '');
+  const out = msg => ({ msg: msg + tag, fx });
+  if (k === 'verb') { const boost = B.bVerb, n = (p + boost) * tri; B.bVerb = 0; return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!`); }
+  if (k === 'noun') { const boost = B.bNoun, n = (p + boost) * tri; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; return out(`🛡️ ${h.lat} defends: +${n} block${boost ? ` (with +${boost} from your adjective)` : ''}.`); }
+  if (k === 'adj') { B.bNoun += p; fx.me.push([`✨ +${p}`, 'buff']); return out(`✨ Your next noun will defend for ${p} more.`); }
+  if (k === 'adv') { B.bVerb += p; fx.me.push([`🔥 +${p}`, 'buff']); return out(`🔥 Your next verb will attack for ${p} more.`); }
+  if (k === 'conj') { const x = card.rank >= 2 ? 2 : 1; B.orders += 1 + x; fx.me.push([`+${x} order`, 'buff']); return out(`🔗 ${h.lat} joins your orders: +${x} order${x > 1 ? 's' : ''}.`); }
+  if (k === 'prep') { B.orders += 1; const x = card.rank >= 2 ? 3 : 2; drawCards(x); fx.me.push([`+${x} cards`, 'buff']); return out(`🧭 Free order: you draw ${x} cards.`); }
+  if (k === 'sup') { B.triple = true; RUN.morale -= SUP_COST; fx.me.push([`-${SUP_COST}`, 'dmg'], ['👑 ×3', 'buff']); fx.meCls = 'power'; return out(`👑 ${cardWord(card)}! Your next verb, noun or little word is tripled (it cost ${SUP_COST} morale).`); }
+  if (k === 'imp') { const heal = Math.min(p, RUN.max - RUN.morale); RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); fx.meCls = 'healed'; return out(`📣 ${cardWord(card)} Your army rallies: +${heal} morale.`); }
+  const n = p * tri; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']);
+  if (T && T.k === 'tense') return out(`🎯 ${h.lat}: no damage (only ${T.t} verbs hurt this enemy), but +${n} block.`);
+  return out(`🎯 ${h.lat}: ${hitFoe(n, fx)}, and +${n} block.`);
 }
 function foeTurn() {
   if (B.busy) return;
   B.busy = true;
-  const F = B.F, I = intentOf(F);
+  const F = B.F, I = intentOf(F), fx = { foe: [], me: [] };
   B.discard.push(...B.hand); B.hand = [];
   F.block = 0;
   let dmg = I.k === 'fort' ? Math.ceil(F.atk / 2) : I.n;
-  if (I.k === 'fort') F.block = I.n;
+  if (I.k === 'fort') { F.block = I.n; fx.foe.push([`🏰 +${I.n}`, 'blk']); }
   const blocked = Math.min(B.block, dmg); dmg -= blocked;
   RUN.morale -= dmg;
+  if (dmg) { fx.me.push([`-${dmg}`, 'dmg']); fx.meCls = 'hit'; } else fx.meCls = 'blocked';
+  if (blocked) fx.me.push([`🛡️ ${blocked}`, 'blk']);
+  fx.foeCls = 'lunge';
   F.step++;
   const msg = `${I.icon} ${GR ? F.full : F.name} ${I.k === 'fort' ? `digs in (block ${I.n}) and attacks` : 'attacks'}: you lose ${dmg} morale${blocked ? ` (${blocked} blocked)` : ''}.`;
   B.busy = false;
-  if (RUN.morale <= 0) { RUN.morale = 0; return lost(); }
-  const foe = $('foe'); if (foe) foe.classList.add('lunge');
-  later(() => { startTurn(); $('msg').textContent = msg; }, 450);
+  if (RUN.morale <= 0) { RUN.morale = 0; B.hand = []; render(msg, fx); return later(lost, 1100); }
+  startTurn(msg, fx);
 }
 function won() {
   clearTimers();
   const F = B.F;
   RUN.floor++;
-  fame.best = Math.max(fame.best, RUN.floor);
+  if (endless()) fame.endless = Math.max(fame.endless || 0, RUN.floor); else fame.best = Math.max(fame.best, RUN.floor);
   const heal = 4; RUN.morale = Math.min(RUN.max, RUN.morale + heal);
-  if (RUN.floor >= 7) { fame.won++; saveFame(); return victory(); }
+  if (!endless() && RUN.floor >= 7) { fame.won++; saveFame(); return victory(); }
   saveFame();
-  RUN.phase = 'camp'; saveRun();
+  RUN.phase = 'camp'; RUN.done = []; saveRun();
   UI.topbar(TITLE, SUB);
-  app.innerHTML = `<section class="panel result"><h2>Victory at ${esc0(F.place)}!</h2>
-    <p>${esc(GR ? F.full : F.name)} is beaten. Your army recovers ${heal} morale (${RUN.morale} of ${RUN.max}).</p>
+  app.innerHTML = `<section class="panel result"><h2 class="pop">Victory at ${esc0(F.place)}!</h2>
+    <p>${esc(GR ? F.full : F.name)} is beaten. Your army recovers ${heal} morale (${RUN.morale} of ${RUN.max}).${endless() && RUN.floor >= (fame.endless || 0) ? ` <b>A new endless record: ${RUN.floor} battles!</b>` : ''}</p>
     ${towerHTML(RUN.side, RUN.floor, RUN.floor)}
     ${reviewHTML(B.log)}
     <div class="row end"><button class="btn primary big" id="nx">To camp</button></div></section>`;
@@ -680,12 +838,12 @@ function reviewHTML(ids) {
 }
 function lost() {
   clearTimers();
-  const F = B.F, reached = RUN.floor;
+  const F = B.F, reached = RUN.floor, wasEndless = endless();
   const log = RUN.missed.slice();
   RUN = null; saveRun();
   UI.topbar(TITLE, SUB);
   app.innerHTML = `<section class="panel result"><h2>Defeat at ${esc0(F.place)}</h2>
-    <p>Your army’s morale has broken, and ${esc(GR ? F.full : F.name)} holds the field. You won ${reached} of 7 battles.${fame.best ? ` Your best is ${fame.best}.` : ''}</p>
+    <p>Your army’s morale has broken, and ${esc(GR ? F.full : F.name)} holds the field. You won ${reached} battle${reached === 1 ? '' : 's'}${wasEndless ? '' : ' of 7'}.${wasEndless ? ` Your endless record is ${fame.endless || 0}.` : fame.best ? ` Your best is ${fame.best}.` : ''}</p>
     ${reviewHTML(log)}
     <div class="row end"><button class="btn primary big" id="again">Raise a new army</button></div></section>`;
   $('again').onclick = setup;
@@ -695,54 +853,70 @@ function victory() {
   const deck = RUN.deck.slice().sort((a, b) => power(b) - power(a));
   RUN = null; saveRun();
   UI.topbar(TITLE, SUB);
-  app.innerHTML = `<section class="panel result win"><div class="bust big">${bustSVG(side.colour, side.crest, GR, side.emblem)}</div>
+  app.innerHTML = `<section class="panel result win"><div class="bust big bounce">${bustSVG(side.colour, side.crest, GR, side.emblem)}</div>
     <h2>${GR ? (side.name === 'Athens' ? 'Athens wins the war!' : 'Sparta wins the war!') : (side.name === 'Sulla' ? 'Sulla takes Rome!' : 'Marius takes Rome!')}</h2>
     <p>${GR ? 'All seven battles are won.' : 'All seven battles are won, and you are master of Rome.'} You answered ${acc}% of the questions correctly.</p>
-    <p class="note">${GR ? 'In fact Sparta won the Peloponnesian War, at Aegospotami in 405 BC; Athens surrendered the next year.' : 'In fact Marius took Rome in 87 BC and died soon after; Sulla took it back in 82 BC and made himself dictator.'}</p>
+    <p class="note">${GR ? 'In fact Sparta won the Peloponnesian War, at Aegospotami in 405 BC; Athens surrendered the next year.' : 'In fact Marius took Rome in 87 BC and died soon after; Sulla took it back in 82 BC and made himself dictator.'} Try the Endless war next: how far can you get?</p>
     <h3>Your army</h3><div class="hand small">${deck.map(c => cardHTML(c, { disabled: true, meaning: true })).join('')}</div>
-    <div class="row end"><button class="btn primary big" id="again">A new campaign</button></div></section>`;
+    <div class="row end"><button class="btn primary big" id="again">A new war</button></div></section>`;
   if (UI.confetti) UI.confetti();
   $('again').onclick = setup;
 }
 
 /* =====================================================================
-   CAMP: recruit, drill or rest
+   CAMP: recruit, drill or rest (every third camp: all three, once each)
    ===================================================================== */
 function camp() {
   clearTimers();
-  RUN.phase = 'camp'; saveRun();
+  RUN.phase = 'camp'; RUN.done = RUN.done || []; saveRun();
   UI.topbar(TITLE, GR ? 'Στρατόπεδον · the camp' : 'Castra · the camp');
-  const canDrill = RUN.deck.some(c => c.rank < maxRank(byId(c.id)));
-  app.innerHTML = `<section class="panel"><h2>${GR ? 'Στρατόπεδον' : 'Castra'} <span>the camp before battle ${RUN.floor + 1}</span></h2>
-    <p>Morale ${RUN.morale} of ${RUN.max} · ${RUN.deck.length} cards. Choose <b>one</b> thing to do before the next battle.</p>
+  const grand = grandCamp(), did = id => RUN.done.includes(id);
+  const canDrill = RUN.deck.some(c => c.rank < cardMax(c));
+  const sp = specialOffer();
+  const opt3 = (id, icon, name, text, ok) => `<button class="campo${did(id) ? ' used' : ''}" id="c-${id}" ${ok && !did(id) ? '' : 'disabled'}><span class="ci">${icon}</span><b>${name}${did(id) ? ' ✓' : ''}</b><span>${text}</span></button>`;
+  app.innerHTML = `<section class="panel"><h2>${GR ? 'Στρατόπεδον' : 'Castra'} <span>the camp before ${battleName(RUN.floor).toLowerCase()}</span></h2>
+    ${grand ? `<p class="grand">🎉 <b>A grand camp!</b> This time you can recruit, drill <b>and</b> rest, once each.</p>` : ''}
+    <p>Morale ${RUN.morale} of ${RUN.max} · ${RUN.deck.length} cards. ${grand ? 'Choose what to do first.' : 'Choose <b>one</b> thing to do before the next battle.'}</p>
     <div class="campopts">
-      <button class="campo" id="c-rec"><span class="ci">📜</span><b>Recruit</b><span>Three new words. Give each meaning to add it to your army.</span></button>
-      <button class="campo" id="c-drill" ${canDrill ? '' : 'disabled'}><span class="ci">🏋️</span><b>Drill</b><span>Choose a card and answer two questions on its forms to raise its rank.</span></button>
-      <button class="campo" id="c-rest"><span class="ci">🔥</span><b>Rest and revise</b><span>${RUN.missed.length ? `Revise ${Math.min(5, RUN.missed.length)} word${RUN.missed.length === 1 ? '' : 's'} you got wrong.` : 'Revise four words from your army.'} Each right answer restores 5 morale.</span></button>
-    </div></section>
-    <section class="panel"><h2>Your army</h2><div class="hand small">${RUN.deck.map(c => cardHTML(c, { disabled: true, meaning: true })).join('')}</div>
-      <div class="row end" style="margin-top:12px"><button class="btn" id="quit">Save and leave</button></div></section>`;
-  $('c-rec').onclick = campRecruit;
-  $('c-drill').onclick = campDrill;
-  $('c-rest').onclick = campRest;
+      ${opt3('rec', '📜', 'Recruit', `Three new recruits. Give each meaning to add it to your army.${sp ? ' One of them is a special card (a superlative or a Rally!).' : ''}`, true)}
+      ${opt3('drill', '🏋️', 'Drill', `Train up to ${DRILLS} cards: two right answers on a card’s forms raise its rank.`, canDrill)}
+      ${opt3('rest', '🔥', 'Rest and revise', `${RUN.missed.length ? `Revise ${Math.min(5, RUN.missed.length)} word${RUN.missed.length === 1 ? '' : 's'} you got wrong.` : 'Revise four words from your army.'} Each right answer restores 5 morale.`, true)}
+    </div>
+    ${grand && RUN.done.length ? '<div class="row end" style="margin-top:12px"><button class="btn primary" id="march">March on to the next battle</button></div>' : ''}</section>
+    <section class="panel"><h2>Your army <span>${RUN.deck.length} cards</span></h2><div class="hand small">${RUN.deck.map(c => cardHTML(c, { disabled: true, meaning: true })).join('')}</div>
+      <div class="row end" style="margin-top:12px"><button class="btn" id="dismiss" ${RUN.deck.length > 6 ? '' : 'disabled title="You need at least seven cards to send one home"'}>Send cards home</button><button class="btn" id="quit">Save and leave</button></div></section>`;
+  $('c-rec').onclick = () => { RUN.done.push('rec'); campRecruit(sp); };
+  $('c-drill').onclick = () => campDrill();
+  $('c-rest').onclick = () => { RUN.done.push('rest'); campRest(); };
+  $('dismiss').onclick = campDismiss;
   $('quit').onclick = setup;
+  if ($('march')) $('march').onclick = ready;
 }
-function campRecruit() {
-  const words = offerWords(3, LC.shuffle(['verb', 'noun', 'adj', 'adv', 'conj', 'prep', 'other', 'verb', 'noun']).slice(0, 3));
+/* after a camp activity: back to camp if it is a grand camp with things left to do */
+function campNext() {
+  if (grandCamp() && ['rec', 'drill', 'rest'].some(x => !RUN.done.includes(x))) { saveRun(); return camp(); }
+  ready();
+}
+function campRecruit(sp) {
+  const words = offerWords(sp ? 2 : 3, LC.shuffle(['verb', 'noun', 'adj', 'adv', 'conj', 'prep', 'other', 'verb', 'noun']).slice(0, 3)).map(h => ({ h }));
+  if (sp) words.splice(LC.rnd(3), 0, sp);
   let i = 0;
-  const next = () => { if (i >= words.length) return ready(); const h = words[i++]; recruitOne(h, `Recruit ${i} of ${words.length}`, next); };
+  const next = () => { if (i >= words.length) return campNext(); const w = words[i++]; recruitOne(w.h, `Recruit ${i} of ${words.length}`, next, w.sp); };
   next();
 }
-function campDrill() {
+const DRILLS = 3;
+function campDrill(done) {
+  done = done || 0;
   UI.topbar(TITLE, GR ? 'Γυμνασία · drill' : 'Exercitatio · drill');
-  app.innerHTML = `<section class="panel"><h2>Drill <span>choose a card to train</span></h2>
-    <p class="note">Rank I to II: ${'identify forms of the word (words that do not change: type the ' + LANG + ' for the English)'}. Rank II to III: make forms of the word. Two right answers raise the rank, and each rank makes a card stronger (×1.5, then ×2).</p>
-    <div class="hand">${RUN.deck.map((c, i) => { const can = c.rank < maxRank(byId(c.id)); return cardHTML(c, { attr: `data-i="${i}"`, disabled: !can, meaning: true, cls: can ? '' : 'maxed' }); }).join('')}</div>
+  app.innerHTML = `<section class="panel"><h2>Drill <span>choose a card to train · ${done ? `${done} of ${DRILLS} drilled` : `up to ${DRILLS} cards`}</span></h2>
+    <p class="note">Rank I to II: identify forms of the word (words that do not change: type the ${LANG} for the English). Rank II to III: make forms of the word (adjectives: make them agree with a noun). You can drill up to ${DRILLS} cards in one visit. Two right answers raise a card’s rank, and each rank makes it stronger (×1.5, then ×2). Special cards cannot be drilled.</p>
+    <div class="hand">${RUN.deck.map((c, i) => { const can = c.rank < cardMax(c); return cardHTML(c, { attr: `data-i="${i}"`, disabled: !can, meaning: true, cls: can ? '' : 'maxed' }); }).join('')}</div>
     <div class="row end" style="margin-top:12px"><button class="btn" id="back">Back to camp</button></div></section>`;
-  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => drill(RUN.deck[+b.dataset.i]));
-  $('back').onclick = camp;
+  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!RUN.done.includes('drill')) RUN.done.push('drill'); drill(RUN.deck[+b.dataset.i], done + 1); });
+  $('back').textContent = done ? 'Finish drilling' : 'Back to camp';
+  $('back').onclick = done ? campNext : camp;
 }
-function drill(card) {
+function drill(card, count) {
   const h = byId(card.id), to = card.rank + 1;
   let n = 0, right = 0;
   const step = () => {
@@ -755,22 +929,26 @@ function drill(card) {
   const finish = () => {
     const up = right === 2;
     if (up) { card.rank = to; unmiss(h.id); }
-    app.innerHTML = `<section class="panel result"><h2>${up ? `${esc(h.lat)} is now rank ${['', 'I', 'II', 'III'][to]}!` : 'Not this time'}</h2>
+    saveRun();
+    const more = count < DRILLS && RUN.deck.some(c => c.rank < cardMax(c));
+    app.innerHTML = `<section class="panel result"><h2${up ? ' class="pop"' : ''}>${up ? `${esc(h.lat)} is now rank ${['', 'I', 'II', 'III'][to]}!` : 'Not this time'}</h2>
       <p>${up ? 'Both answers were right.' : `You got ${right} of 2 right. The card keeps its rank: try again at the next camp.`}</p>
-      <div class="hand">${cardHTML(card, { disabled: true, meaning: true, cls: 'big' })}</div>
-      <div class="row end"><button class="btn primary big" id="nx">Onwards!</button></div></section>`;
-    $('nx').onclick = ready; $('nx').focus({ preventScroll: true });
+      <div class="hand">${cardHTML(card, { disabled: true, meaning: true, cls: 'big' + (up ? ' joined' : '') })}</div>
+      <div class="row end">${more ? `<button class="btn primary big" id="again">Drill another card (${count} of ${DRILLS} done)</button>` : ''}<button class="btn${more ? '' : ' primary big'}" id="nx">${more ? 'Finish drilling' : 'Onwards!'}</button></div></section>`;
+    if (more) $('again').onclick = () => campDrill(count);
+    $('nx').onclick = campNext; ($('again') || $('nx')).focus({ preventScroll: true });
   };
   step();
 }
 function campRest() {
-  const ids = RUN.missed.length ? LC.shuffle(RUN.missed).slice(0, 5) : LC.shuffle(RUN.deck.map(c => c.id)).slice(0, 4);
+  const ids = RUN.missed.length ? LC.shuffle(RUN.missed).slice(0, 5) : LC.shuffle(RUN.deck.filter(c => !c.sp).map(c => c.id)).slice(0, 4);
   let i = 0, got = 0;
   const step = () => {
     if (i >= ids.length) {
+      saveRun();
       app.innerHTML = `<section class="panel result"><h2>Rested</h2><p>You got ${got} of ${ids.length} right, and your army recovers ${got * 5} morale (${RUN.morale} of ${RUN.max}).</p>
         <div class="row end"><button class="btn primary big" id="nx">Onwards!</button></div></section>`;
-      $('nx').onclick = ready; $('nx').focus({ preventScroll: true });
+      $('nx').onclick = campNext; $('nx').focus({ preventScroll: true });
       return;
     }
     const h = byId(ids[i++]);
@@ -781,6 +959,21 @@ function campRest() {
     });
   };
   step();
+}
+/* send weak cards home, so the strong ones come round more often (free, as often as you like) */
+function campDismiss() {
+  UI.topbar(TITLE, GR ? 'Στρατόπεδον · send cards home' : 'Castra · send cards home');
+  const many = RUN.deck.length > 6;
+  app.innerHTML = `<section class="panel"><h2>Send cards home <span>${RUN.deck.length} cards</span></h2>
+    <p class="note">A smaller army means your best cards come round more often. Click a card to send it home. You must keep at least six cards. This does not use up your camp choice.</p>
+    <div class="hand">${RUN.deck.map((c, i) => cardHTML(c, { attr: `data-i="${i}"`, disabled: !many, meaning: true })).join('')}</div>
+    <div class="row end" style="margin-top:12px"><button class="btn primary" id="back">Back to camp</button></div></section>`;
+  app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    if (RUN.deck.length <= 6) return;
+    b.classList.add('leaving');
+    later(() => { RUN.deck.splice(+b.dataset.i, 1); saveRun(); campDismiss(); }, 350);
+  });
+  $('back').onclick = camp;
 }
 
 setLevel(UI.loadSettings().level);
