@@ -103,3 +103,53 @@
 .result .tower { margin: 12px auto; }
 .review { text-align: left; max-width: 520px; margin: 10px auto; }
 .review ul { padding-left: 18px; }
+
+/* ---------- settings ---------- */
+.setgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 18px; }
+.setgrid .chips { margin: 4px 0; }
+
+/* ---------- special cards, trials, grand camps ---------- */
+.card.special { background: linear-gradient(160deg, #fff8dc 0 60%, color-mix(in srgb, var(--kc) 25%, #fff8dc) 100%); box-shadow: 0 3px 0 color-mix(in srgb, var(--kc) 60%, #000), 0 0 12px color-mix(in srgb, var(--kc) 45%, transparent); }
+.trialbar { background: #f7ecd2; border: 2px dashed #b8860b; border-radius: 10px; padding: 6px 12px; color: #4a3510; }
+.trialbar.small { font-size: .9rem; margin: 0 0 8px; }
+.trialq { font-size: .85rem; font-weight: 700; color: #8a6500; margin-bottom: 4px; }
+.grand { background: #e9f7e4; border: 2px solid var(--good); border-radius: 10px; padding: 6px 12px; }
+.campo.used { border-color: var(--good); }
+.tag.tri { background: #fff1c2; font-weight: 700; }
+
+/* ---------- the timer ---------- */
+.timer { height: 8px; border-radius: 4px; background: var(--line); max-width: 420px; margin: 0 auto 10px; overflow: hidden; }
+.timer i { display: block; height: 100%; width: 100%; background: var(--brass); }
+.timer.hurry i { background: var(--bad); }
+
+/* ---------- animations ---------- */
+.field .bust { position: relative; }
+.float { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); font-family: var(--f-display); font-weight: 700; font-size: 1.4rem; white-space: nowrap; pointer-events: none;
+  text-shadow: 0 2px 0 #fff, 0 0 6px #fff; opacity: 0; animation: rise 1.3s ease-out forwards; z-index: 2; }
+.float.dmg { color: #c0241a; font-size: 1.7rem; }
+.float.blk { color: #2f6fb3; }
+.float.heal { color: #2f9e44; font-size: 1.6rem; }
+.float.buff { color: #8a6500; font-size: 1.1rem; }
+@keyframes rise { 0% { transform: translate(-50%, 10px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(-50%, -60px); opacity: 0; } }
+.side.hit .bust svg { animation: shake .45s; filter: drop-shadow(0 0 10px #ff4b3a); }
+.side.blocked .bust svg, .side.guard .bust svg { filter: drop-shadow(0 0 10px #4b8bff); }
+.side.healed .bust svg { animation: glow 1s; filter: drop-shadow(0 0 12px #3fbf5a); }
+.side.power .bust svg { animation: glow 1s; filter: drop-shadow(0 0 14px #f2c14e); }
+.side.foe.lunge .bust svg { animation: lunge .5s; }
+@keyframes shake { 20% { transform: translateX(-7px) rotate(-3deg); } 40% { transform: translateX(7px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+@keyframes glow { 50% { transform: scale(1.08); } }
+@keyframes lunge { 50% { transform: translateX(-34px) scale(1.06); } }
+.hand.deal .card { animation: deal .45s backwards; animation-delay: var(--d, 0s); }
+@keyframes deal { from { transform: translateY(40px) rotate(-6deg); opacity: 0; } }
+.card.chosen { animation: pulse 1.2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--kc) 35%, transparent), 0 3px 0 color-mix(in srgb, var(--kc) 60%, #000); } }
+.card.joined { animation: joined .7s; }
+@keyframes joined { 40% { transform: scale(1.12) rotate(2deg); box-shadow: 0 0 24px var(--kc); } }
+.card.leaving { transition: transform .35s, opacity .35s; transform: translateY(-30px) scale(.8); opacity: 0; }
+.pop { animation: popin .5s; }
+@keyframes popin { from { transform: scale(.6); opacity: 0; } }
+.bust.enter { animation: enter .6s; }
+@keyframes enter { from { transform: translateX(60px); opacity: 0; } }
+.bust.bounce { animation: bounce 1s 2; }
+@keyframes bounce { 50% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .float, .side .bust svg, .hand.deal .card, .card.chosen, .card.joined, .pop, .bust.enter, .bust.bounce { animation: none !important; } .float { opacity: 1; } }
