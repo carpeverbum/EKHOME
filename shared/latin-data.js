@@ -203,7 +203,7 @@ duce viso|the leader having been seen|when the leader had been seen; signo dato|
 const DERIVATIVES = rows(`
 aqua|aquarium, aquatic, aqueduct; amo|amorous, amiable, amateur; porto|porter, portable, transport; voco|vocal, vocation, invoke;
 laudo|laudable, applaud; specto|spectator, spectacle, inspect; paro|prepare, repair; navigo|navigate, navigation; pugno|pugnacious, repugnant;
-habito|inhabit, habitat; clamo|exclaim, clamour, proclaim; laboro|laboratory, laborious, labour; ambulo|ambulance, perambulate; canto|chant, incantation;
+habito|inhabit, habitat; clamo|exclaim, proclaim, acclaim; laboro|laboratory, laborious, labour; ambulo|ambulance, perambulate; canto|chant, incantation;
 do|data, date; sto|stationary, station, statue; supero|superior, insuperable; rogo|interrogate, interrogation; aedifico|edifice, edify;
 video|video, vision, visible; audio|audio, audience, audible; dormio|dormitory, dormant; venio|convene, convention, advent; capio|capture, captive, capable;
 facio|factory, manufacture, fact; iacio|eject, project, inject; cupio|cupidity, covet; dico|dictate, dictionary, predict; duco|conduct, aqueduct, induce;
@@ -216,7 +216,7 @@ terra|terrain, territory, terrestrial; via|viaduct, deviate, via; villa|village,
 epistula|epistle; servus|servant, serve, servile; dominus|dominate, domineer, dominion; amicus|amicable; filius|filial;
 puer|puerile; magister|magistrate, master; vir|virile, virtue; equus|equine, equestrian; ager|agriculture; deus|deity, deify; gladius|gladiator, gladiolus;
 murus|mural; bellum|belligerent, rebel; templum|temple; verbum|verb, verbal, verbose; donum|donation, donor; vinum|vine, vinegar, vineyard;
-patria|patriot, patriotic; pecunia|pecuniary, impecunious; poeta|poet, poetry; ira|irate, ire; liber|library, libretto; locus|location, local, locomotive;
+patria|patriot, patriotic; pecunia|pecuniary, impecunious; poeta|poet, poetry; ira|ire, irascible; liber|library, libretto; locus|location, local, locomotive;
 caelum|celestial; periculum|peril, perilous; scutum|escutcheon; aurum|aureate, auriferous; ventus|ventilate, vent; captivus|captive, captivity;
 nuntius|announce, pronounce, nuncio; socius|social, society, associate; consilium|counsel, counsellor;
 rex|regal; miles|military, militia, militant; pater|paternal, patriarch; mater|maternal, maternity; frater|fraternal, fraternity; soror|sorority;
@@ -225,7 +225,7 @@ urbs|urban, suburb; mons|mountain, mount; pars|part, particle, partial; corpus|c
 vulnus|vulnerable, invulnerable; iter|itinerary; mare|marine, maritime, submarine; vox|vocal, voice; lux|lucid, elucidate; mors|mortal, mortuary, immortal;
 virtus|virtue, virtuous; dux|duke, conduct; clamor|clamour; comes|count, concomitant;
 bonus|bonus, bonanza; malus|malice, malevolent, malfunction; magnus|magnify, magnitude, magnificent; multus|multiply, multitude, multiple; novus|novel, novice, renovate;
-pulcher|pulchritude; miser|misery, miserable; clarus|clarity, clarify, declare; altus|altitude, altimeter; validus|valid, validate;
+pulcher|pulchritude; miser|misery, miserable; iratus|irate; clarus|clarity, clarify, declare; altus|altitude, altimeter; validus|valid, validate;
 fortis|fortitude, fortify, fort; omnis|omnipotent, omnivore, omnibus; crudelis|cruel, cruelty; facilis|facility, facilitate; difficilis|difficult;
 nobilis|noble, nobility; audax|audacious, audacity; felix|felicity, felicitous; sapiens|sapient, Homo sapiens; longus|longitude, elongate; primus|primary, prime, primitive;
 semper|sempiternal; bene|benefit, benevolent, benefactor; non|nonsense, non-stop; iterum|reiterate, iterate;

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Crackers · Τὰ κρόταλα</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<style>
+/* the crackers are styled in shared/crackers.js */
+</style>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../../shared/pw.js"></script>
+<script src="../../shared/feriae.js"></script>
+<script src="../../shared/crackers.js"></script>
+<script>
+/* CHRISTMAS CRACKERS (Τὰ κρόταλα): English words and the Greek they come from.
+   The game itself is in ../../shared/crackers.js. (κρόταλα were clappers or rattles:
+   the nearest thing the Greeks had to a cracker.)
+   ITEMS: [Greek word, meaning, English word, note, band (0 = Level 1, 1 = Level 2), group]. */
+Crackers.run({
+  id: 'christougenna', title: 'Christmas Crackers', sub: 'Τὰ κρόταλα · Christmas words from Greek', lang: 'Greek', topic: 'feriae-krotala', topicLabel: 'Christmas crackers: derivations',
+  heading: 'Pull a Christmas cracker',
+  intro: '<p>Christmas is full of words that come from Greek: <i>angel</i>, <i>Christ</i>, <i>choir</i>, <i>hymn</i>, even <i>Nicholas</i>, the saint who became Santa Claus. The Greeks had no crackers (the nearest thing was a pair of <span class="lat">κρόταλα</span>, clappers that made a loud crack), but they would have loved the jokes. Probably.</p>',
+  bands: t => Math.min(1, t), reverseFrom: 1,
+  items: [
+    ['ἄγγελος', 'messenger', 'angel', 'Angels are God’s messengers. An evangelist brings good news (εὖ = well + ἀγγέλλω = I announce).', 0],
+    ['ἀστήρ', 'star', 'asterisk', 'An asterisk (*) is a “little star”.', 0, 'star'],
+    ['ἄστρον', 'star', 'astronomy', 'Astronomy is the study of the stars (ἄστρον + νόμος, law).', 0, 'star'],
+    ['Χριστός', 'anointed', 'Christmas', 'Χριστός is the Greek for the Hebrew “Messiah”, the anointed one. Christmas is Christ’s Mass.', 0],
+    ['μάγος', 'wise man, magician', 'magic', 'The Magi were wise men from the East; magic was their art.', 0],
+    ['φῶς, φωτός', 'light', 'photograph', 'A photograph is “drawn with light”. Smile for the Christmas photo!', 0],
+    ['χορός', 'dance, chorus', 'choir', 'Choir and chorus both come from χορός, the dancing and singing chorus of Greek plays.', 0],
+    ['ὕμνος', 'song of praise', 'hymn', 'A hymn is a song of praise. Carols are a kind of hymn.', 0],
+    ['θεός', 'god', 'theology', 'Theology is the study of God (θεός + λόγος).', 0],
+    ['κρύσταλλος', 'ice', 'crystal', 'The Greeks thought rock crystal was ice frozen so hard that it could never melt.', 0],
+    ['νίκη', 'victory', 'Nicholas', 'Saint Nicholas, who became Santa Claus, has a Greek name: νίκη + λαός, “victory of the people”.', 0],
+    ['μουσική', 'music, the art of the Muses', 'music', 'The Muses were the goddesses of music, poetry and the arts.', 0],
+    ['κύκλος', 'circle, wheel', 'cycle', 'An Advent wreath is a κύκλος of candles. A bicycle has two.', 0],
+    ['ἐπιφάνεια', 'appearance, showing', 'Epiphany', 'The Epiphany, on 6 January, is when the Magi came and Jesus was “shown” to the world.', 1],
+    ['δῶρον', 'gift', 'Theodore', 'Theodore and Dorothy both mean “gift of God” (θεός + δῶρον).', 1],
+    ['δόξα', 'glory', 'doxology', 'A doxology is a short hymn giving glory to God, like the angels’ song, Δόξα ἐν ὑψίστοις θεῷ.', 1],
+    ['εἰρήνη', 'peace', 'Irene', 'The name Irene means “peace”. Peace on earth!', 1],
+    ['χρυσός', 'gold', 'chrysanthemum', 'A chrysanthemum is a “golden flower” (χρυσός + ἄνθεμον).', 1],
+    ['παῖς, παιδός', 'child', 'paediatrician', 'A paediatrician is a children’s doctor (παῖς + ἰατρός).', 1],
+    ['γένεσις', 'birth, origin', 'genesis', 'Christmas in modern Greek is Χριστούγεννα, “the birth of Christ”, from the same root.', 1],
+    ['νέος', 'new', 'neon', 'Neon was a “new” gas when it was discovered in 1898. Now it lights up shop signs.', 1],
+    ['ἥλιος', 'sun', 'helium', 'Helium was found in the light of the sun before it was found on earth. It fills party balloons.', 1],
+    ['δένδρον', 'tree', 'rhododendron', 'A rhododendron is a “rose tree” (ῥόδον + δένδρον).', 1],
+    ['οἶκος', 'house, household', 'economy', 'Economy was first the running of a household (οἶκος + νόμος), which is hard work at Christmas.', 1],
+    ['φίλος', 'friend, loving', 'philanthropy', 'Philanthropy is love of people (φίλος + ἄνθρωπος), shown by giving to those in need.', 1]
+  ],
+  gifts: [
+    ['🎲', 'κύβος', 'a die', 'cube'],
+    ['⚽', 'σφαῖρα', 'a ball', 'sphere'],
+    ['🌲', 'κῶνος', 'a pine cone', 'cone'],
+    ['🍈', 'μῆλον', 'an apple', 'melon (a “melopepon” was an apple-gourd)'],
+    ['📖', 'βιβλίον', 'a little book', 'bibliography, Bible'],
+    ['🎵', 'λύρα', 'a lyre', 'lyrics: words to be sung to the lyre'],
+    ['🦁', 'ζῷον', 'a little animal', 'zoo, zoology'],
+    ['🎸', 'κιθάρα', 'a kithara (a big lyre)', 'guitar'],
+    ['🦴', 'ἀστράγαλοι', 'knucklebones', 'the Greeks played jacks with them'],
+    ['🏺', 'ἀμφορεύς', 'a jar', 'amphora'],
+    ['🎭', 'πρόσωπον', 'a mask', 'prosopography'],
+    ['🪔', 'λύχνος', 'a little oil lamp', 'Greek houses were lit by λύχνοι']
+  ],
+  jokes: [
+    ['Why was the Cyclops a hopeless teacher at the Christmas party?', 'He only had one pupil.'],
+    ['Why did Medusa never get any Christmas presents?', 'Everyone who went to buy her one was petrified.'],
+    ['Why didn’t the Spartans pull Christmas crackers?', 'The jokes were far too long. They liked to keep things laconic.'],
+    ['What did Odysseus say when he finally got home for Christmas?', '“Sorry I’m late. There was a lot of traffic. For ten years.”'],
+    ['What do you call a Greek letter that has eaten too much Christmas dinner?', 'Omega: ὦ μέγα, “big O”!'],
+    ['Why did the Christmas pie keep going on and on?', 'It was π: it never ends.'],
+    ['What did Achilles say about his new Christmas socks?', '“Lovely! But the heel is a bit of a weak spot.”'],
+    ['Why did Pandora get no presents on Christmas morning?', 'She had opened them all the night before.'],
+    ['Why do Greek letters never get lost on Christmas Eve?', 'They always follow the asterisk: the “little star”.'],
+    ['What did the Trojans say when the Greeks gave them a big wooden horse for Christmas?', '“Oh, you shouldn’t have.” (They really shouldn’t have.)']
+  ]
+});
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

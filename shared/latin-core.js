@@ -1335,11 +1335,14 @@ function derivativeQuestion(cfg) {
   const P = derivativePool(cfg); const d = pick(P);
   const word = pick(d.words);
   if (rnd(2)) {
-    const wrongs = P.filter(x => x !== d && !x.words.includes(word)).flatMap(x => x.words).filter(w => !d.words.includes(w));
+    /* never offer a word from a related root as wrong (irate is from iratus, which comes from ira) */
+    const kin = x => root.Deriv && root.Deriv.comesFrom && (root.Deriv.comesFrom(x.lat, d.lat) || root.Deriv.comesFrom(d.lat, x.lat));
+    const wrongs = P.filter(x => x !== d && !x.words.includes(word) && !kin(x)).flatMap(x => x.words).filter(w => !d.words.includes(w));
     return mcq('deriv', `Which English word comes from ${d.lat} (${d.meaning})?`, d.lat, true, word, shuffle(wrongs), `${word} comes from ${d.lat}, “${d.meaning}”.`);
   }
   /* a word made from two roots (aqueduct: aqua and duco) never offers the other root as a wrong answer */
-  const also = (root.Deriv && root.Deriv.COMPOUNDS && root.Deriv.COMPOUNDS[String(word).toLowerCase()]) || [];
+  const also = (root.Deriv && root.Deriv.otherRoots) ? root.Deriv.otherRoots({ key: d.lat }, word)
+    : (root.Deriv && root.Deriv.COMPOUNDS && root.Deriv.COMPOUNDS[String(word).toLowerCase()]) || [];
   const wrongs = P.filter(x => !x.words.includes(word) && !also.includes(x.lat)).map(x => x.lat);
   return mcq('deriv', `Which Latin word does “${word}” come from?`, word, false, d.lat, wrongs, `${word} comes from ${d.lat}, “${d.meaning}”.`, { meaningOf: Object.fromEntries(P.map(x => [x.lat, x.meaning])) });
 }

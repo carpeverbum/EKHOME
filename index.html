@@ -54,6 +54,9 @@ main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
 /* Game tiles */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .section-title { font-family: var(--f-display); color: var(--muted); font-size: 1rem; letter-spacing: .08em; margin: 34px 0 12px; }
+.section-title .ta-link { margin-left: 14px; font-family: var(--f-body); font-weight: 400; font-size: .95rem; letter-spacing: 0; color: var(--brass-2); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.section-title .ta-link:hover, .section-title .ta-link:focus-visible { color: var(--brass); }
+.section-title .ta-link .ta-tr { font-family: var(--f-latin); color: var(--muted); }
 .tile { display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; transition: transform .15s, border-color .15s; }
 .tile:hover, .tile:focus-visible { transform: translateY(-3px); border-color: var(--brass); outline: none; }
 .tile .art { height: 110px; display: grid; place-items: center; font-size: 3.2rem; background: linear-gradient(135deg, var(--raised), #3a3424); border-bottom: 1px solid var(--line); }
@@ -132,6 +135,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 <script src="shared/famous.js"></script>
 <script src="shared/ending-wheel-mini.js" defer></script>
 <link rel="stylesheet" href="shared/hodie.css">
+<link rel="stylesheet" href="shared/teacher-tiles.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#18201f">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -145,7 +149,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 <body>
 <header>
   <a class="pm-home" href="forum/" id="pmHome" title="Progressus meus: your rank, badges and progress, in the Roman Forum"><span class="medal"></span><span class="pm-cap">Progressus meus</span><span class="pm-rank"></span></a>
-  <nav class="sitenav"><span class="pg-slot"></span> <a class="domum" href="greek/" title="Go to the Greek activities (Years 7 and 8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v3c-3 1-4.5 4-4.5 7 0 3.5 2.5 6.5 6.5 7.5 4-1 6.5-4 6.5-7.5 0-3-1.5-6-4.5-7V3" fill="currentColor" fill-opacity=".2"/><path d="M8 7.5C5 7 4 9 5.5 11M16 7.5c3-.5 4 1.5 2.5 3.5"/><path d="M6.5 12.5h11M7 15.5h10" stroke-width="1.2"/><path d="M10 20.5h4v1.5h-4z"/></svg>Graecē</a></nav>
+  <nav class="sitenav"><span class="pg-slot"></span> <a class="domum" href="greek/" title="Go to the Greek activities (Years 7 and 8)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6M10 3v3c-3 1-4.5 4-4.5 7 0 3.5 2.5 6.5 6.5 7.5 4-1 6.5-4 6.5-7.5 0-3-1.5-6-4.5-7V3" fill="currentColor" fill-opacity=".2"/><path d="M8 7.5C5 7 4 9 5.5 11M16 7.5c3-.5 4 1.5 2.5 3.5"/><path d="M6.5 12.5h11M7 15.5h10" stroke-width="1.2"/><path d="M10 20.5h4v1.5h-4z"/></svg>Graecē</a> <a class="domum" href="history/" title="Go to the History activities (password needed)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 3h11l3 3v15H5z" fill="currentColor" fill-opacity=".2"/><path d="M8 8h8M8 11.5h8M8 15h5"/><path d="M15 15.5l2.5 2.5 3-5" stroke-width="1.8"/></svg>History</a></nav>
   <svg class="scene" viewBox="0 0 560 150" aria-hidden="true">
     <g class="sc-stars" fill="#fff3b0"><path d="M150 9l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M236 57l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M300 5l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M340 41l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M420 13l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M392 65l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M540 7l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M520 55l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M130 65l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M270 25l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M460 47l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/><path d="M20 115l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/></g><g class="sc-moon" transform="translate(70 52)"><circle r="48" fill="#fff6c8" opacity=".16"/><circle r="34" fill="#fbf0c2" stroke="#d9c070" stroke-width="4"/><circle cx="14" cy="-16" r="6" fill="#efe0a0"/><circle cx="-18" cy="16" r="4" fill="#efe0a0"/><circle cx="20" cy="14" r="3" fill="#efe0a0"/><path d="M-17-6q5 5 10 0M7-6q5 5 10 0" fill="none" stroke="#6a5a30" stroke-width="3" stroke-linecap="round"/><path d="M-8 9q8 7 16 0" fill="none" stroke="#6a5a30" stroke-width="3" stroke-linecap="round"/><circle cx="-20" cy="5" r="4.5" fill="#f2b8a0" opacity=".5"/><circle cx="20" cy="5" r="4.5" fill="#f2b8a0" opacity=".5"/></g><g class="sc-sun" transform="translate(70 52)"><g stroke="#f7b733" stroke-width="5" stroke-linecap="round"><path d="M0-48v-12M0 48v12M-48 0h-12M48 0h12M-34-34l-8-8M34 34l8 8M-34 34l-8 8M34-34l8-8"/></g><circle r="36" fill="#ffd23f" stroke="#f0a830" stroke-width="4"/><circle cx="-12" cy="-6" r="4" fill="#5a3a10"/><circle cx="12" cy="-6" r="4" fill="#5a3a10"/><path d="M-14 10q14 14 28 0" fill="none" stroke="#5a3a10" stroke-width="4" stroke-linecap="round"/><circle cx="-22" cy="8" r="5" fill="#ff9e7a" opacity=".6"/><circle cx="22" cy="8" r="5" fill="#ff9e7a" opacity=".6"/></g>
     <g class="sc-cloud" fill="#fff"><ellipse cx="190" cy="40" rx="40" ry="16"/><ellipse cx="212" cy="28" rx="26" ry="17"/><ellipse cx="172" cy="31" rx="18" ry="13"/><ellipse cx="470" cy="34" rx="34" ry="13"/><ellipse cx="488" cy="24" rx="20" ry="13"/></g>
@@ -170,7 +174,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
                'teacher' activities appear ONLY in the locked Teacher section.
      tags    - extra labels shown on the tile
      group   - where it sits on the year pages: 'learn', 'practise', 'translate',
-               'help' or 'together' (see GROUPS below); 'home' keeps it off the year pages
+               'puzzles', 'help' or 'together' (see GROUPS below); 'home' keeps it off the year pages
                because the homepage already has a place for it (Daily Challenge,
                Word Lookup, Derivatives). Teacher-led activities need no group.
      step    - (translation only) the order to try them in: 1, 2, 3
@@ -202,6 +206,8 @@ const GAMES = [
     about: 'Roll a word, a person or case, and a tense or number. Then make the Latin form.' },
   { href: 'whack-a-mole/', gf: 'all', group: 'practise', emoji: '🔨', title: 'Whack-a-Mole', latin: 'Talpae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
     about: 'Moles pop up holding Latin words. Hit only the ones that fit the target, such as every ablative.' },
+  { href: 'sulla-marius/', gf: 'all', group: 'practise', emoji: '🃏', title: 'Sulla vs Marius', latin: 'Bellum Civile', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
+    about: 'A card game: recruit Latin words into your army by giving their meanings, drill them by forming and identifying their endings, and win seven battles to take Rome. Verbs attack, nouns defend, and rarer words hit harder.' },
   { href: 'gladiator/', gf: 'voc', group: 'practise', emoji: '⚔️', title: 'Gladiator', latin: 'Ludus Gladiatorius', years: [5, 6, 7, 8], type: ['solo', 'multi'], players: '1–2 players', tags: ['All levels', 'Vocabulary', 'Grammar'],
     about: 'Win your gladiator’s helmet, shield and sword by typing Latin correctly, then fight in the arena: every right answer is a blow. Beat five opponents to win your freedom, or duel a friend.' },
   { href: 'nonsense-words/', gf: 'all', group: 'practise', emoji: '🤪', title: 'Nonsense Words', latin: 'Nugae', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Grammar'],
@@ -250,6 +256,18 @@ const GAMES = [
     about: 'Live a myth scene by scene, as Theseus, Perseus or a shepherd who sees Romulus and Remus. Translate each sentence correctly to take the right path.' },
   { href: 'inscriptions/', group: 'practise', emoji: '🔍', title: 'Inscription Detective', latin: 'Lapides Loquuntur', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Roman life'],
     about: 'Crack the abbreviations and Roman numerals on real Roman tombstones and building stones, most of them from Roman Britain, and find out who they remember.' },
+  { href: 'crossword/', group: 'puzzles', emoji: '✏️', title: 'Crosswords', latin: 'Verba Decussata', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
+    about: 'A new crossword every time for the grammar you choose: the across clues are vocabulary (English into Latin), the down clues are grammar (“3rd person plural, present tense of facio”). Print it too.' },
+  { href: 'word-search/', group: 'puzzles', emoji: '🔎', title: 'Word Searches', latin: 'Verba Latentia', years: [5, 6, 7, 8], type: ['solo'], tags: ['All levels', 'Vocabulary', 'Grammar'],
+    about: 'Work out the Latin for each clue, then find it hidden in the grid. Half the clues are vocabulary, half are grammar. A new grid every time; print it too.' },
+  { href: 'anseres/', group: 'puzzles', emoji: '🪿', title: 'Save Rome from the Gauls!', latin: 'Anseres Capitolini', years: [5, 6, 7, 8], type: ['solo', 'multi'], tags: ['All levels', 'Vocabulary', 'Grammar'],
+    about: 'Hangman with the Capitoline geese. Guess the hidden word letter by letter before the Gauls reach the top of the cliff, then win bonus points by parsing it. Solo, 2–4 players, or the whole class on the board.' },
+  { href: 'oh-no-solo/', gf: 'all', group: 'together', emoji: '😱', title: 'Oh No! Solo', latin: 'Eheu!', years: [5, 6, 7, 8], type: ['solo'], players: '1 player vs the computer', tags: ['All levels'],
+    about: 'The class game to play at home (after school, at weekends and in the holidays), against Vulpes the fox. Pick a numbered square and answer its question to win points, Double or Swap. But watch out for Eheu!, which wipes out your score.' },
+  { href: 'mystery-box-solo/', gf: 'all', group: 'together', emoji: '🎁', title: 'Mystery Box Solo', latin: 'Arca Arcana', years: [5, 6, 7, 8], type: ['solo'], players: '1 player vs the computer', tags: ['All levels'],
+    about: 'The class game to play at home (after school, at weekends and in the holidays), against Vulpes the fox. Answer a box’s question, then keep it or give it to the fox, before you find out what is inside.' },
+  { href: 'lost-kit-solo/', gf: 'all', group: 'together', emoji: '🪖', title: 'Lost Kit Solo', latin: 'Ubi sunt arma?', years: [5, 6, 7, 8], type: ['solo'], players: '1 player vs the computer', tags: ['All levels'],
+    about: 'The class game to play at home (after school, at weekends and in the holidays), against Vulpes the fox. Help Marcus the legionary find his kit, but watch out for magpies and Marcus in disguise.' },
   { href: 'oh-no/', gf: 'all', emoji: '😱', title: 'Oh No!', latin: 'Eheu!', years: [5, 6, 7, 8], type: ['teacher'], players: '2–4 teams', tags: ['All levels'],
     about: 'Pick a numbered square and answer the question behind it. Then see your reward: points, Double, Swap, or Eheu!, which wipes out your score.' },
   { href: 'grave-robbers/', gf: 'all', emoji: '🪲', title: 'Grammar Grave Robbers', latin: 'Effuge e Pyramide', years: [5, 6, 7, 8], type: ['teacher'], players: 'Whole class', tags: ['All levels'],
@@ -295,7 +313,8 @@ function artHTML(g) { const a = window.EK && EK.tile ? EK.tile(g.href) : ''; ret
 function roomTile(r, from) {
   const teacher = isTeacher();
   const tags = ['<span class="tag solo">Solo</span>'].concat(teacher ? ['<span class="tag lvl">Year 5 to Scholarship</span>'] : [], r.tags.filter(t => teacher || !isLevelTag(t)).map(t => `<span class="tag${isLevelTag(t) ? ' lvl' : ''}">${esc(t)}</span>`));
-  return `<a class="tile" href="${r.href}?from=${from}">
+  /* escape rooms take any grammar point, so the "Practise one grammar point" search lights them up too */
+  return `<a class="tile" href="${r.href}?from=${from}"${r.tags.includes('Any grammar') ? ' data-gf="all"' : ''}>
     ${artHTML(r)}
     <div class="body"><h3>${esc(r.title)}</h3><div class="latin">${esc(r.latin)}</div><p>${esc(r.about)}</p><div class="tags">${tags.join('')}</div></div>
   </a>`;
@@ -334,6 +353,7 @@ const pupilGames = y => GAMES.filter(g => g.years.includes(y) && !g.type.include
 const GROUPS = [
   { id: 'learn', title: 'Learn', sub: 'Disce', about: 'Learn the words and the grammar, a little at a time.' },
   { id: 'practise', title: 'Practise', sub: 'Exerce', about: 'Quick games to sharpen what you know.' },
+  { id: 'puzzles', title: 'Crosswords, word searches and hangman', sub: 'Aenigmata', about: 'Choose a grammar point or a set of words: every puzzle is new, even for the same grammar.' },
   { id: 'translate', title: 'Translate', sub: 'Verte', about: '' },
   { id: 'help', title: 'Helpers', sub: 'Auxilia', about: 'Tools to keep open while you learn words and translate.' },
   { id: 'together', title: 'Play together', sub: 'Ludite ūnā', about: 'Games for two or more players, or against the computer.' },
@@ -411,19 +431,28 @@ function viewTeacher() {
     <p class="err" id="terr" role="alert"></p></div>`;
   const tGames = GAMES.filter(g => g.type.includes('teacher'));
   const others = GAMES.filter(g => !g.type.includes('teacher'));
-  return head + `<h3 class="section-title">Teacher’s desk</h3>
+  return head + `<h3 class="section-title">Teacher’s desk <a class="ta-link" href="#" data-ta-start title="Put the tiles on the homepage, the year-group pages and the escape-room page in the order you want: every pupil sees your order"><i>✥ Arrange the tiles</i> <i class="ta-tr">(Ordo tabularum)</i></a></h3>
     <div class="grid"><a class="tile desk" href="magister/?from=teacher">${artHTML({ href: 'magister/', emoji: '📋' })}<div class="body"><h3>Teacher’s Desk</h3><div class="latin">Tabula Magistri</div><p>Choose a game, a year group, the grammar points and vocabulary, and a timer. Get a link to send to pupils, and print a worksheet of questions before the game or as a follow-up. See every badge pupils can win.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Links</span><span class="tag">Worksheets</span></div></div></a>
+      <a class="tile desk" href="starters/?from=teacher">${artHTML({ href: 'starters/', emoji: '⏱️' })}<div class="body"><h3>Starters and Finishers</h3><div class="latin">Initium et Finis</div><p>Lesson starters and finishers of about five minutes: odd one out, spot the mistake, derivation detective, ending detective, unjumble, exit tickets and more. Choose the year group, grammar points and word lists. Show it full screen with a timer, reveal the answers one at a time or all at once, or print it.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">On the board</span><span class="tag">Printable</span></div></div></a>
       <a class="tile desk" href="magister/?from=teacher&amp;lv=gcse">${artHTML({ href: 'gcse/', emoji: '🎓' })}<div class="body"><h3>GCSE Latin language</h3><div class="latin">Gradus GCSE</div><p>The GCSE level (OCR J282 language): the rest of the Defined Vocabulary List, the present and perfect subjunctive, indirect questions, result and fear clauses and the gerundive of obligation, in the same games and worksheets. Teachers only for now: pupils cannot choose it.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">GCSE</span><span class="tag">OCR vocabulary</span></div></div></a>
       <a class="tile desk" href="verba-nova/?from=teacher">${artHTML({ href: 'verba-nova/', emoji: '📝' })}<div class="body"><h3>New words for the Word Lookup</h3><div class="latin">Verba Nova</div><p>Add words that are not on the syllabus (carols, inscriptions, a passage you are reading) so that pupils can look them up. They show on a different background, marked “Beyond the syllabus”.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word Lookup</span></div></div></a>
-      <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">Verba Confusa</div><p>Change the list of easily confused words (and false friends) that pupils practise in Hannibal ad portas! Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a>
-      <a class="tile desk" href="#" data-ta-start>${artHTML({ href: 'arrange/', emoji: '✥' })}<div class="body"><h3>Arrange the tiles</h3><div class="latin">Ordo tabularum</div><p>Put the tiles on the homepage, the year-group pages and the escape-room page in the order you want. Drag them, or use the arrows, then publish: every pupil sees your order. Look for <b>✥ Arrange these tiles</b> above the tiles on any of those pages.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Homepage</span></div></div></a></div>
+      <a class="tile desk" href="verba-confusa/?from=teacher">${artHTML({ href: 'verba-confusa/', emoji: '🔀' })}<div class="body"><h3>Easily confused words</h3><div class="latin">Verba Confusa</div><p>Change the list of easily confused words (and false friends) that pupils practise in Hannibal ad portas! Your changes go to every pupil.</p><div class="tags"><span class="tag teacher">Teacher</span><span class="tag">Word list</span></div></div></a></div>
     <div class="gfilter"></div>
+    <div class="ttabs" role="tablist" aria-label="Activities"><button type="button" role="tab" data-ttab="class">Class activities</button><button type="button" role="tab" data-ttab="pupil">All pupil activities</button><button type="button" role="tab" data-ttab="effuge">Escape rooms</button><button type="button" role="tab" data-ttab="feriae">Feriae: seasonal games</button><button type="button" role="tab" data-ttab="all">All activities</button><span class="ttabs-note">Showing what practises this grammar point, from every tab</span></div>
+    <section class="tsec" data-tsec="class">
     <h3 class="section-title">Class activities</h3>
     ${tGames.length ? `<div class="grid">${tGames.map(g => tile(g, 'teacher')).join('')}</div>` : '<p class="empty">None yet.</p>'}
+    </section>
+    <section class="tsec" data-tsec="pupil">
     <h3 class="section-title">All pupil activities</h3><div class="grid">${others.map(g => tile(g, 'teacher')).join('')}</div>
+    </section>
+    <section class="tsec" data-tsec="feriae">
     ${window.Feriae ? `<h3 class="section-title">Feriae: seasonal games</h3>${Feriae.teacherHTML()}` : ''}
+    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}
+    </section>
+    <section class="tsec" data-tsec="effuge">
     <h3 class="section-title">Effuge! escape rooms</h3><div class="grid">${ROOMS.map(r => roomTile(r, 'teacher')).join('')}</div>
-    ${window.Feriae && Feriae.ownerPanelHTML ? Feriae.ownerPanelHTML() : ''}`;
+    </section>`;
 }
 
 function route() {
@@ -482,6 +511,7 @@ function latinDate(dt){
 document.getElementById('ldate').textContent = latinDate(new Date());
 </script>
 <script src="shared/grammar-filter.js"></script>
+<script src="shared/teacher-tiles.js"></script>
 <script>
 /* "Practise one grammar point" on the year pages and the teacher page: see shared/grammar-filter.js */
 GrammarFilter({ levels: { year5: 'y5', year6: 'y6', year7: 'ce1', year8: 'ce2' }, teacherLevels: ['y5', 'y6', 'ce1', 'ce2', 'ce3', 'sch', 'gcse'], load: done => {

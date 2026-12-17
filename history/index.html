@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History Activities</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../shared/app.js" defer></script>
+<script src="../shared/pw.js"></script>
+<script>
+/* old links to the American Revolution pages (history/#boston and so on) now live in history/american/ */
+(function () { function go() { var h = location.hash.slice(1); if (h && h !== 'home') location.replace('american/#' + h); } go(); window.addEventListener('hashchange', go); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--line:#ead9b4;--text:#2b2418;--muted:#6b604c;--brass:#f2a93b;--brass-2:#b35a00;--bad:#d9483b;--blue:#2f7fc1;--f-display:'Cinzel',Georgia,serif;--f-body:'Alegreya Sans','Segoe UI',system-ui,sans-serif;--f-serif:'Alegreya',Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--text);font:18px/1.5 var(--f-body);background:#fff8e8 linear-gradient(180deg,#bfe7ff 0,#dcf2ff 140px,#fff8e8 460px) no-repeat;overflow-x:clip}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:#ffffffd9;border-bottom:4px solid var(--brass);box-shadow:0 2px 10px rgba(80,110,140,.12)}
+.brand{font-family:var(--f-display);font-weight:700;color:var(--brass-2);text-decoration:none;font-size:1.15rem;letter-spacing:.06em}.sp{flex:1}
+.domum{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1px solid var(--brass);border-radius:999px;color:var(--brass-2);text-decoration:none;font-family:var(--f-display);font-weight:700;font-size:.85rem;letter-spacing:.06em;background:#fff}
+.domum:hover{background:var(--brass);color:#1b1408}
+main{max-width:1000px;margin:0 auto;padding:28px 16px 40px}
+h1{font-family:var(--f-display);color:var(--brass-2);font-size:clamp(2rem,5vw,3rem);margin:0 0 6px;text-align:center;text-shadow:0 2px 0 #fff;line-height:1.1}
+.lead{text-align:center;font-family:var(--f-serif);font-size:1.2rem;margin:0 0 24px}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.topic{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(140,100,30,.1);transition:transform .15s,border-color .15s}
+.topic:hover,.topic:focus-visible{transform:translateY(-3px);border-color:var(--brass)}
+.topic .art{height:170px;display:grid;place-items:center;font-size:5rem}
+.topic.am .art{background:linear-gradient(135deg,#cdeeff,#8fd0f5)}.topic.fr .art{background:linear-gradient(135deg,#ffd9e6,#ffa8c2)}
+.topic .body{padding:16px 20px 20px}.topic h2{font-family:var(--f-display);color:var(--brass-2);margin:0 0 4px;font-size:1.5rem}.topic p{margin:0}
+.topic small{display:block;color:var(--muted);margin-top:8px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 4px 14px rgba(140,100,30,.1);max-width:440px;margin:30px auto;text-align:center}
+.panel h2{font-family:var(--f-display);color:var(--brass-2);margin:0 0 6px}
+form{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid #d9c59a;background:#fff;min-width:200px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid #e0952a;background:var(--brass);color:#2a1800;cursor:pointer;box-shadow:0 3px 0 #d0851e}
+.err{color:var(--bad);font-weight:700;min-height:1.5em}
+footer{height:130px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 130'%3E%3Cpath d='M0 90 Q80 50 170 80 T340 76 T520 70 T600 80 V130 H0Z' fill='%23a8d97f'/%3E%3Cpath d='M0 108 Q120 80 250 102 T470 98 T600 104 V130 H0Z' fill='%237fc35b'/%3E%3Cg fill='%233f8f46'%3E%3Cellipse cx='90' cy='64' rx='16' ry='20'/%3E%3Cellipse cx='520' cy='60' rx='18' ry='22'/%3E%3Cellipse cx='290' cy='78' rx='13' ry='15'/%3E%3C/g%3E%3C/svg%3E") repeat-x bottom center/auto 130px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="./">📜 History</a><span class="sp"></span><a class="domum" href="../" title="Go to the Latin activities">Latīnē</a></header>
+<main id="app"></main>
+<footer></footer>
+<script>
+{
+  const app = document.getElementById('app');
+  const ok = () => { try { return JSON.parse(localStorage.getItem('ek-history-ok')) === true; } catch (e) { return false; } };
+  const topics = () => {
+    app.innerHTML = `<h1>History</h1><p class="lead">Choose a topic.</p>
+      <div class="topics">
+        <a class="topic am" href="american/"><div class="art">🦅</div><div class="body"><h2>The American Revolution</h2><p>Why did the American colonists turn against British rule and declare independence in 1776?</p><small>3 escape rooms, a strategy game, essay-skill games and quick activities</small></div></a>
+        <a class="topic fr" href="french/"><div class="art">🇫🇷</div><div class="body"><h2>The French Revolution</h2><p>Why did the people of France rise up against their king in 1789?</p><small>3 escape rooms, a strategy game, essay-skill games and quick activities</small></div></a>
+      </div>`;
+  };
+  const lock = () => {
+    app.innerHTML = `<div class="panel"><h2>🔒 History</h2><p>Type the password your teacher gave you.</p>
+      <form id="lf"><input id="lpw" type="password" autocomplete="off" aria-label="Password"><button>Enter</button></form><p class="err" id="lerr" aria-live="polite"></p></div>`;
+    document.getElementById('lf').onsubmit = ev => {
+      ev.preventDefault();
+      if (window.EKPW && EKPW.ok('history', document.getElementById('lpw').value)) { try { localStorage.setItem('ek-history-ok', 'true'); } catch (e) {} topics(); }
+      else { document.getElementById('lerr').textContent = 'That is not the password. Try again.'; document.getElementById('lpw').select(); }
+    };
+    setTimeout(() => document.getElementById('lpw').focus(), 50);
+  };
+  ok() ? topics() : lock();
+}
+</script>
+</body>
+</html>

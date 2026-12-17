@@ -1,0 +1,89 @@
+/* =====================================================================
+   HIEMS / ΧΕΙΜΩΝ: the seven winter games (shared/hiems.js), on both sites.
+   The page layout: the picture (the "stage") on the left, the question on
+   the right; on a narrow screen the picture goes on top.
+   ===================================================================== */
+main { max-width: 1320px; }
+.hm-title { font-family: var(--f-display); text-align: center; color: #1f4f7a; letter-spacing: .06em; margin: 6px 0 14px; font-size: clamp(1.8rem, 4vw, 2.8rem); text-shadow: 0 2px 0 #fff; }
+.hm-introrow { display: flex; gap: 18px; align-items: flex-start; }
+.hm-hero { font-size: 3.6rem; line-height: 1; padding: 8px 14px; border-radius: 16px; background: radial-gradient(circle at 30% 30%, #ffffff, #dbe9f7 70%); border: 2px solid #b9d0e8; }
+@media (max-width: 600px) { .hm-introrow { flex-direction: column; align-items: center; text-align: center; } }
+.hm-rules { margin-top: 12px; }
+.hm-rules summary { cursor: pointer; font-weight: 700; color: #1f4f7a; }
+.hm-rules li { margin: 4px 0; }
+
+.hm-play { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .hm-play { grid-template-columns: 1fr; } }
+.hm-stage { position: relative; overflow: hidden; border-radius: 16px; border: 3px solid #b9d0e8; background: #eef5fc; box-shadow: 0 6px 18px rgba(40, 70, 110, .15); }
+.hm-stage > svg { display: block; width: 100%; height: auto; }
+.hm-side .hm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
+.hm-big { font-family: var(--f-display); font-size: 1.25rem; color: #1f4f7a; }
+.hm-event { background: #eaf3fd; border: 2px dashed #5b8fc7; color: #1f4f7a; border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; font-weight: 700; }
+.hm-event.warm { background: #fff3e6; border-color: #d9822b; color: #7a3d0a; }
+.hm-msg { min-height: 1.4em; text-align: center; font-weight: 700; margin: 6px 0 0; }
+.hm-msg.good { color: #2f7d32; } .hm-msg.bad { color: #b3392c; }
+.hm-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+.hm-choice { text-align: center; padding: 12px 10px; border-radius: 14px; border: 2px solid #b9d0e8; background: #fff; cursor: pointer; font: inherit; font-size: .95rem; transition: transform .1s, border-color .1s; }
+.hm-choice:hover:not(:disabled), .hm-choice:focus-visible { transform: translateY(-2px); border-color: #2f7fc1; }
+.hm-choice:disabled { opacity: .45; cursor: not-allowed; }
+.hm-choice .e { display: block; font-size: 2rem; line-height: 1.2; }
+.hm-choice b { display: block; font-family: var(--f-latin); font-size: 1.05rem; color: #6a3d10; }
+.hm-choice small { display: block; color: var(--muted); }
+.hm-choice.made { background: #eef7e6; border-color: #7fc35b; }
+.hm-sack { display: flex; flex-wrap: wrap; gap: 6px; }
+.hm-sack span { background: #fff; border: 1px solid #d8c39a; border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+.hm-rate { font-size: 1.3rem; font-weight: 700; color: #1f4f7a; }
+.result .hm-medal { font-size: 3.4rem; line-height: 1.1; }
+
+/* snow falling over the stage */
+.hm-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hm-snow i { position: absolute; top: -12px; width: 7px; height: 7px; border-radius: 50%; background: #fff; opacity: .9; box-shadow: 0 0 3px rgba(120, 150, 190, .6); animation: hm-fall linear infinite; }
+@keyframes hm-fall { to { transform: translate(var(--dx, 20px), 520px); } }
+
+/* --- the workshop --- */
+.hm-shop { padding: 14px; min-height: 250px; background: repeating-linear-gradient(180deg, #a8693a 0 36px, #9a5f33 36px 38px), #a8693a; }
+.hm-garland { height: 26px; margin: -6px -6px 10px; background: radial-gradient(circle at 12px 8px, #d9483b 0 4px, transparent 5px) 0 0 / 46px 26px repeat-x, radial-gradient(ellipse at 50% 0, #3f8f46 0 14px, transparent 15px) 0 0 / 23px 20px repeat-x; }
+.hm-shelf { background: rgba(255, 248, 232, .92); border-radius: 12px; border-bottom: 8px solid #6b3d1c; padding: 8px 12px; margin-bottom: 12px; }
+.hm-shelf h4 { margin: 0 0 4px; font-family: var(--f-display); font-size: .95rem; letter-spacing: .04em; display: flex; justify-content: space-between; gap: 8px; }
+.hm-gifts { display: flex; flex-wrap: wrap; gap: 4px; min-height: 44px; align-items: center; font-size: 1.9rem; }
+.hm-gifts .g { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 2px solid; }
+.hm-gifts .g.new { animation: hm-pop .6s ease-out; }
+.hm-gifts .none { font-size: .9rem; color: var(--muted); font-style: italic; }
+@keyframes hm-pop { 0% { transform: scale(0) rotate(-20deg); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+/* --- the market --- */
+.hm-market { padding: 12px; min-height: 330px; background: linear-gradient(180deg, #1d2a4a 0%, #34466e 45%, #e8eef6 45.2%, #f7f9fc 100%); display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); align-content: end; }
+.hm-stall { background: #fffaf0; border-radius: 10px 10px 6px 6px; overflow: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, .2); }
+.hm-stall.cur { box-shadow: 0 0 0 4px #f1c86e, 0 4px 10px rgba(0, 0, 0, .2); }
+.hm-awn { height: 30px; border-bottom: 3px solid rgba(0, 0, 0, .15); }
+.hm-stall .goods { font-size: 1.8rem; text-align: center; padding: 6px 4px 0; }
+.hm-stall .nm { text-align: center; font-weight: 700; font-size: .9rem; padding: 0 6px; }
+.hm-stall .coins { text-align: center; font-family: var(--f-display); font-size: 1.2rem; color: #8a5a00; }
+.hm-queue { min-height: 40px; background: #eaf1f9; border-top: 2px dashed #c4d4e6; padding: 4px; display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; font-size: 1.5rem; }
+.hm-queue .left { opacity: .3; filter: grayscale(1); }
+.hm-lamps { grid-column: 1 / -1; text-align: center; font-size: 1.4rem; letter-spacing: 2.2em; margin-bottom: 30px; }
+
+/* --- the hearth flames --- */
+.hm-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: hm-flick 1.1s ease-in-out infinite alternate; }
+.hm-flame.b { animation-duration: .8s; animation-delay: -.3s; }
+.hm-flame.c { animation-duration: 1.4s; animation-delay: -.6s; }
+@keyframes hm-flick { from { transform: scaleY(.9) skewX(-3deg); } to { transform: scaleY(1.08) skewX(3deg); } }
+.hm-pop { animation: hm-pop .6s ease-out; transform-box: fill-box; transform-origin: center; }
+
+/* --- the temples --- */
+.hm-temples { display: grid; gap: 8px; padding: 10px; background: linear-gradient(180deg, #dbe9f7, #f4f8fc); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.hm-temple { background: rgba(255, 255, 255, .6); border-radius: 12px; border: 3px solid; padding: 4px; text-align: center; }
+.hm-temple.cur { box-shadow: 0 0 0 3px #f1c86e; }
+.hm-temple svg { width: 100%; max-width: 440px; margin: 0 auto; height: auto; display: block; }
+.hm-temple .nm { font-weight: 700; font-size: .9rem; }
+.hm-piece { border-left: 5px solid #c98a4b; background: #fffaf0; padding: 6px 10px; border-radius: 8px; margin-top: 8px; font-size: .95rem; }
+
+html.ek-nox .hm-title { color: #bcd6f2; text-shadow: none; }
+html.ek-nox .hm-event { background: #1d2a3a; color: #cfe2f7; }
+html.ek-nox .hm-choice { background: #22303f; }
+html.ek-nox .hm-choice b { color: #f1c86e; }
+html.ek-nox .hm-piece, html.ek-nox .hm-shelf { background: #2a2620; }
+@media (prefers-reduced-motion: reduce) {
+  .hm-snow { display: none; }
+  .hm-flame, .hm-gifts .g.new, .hm-pop { animation: none; }
+}
