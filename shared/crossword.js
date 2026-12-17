@@ -1176,6 +1176,7 @@ function endWord(won, gaveUp) {
   addPts(w, w.helped ? HELPED_PTS : SOLVE_PTS);
   UI.say($('fb'), `✓ ${STORY.won} The word is ${hmWord(w)}. <b>+${w.helped ? HELPED_PTS : SOLVE_PTS}</b>`, true);
   paintHangman();
+  if (HangmanScene.celebrate) HangmanScene.celebrate($('hmScene'));
   askPos();
 }
 function hmMeaning(w) {

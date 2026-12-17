@@ -157,3 +157,24 @@
 .cw-wrap.hm-wrap { grid-template-columns: minmax(0, 640px) minmax(260px, 1fr); }
 .cw-wrap.hm-wrap.hm-board { grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); }
 @media (max-width: 900px) { .cw-wrap.hm-wrap, .cw-wrap.hm-wrap.hm-board { grid-template-columns: 1fr; } .hm-wrap .hm-left { align-items: stretch; } }
+/* the close-up when a word is solved (hangman-scenes.js) */
+.hv-wrap { position: absolute; inset: 0; cursor: pointer; animation: hv-in .35s ease-out; transition: opacity .45s; }
+.hv-wrap.out { opacity: 0; }
+.hv { width: 100%; height: 100%; display: block; }
+@keyframes hv-in { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.hv-goose { animation: hv-honk .22s ease-in-out infinite alternate; transform-box: fill-box; }
+@keyframes hv-honk { from { translate: 0 0; } to { translate: -3px -3px; } }
+.hv-honkl { animation: hv-pulse .3s ease-in-out infinite alternate; }
+@keyframes hv-pulse { from { opacity: .3; } to { opacity: 1; } }
+.hv-gaul { animation: hv-fall 1.6s ease-in .5s forwards; }
+@keyframes hv-fall { to { transform: translate(-60px, 140px) rotate(-60deg); } }
+.hv-shield { animation: hv-fall 1.3s ease-in .2s forwards; }
+.hv-word { animation: hv-pulse .4s ease-in-out infinite alternate; }
+.hv-cap { paint-order: stroke; stroke: rgba(0, 0, 0, .55); stroke-width: 3px; }
+.hv-oar { animation: hv-row .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top right; }
+.hv-rower { animation: hv-honk .45s ease-in-out infinite alternate; }
+.hv-waves { animation: hv-waves 1s linear infinite; }
+@keyframes hv-waves { to { transform: translateX(-24px); } }
+@keyframes hv-row { from { transform: rotate(-18deg); } to { transform: rotate(16deg); } }
+.hv-sad { animation: hv-pulse .8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hv-wrap, .hv-wrap * { animation: none !important; } }
