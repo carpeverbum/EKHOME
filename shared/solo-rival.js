@@ -21,14 +21,13 @@
    Rival.gate(title, sub) false (and shows a "closed" page) during school
                           hours; true at any other time. Call it before setup().
 
-   SCHOOL HOURS. These games are for home: they are closed to pupils from
-   8:00 to 16:30 (UK time), Monday to Friday, in term time. They are open
-   in the evenings, at weekends and in the holidays. A teacher who has
+   SCHOOL HOURS. These games are for home: they are closed to pupils in
+   school hours in term time (the school's own hours and holidays, see
+   below). They are open after school, on Sundays and in the holidays. A teacher who has
    opened the teacher area in this tab, or who types the teacher password
    on the closed page, can always play them.
-   TO CHANGE THE HOURS: edit SCHOOL_DAY below.
-   TO CHANGE THE HOLIDAYS: edit HOLIDAYS below (first and last day off,
-   both included). Any weekday not in a holiday counts as term time.
+   TO CHANGE THE HOURS: edit START and END below.
+   TO CHANGE THE HOLIDAYS: edit HOLS_FIXED below (and in parse-first too).
    ===================================================================== */
 (function (root) {
 'use strict';
@@ -36,39 +35,60 @@ const GREEK = /\/greek\//.test(location.pathname);
 const KEY = 'classicsGames-soloRival';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const NAME = GREEK ? 'Ἀλώπηξ' : 'Vulpes';
-/* school hours (UK time) on term-time weekdays: [hour, minute] */
-const SCHOOL_DAY = { from: [8, 0], to: [16, 30] };
-/* school holidays, first and last day off (both included) */
-const HOLIDAYS = [
-  ['2026-12-12', '2027-01-05'],  // Christmas
-  ['2027-02-13', '2027-02-21'],  // February half term
-  ['2027-03-27', '2027-04-20'],  // Easter
-  ['2027-05-29', '2027-06-06'],  // May half term
-  ['2027-07-03', '2027-09-05'],  // Summer
-  ['2027-10-16', '2027-10-31'],  // October half term
-  ['2027-12-11', '2028-01-05'],  // Christmas
+/* School hours and holidays: the school's own, the same as Parse First's
+   accelerated-mode lock (parse-first/index.html). Times are UK time.
+   Mon, Tue, Thu, Fri 8.00-17.30; Wed 8.00-16.30; Sat 8.00-13.30; Sunday free.
+   END is when school finishes, in minutes after midnight, by day (0 = Sunday). */
+const START = 8 * 60;
+const END = [0, 17 * 60 + 30, 17 * 60 + 30, 16 * 60 + 30, 17 * 60 + 30, 17 * 60 + 30, 13 * 60 + 30];
+/* holidays, first and last day off (both included). 2026-27 are the school's own dates;
+   later years follow the standard prep-school pattern in holsFor() */
+const HOLS_FIXED = [
+  ['2026-12-19', '2027-01-12'], // Christmas
+  ['2027-02-13', '2027-02-21'], // half term
+  ['2027-03-26', '2027-04-20'], // Easter
+  ['2027-05-03', '2027-05-03'], // bank holiday
+  ['2027-05-29', '2027-06-06'], // half term
+  ['2027-07-10', '2027-09-01'], // summer
 ];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addD = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const onAfter = (y, m, day, wd) => { const d = new Date(y, m - 1, day); while (d.getDay() !== wd) d.setDate(d.getDate() + 1); return d; };
+function easter(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); }
+function holsFor(Y) { // academic year starting September Y (Y >= 2027)
+  const out = [], push = (a, b) => out.push([ymd(a), ymd(b)]);
+  const oct = onAfter(Y, 10, 17, 6); push(oct, addD(oct, 15));                       // October half term (two weeks)
+  const xs = onAfter(Y, 12, 13, 6), xe = onAfter(Y + 1, 1, 6, 2); push(xs, xe);        // Christmas
+  const fh = onAfter(Y + 1, 2, 10, 6); push(fh, addD(fh, 8));                         // February half term
+  const E = easter(Y + 1), es0 = onAfter(Y + 1, 3, 22, 5), gf = addD(E, -2); const es = gf < es0 ? gf : es0;
+  const ee = new Date(Math.max(addD(es, 25), addD(E, 8))); push(es, ee);             // Easter
+  const bh = onAfter(Y + 1, 5, 1, 1); push(bh, bh);                                   // early May bank holiday
+  const mh = addD(onAfter(Y + 1, 5, 25, 1), -2); push(mh, addD(mh, 8));               // May half term
+  const ss = onAfter(Y + 1, 7, 4, 6), se = onAfter(Y + 1, 9, 1, 3); push(ss, se);      // summer
+  return out;
+}
+function holidays() { let h = HOLS_FIXED.slice(); for (let y = 2027; y <= new Date().getFullYear() + 1; y++) h = h.concat(holsFor(y)); return h; }
 /* the date and time now in the UK, whatever the computer's time zone */
 function ukNow(d) {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false })
+  const P = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
     .formatToParts(d || new Date()).map(p => [p.type, p.value]));
-  return { day: `${parts.year}-${parts.month}-${parts.day}`, wd: parts.weekday, mins: (+parts.hour % 24) * 60 + +parts.minute };
+  const day = `${P.year}-${P.month}-${P.day}`;
+  return { day, wd: new Date(+P.year, +P.month - 1, +P.day).getDay(), mins: (+P.hour % 24) * 60 + +P.minute };
 }
 function schoolHours(d) {
   const n = ukNow(d);
-  if (n.wd === 'Sat' || n.wd === 'Sun') return false;
-  if (HOLIDAYS.some(([a, b]) => n.day >= a && n.day <= b)) return false;
-  return n.mins >= SCHOOL_DAY.from[0] * 60 + SCHOOL_DAY.from[1] && n.mins < SCHOOL_DAY.to[0] * 60 + SCHOOL_DAY.to[1];
+  if (n.wd === 0 || holidays().some(([a, b]) => n.day >= a && n.day <= b)) return false;
+  return n.mins >= START && n.mins < END[n.wd];
 }
 const isTeacher = () => { try { return sessionStorage.getItem('latinGames-teacher') === '1'; } catch (e) { return false; } };
-const hm = ([h, m]) => `${h}:${String(m).padStart(2, '0')}`;
+const hm = mins => `${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}`;
 function gate(title, sub) {
   if (!schoolHours() || isTeacher()) return true;
   if (root.UI) root.UI.topbar(title, sub);
   const app = document.getElementById('app');
   app.innerHTML = `<section class="panel" style="text-align:center;max-width:640px;margin:30px auto"><div style="font-size:3.5rem" aria-hidden="true">🦊💤</div>
     <h2 style="justify-content:center">${esc(NAME)} is asleep until the end of school</h2>
-    <p>This game is for playing at home. It opens at <b>${hm(SCHOOL_DAY.to)}</b> on school days, and it is open all day at weekends and in the holidays.</p>
+    <p>This game is for playing at home. Today it opens at <b>${hm(END[ukNow().wd])}</b>, when school finishes. It is open all day on Sundays and in the holidays.</p>
     <p class="muted">There are plenty of other games on the homepage to play now.</p>
     <form id="rvPw" style="margin-top:14px"><label for="rvPwIn"><b>Teacher?</b> Type the teacher password to open it on this computer.</label>
       <div class="row" style="justify-content:center;margin-top:8px"><input id="rvPwIn" type="password" autocomplete="off" placeholder="Password" aria-label="Teacher password"><button class="btn" type="submit">Open</button></div>
