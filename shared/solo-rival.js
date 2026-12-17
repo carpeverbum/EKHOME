@@ -18,6 +18,17 @@
    Rival.wait(ms)         a pause, so the pupil can see what the fox does
    Rival.turnHTML(q, ok)  what the fox was asked and what it answered
    Rival.resultLine(ts)   "Victoria! You beat Vulpes, 12 to 9." and so on
+   Rival.gate(title, sub) false (and shows a "closed" page) during school
+                          hours; true at any other time. Call it before setup().
+
+   SCHOOL HOURS. These games are for home: they are closed to pupils from
+   8:00 to 16:30 (UK time), Monday to Friday, in term time. They are open
+   in the evenings, at weekends and in the holidays. A teacher who has
+   opened the teacher area in this tab, or who types the teacher password
+   on the closed page, can always play them.
+   TO CHANGE THE HOURS: edit SCHOOL_DAY below.
+   TO CHANGE THE HOLIDAYS: edit HOLIDAYS below (first and last day off,
+   both included). Any weekday not in a holiday counts as term time.
    ===================================================================== */
 (function (root) {
 'use strict';
@@ -25,6 +36,48 @@ const GREEK = /\/greek\//.test(location.pathname);
 const KEY = 'classicsGames-soloRival';
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const NAME = GREEK ? 'Ἀλώπηξ' : 'Vulpes';
+/* school hours (UK time) on term-time weekdays: [hour, minute] */
+const SCHOOL_DAY = { from: [8, 0], to: [16, 30] };
+/* school holidays, first and last day off (both included) */
+const HOLIDAYS = [
+  ['2026-12-12', '2027-01-05'],  // Christmas
+  ['2027-02-13', '2027-02-21'],  // February half term
+  ['2027-03-27', '2027-04-20'],  // Easter
+  ['2027-05-29', '2027-06-06'],  // May half term
+  ['2027-07-03', '2027-09-05'],  // Summer
+  ['2027-10-16', '2027-10-31'],  // October half term
+  ['2027-12-11', '2028-01-05'],  // Christmas
+];
+/* the date and time now in the UK, whatever the computer's time zone */
+function ukNow(d) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hour12: false })
+    .formatToParts(d || new Date()).map(p => [p.type, p.value]));
+  return { day: `${parts.year}-${parts.month}-${parts.day}`, wd: parts.weekday, mins: (+parts.hour % 24) * 60 + +parts.minute };
+}
+function schoolHours(d) {
+  const n = ukNow(d);
+  if (n.wd === 'Sat' || n.wd === 'Sun') return false;
+  if (HOLIDAYS.some(([a, b]) => n.day >= a && n.day <= b)) return false;
+  return n.mins >= SCHOOL_DAY.from[0] * 60 + SCHOOL_DAY.from[1] && n.mins < SCHOOL_DAY.to[0] * 60 + SCHOOL_DAY.to[1];
+}
+const isTeacher = () => { try { return sessionStorage.getItem('latinGames-teacher') === '1'; } catch (e) { return false; } };
+const hm = ([h, m]) => `${h}:${String(m).padStart(2, '0')}`;
+function gate(title, sub) {
+  if (!schoolHours() || isTeacher()) return true;
+  if (root.UI) root.UI.topbar(title, sub);
+  const app = document.getElementById('app');
+  app.innerHTML = `<section class="panel" style="text-align:center;max-width:640px;margin:30px auto"><div style="font-size:3.5rem" aria-hidden="true">🦊💤</div>
+    <h2 style="justify-content:center">${esc(NAME)} is asleep until the end of school</h2>
+    <p>This game is for playing at home. It opens at <b>${hm(SCHOOL_DAY.to)}</b> on school days, and it is open all day at weekends and in the holidays.</p>
+    <p class="muted">There are plenty of other games on the homepage to play now.</p>
+    <form id="rvPw" style="margin-top:14px"><label for="rvPwIn"><b>Teacher?</b> Type the teacher password to open it on this computer.</label>
+      <div class="row" style="justify-content:center;margin-top:8px"><input id="rvPwIn" type="password" autocomplete="off" placeholder="Password" aria-label="Teacher password"><button class="btn" type="submit">Open</button></div>
+      <p id="rvPwErr" role="alert" style="color:var(--bad)"></p></form></section>`;
+  const loadPw = done => { if (root.EKPW) return done(); const me = document.querySelector('script[src*="solo-rival.js"]'); const sc = document.createElement('script'); sc.src = new URL('pw.js', me.src).href; sc.onload = done; document.body.appendChild(sc); };
+  document.getElementById('rvPw').onsubmit = e => { e.preventDefault(); const v = document.getElementById('rvPwIn').value;
+    loadPw(() => { if (root.EKPW && root.EKPW.ok('teacher', v)) { try { sessionStorage.setItem('latinGames-teacher', '1'); } catch (er) {} location.reload(); } else document.getElementById('rvPwErr').textContent = 'That is not the teacher password.'; }); };
+  return false;
+}
 const LEVELS = [
   { id: 'easy', label: 'Easy', p: .5, about: 'gets about half of its questions right' },
   { id: 'medium', label: 'Medium', p: .7, about: 'gets about seven in ten right' },
@@ -85,5 +138,5 @@ css.textContent = `.rival-q { text-align: center; background: var(--tablet, #fff
 @media (prefers-reduced-motion: reduce) { .cpu-pick { animation: none; } }`;
 document.head.appendChild(css);
 
-root.Rival = { NAME, GREEK, teams, panelHTML, bind, right, wait, turnHTML, resultLine, level: () => level };
+root.Rival = { NAME, GREEK, gate, schoolHours, teams, panelHTML, bind, right, wait, turnHTML, resultLine, level: () => level };
 })(window);
