@@ -225,7 +225,7 @@ function finish() {
   $('again').onclick = start;
   $('set').onclick = setup;
 }
-setup();
+if (Rival.gate(T.title, T.sub)) setup();
 </script>
 <script src="../../shared/rules-panel.js"></script>
 <script>Rules.watch();</script>
