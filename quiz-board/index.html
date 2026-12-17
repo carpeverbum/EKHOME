@@ -62,6 +62,7 @@ details.help summary { cursor: pointer; color: var(--brass-2); }
 <script src="../shared/trainer-lang.js"></script>
 <script src="../shared/grammar-terms.js"></script>
 <script src="../shared/grammar-kinds.js"></script>
+<script src="../shared/class-timer.js"></script>
 <script src="../shared/visuals.js"></script>
 <script>
 /* PICTURES: a Year 5 category kept from the old Quiz Show (Certamen).
@@ -155,6 +156,7 @@ function setup() {
       <div class="label">How many categories?</div><div class="chips" id="nc">${[3, 4, 5, 6].map(n => `<button class="chip" data-v="${n}" aria-pressed="${n === opt.ncat}">${n}</button>`).join('')}</div>
       <div class="label">Answers</div><div class="chips" id="so"><button class="chip" data-v="1" aria-pressed="${opt.showOpts}">Show four options</button><button class="chip" data-v="0" aria-pressed="${!opt.showOpts}">Teams answer out loud, then reveal</button></div>
       <div class="label">Wrong answers</div><div class="chips" id="mi"><button class="chip" data-v="0" aria-pressed="${!opt.minus}">Score nothing</button><button class="chip" data-v="1" aria-pressed="${opt.minus}">Lose the points</button></div>
+      ${ClassTimer.setupHTML()}
       <p class="muted small">The categories are picked at random from the grammar points switched on above. You can swap any category before you start.</p>
       <details class="help"><summary>How to run it</summary><p class="muted small">Show this on the board. Teams take turns to pick a category and a value: higher values are harder.
         With <b>Show four options</b>, the team picks an answer on the screen. With <b>Teams answer out loud</b>, read the question, let the team answer, then press
@@ -165,7 +167,7 @@ function setup() {
   UI.settingsPanel($('lv'));
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
   const chips = (id, key, f) => $(id).addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt[key] = f(c.dataset.v); save(); $(id).querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
-  chips('nc', 'ncat', Number); chips('so', 'showOpts', v => v === '1'); chips('mi', 'minus', v => v === '1');
+  chips('nc', 'ncat', Number); chips('so', 'showOpts', v => v === '1'); chips('mi', 'minus', v => v === '1'); ClassTimer.wireSetup(app);
   $('go').onclick = () => { G = { cfg: UI.getCfg(), teams: getTeams(), cur: 0 }; G.cats = randomCats(); chooseCats(); };
 }
 function chooseCats() {
@@ -224,7 +226,7 @@ function ask(ci, vi) {
   wireTeams();
   const back = '<button class="btn" id="back">Back to the board</button>';
   const next = () => {
-    document.onkeydown = null; answered = true;
+    document.onkeydown = null; answered = true; ClassTimer.stop();
     G.used[ci][vi] = true;
     $('aw').innerHTML = `<button class="btn primary big" id="nx">Next team</button>`;
     $('nx').focus();
@@ -241,7 +243,7 @@ function ask(ci, vi) {
   };
   /* "Answer out loud" mode: reveal, then the teacher awards the points to any team, or no one */
   const reveal = () => {
-    document.onkeydown = null;
+    document.onkeydown = null; ClassTimer.stop();
     app.querySelectorAll('.opt').forEach((b, k) => { if (q.options[k] === q.answer) b.classList.add('right'); else b.classList.add('dim'); });
     UI.say($('fb'), `Answer: <b class="lat">${UI.esc(q.answer)}</b>. ${UI.esc(q.explain)}`);
     $('aw').innerHTML = `<div class="label" style="width:100%;text-align:center">Who gets the ${value} points?</div>
@@ -265,6 +267,15 @@ function ask(ci, vi) {
     $('aw').innerHTML = back; $('back').onclick = board;
     document.onkeydown = e => { const k = +e.key; if (k >= 1 && k <= q.options.length) chosen(k - 1); };
   } else outLoudButtons();
+  /* a countdown for each question (10 to 20 seconds); the teacher can pause it.
+     In "Show four options" mode, running out of time counts as a wrong answer. */
+  ClassTimer.start($('qcard'), q, { aloud: !opt.showOpts, onUp: opt.showOpts ? () => {
+    if (answered) return;
+    UI.markOptions(app, q, -1);
+    UI.say($('fb'), `Time’s up! The answer is <b class="lat">${UI.esc(q.answer)}</b>. ${UI.esc(q.explain)}`, false);
+    if (opt.minus) { t.score -= value; app.querySelectorAll('.team .sc')[G.cur].textContent = t.score; }
+    next();
+  } : null });
 }
 function finish() {
   document.onkeydown = null;
