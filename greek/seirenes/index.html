@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sail past the Sirens!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/crossword.css">
+<link rel="stylesheet" href="../../shared/scenes/greek-school.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script>window.PUZZLE_MODE = 'hangman';</script>
+<script src="../../shared/hangman-scenes.js"></script>
+<script src="../../shared/crossword.js"></script>
+<!-- CROSSWORDS, WORD SEARCHES AND THE HANGMAN GAME (Save Rome from the Gauls / Sail past the Sirens): all the code is in ../../shared/crossword.js (the same file for all three puzzles, in Latin and Greek); the pictures are in hangman-scenes.js. -->
+<script src="../../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p>There are no clues: guess the hidden Greek word letter by letter. Every wrong letter, the ship drifts nearer to the Sirens’ rocks. Guess the word and the crew row safely past.</p>
+<ul><li>Tap a letter on the screen, or type it on the Greek keyboard.</li>
+<li>Guess only the letter: α brings out every α, ἀ, ἁ and ᾳ in the word, with its breathing or iota subscript. Accents are never shown.</li>
+<li>3 points for each word you guess (1 if you used <b>Show a letter</b>). Then a bonus: 1 point for its part of speech.</li>
+<li><b>Challenge</b> uses forms of the words: 1 more point each for the case, number and gender, or the person, number and tense. If a form can be more than one thing, any right answer counts.</li>
+<li>Play on your own, with 2–4 players taking turns, or as the whole class on the board (together, or in teams).</li></ul>` });</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>
