@@ -113,6 +113,9 @@ function caseDecoys(cells, universe) {
 const VERBS = G ? GK.VERBS.filter(v => !v.irr && v.p) : LC.D.VERBS;
 const CONJ_NAME = { 1: '1st conjugation', 2: '2nd conjugation', 3: '3rd conjugation', 4: '4th conjugation', 5: 'mixed conjugation' };
 const CONJ_WHY = { 1: '-o, -are', 2: '-eo, -ere', 3: '-o, -ere', 4: '-io, -ire', 5: '-io, -ere (like capio)' };
+/* the present tense: "I", "you" and "he, she, it" endings after the stem (amo → am-) */
+const CONJ_PRES = { 1: ['o', 'as', 'at'], 2: ['eo', 'es', 'et'], 3: ['o', 'is', 'it'], 4: ['io', 'is', 'it'], 5: ['io', 'is', 'it'] };
+const CONJ_PRES_WHY = { 1: '-o, -as, -at', 2: '-eo, -es, -et', 3: '-o, -is, -it', 4: '-io, -is, -it, like audio', 5: '-io, -is, -it, like capio (these look like the 4th conjugation in these forms, so learn which verbs are mixed)' };
 const AOR_NAME = { w: 'weak (1st) aorist', s: 'strong (2nd) aorist', r: 'root aorist' };
 const AOR_WHY = { w: 'its aorist has the -α endings (and usually -σα)', s: 'its aorist has the same endings as the imperfect, on a new stem', r: 'its aorist adds -ν, -ς straight on to the stem' };
 const aorKind = v => v.a ? (v.a[0] === 'w0' ? 'w' : v.a[0]) : null;
@@ -197,6 +200,11 @@ const KINDS = {
     bins: () => [1, 2, 3, 4, 5].map(c => [String(c), CONJ_NAME[c]]),
     item(cfg) {
       const v = pick(poolOf(VERBS, cfg, () => true));
+      /* Years 5 and 6 have not met principal parts (or, in Year 5, the infinitive): they sort by the present tense endings */
+      if (!atLeast(cfg, 'ce1')) {
+        const st = v.lemma.slice(0, -({ 2: 2, 4: 2, 5: 2 }[v.conj] || 1)), E = CONJ_PRES[v.conj], t = [v.lemma, st + E[1], st + E[2]].join(', ');
+        return { text: t, from: v.gl, keys: [String(v.conj)], why: `${t} is ${CONJ_NAME[v.conj]}: ${CONJ_PRES_WHY[v.conj]}.` };
+      }
       return { text: verbParts(v), from: v.gl, keys: [String(v.conj)], why: `${verbParts(v)} is ${CONJ_NAME[v.conj]}: ${CONJ_WHY[v.conj]}.` };
     }
   },
