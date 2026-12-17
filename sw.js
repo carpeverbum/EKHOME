@@ -210,6 +210,7 @@ const PRECACHE = [
   "shared/magi.js",
   "shared/magister.js",
   "shared/starters.js",
+  "shared/class-timer.js",
   "shared/starters.css",
   "shared/medal.js",
   "shared/myth-stories-greek.js",
