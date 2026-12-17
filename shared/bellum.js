@@ -110,7 +110,7 @@ const TIERS = TL.LISTS.map(l => l.tier);
 const rarity = h => Math.max(1, TIERS.filter(t => t <= h.tier).length);
 const POS_KIND = { verb: 'verb', noun: 'noun', adjective: 'adj', adverb: 'adv', conjunction: 'conj', preposition: 'prep' };
 const kindOf = h => POS_KIND[h.pos] || 'other';
-const PLAYABLE = h => h && h.en && h.lat && !/^-/.test(h.lat) && !['phrase', 'enclitic', 'article'].includes(h.pos);
+const PLAYABLE = h => h && h.en && h.lat && !/^-/.test(h.lat) && !/^\(/.test(h.en) && !['phrase', 'enclitic', 'article'].includes(h.pos);
 let POOL = [];
 const HEADS = () => E.headwords;
 function buildPool() { POOL = HEADS().filter(h => PLAYABLE(h) && h.tier <= TIER); }
@@ -207,11 +207,54 @@ const VOC_TOPIC = GR ? { noun: 'voc_noun', verb: 'voc_verb', adjective: 'voc_adj
 const vocTopic = h => (VOC_TOPIC[h.pos] || 'voc_other');
 const topicLabel = t => (LC.TOPIC[t] ? LC.TOPIC[t].label : 'Vocabulary');
 const sameHead = h => HEADS().filter(x => x.en && TL.normT(x.lat) === TL.normT(h.lat));
+/* ---------- marking typed English ---------- */
+/* numbers: "4", "four" and "IV"-free English all count ("twenty-one", "twenty one", "21") */
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function numWords(n) {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + ONES[n % 10] : '');
+  if (n < 1000) return ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' and ' + numWords(n % 100) : '');
+  if (n === 1000) return 'one thousand';
+  return String(n);
+}
+const NUMBER_OF = new Map();
+for (let n = 0; n <= 1000; n++) NUMBER_OF.set(numWords(n), n);
+['a hundred', 'one hundred'].forEach(w => NUMBER_OF.set(w, 100)); ['a thousand', 'thousand'].forEach(w => NUMBER_OF.set(w, 1000)); NUMBER_OF.set('hundred', 100);
+const numberIn = s => {
+  const t = String(s).toLowerCase().replace(/[-–]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^\d+$/.test(t)) return +t;
+  return NUMBER_OF.has(t) ? NUMBER_OF.get(t) : (NUMBER_OF.has(t.replace(/ and /, ' ')) ? NUMBER_OF.get(t.replace(/ and /, ' ')) : null);
+};
+/* "-self (himself, herself, itself)" also takes "himself"; "a certain (man, woman, thing)" also takes "a certain man" */
+function widen(en) {
+  const extra = [];
+  String(en).replace(/([^,;()]*?)\s*\(([^()]*)\)/g, (m, before, inside) => {
+    const pre = before.trim().replace(/^-\s*self$|^-$/, '');
+    inside.split(/\s*,\s*|\s+or\s+/).forEach(x => { x = x.trim(); if (x && !/\s/.test(x) || /^-?self/.test(before.trim())) extra.push((pre ? pre + ' ' : '') + x); });
+    return m;
+  });
+  return extra.length ? en + ', ' + extra.join(', ') : en;
+}
+function matchMeaning(t, en) {
+  const n = numberIn(en);
+  if (n != null) return numberIn(t) === n ? 'exact' : '';
+  /* little words such as "O", "or" and "to", which the usual marking passes over */
+  const low = x => String(x).toLowerCase().replace(/\(.*?(\)|$)/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (low(t) && String(en).split(/[,;]|\bor\b/).some(x => low(x) === low(t))) return 'exact';
+  if (low(t) === 'or' && /(^|[,;]\s*)or\s*($|[,;])/.test(en)) return 'exact';
+  const a = TL.matchEnglish(t, en);
+  if (a === 'exact') return a;
+  const b = TL.matchEnglish(t, widen(en));
+  return b === 'exact' ? b : (a || b);
+}
+/* how a meaning is shown: "4 (four)" */
+const showEn = en => /^\d+$/.test(String(en).trim()) ? `${en} (${numWords(+en)})` : en;
 /* recruiting: type the meaning */
 function qTypeMeaning(h) {
   const ens = sameHead(h).map(x => x.en);
-  return { kind: 'type', ask: `Type the English meaning of this ${POS_LABEL(h)}`, prompt: h.dict || h.lat, lat: true, english: true, answer: h.en, show: h.en,
-    check: t => { let best = ''; ens.forEach(e => { const m = TL.matchEnglish(t, e); if (m === 'exact' || (m === 'close' && !best)) best = m; }); return best; },
+  return { kind: 'type', ask: `Type the English meaning of this ${POS_LABEL(h)}`, prompt: h.dict || h.lat, lat: true, english: true, answer: h.en, show: showEn(h.en),
+    check: t => { let best = ''; ens.forEach(e => { const m = matchMeaning(t, e); if (m === 'exact' || (m === 'close' && !best)) best = m; }); return best; },
     explain: `${h.dict || h.lat} means “${h.en}”.`, topic: vocTopic(h) };
 }
 /* rank I: choose the meaning */
@@ -225,7 +268,7 @@ function qChooseMeaning(h) {
 /* rank II for words that do not change: type the Latin (or Greek) for the English */
 function qTypeWord(h) {
   const answers = LC.uniq(POOL.filter(x => x.pos === h.pos && TL.overlaps(x.en, h.en)).map(x => x.lat).concat([h.lat]));
-  return { kind: 'type', ask: `Type the ${LANG} ${POS_LABEL(h)} for`, prompt: h.en, lat: false, greekInput: GR, answer: h.lat, show: h.dict || h.lat,
+  return { kind: 'type', ask: `Type the ${LANG} ${POS_LABEL(h)} for`, prompt: showEn(h.en), lat: false, greekInput: GR, answer: h.lat, show: h.dict || h.lat,
     check: t => TL.matchTarget(t, answers) ? 'exact' : '', explain: `${h.dict || h.lat} means “${h.en}”.`, topic: vocTopic(h) };
 }
 /* rank II: identify a form */
