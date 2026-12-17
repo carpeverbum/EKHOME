@@ -1256,6 +1256,7 @@ function openShow(scope) {
   const inp = document.getElementById('pgShowName');
   if (inp) inp.addEventListener('input', () => { try { localStorage.setItem(NAME_KEY, inp.value.trim()); } catch (e) {} });
 }
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('.pg-camp'); if (c) location.href = c.dataset.href; });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.pg-showt'); if (b) openShow(b.dataset.scope || 'game'); });
 (function () {
   const st = document.createElement('style'); st.textContent = `
@@ -1267,7 +1268,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 .pg-show-tp { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .pg-show-tp span { border: 1px solid #e2cc9c; border-radius: 999px; padding: 1px 10px; font-size: .9rem; }
 .pg-show-ok { font-weight: 700; color: #2e7d32; }
 .pg-show-pat { margin: 4px 0 0; padding-left: 20px; }
-.pg-showt { margin-left: 8px; }
+.pg-showt, .pg-camp { margin-left: 8px; }
 html.ek-nox .pg-show-game { background: #2a2018; border-color: #6c5236; } html.ek-nox .pg-show-name input { background: #1c1610; border-color: #6c5236; }
 html.ek-nox .pg-show-big b { color: #ffc766; } html.ek-nox .pg-show-big span { color: #cbb895; }`;
   (document.head || document.documentElement).appendChild(st);
@@ -1278,11 +1279,31 @@ const END_RE = /^\s*(play again|race again|start again|try again|play another|ne
 /* most games call their last button id="again": New board, New tower, More sentences, Another word... */
 const AGAIN_RE = /^\s*(new|more|another|rob another|practise with)\b/i;
 const isEndButton = b => (b.id !== 'clear' && b.id !== 'menu' && END_RE.test(b.textContent || '')) || (b.id === 'again' && AGAIN_RE.test(b.textContent || ''));
+/* "Return to camp": back to the year-group (or Teacher) page the pupil chose the game from.
+   Same rules as the Redi button (shared/redi.js, greek/shared/redi.js): ?from= on the address,
+   then the last year page opened in this session, then the redi.js script's data-default. */
+const CAMP_NAMES = GREEK
+  ? { year7: 'Hoplites (Year 7)', year8: 'Lochagos (Year 8)', teacher: 'Strategos (Teacher)', ekphyge: 'the escape rooms', heortai: 'the festival games' }
+  : { year5: 'Tiro (Year 5)', year6: 'Miles (Year 6)', year7: 'Optio (Year 7)', year8: 'Centurio (Year 8)', teacher: 'Legatus (Teacher)', effuge: 'the escape rooms', feriae: 'the seasonal games' };
+function campPlace() {
+  const ok = v => Object.prototype.hasOwnProperty.call(CAMP_NAMES, v) ? v : '';
+  let from = '';
+  try { from = ok(new URLSearchParams(location.search).get('from') || ''); } catch (e) {}
+  if (!from) { try { from = ok(sessionStorage.getItem(GREEK ? 'greekGames-from' : 'latinGames-from') || ''); } catch (e) {} }
+  if (!from) { const rs = document.querySelector('script[src*="redi.js"][data-default]'); from = ok(rs ? rs.getAttribute('data-default') : ''); }
+  return from;
+}
+function campButtonHTML() {
+  const from = campPlace();
+  const href = from ? '../#' + from : '../';
+  const title = from ? 'Return to ' + CAMP_NAMES[from] + ' to choose another game' : 'Return to the activities homepage to choose another game';
+  return `<button type="button" class="btn pg-camp" data-href="${esc(href)}" title="${esc(title)}">⛺ Return to camp</button>`;
+}
 function reviewButtonHTML() {
   const n = run.filter(r => !r.ok).length;
   const show = `<button type="button" class="btn pg-showt" data-scope="game" title="A screen to show your teacher: your score, mistakes and progress">👁 Show my teacher</button>`;
   return (n ? `<button type="button" class="btn pg-review" title="${esc(T.reviewTitle)}">✎ ${esc(T.review)} (${n})</button>`
-    : `<span class="pg-noerr pg-review-none" title="${esc(T.noErrEn)}">✓ ${esc(T.noErr)}</span>`) + show;
+    : `<span class="pg-noerr pg-review-none" title="${esc(T.noErrEn)}">✓ ${esc(T.noErr)}</span>`) + show + campButtonHTML();
 }
 /* one review button per game: a game may announce its own end (gameOver) and also show a "Play again" button */
 const shownReview = () => [...document.querySelectorAll('.pg-review, .pg-review-none')].some(x => !x.closest('.pg-ov') && x.isConnected && (x.offsetParent !== null || x.getClientRects().length));
@@ -1297,7 +1318,7 @@ function addReviewNear(btn) {
 /* a game has ended: unroll the scroll of any standard or city just won */
 function scrollsAfterGame() { const FF = root.FactFiles; if (FF && FF.pending().length) setTimeout(() => FF.needFamous(() => FF.showPending()), 900); }
 function hideReviewButtons() { /* a new game has started: take away any review button left from the last one */
-  document.querySelectorAll('.pg-review, .pg-review-none, .pg-showt[data-scope="game"]').forEach(x => { if (!x.closest('.pg-ov')) { const row = x.parentElement; x.remove(); if (row && row.classList.contains('pg-review-row') && !row.children.length) row.remove(); } });
+  document.querySelectorAll('.pg-review, .pg-review-none, .pg-showt[data-scope="game"], .pg-camp').forEach(x => { if (!x.closest('.pg-ov')) { const row = x.parentElement; x.remove(); if (row && row.classList.contains('pg-review-row') && !row.children.length) row.remove(); } });
 }
 function scanForEnd(root0) {
   if (!run.length) return;
