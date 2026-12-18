@@ -173,7 +173,9 @@ function itemsOf(h, title) {
 }
 const supOf = h => { const it = itemsOf(h, 'Comparison').find(x => /superlative/.test(x[1])); return it ? it[0] : ''; };
 const impsOf = h => itemsOf(h, 'Imperative').filter(x => /singular|plural/.test(x[1])).map(x => ({ f: x[0], num: /plural/.test(x[1]) ? 'plural' : 'singular', en: x[2] }));
-const SUP_COST = 4;
+const SUP_COST = 4, COMP_COST = 2;
+const compOf = h => { const it = itemsOf(h, 'Comparison').find(x => /comparative/.test(x[1])); return it ? it[0] : ''; };
+const COST = { sup: SUP_COST, comp: COMP_COST };
 const firstEn = h => String(h.en).split(/[,;]/)[0].replace(/\(.*?\)/g, '').trim();
 
 /* =====================================================================
@@ -188,33 +190,34 @@ const KIND = {
   conj: { name: 'Conjunction', short: 'give you an extra order.', icon: '🔗', colour: '#7a4bb3', what: (p, r) => `Joins orders: +${r >= 2 ? 2 : 1} extra order this turn.` },
   prep: { name: 'Preposition', short: 'are free and draw more cards.', icon: '🧭', colour: '#1f8a8a', what: (p, r) => `Free: draw ${r >= 2 ? 3 : 2} cards.` },
   other: { name: 'Little word', short: 'attack and defend a little.', icon: '🎯', colour: '#6b604c', what: p => `Attack for ${p} and defend for ${p}.` },
+  comp: { name: 'Comparative', pl: 'Comparatives', short: `double your next verb, noun or little word, for ${COMP_COST} morale.`, icon: '🥈', colour: '#7d8790', what: () => `Doubles your next verb, noun or little word. Costs ${COMP_COST} morale.` },
   sup: { name: 'Superlative', pl: 'Superlatives', short: `triple your next verb, noun or little word, for ${SUP_COST} morale.`, icon: '👑', colour: '#b8860b', what: () => `Triples your next verb, noun or little word. Costs ${SUP_COST} morale.` },
   imp: { name: 'Rally!', pl: 'Imperatives (Rally!)', short: 'restore morale.', icon: '📣', colour: '#c2255c', what: p => `Rally! Restore ${p} morale.` }
 };
 const cardKind = c => c.sp || kindOf(byId(c.id));
 function power(card) {
   const h = byId(card.id), r = rarity(h), k = cardKind(card);
-  const base = (k === 'verb' || k === 'noun') ? 4 + 2 * r : k === 'other' ? 1 + r : k === 'imp' ? 4 + 2 * r : k === 'sup' ? 3 : 2 + r;
+  const base = (k === 'verb' || k === 'noun') ? 4 + 2 * r : k === 'other' ? 1 + r : k === 'imp' ? 4 + 2 * r : k === 'sup' || k === 'comp' ? 3 : 2 + r;
   return Math.round(base * MULT[card.rank]);
 }
 const POS_LABEL = h => ({ 'question word': 'question word' })[h.pos] || h.pos;
 /* the word a card shows: the superlative or the imperative for special cards */
-const cardWord = c => { const h = byId(c.id); if (c.sp === 'sup') return supOf(h) || h.lat; if (c.sp === 'imp') { const i = impsOf(h)[0]; return (i ? i.f : h.lat) + '!'; } return h.lat; };
+const cardWord = c => { const h = byId(c.id); if (c.sp === 'sup') return supOf(h) || h.lat; if (c.sp === 'comp') return compOf(h) || h.lat; if (c.sp === 'imp') { const i = impsOf(h)[0]; return (i ? i.f : h.lat) + '!'; } return h.lat; };
 function cardHTML(card, o) {
   o = o || {};
   const h = byId(card.id), k = KIND[cardKind(card)], r = rarity(h), p = power(card);
   const stars = '★'.repeat(r);
   const pips = card.sp ? '★' : ['', 'I', 'II', 'III'][card.rank];
   /* a special card shows its dictionary word, so the superlative or imperative is not given away */
-  const pos = card.sp === 'sup' ? 'superlative card' : card.sp === 'imp' ? 'Rally! card' : POS_LABEL(h);
-  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
+  const pos = card.sp === 'sup' ? 'superlative card' : card.sp === 'comp' ? 'comparative card' : card.sp === 'imp' ? 'Rally! card' : POS_LABEL(h);
+  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : card.sp === 'comp' ? `“more ${firstEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
   return `<button class="card${card.sp ? ' special' : ''}${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
     <span class="ctop"><span class="cicon" aria-hidden="true">${k.icon}</span><span class="crank" title="${card.sp ? 'Special card' : 'Rank ' + pips}">${pips}</span></span>
     <span class="cword lat">${esc(h.lat)}</span>
     <span class="cpos">${esc(pos)}</span>
     ${o.meaning ? `<span class="cen">${esc0(en)}</span>` : ''}
     <span class="cwhat">${esc0(k.what(p, card.rank))}</span>
-    <span class="cfoot"><span class="cstars" title="Rarity: ${r} of ${TIERS.length} (${esc0(E.TIER_NAME ? (E.TIER_NAME[h.tier] || '') : '')} word)">${stars}</span><span class="cpow">${card.sp === 'sup' ? '×3' : ['adj', 'adv', 'verb', 'noun', 'other', 'imp'].includes(cardKind(card)) ? p : ''}</span></span>
+    <span class="cfoot"><span class="cstars" title="Rarity: ${r} of ${TIERS.length} (${esc0(E.TIER_NAME ? (E.TIER_NAME[h.tier] || '') : '')} word)">${stars}</span><span class="cpow">${card.sp === 'sup' ? '×3' : card.sp === 'comp' ? '×2' : ['adj', 'adv', 'verb', 'noun', 'other', 'imp'].includes(cardKind(card)) ? p : ''}</span></span>
   </button>`;
 }
 
@@ -346,7 +349,12 @@ function qImp(h) {
   return { kind: 'type', ask: `Type the imperative ${i.num} of this verb (“${i.en}”)`, prompt: h.lat, lat: true, greekInput: GR, answer: i.f, show: i.f,
     check: t => TL.matchTarget(t, i.f) ? 'exact' : '', explain: `The imperative ${i.num} of ${h.lat} is ${i.f}, “${i.en}”.`, topic: 'v_imper', showExplain: true };
 }
-const specialQ = c => c.sp === 'sup' ? qSup(byId(c.id)) : qImp(byId(c.id));
+function qComp(h) {
+  const s = compOf(h);
+  return { kind: 'type', ask: `Type the comparative of this adjective (“more ${firstEn(h)}”)`, prompt: h.dict || h.lat, lat: true, greekInput: GR, answer: s, show: s,
+    check: t => TL.matchTarget(t, s) ? 'exact' : '', explain: `The comparative of ${h.lat} is ${s}, “more ${firstEn(h)}”.`, topic: 'comp', showExplain: true };
+}
+const specialQ = c => c.sp === 'sup' ? qSup(byId(c.id)) : c.sp === 'comp' ? qComp(byId(c.id)) : qImp(byId(c.id));
 /* the question for playing a card, by its rank (a boss's trial can change it) */
 function battleQ(card) {
   const h = byId(card.id);
@@ -552,7 +560,7 @@ function setup() {
       <div><b>3. Camp.</b> After each battle, recruit, drill a card (rank II: identify its forms; rank III: make them) or rest. Every third camp you can do all three.</div>
       <div><b>4. Climb.</b> ${opt.mode === 'endless' ? 'Keep winning battles for as long as you can.' : `Win seven battles to ${GR ? 'win the war' : 'take Rome'}.`} 👑 Great battles have a grammar trial.</div></div>
       <div class="kinds">${Object.values(KIND).map(k => `<span class="kind" style="--kc:${k.colour}">${k.icon} <b>${esc0(k.pl || k.name + 's')}</b> ${esc0(k.short)}</span>`).join('')}</div>
-      <p class="note">Rarer words are stronger: ★ is a ${GR ? 'Level 1' : 'Year 5'} word, and each later word list adds a ★. Superlative and Rally! cards can be recruited at camp once you have learnt ${GR ? 'imperatives (Level 1) and comparison (Level 2)' : 'imperatives (Year 6) and comparison (CE Level 2)'}.</p>
+      <p class="note">Rarer words are stronger: ★ is a ${GR ? 'Level 1' : 'Year 5'} word, and each later word list adds a ★. Comparative, superlative and Rally! cards can be recruited at camp once you have learnt ${GR ? 'imperatives (Level 1) and comparison (Level 2)' : 'imperatives (Year 6) and comparison (CE Level 2)'}.</p>
       ${fame.played ? `<p class="note">Campaigns: <b>${fame.played}</b> · won: <b>${fame.won}</b> · furthest in a campaign: battle <b>${fame.best}</b>${fame.endless ? ` · endless record: <b>${fame.endless}</b> battles` : ''}.</p>` : ''}</section>
     <div class="row end"><button class="btn primary big" id="go">${saved ? 'Start again' : opt.mode === 'endless' ? 'Start the endless war!' : 'Start the campaign!'}</button></div>`;
   app.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { opt.side = b.dataset.side; saveOpt(); const y = scrollY; setup(); scrollTo(0, y); });
@@ -599,7 +607,7 @@ function offerWords(n, want) {
 /* a superlative or Rally! card to offer, if the level has reached them */
 function specialOffer() {
   const opts = [];
-  if (taught('comp')) { const a = POOL.filter(h => h.pos === 'adjective' && supOf(h)); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); }
+  if (taught('comp')) { const a = POOL.filter(h => h.pos === 'adjective' && supOf(h)); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); const c = POOL.filter(h => h.pos === 'adjective' && compOf(h)); if (c.length) opts.push({ sp: 'comp', h: LC.pick(c) }); }
   if (taught('v_imper')) { const v = POOL.filter(h => h.pos === 'verb' && impsOf(h).length); if (v.length) opts.push({ sp: 'imp', h: LC.pick(v) }); }
   return opts.length ? LC.pick(opts) : null;
 }
@@ -694,7 +702,7 @@ function floorIntro() {
 let B = null;
 function battle(F) {
   RUN.phase = 'floor';
-  B = { F, draw: LC.shuffle(RUN.deck.map(c => c)), hand: [], discard: [], orders: 0, block: 0, bNoun: 0, bVerb: 0, triple: false, turn: 0, busy: false, log: [], shown: { me: RUN.morale, foe: F.hp } };
+  B = { F, draw: LC.shuffle(RUN.deck.map(c => c)), hand: [], discard: [], orders: 0, block: 0, bNoun: 0, bVerb: 0, triple: 1, turn: 0, busy: false, log: [], shown: { me: RUN.morale, foe: F.hp } };
   startTurn();
 }
 function drawCards(n) {
@@ -718,7 +726,7 @@ function render(msg, fx) {
   const floats = list => (list || []).map(([t, c], k) => `<span class="float ${c}" style="animation-delay:${k * .25}s">${esc0(t)}</span>`).join('');
   app.innerHTML = `<div class="field">
       <div class="side me ${fx.meCls || ''}"><div class="bust">${sideBust(RUN.side)}${floats(fx.me)}</div><div class="sinfo"><b>${esc0(me.name)}</b> <span class="note">morale</span>${bar('hpMe', RUN.morale, RUN.max, B.shown.me, RUN.morale < RUN.max / 3 ? 'low' : '')}
-        <div class="status">${B.block ? `<span class="tag blk">🛡️ ${B.block}</span>` : ''}${B.bNoun ? `<span class="tag">✨ next noun +${B.bNoun}</span>` : ''}${B.bVerb ? `<span class="tag">🔥 next verb +${B.bVerb}</span>` : ''}${B.triple ? '<span class="tag tri">👑 next card ×3</span>' : ''}</div></div></div>
+        <div class="status">${B.block ? `<span class="tag blk">🛡️ ${B.block}</span>` : ''}${B.bNoun ? `<span class="tag">✨ next noun +${B.bNoun}</span>` : ''}${B.bVerb ? `<span class="tag">🔥 next verb +${B.bVerb}</span>` : ''}${B.triple > 1 ? `<span class="tag tri">${B.triple >= 3 ? '👑' : '🥈'} next card ×${B.triple}</span>` : ''}</div></div></div>
       <div class="vs">vs</div>
       <div class="side foe ${fx.foeCls || ''}" id="foe"><div class="bust">${bustSVG(fs.colour, fs.crest, GR, fs.emblem)}${floats(fx.foe)}</div><div class="sinfo"><b class="${GR ? 'lat' : ''}">${esc(GR ? F.full : F.name)}</b>${F.boss ? ' 👑' : ''} <span class="note">strength</span>${bar('hpFoe', F.hp, F.max, B.shown.foe, 'foe')}
         <div class="status">${F.block ? `<span class="tag blk">🏰 ${F.block}</span>` : ''}<span class="tag intent" title="What they will do at the end of your turn">${I.icon} ${esc0(I.text)}</span></div></div></div>
@@ -728,7 +736,7 @@ function render(msg, fx) {
       <div class="row orders"><span class="ord">Orders left: ${'<i class="o on"></i>'.repeat(B.orders)}${'<i class="o"></i>'.repeat(Math.max(0, 3 - B.orders))}</span>
         <span class="note">Draw pile ${B.draw.length} · used ${B.discard.length}${RUN.timer ? ` · ⏱ ${TIMER_SECS}s` : ''}</span><span class="spacer" style="flex:1"></span><button class="btn" id="end">End turn</button></div>
       <p class="note msg" id="msg" aria-live="polite">${esc0(msg || (B.orders ? 'Choose a card to play. You must answer a question on its word.' : 'No orders left: end your turn.'))}</p>
-      <div class="hand${B.deal ? ' deal' : ''}" id="hand">${B.hand.map((c, i) => cardHTML(c, { attr: `data-i="${i}"`, disabled: !B.orders || (c.sp === 'sup' && RUN.morale <= SUP_COST) })).join('')}</div>
+      <div class="hand${B.deal ? ' deal' : ''}" id="hand">${B.hand.map((c, i) => cardHTML(c, { attr: `data-i="${i}"`, disabled: !B.orders || (COST[c.sp] && RUN.morale <= COST[c.sp]) })).join('')}</div>
       <div id="q" class="bq"></div>
     </section>`;
   app.querySelectorAll('#hand .card').forEach((c, i) => c.style.setProperty('--d', i * .07 + 's'));
@@ -742,7 +750,7 @@ function render(msg, fx) {
 function playCard(i) {
   if (B.busy || !B.orders) return;
   const card = B.hand[i]; if (!card) return;
-  if (card.sp === 'sup' && RUN.morale <= SUP_COST) return;
+  if (COST[card.sp] && RUN.morale <= COST[card.sp]) return;
   B.busy = true;
   app.querySelectorAll('#hand .card').forEach((b, k) => { b.disabled = true; if (k === i) b.classList.add('chosen'); });
   $('end').disabled = true;
@@ -779,8 +787,8 @@ function hitFoe(n, fx) {
 function apply(card, swift) {
   const h = byId(card.id), k = cardKind(card), fx = { foe: [], me: [] }, sw = swift ? 1.5 : 1, p = Math.round(power(card) * sw);
   const T = B.F.trial;
-  const tri = ['verb', 'noun', 'other'].includes(k) && B.triple ? 3 : 1; if (tri > 1) B.triple = false;
-  const tag = (swift ? ' ⚡ Swift!' : '') + (tri > 1 ? ' 👑 Tripled!' : '');
+  const tri = ['verb', 'noun', 'other'].includes(k) && B.triple > 1 ? B.triple : 1; if (tri > 1) B.triple = 1;
+  const tag = (swift ? ' ⚡ Swift!' : '') + (tri > 1 ? ` ${tri >= 3 ? '👑' : '🥈'} ×${tri}!` : '');
   const out = msg => ({ msg: msg + tag, fx });
   if (k === 'verb') { const boost = B.bVerb, n = (p + boost) * tri; B.bVerb = 0; return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!`); }
   if (k === 'noun') { const boost = B.bNoun, n = (p + boost) * tri; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; return out(`🛡️ ${h.lat} defends: +${n} block${boost ? ` (with +${boost} from your adjective)` : ''}.`); }
@@ -788,7 +796,11 @@ function apply(card, swift) {
   if (k === 'adv') { B.bVerb += p; fx.me.push([`🔥 +${p}`, 'buff']); return out(`🔥 Your next verb will attack for ${p} more.`); }
   if (k === 'conj') { const x = card.rank >= 2 ? 2 : 1; B.orders += 1 + x; fx.me.push([`+${x} order`, 'buff']); return out(`🔗 ${h.lat} joins your orders: +${x} order${x > 1 ? 's' : ''}.`); }
   if (k === 'prep') { B.orders += 1; const x = card.rank >= 2 ? 3 : 2; drawCards(x); fx.me.push([`+${x} cards`, 'buff']); return out(`🧭 Free order: you draw ${x} cards.`); }
-  if (k === 'sup') { B.triple = true; RUN.morale -= SUP_COST; fx.me.push([`-${SUP_COST}`, 'dmg'], ['👑 ×3', 'buff']); fx.meCls = 'power'; return out(`👑 ${cardWord(card)}! Your next verb, noun or little word is tripled (it cost ${SUP_COST} morale).`); }
+  if (k === 'sup' || k === 'comp') {
+    const f = k === 'sup' ? 3 : 2, cost = COST[k]; B.triple = Math.min(6, B.triple * f); RUN.morale -= cost;
+    fx.me.push([`-${cost}`, 'dmg'], [`${f === 3 ? '👑' : '🥈'} ×${B.triple}`, 'buff']); fx.meCls = 'power';
+    return out(`${f === 3 ? '👑' : '🥈'} ${cardWord(card)}! Your next verb, noun or little word is multiplied by ${B.triple} (it cost ${cost} morale).`);
+  }
   if (k === 'imp') { const heal = Math.min(p, RUN.max - RUN.morale); RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); fx.meCls = 'healed'; return out(`📣 ${cardWord(card)} Your army rallies: +${heal} morale.`); }
   const n = p * tri; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']);
   if (T && T.k === 'tense') return out(`🎯 ${h.lat}: no damage (only ${T.t} verbs hurt this enemy), but +${n} block.`);
@@ -878,7 +890,7 @@ function camp() {
     ${grand ? `<p class="grand">🎉 <b>A grand camp!</b> This time you can recruit, drill <b>and</b> rest, once each.</p>` : ''}
     <p>Morale ${RUN.morale} of ${RUN.max} · ${RUN.deck.length} cards. ${grand ? 'Choose what to do first.' : 'Choose <b>one</b> thing to do before the next battle.'}</p>
     <div class="campopts">
-      ${opt3('rec', '📜', 'Recruit', `Three new recruits. Give each meaning to add it to your army.${sp ? ' One of them is a special card (a superlative or a Rally!).' : ''}`, true)}
+      ${opt3('rec', '📜', 'Recruit', `Three new recruits. Give each meaning to add it to your army.${sp ? ' One of them is a special card (a comparative, a superlative or a Rally!).' : ''}`, true)}
       ${opt3('drill', '🏋️', 'Drill', `Train up to ${DRILLS} cards: two right answers on a card’s forms raise its rank.`, canDrill)}
       ${opt3('rest', '🔥', 'Rest and revise', bossNext() && RUN.morale < RUN.max ? `👑 A great battle is next: revise ${restWords().length} words, enough to refill your morale completely if you get them all right (+5 each).` : `${RUN.missed.length ? `Revise ${Math.min(5, RUN.missed.length)} word${RUN.missed.length === 1 ? '' : 's'} you got wrong.` : 'Revise four words from your army.'} Each right answer restores 5 morale.`, true)}
     </div>
