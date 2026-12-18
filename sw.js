@@ -199,6 +199,7 @@ const PRECACHE = [
   "shared/famous-greeks.js",
   "shared/famous-romans.js",
   "shared/famous.js",
+  "shared/derivatio.js",
   "shared/feriae.js",
   "shared/hiems.js",
   "shared/hiems.css",
