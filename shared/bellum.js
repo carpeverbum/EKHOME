@@ -109,8 +109,16 @@ function setLevel(lv) {
 const TIERS = TL.LISTS.map(l => l.tier);
 const rarity = h => Math.max(1, TIERS.filter(t => t <= h.tier).length);
 const POS_KIND = { verb: 'verb', noun: 'noun', adjective: 'adj', adverb: 'adv', conjunction: 'conj', preposition: 'prep' };
-const kindOf = h => POS_KIND[h.pos] || 'other';
-const PLAYABLE = h => h && h.en && h.lat && !/^-/.test(h.lat) && !/^\(/.test(h.en) && !['phrase', 'enclitic', 'article'].includes(h.pos);
+/* a number word's value (unus 1, duodecim 12), or null */
+const numVal = h => { const m = String(h.en).split(/[,;(]/)[0].trim(); const n = numberIn(m); return n != null && n > 0 ? n : null; };
+const kindOf = h => {
+  if (h.pos === 'article') return 'art';
+  if (h.pos === 'enclitic' || (GR && h.lat === 'καί')) return 'join';
+  if (h.pos === 'pronoun' && !/[?;]$/.test(h.lat)) return 'pron';
+  if (h.pos === 'number' && numVal(h)) return 'num';
+  return POS_KIND[h.pos] || 'other';
+};
+const PLAYABLE = h => h && h.en && h.lat && (!/^-/.test(h.lat) || h.pos === 'enclitic') && !/^\(/.test(h.en) && h.pos !== 'phrase';
 let POOL = [];
 const HEADS = () => E.headwords;
 function buildPool() { POOL = HEADS().filter(h => PLAYABLE(h) && h.tier <= TIER); }
@@ -176,7 +184,10 @@ const impsOf = h => itemsOf(h, 'Imperative').filter(x => /singular|plural/.test(
 const SUP_COST = 4, COMP_COST = 2;
 const compOf = h => { const it = itemsOf(h, 'Comparison').find(x => /comparative/.test(x[1])); return it ? it[0] : ''; };
 const COST = { sup: SUP_COST, comp: COMP_COST };
-const firstEn = h => String(h.en).split(/[,;]/)[0].replace(/\(.*?\)/g, '').trim();
+const firstEn = h => String(h.en).split(/[,;]/)[0].replace(/\(.*?\)/g, '').replace(/\s*\(.*$/, '').trim();
+/* "better", not "more good" */
+const COMP_EN = { good: 'better', bad: 'worse', big: 'bigger', great: 'greater', large: 'larger', small: 'smaller', little: 'smaller', much: 'more', many: 'more', long: 'longer', high: 'higher', deep: 'deeper', wise: 'wiser', brave: 'braver', happy: 'happier', tired: 'more tired' };
+const compEn = h => COMP_EN[firstEn(h)] || 'more ' + firstEn(h);
 
 /* =====================================================================
    CARD POWER
@@ -189,14 +200,22 @@ const KIND = {
   adv: { name: 'Adverb', short: 'make your next verb stronger.', icon: '🔥', colour: '#d9822b', what: p => `Your next verb attacks for ${p} more.` },
   conj: { name: 'Conjunction', short: 'give you an extra order.', icon: '🔗', colour: '#7a4bb3', what: (p, r) => `Joins orders: +${r >= 2 ? 2 : 1} extra order this turn.` },
   prep: { name: 'Preposition', short: 'are free and draw more cards.', icon: '🧭', colour: '#1f8a8a', what: (p, r) => `Free: draw ${r >= 2 ? 3 : 2} cards.` },
+  pron: { name: 'Pronoun', short: 'stand in for your last card.', icon: '🪞', colour: '#3b5bdb', what: (p, r) => `Stands in for your last verb, noun, number or little word this turn: repeats it at ${PCT[r]}% power.` },
+  num: { name: 'Number', short: 'strike several times.', icon: '🔢', colour: '#495057', what: (p, r, c) => { const n = hitsOf(c); return n > 1 ? `Strikes ${n} times for ${Math.ceil(p / n)} each.` : `One mighty blow for ${p}.`; } },
+  art: { name: 'Article', short: 'make your next noun charge.', icon: '🐎', colour: '#a61e4d', gr: true, what: (p, r) => `Your next noun charges: it also attacks for ${PCT[r]}% of its defence.` },
+  join: { name: 'Joining word', short: 'join your next two cards.', icon: '🪢', colour: '#5c940d', what: p => `Free: your next two cards get +${p} each.` },
   other: { name: 'Little word', short: 'attack and defend a little.', icon: '🎯', colour: '#6b604c', what: p => `Attack for ${p} and defend for ${p}.` },
   comp: { name: 'Comparative', pl: 'Comparatives', short: `double your next verb, noun or little word, for ${COMP_COST} morale.`, icon: '🥈', colour: '#7d8790', what: () => `Doubles your next verb, noun or little word. Costs ${COMP_COST} morale.` },
   sup: { name: 'Superlative', pl: 'Superlatives', short: `triple your next verb, noun or little word, for ${SUP_COST} morale.`, icon: '👑', colour: '#b8860b', what: () => `Triples your next verb, noun or little word. Costs ${SUP_COST} morale.` },
   imp: { name: 'Rally!', pl: 'Imperatives (Rally!)', short: 'restore morale.', icon: '📣', colour: '#c2255c', what: p => `Rally! Restore ${p} morale.` }
 };
 const cardKind = c => c.sp || kindOf(byId(c.id));
+const PCT = [0, 50, 75, 100];
+/* a number strikes as many times as it says, up to six */
+const hitsOf = c => Math.min(6, numVal(byId(c.id)) || 1);
 function power(card) {
   const h = byId(card.id), r = rarity(h), k = cardKind(card);
+  if (k === 'num') { const n = hitsOf(card); return Math.round((3 + 2 * r) * (1 + 0.1 * n) * MULT[card.rank]); }
   const base = (k === 'verb' || k === 'noun') ? 4 + 2 * r : k === 'other' ? 1 + r : k === 'imp' ? 4 + 2 * r : k === 'sup' || k === 'comp' ? 3 : 2 + r;
   return Math.round(base * MULT[card.rank]);
 }
@@ -210,14 +229,14 @@ function cardHTML(card, o) {
   const pips = card.sp ? '★' : ['', 'I', 'II', 'III'][card.rank];
   /* a special card shows its dictionary word, so the superlative or imperative is not given away */
   const pos = card.sp === 'sup' ? 'superlative card' : card.sp === 'comp' ? 'comparative card' : card.sp === 'imp' ? 'Rally! card' : POS_LABEL(h);
-  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : card.sp === 'comp' ? `“more ${firstEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
+  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : card.sp === 'comp' ? `“${compEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
   return `<button class="card${card.sp ? ' special' : ''}${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
     <span class="ctop"><span class="cicon" aria-hidden="true">${k.icon}</span><span class="crank" title="${card.sp ? 'Special card' : 'Rank ' + pips}">${pips}</span></span>
     <span class="cword lat">${esc(h.lat)}</span>
     <span class="cpos">${esc(pos)}</span>
     ${o.meaning ? `<span class="cen">${esc0(en)}</span>` : ''}
-    <span class="cwhat">${esc0(k.what(p, card.rank))}</span>
-    <span class="cfoot"><span class="cstars" title="Rarity: ${r} of ${TIERS.length} (${esc0(E.TIER_NAME ? (E.TIER_NAME[h.tier] || '') : '')} word)">${stars}</span><span class="cpow">${card.sp === 'sup' ? '×3' : card.sp === 'comp' ? '×2' : ['adj', 'adv', 'verb', 'noun', 'other', 'imp'].includes(cardKind(card)) ? p : ''}</span></span>
+    <span class="cwhat">${esc0(k.what(p, card.rank, card))}</span>
+    <span class="cfoot"><span class="cstars" title="Rarity: ${r} of ${TIERS.length} (${esc0(E.TIER_NAME ? (E.TIER_NAME[h.tier] || '') : '')} word)">${stars}</span><span class="cpow">${card.sp === 'sup' ? '×3' : card.sp === 'comp' ? '×2' : ['adj', 'adv', 'verb', 'noun', 'other', 'imp', 'num', 'join'].includes(cardKind(card)) ? p : ['pron', 'art'].includes(cardKind(card)) ? PCT[card.rank] + '%' : ''}</span></span>
   </button>`;
 }
 
@@ -321,23 +340,111 @@ function qMake(h) { return qMakeFrom(h, cellsOf(h)); }
 function qMakeWhere(h, test) { const cells = cellsOf(h).filter(c => test(c.d)); return cells.length ? qMakeFrom(h, cells) : null; }
 /* rank III adjectives: make the adjective agree with a noun ("bonus" with "puellas") */
 const genderOf = n => { const m = /noun, (masculine|feminine|neuter)$/.exec(n.cls || ''); return m ? m[1] : ''; };
-function qAgree(adj) {
-  const acells = cellsOf(adj), nouns = POOL.filter(x => x.pos === 'noun' && genderOf(x));
-  for (let tries = 0; tries < 20 && nouns.length; tries++) {
-    const n = LC.pick(nouns), g = genderOf(n), ncells = cellsOf(n);
+/* o: { cells (the adjective's forms), cases (the noun cases allowed), name, en, mc (multiple choice), topic, topicLabel } */
+function qAgree(adj, o) {
+  o = o || {};
+  const acells = o.cells || cellsOf(adj), nouns = POOL.filter(x => x.pos === 'noun' && genderOf(x));
+  const name = o.name || adj.lat, en = o.en || adj.en;
+  for (let tries = 0; tries < 30 && nouns.length; tries++) {
+    const n = LC.pick(nouns), g = genderOf(n), ncells = cellsOf(n).filter(c => !o.cases || o.cases.some(k => c.d.startsWith(CASE_FULL[k] + ' ')));
     if (!ncells.length) continue;
     const c = LC.pick(ncells), form = LC.pick(cellForms(c)), fk = TL.normT(form);
-    const parses = LC.uniq(ncells.filter(x => formsKey(x.f).includes(fk)).map(x => x.d));
+    const parses = LC.uniq(cellsOf(n).filter(x => formsKey(x.f).includes(fk)).map(x => x.d));
     const answers = LC.uniq(acells.filter(a => parses.some(d => a.d === g + ' ' + d)).flatMap(cellForms));
     if (!answers.length) continue;
     const main = acells.find(a => a.d === g + ' ' + c.d), ans = main ? cellForms(main)[0] : answers[0];
-    return { kind: 'type', ask: `Make ${adj.lat} (“${adj.en}”) agree with this noun`, prompt: form, lat: true, greekInput: GR, answer: ans, show: answers.join(' or '), agree: true,
-      check: t => TL.matchTarget(t, answers) ? 'exact' : '',
-      explain: `${form} (“${n.en}”) is ${g} ${parses.join(' or ')}, so ${adj.lat} becomes ${answers.join(' or ')}.`, topic: 'tables:noun', topicLabel: 'Adjective agreement' };
+    const q = { ask: o.ask || `Make ${name} (“${en}”) agree with this noun`, prompt: form, lat: true, answer: ans, show: answers.join(' or '), agree: true,
+      explain: `${form} (“${n.en}”) is ${g} ${parses.join(' or ')}, so ${name} becomes ${answers.join(' or ')}.`, topic: o.topic || 'tables:noun', topicLabel: o.topicLabel || 'Adjective agreement', showExplain: o.showExplain };
+    if (o.mc) {
+      const ak = new Set(answers.map(TL.normT));
+      const wrong = LC.shuffle(LC.uniq(acells.flatMap(cellForms).filter(f => !ak.has(TL.normT(f))))).slice(0, 3);
+      if (wrong.length < 2) continue;
+      return Object.assign(q, { kind: 'mc', options: LC.shuffle([ans].concat(wrong)) });
+    }
+    return Object.assign(q, { kind: 'type', greekInput: GR, check: t => TL.matchTarget(t, answers) ? 'exact' : '' });
   }
-  return qMake(adj);
+  return null;
 }
-const rank3Q = h => h.pos === 'adjective' ? qAgree(h) : qMake(h);
+/* the article: choose (rank I) or type (rank II and III) the article that goes with a noun */
+const qArticle = (h, mc) => qAgree(h, { ask: `Which form of the article goes with this noun?`, mc, topic: 'tables:noun', topicLabel: 'The article' }) || qChooseMeaning(h);
+/* joining words (-que, -ve, καί): join two nouns, keeping them in the same case */
+function qJoin(h, typed) {
+  const nouns = POOL.filter(x => x.pos === 'noun' && cellsOf(x).length), word = String(h.lat).replace(/^-/, ''), encl = /^-/.test(h.lat), en = firstEn(h);
+  const glue = (a, b) => encl ? `${a} ${b}${word}` : `${a} ${word === 'καί' ? 'καὶ' : word} ${b}`;
+  for (let tries = 0; tries < 30 && nouns.length > 1; tries++) {
+    const a = LC.pick(nouns), b = LC.pick(nouns); if (a === b || TL.normT(a.lat) === TL.normT(b.lat)) continue;
+    const ca = LC.pick(cellsOf(a)), cb = cellsOf(b).find(c => c.d === ca.d); if (!cb) continue;
+    const fa = cellForms(ca)[0], fb = cellForms(cb)[0], bad = LC.shuffle(cellsOf(b).filter(c => !formsKey(c.f).includes(TL.normT(fb))))[0];
+    if (!bad) continue;
+    const fx = cellForms(bad)[0], right = glue(fa, fb);
+    const how = encl ? `${h.lat} goes on the end of the second word` : `${word} goes between the two words`;
+    const q = { ask: `Join these with ${h.lat} (“${en}”), keeping both in the same case`, prompt: `${fa} + ${b.dict || b.lat}`, lat: true, answer: right, show: right,
+      explain: `${fa} is ${ca.d}, so ${b.lat} must be ${ca.d} too (${fb}), and ${how}: ${right}, “${a.en.split(/[,;]/)[0]} ${en} ${b.en.split(/[,;]/)[0]}”.`, topic: 'voc_conj', topicLabel: 'Joining words', showExplain: true };
+    if (typed) {
+      const norm = t => String(t).trim().split(/\s+/).map(x => TL.normT(x)).join(' ');
+      return Object.assign(q, { kind: 'type', greekInput: GR, check: t => norm(t) === norm(right) ? 'exact' : '' });
+    }
+    const wrong = LC.uniq([encl ? `${fa}${word} ${fb}` : `καὶ ${fa} ${fb}`, glue(fa, fx), encl ? `${fa}${word} ${fx}` : `${fa} ${fb} ${word}`]).filter(x => x !== right);
+    return Object.assign(q, { kind: 'mc', options: LC.shuffle([right].concat(wrong)), long: true });
+  }
+  return typed ? qTypeWord(h) : qChooseMeaning(h);
+}
+/* comparatives and superlatives declined, to agree with nouns */
+const stripAcute = x => x.normalize('NFD').replace(/\u0301/g, '').normalize('NFC');
+function degreeCells(form, sup) {
+  const out = [], CS = GR ? ['nom', 'acc', 'gen', 'dat'] : ['nom', 'acc', 'gen', 'dat', 'abl'];
+  const put = (g, endings) => ['singular', 'plural'].forEach((num, k) => CS.forEach((c, i) => { const e = endings[k][i]; if (e) out.push({ f: e, d: `${g} ${CASE_FULL[c]} ${num}` }); }));
+  if (GR) {
+    const m = /^(.*)(τερ|τατ)ος$/.exec(form); if (!m) return [];
+    const stem = m[1] + m[2], low = stripAcute(m[1]) + (m[2] === 'τερ' ? 'τέρ' : 'τάτ');
+    /* a long last syllable pulls the accent forward: σοφώτερος, σοφωτέρου */
+    const S = e => stem + e, L = e => low + e, fa = m[2] === 'τερ' ? 'α' : 'η';
+    const fem = fa === 'α' ? ['α', 'αν', 'ας', 'ᾳ'] : ['η', 'ην', 'ης', 'ῃ'];
+    put('masculine', [[S('ος'), S('ον'), L('ου'), L('ῳ')], [S('οι'), L('ους'), L('ων'), L('οις')]]);
+    put('feminine', [fem.map(L), [S('αι'), L('ας'), L('ων'), L('αις')]]);
+    put('neuter', [[S('ον'), S('ον'), L('ου'), L('ῳ')], [S('α'), S('α'), L('ων'), L('οις')]]);
+    return out;
+  }
+  if (sup) {
+    if (!/us$/.test(form)) return [];
+    const st = form.slice(0, -2), E = a => a.map(e => st + e);
+    put('masculine', [E(['us', 'um', 'i', 'o', 'o']), E(['i', 'os', 'orum', 'is', 'is'])]);
+    put('feminine', [E(['a', 'am', 'ae', 'ae', 'a']), E(['ae', 'as', 'arum', 'is', 'is'])]);
+    put('neuter', [E(['um', 'um', 'i', 'o', 'o']), E(['a', 'a', 'orum', 'is', 'is'])]);
+    return out;
+  }
+  if (!/or$/.test(form)) return [];
+  const st = form, nt = /ior$/.test(form) ? form.replace(/ior$/, 'ius') : form.replace(/or$/, 'us'), E = a => a.map(e => st + e);
+  const pl = E(['es', 'es', 'um', 'ibus', 'ibus']);
+  ['masculine', 'feminine'].forEach(g => put(g, [[st].concat(E(['em', 'is', 'i', 'e'])), pl]));
+  put('neuter', [[nt, nt].concat(E(['is', 'i', 'e'])), E(['a', 'a', 'um', 'ibus', 'ibus'])]);
+  return out;
+}
+/* Latin CE Level 2: nominative and accusative; CE Level 3 and above: every case. Greek: all four */
+const degreeCases = () => GR ? ['nom', 'acc', 'gen', 'dat'] : (LI < LC.lvIndex('ce3') ? ['nom', 'acc'] : ['nom', 'acc', 'gen', 'dat', 'abl']);
+function qDegreeAgree(h, sup) {
+  const form = sup ? supOf(h) : compOf(h), cells = degreeCells(form, sup);
+  if (!cells.length) return null;
+  const label = sup ? 'superlative' : 'comparative', en = sup ? 'very ' + firstEn(h) : compEn(h);
+  return qAgree(h, { cells, cases: degreeCases(), name: form, en, ask: `Make the ${label} ${form} (“${en}”) agree with this noun`, topic: 'comp', topicLabel: 'Comparatives and superlatives', showExplain: true });
+}
+/* the "Which is greater?" contest of degrees */
+function qDegrees() {
+  const adjs = POOL.filter(h => h.pos === 'adjective' && compOf(h) && supOf(h));
+  if (!adjs.length) return null;
+  const h = LC.pick(adjs), base = firstEn(h);
+  const D = [{ f: String(h.lat).split(/[,\s]/)[0], name: 'the ordinary adjective', en: base }, { f: compOf(h), name: 'the comparative', en: compEn(h) }, { f: supOf(h), name: 'the superlative', en: 'very ' + base }];
+  const about = D.map(d => `${d.f} is ${d.name} (“${d.en}”)`).join(', ');
+  if (LC.rnd(2)) {
+    const [i, j] = LC.shuffle([0, 1, 2]).slice(0, 2), hi = D[Math.max(i, j)];
+    return { kind: 'mc', ask: 'Which is greater?', prompt: `${D[i].f} or ${D[j].f}?`, lat: true, options: LC.shuffle([D[i].f, D[j].f]), answer: hi.f, show: hi.f,
+      explain: `${about}.`, topic: 'comp', topicLabel: 'Comparatives and superlatives', showExplain: true };
+  }
+  const t = LC.pick(D);
+  return { kind: 'mc', ask: `Which one means “${t.en}”?`, prompt: D.map(d => d.f).join(' · '), lat: true, options: LC.shuffle(D.map(d => d.f)), answer: t.f, show: t.f,
+    explain: `${about}.`, topic: 'comp', topicLabel: 'Comparatives and superlatives', showExplain: true };
+}
+const rank3Q = h => kindOf(h) === 'art' ? qArticle(h, false) : kindOf(h) === 'join' ? qJoin(h, true) : h.pos === 'adjective' ? (qAgree(h) || qMake(h)) : qMake(h);
 /* special cards */
 function qSup(h) {
   const s = supOf(h);
@@ -351,28 +458,34 @@ function qImp(h) {
 }
 function qComp(h) {
   const s = compOf(h);
-  return { kind: 'type', ask: `Type the comparative of this adjective (“more ${firstEn(h)}”)`, prompt: h.dict || h.lat, lat: true, greekInput: GR, answer: s, show: s,
-    check: t => TL.matchTarget(t, s) ? 'exact' : '', explain: `The comparative of ${h.lat} is ${s}, “more ${firstEn(h)}”.`, topic: 'comp', showExplain: true };
+  return { kind: 'type', ask: `Type the comparative of this adjective (“${compEn(h)}”)`, prompt: h.dict || h.lat, lat: true, greekInput: GR, answer: s, show: s,
+    check: t => TL.matchTarget(t, s) ? 'exact' : '', explain: `The comparative of ${h.lat} is ${s}, “${compEn(h)}”.`, topic: 'comp', showExplain: true };
 }
-const specialQ = c => c.sp === 'sup' ? qSup(byId(c.id)) : c.sp === 'comp' ? qComp(byId(c.id)) : qImp(byId(c.id));
+/* recruiting a comparative or superlative asks for its dictionary form; playing one asks for it to agree with a noun */
+const specialQ = (c, play) => c.sp === 'imp' ? qImp(byId(c.id)) : ((play && qDegreeAgree(byId(c.id), c.sp === 'sup')) || (c.sp === 'sup' ? qSup(byId(c.id)) : qComp(byId(c.id))));
 /* the question for playing a card, by its rank (a boss's trial can change it) */
 function battleQ(card) {
   const h = byId(card.id);
-  if (card.sp) return specialQ(card);
+  if (card.sp) return specialQ(card, true);
   const T = B && B.F && B.F.trial;
   if (T && T.k === 'tense' && h.pos === 'verb') { const q = qMakeWhere(h, d => T.re.test(d) && !/subjunctive|passive/.test(d)); if (q) return Object.assign(q, { trial: true }); }
   if (T && T.k === 'case' && h.pos === 'noun') { const q = qMakeWhere(h, d => d.startsWith(T.c + ' ')); if (q) return Object.assign(q, { trial: true }); }
-  if (card.rank >= 3) return rank3Q(h);
-  if (card.rank === 2) return inflects(h) ? qIdentify(h) : qTypeWord(h);
+  if (kindOf(h) === 'art') return qArticle(h, card.rank === 1);
+  if (kindOf(h) === 'join') return qJoin(h, card.rank >= 2);
+  if (card.rank >= 3 && inflects(h)) return rank3Q(h);
+  if (card.rank >= 2) return inflects(h) ? qIdentify(h) : qTypeWord(h);
   return qChooseMeaning(h);
 }
 /* the questions for drilling a card up to the next rank */
-const drillQ = (h, toRank) => toRank === 3 ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
+const drillQ = (h, toRank) => toRank === 3 || ['art', 'join'].includes(kindOf(h)) ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
+/* recruiting: type the meaning (the article and joining words: show you can use them) */
+const recruitQ = h => kindOf(h) === 'art' ? qArticle(h, true) : kindOf(h) === 'join' ? qJoin(h, false) : qTypeMeaning(h);
 
 /* ask a question in el; done(ok, feedbackEl, timeLeft 0–1) after the pupil answers.
    o.secs: a timer (a late answer counts as wrong) */
 function ask(el, q, done, o) {
   o = o || {};
+  if (TEST) TEST.q = q;
   let finished = false, raf = 0, t0 = 0;
   if (q.kind === 'mc') {
     el.innerHTML = UI.questionHTML(q);
@@ -559,7 +672,7 @@ function setup() {
       <div><b>2. Fight.</b> Each turn you draw five cards and have three orders. To play a card, answer a question on its word.</div>
       <div><b>3. Camp.</b> After each battle, recruit, drill a card (rank II: identify its forms; rank III: make them) or rest. Every third camp you can do all three.</div>
       <div><b>4. Climb.</b> ${opt.mode === 'endless' ? 'Keep winning battles for as long as you can.' : `Win seven battles to ${GR ? 'win the war' : 'take Rome'}.`} 👑 Great battles have a grammar trial.</div></div>
-      <div class="kinds">${Object.values(KIND).map(k => `<span class="kind" style="--kc:${k.colour}">${k.icon} <b>${esc0(k.pl || k.name + 's')}</b> ${esc0(k.short)}</span>`).join('')}</div>
+      <div class="kinds">${Object.values(KIND).filter(k => !k.gr || GR).map(k => `<span class="kind" style="--kc:${k.colour}">${k.icon} <b>${esc0(k.pl || k.name + 's')}</b> ${esc0(k.short)}</span>`).join('')}</div>
       <p class="note">Rarer words are stronger: ★ is a ${GR ? 'Level 1' : 'Year 5'} word, and each later word list adds a ★. Comparative, superlative and Rally! cards can be recruited at camp once you have learnt ${GR ? 'imperatives (Level 1) and comparison (Level 2)' : 'imperatives (Year 6) and comparison (CE Level 2)'}.</p>
       ${fame.played ? `<p class="note">Campaigns: <b>${fame.played}</b> · won: <b>${fame.won}</b> · furthest in a campaign: battle <b>${fame.best}</b>${fame.endless ? ` · endless record: <b>${fame.endless}</b> battles` : ''}.</p>` : ''}</section>
     <div class="row end"><button class="btn primary big" id="go">${saved ? 'Start again' : opt.mode === 'endless' ? 'Start the endless war!' : 'Start the campaign!'}</button></div>`;
@@ -653,7 +766,7 @@ function recruitOne(h, heading, next, sp) {
   app.innerHTML = `<section class="panel"><h2>${esc0(heading)}${sp ? ' <span>a special card!</span>' : ''}</h2>
     <div class="recruit"><div class="rcard">${cardHTML(sp ? Object.assign({}, card) : card, { disabled: true, cls: 'big' })}</div><div class="rq" id="q"></div></div>
     <h3 class="decklabel">Your army (${RUN.deck.length})</h3><div class="hand small">${RUN.deck.map(c => cardHTML(c, { disabled: true })).join('') || '<span class="note">No one yet.</span>'}</div></section>`;
-  ask($('q'), sp ? specialQ(card) : qTypeMeaning(h), (ok, fb) => {
+  ask($('q'), sp ? specialQ(card) : recruitQ(h), (ok, fb) => {
     if (ok) { RUN.deck.push(card); if (!sp) unmiss(h.id); fb.innerHTML += ` <b class="lat">${esc(cardWord(card))}</b> joins your army!`; const r = app.querySelector('.rcard .card'); if (r) r.classList.add('joined'); }
     else { if (!sp) { miss(h.id); fb.innerHTML += ' This word will come back later.'; } }
     then(fb, ok, next, 'Next recruit');
@@ -670,7 +783,9 @@ function trialFor(k) {
     return { k: 'tense', t, re: new RegExp(', ' + t + '( |$)'), text: `Only verbs in the ${t} tense can hurt this enemy. To play a verb, you must make a ${t} form of it, and little words do no damage.` };
   }
   const c = GR ? 'dative' : (LI >= 1 ? 'ablative' : 'accusative');
-  return { k: 'case', c, text: `This enemy’s army only gives way to the ${c}. To play a noun, you must put it in the ${c}.` };
+  /* once comparison has been taught, this trial adds a contest of degrees ("Which is greater?") */
+  const deg = taught('comp') && POOL.some(h => h.pos === 'adjective' && compOf(h) && supOf(h));
+  return { k: 'case', c, deg, text: `This enemy’s army only gives way to the ${c}. To play a noun, you must put it in the ${c}.${deg ? ' ⚖️ And each turn begins with a contest of degrees: say which form is greater. Win it and your next card is doubled; lose it and the enemy digs in.' : ''}` };
 }
 function foeFor(i) {
   const j = i % 7, lap = Math.floor(i / 7), f = FLOORS[RUN.side][j], boss = BOSS.includes(j), n = i + 1, D = DIFF[RUN.diff] || DIFF.normal;
@@ -716,10 +831,25 @@ function drawCards(n) {
   }
 }
 function startTurn(msg, fx) {
-  B.turn++; B.orders = 3; B.block = 0; B.bNoun = 0; B.bVerb = 0;
+  B.turn++; B.orders = 3; B.block = 0; B.bNoun = 0; B.bVerb = 0; B.charge = 0; B.last = null; B.joinLeft = 0; B.joinP = 0;
   drawCards(5 - B.hand.length);
   B.deal = true;
   render(msg, fx);
+  if (B.F.trial && B.F.trial.deg) contest();
+}
+/* the contest of degrees at the start of each turn of a great battle */
+function contest() {
+  const q = qDegrees(); if (!q) return;
+  B.busy = true;
+  app.querySelectorAll('#hand .card').forEach(b => { b.disabled = true; });
+  $('end').disabled = true;
+  ask($('q'), Object.assign(q, { ask: '⚖️ Contest of degrees: ' + q.ask }), (ok, fb) => {
+    const fx = { foe: [], me: [] }; let msg;
+    if (ok) { B.triple = Math.max(B.triple, 2); fx.me.push([`🥈 ×${B.triple}`, 'buff']); msg = `⚖️ You win the contest: your next verb, noun, number or little word is multiplied by ${B.triple}.`; }
+    else { const blk = Math.ceil(B.F.atk / 2); B.F.block += blk; fx.foe.push([`🏰 +${blk}`, 'blk']); msg = `⚖️ You lose the contest: the enemy digs in (block ${blk}).`; }
+    fb.innerHTML += ' ' + esc0(msg);
+    then(fb, ok, () => { B.busy = false; render(msg, fx); }, 'To battle');
+  }, { secs: RUN.timer ? TIMER_SECS : 0 });
 }
 /* fx: { foe: [[text, cls]], me: [[text, cls]], foeCls, meCls } for the animations */
 function render(msg, fx) {
@@ -730,7 +860,7 @@ function render(msg, fx) {
   const floats = list => (list || []).map(([t, c], k) => `<span class="float ${c}" style="animation-delay:${k * .25}s">${esc0(t)}</span>`).join('');
   app.innerHTML = `<div class="field">
       <div class="side me ${fx.meCls || ''}"><div class="bust">${sideBust(RUN.side)}${floats(fx.me)}</div><div class="sinfo"><b>${esc0(me.name)}</b> <span class="note">morale</span>${bar('hpMe', RUN.morale, RUN.max, B.shown.me, RUN.morale < RUN.max / 3 ? 'low' : '')}
-        <div class="status">${B.block ? `<span class="tag blk">🛡️ ${B.block}</span>` : ''}${B.bNoun ? `<span class="tag">✨ next noun +${B.bNoun}</span>` : ''}${B.bVerb ? `<span class="tag">🔥 next verb +${B.bVerb}</span>` : ''}${B.triple > 1 ? `<span class="tag tri">${B.triple >= 3 ? '👑' : '🥈'} next card ×${B.triple}</span>` : ''}</div></div></div>
+        <div class="status">${B.block ? `<span class="tag blk">🛡️ ${B.block}</span>` : ''}${B.bNoun ? `<span class="tag">✨ next noun +${B.bNoun}</span>` : ''}${B.bVerb ? `<span class="tag">🔥 next verb +${B.bVerb}</span>` : ''}${B.charge ? `<span class="tag">🐎 next noun charges</span>` : ''}${B.joinLeft ? `<span class="tag">🪢 next ${B.joinLeft} card${B.joinLeft > 1 ? 's' : ''} +${B.joinP}</span>` : ''}${B.triple > 1 ? `<span class="tag tri">${B.triple >= 3 ? '👑' : '🥈'} next card ×${B.triple}</span>` : ''}</div></div></div>
       <div class="vs">vs</div>
       <div class="side foe ${fx.foeCls || ''}" id="foe"><div class="bust">${bustSVG(fs.colour, fs.crest, GR, fs.emblem)}${floats(fx.foe)}</div><div class="sinfo"><b class="${GR ? 'lat' : ''}">${esc(GR ? F.full : F.name)}</b>${F.boss ? ' 👑' : ''} <span class="note">strength</span>${bar('hpFoe', F.hp, F.max, B.shown.foe, 'foe')}
         <div class="status">${F.block ? `<span class="tag blk">🏰 ${F.block}</span>` : ''}<span class="tag intent" title="What they will do at the end of your turn">${I.icon} ${esc0(I.text)}</span></div></div></div>
@@ -791,13 +921,40 @@ function hitFoe(n, fx) {
 function apply(card, swift) {
   const h = byId(card.id), k = cardKind(card), fx = { foe: [], me: [] }, sw = swift ? 1.5 : 1, p = Math.round(power(card) * sw);
   const T = B.F.trial;
-  const tri = ['verb', 'noun', 'other'].includes(k) && B.triple > 1 ? B.triple : 1; if (tri > 1) B.triple = 1;
-  const tag = (swift ? ' ⚡ Swift!' : '') + (tri > 1 ? ` ${tri >= 3 ? '👑' : '🥈'} ×${tri}!` : '');
+  const tri = (['verb', 'noun', 'other', 'num'].includes(k) || (k === 'pron' && B.last)) && B.triple > 1 ? B.triple : 1; if (tri > 1) B.triple = 1;
+  /* a joining word adds to the next two cards */
+  const jn = B.joinLeft > 0 && !['join', 'sup', 'comp', 'conj', 'prep'].includes(k) ? B.joinP : 0; if (jn) B.joinLeft--;
+  const tag = (swift ? ' ⚡ Swift!' : '') + (tri > 1 ? ` ${tri >= 3 ? '👑' : '🥈'} ×${tri}!` : '') + (jn ? ` 🪢 +${jn}` : '');
   const out = msg => ({ msg: msg + tag, fx });
-  if (k === 'verb') { const boost = B.bVerb, n = (p + boost) * tri; B.bVerb = 0; return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!`); }
-  if (k === 'noun') { const boost = B.bNoun, n = (p + boost) * tri; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; return out(`🛡️ ${h.lat} defends: +${n} block${boost ? ` (with +${boost} from your adjective)` : ''}.`); }
-  if (k === 'adj') { B.bNoun += p; fx.me.push([`✨ +${p}`, 'buff']); return out(`✨ Your next noun will defend for ${p} more.`); }
-  if (k === 'adv') { B.bVerb += p; fx.me.push([`🔥 +${p}`, 'buff']); return out(`🔥 Your next verb will attack for ${p} more.`); }
+  if (k === 'pron') {
+    const L = B.last, f = PCT[card.rank] / 100;
+    if (!L) { const n = Math.round((1 + rarity(h) + jn) * tri); B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); return out(`🪞 ${h.lat} has nothing to stand in for yet: +${n} block.`); }
+    const n = Math.max(1, Math.round(L.n * f * tri)) + jn;
+    if (L.k === 'noun') { B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; return out(`🪞 ${h.lat} stands in for ${L.w}: +${n} block.`); }
+    if (L.k === 'little') { B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); if (T && T.k === 'tense') return out(`🪞 ${h.lat} stands in for ${L.w}: +${n} block (no damage in this trial).`); return out(`🪞 ${h.lat} stands in for ${L.w}: ${hitFoe(n, fx)}, and +${n} block.`); }
+    return out(`🪞 ${h.lat} stands in for ${L.w}: ${hitFoe(n, fx)}!`);
+  }
+  if (k === 'num') {
+    const hits = hitsOf(card), total = p * tri + jn, each = Math.max(1, Math.round(total / hits));
+    if (T && T.k === 'tense') { const n = each * hits; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); B.last = { k: 'little', n: p, w: h.lat }; return out(`🔢 ${h.lat}: no damage (only ${T.t} verbs hurt this enemy), but +${n} block.`); }
+    let dealt = 0, stopped = 0;
+    for (let i = 0; i < hits; i++) { const F = B.F, b = Math.min(F.block, each); F.block -= b; F.hp -= each - b; dealt += each - b; stopped += b; fx.foe.push([`-${each - b}`, 'dmg']); }
+    if (stopped) fx.foe.push([`🏰 ${stopped}`, 'blk']);
+    fx.foeCls = dealt ? 'hit' : 'blocked';
+    B.last = { k: 'verb', n: p, w: h.lat };
+    return out(`🔢 ${h.lat}: ${hits > 1 ? `${hits} blows of ${each}` : `one blow of ${each}`}, ${dealt} damage${stopped ? ` (${stopped} blocked)` : ''}!`);
+  }
+  if (k === 'art') { B.charge = Math.max(B.charge || 0, PCT[card.rank] / 100); fx.me.push([`🐎 ${PCT[card.rank]}%`, 'buff']); return out(`🐎 ${h.lat}: your next noun charges, attacking for ${PCT[card.rank]}% of its defence.`); }
+  if (k === 'join') { B.orders += 1; B.joinLeft = 2; B.joinP = Math.max(B.joinP || 0, p); fx.me.push([`🪢 +${p}`, 'buff']); return out(`🪢 ${h.lat} joins your next two cards: free, and each of them gets +${p}.`); }
+  if (k === 'verb') { const boost = B.bVerb, n = (p + boost) * tri + jn; B.bVerb = 0; B.last = { k: 'verb', n: p + boost, w: h.lat }; return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!`); }
+  if (k === 'noun') {
+    const boost = B.bNoun, n = (p + boost) * tri + jn; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; B.last = { k: 'noun', n: p + boost, w: h.lat };
+    let charge = '';
+    if (B.charge) { const c = Math.round(n * B.charge); B.charge = 0; charge = T && T.k === 'tense' ? ' It charges, but only verbs can hurt this enemy.' : ` It charges: ${hitFoe(c, fx)}!`; }
+    return out(`🛡️ ${h.lat} defends: +${n} block${boost ? ` (with +${boost} from your adjective)` : ''}.${charge}`);
+  }
+  if (k === 'adj') { B.bNoun += p + jn; fx.me.push([`✨ +${p}`, 'buff']); return out(`✨ Your next noun will defend for ${p} more.`); }
+  if (k === 'adv') { B.bVerb += p + jn; fx.me.push([`🔥 +${p}`, 'buff']); return out(`🔥 Your next verb will attack for ${p} more.`); }
   if (k === 'conj') { const x = card.rank >= 2 ? 2 : 1; B.orders += 1 + x; fx.me.push([`+${x} order`, 'buff']); return out(`🔗 ${h.lat} joins your orders: +${x} order${x > 1 ? 's' : ''}.`); }
   if (k === 'prep') { B.orders += 1; const x = card.rank >= 2 ? 3 : 2; drawCards(x); fx.me.push([`+${x} cards`, 'buff']); return out(`🧭 Free order: you draw ${x} cards.`); }
   if (k === 'sup' || k === 'comp') {
@@ -805,8 +962,8 @@ function apply(card, swift) {
     fx.me.push([`-${cost}`, 'dmg'], [`${f === 3 ? '👑' : '🥈'} ×${B.triple}`, 'buff']); fx.meCls = 'power';
     return out(`${f === 3 ? '👑' : '🥈'} ${cardWord(card)}! Your next verb, noun or little word is multiplied by ${B.triple} (it cost ${cost} morale).`);
   }
-  if (k === 'imp') { const heal = Math.min(p, RUN.max - RUN.morale); RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); fx.meCls = 'healed'; return out(`📣 ${cardWord(card)} Your army rallies: +${heal} morale.`); }
-  const n = p * tri; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']);
+  if (k === 'imp') { const heal = Math.min(p + jn, RUN.max - RUN.morale); RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); fx.meCls = 'healed'; return out(`📣 ${cardWord(card)} Your army rallies: +${heal} morale.`); }
+  const n = p * tri + jn; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); B.last = { k: 'little', n: p, w: h.lat };
   if (T && T.k === 'tense') return out(`🎯 ${h.lat}: no damage (only ${T.t} verbs hurt this enemy), but +${n} block.`);
   return out(`🎯 ${h.lat}: ${hitFoe(n, fx)}, and +${n} block.`);
 }
@@ -1002,6 +1159,8 @@ function campDismiss() {
   $('back').onclick = camp;
 }
 
+/* for automated checks only (?test in the address) */
+const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
 setLevel(UI.loadSettings().level);
 setup();
 })();
