@@ -98,7 +98,7 @@ function start() {
   next();
 }
 /* English answers: any of the meanings will do */
-const enNorm = s => String(s).toLowerCase().replace(/\(.*?\)/g, '').replace(/^\s*(i|to|the|a|an)\s+/, '').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
+const enNorm = s => UI.digitsToWords(s).toLowerCase().replace(/\(.*?\)/g, '').replace(/^\s*(i|to|the|a|an)\s+/, '').replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim();
 const enOK = (typed, answer) => answer.split(/,|;/).map(enNorm).filter(Boolean).includes(enNorm(typed));
 function next() {
   UI.topbar('Vocab Quiz', SUB, G.cfg);

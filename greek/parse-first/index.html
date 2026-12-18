@@ -1305,7 +1305,10 @@ function viewS3(){
 }
 const norm = s => fold(s).replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim();
 function derivMark(q,a){
-  const m = q.meaning.some(k=>norm(a.m).includes(k));
+  /* a number may be typed in figures: "3" for "three" */
+  const NUMW = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+  const mt = String(a.m||'').replace(/\d+/g, d => ' '+(NUMW[+d] || ({100:'hundred',1000:'thousand'})[+d] || d)+' ');
+  const m = q.meaning.some(k=>norm(mt).includes(k));
   const dw = norm(a.d);
   const d = !!dw && q.derivs.includes(dw);
   return {m, d, dUnknown: !!dw && !d};
