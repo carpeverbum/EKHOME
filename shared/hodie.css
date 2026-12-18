@@ -27,7 +27,6 @@ header { padding-bottom: 14px; }
 .hodie-row .door .count { font-size: .8rem; line-height: 1.3; margin-top: 2px; }
 .hodie-row .door.hd-daily { background: linear-gradient(180deg, #fffdf7, #fff1d2); border: 2px solid #f2c46b; }
 .hodie-row .my-tile .my-today { font-size: .9rem; line-height: 1.2; }
-.hodie-row .my-tile .my-cta { font-size: .8rem; padding: 3px 10px; }
 
 /* the famous person of the day, out of the header and into the strip */
 .hd-famous { display: flex; }
