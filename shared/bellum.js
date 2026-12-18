@@ -168,6 +168,17 @@ function cellsOf(h) {
   CELLS.set(k, out);
   return out;
 }
+/* every form of a word, whatever the level (so that every reading of an ending is allowed) */
+const TOP = Object.keys(LC.LEVEL).reduce((a, b) => LC.lvIndex(b) > LC.lvIndex(a) ? b : a);
+function allCells(h) {
+  const keep = LEVEL; setLevel(TOP);
+  try { return cellsOf(h); } finally { setLevel(keep); }
+}
+/* nouns with both a singular and a plural (ira has no plural in the lists, but irae could be read as one) */
+const fullNoun = n => { const ds = allCells(n).map(c => c.d); return ds.some(d => / singular$/.test(d)) && ds.some(d => / plural$/.test(d)); };
+/* reading an ending: Greek keeps accents and the iota subscript (χώρᾳ is only dative; θεᾶς genitive, θεάς accusative plural) */
+const pkey = f => GR ? String(f).normalize('NFC').toLowerCase().trim() : TL.normT(f);
+const pKeys = f => String(f).split(/\s*\/\s*/).map(pkey);
 const formsKey = f => String(f).split(/\s*\/\s*/).map(x => TL.normT(x));
 /* a word that changes enough at this level to be drilled with forms */
 const inflects = h => new Set(cellsOf(h).map(c => formsKey(c.f)[0])).size >= 4;
@@ -446,13 +457,13 @@ const genderOf = n => { const m = /noun, (masculine|feminine|neuter)$/.exec(n.cl
 /* o: { cells (the adjective's forms), cases (the noun cases allowed), name, en, mc (multiple choice), topic, topicLabel } */
 function qAgree(adj, o) {
   o = o || {};
-  const acells = o.cells || cellsOf(adj), nouns = POOL.filter(x => x.pos === 'noun' && genderOf(x));
+  const acells = o.cells || allCells(adj), nouns = POOL.filter(x => x.pos === 'noun' && genderOf(x) && fullNoun(x));
   const name = o.name || adj.lat, en = o.en || adj.en;
   for (let tries = 0; tries < 30 && nouns.length; tries++) {
     const n = LC.pick(nouns), g = genderOf(n), ncells = cellsOf(n).filter(c => !o.cases || o.cases.some(k => c.d.startsWith(CASE_FULL[k] + ' ')));
     if (!ncells.length) continue;
-    const c = LC.pick(ncells), form = LC.pick(cellForms(c)), fk = TL.normT(form);
-    const parses = LC.uniq(cellsOf(n).filter(x => formsKey(x.f).includes(fk)).map(x => x.d));
+    const c = LC.pick(ncells), form = LC.pick(cellForms(c)), fk = pkey(form);
+    const parses = LC.uniq(allCells(n).filter(x => pKeys(x.f).includes(fk)).map(x => x.d));
     const answers = LC.uniq(acells.filter(a => parses.some(d => a.d === g + ' ' + d)).flatMap(cellForms));
     if (!answers.length) continue;
     const main = acells.find(a => a.d === g + ' ' + c.d), ans = main ? cellForms(main)[0] : answers[0];
@@ -472,7 +483,7 @@ function qAgree(adj, o) {
 const qArticle = (h, mc) => qAgree(h, { err: { kind: 'art' }, ask: `Which form of the article goes with this noun?`, mc, topic: 'tables:noun', topicLabel: 'The article' }) || qChooseMeaning(h);
 /* joining words (-que, -ve, καί): join two nouns, keeping them in the same case */
 function qJoin(h, typed) {
-  const nouns = POOL.filter(x => x.pos === 'noun' && cellsOf(x).length), word = String(h.lat).replace(/^-/, ''), encl = /^-/.test(h.lat), en = firstEn(h);
+  const nouns = POOL.filter(x => x.pos === 'noun' && cellsOf(x).length && fullNoun(x)), word = String(h.lat).replace(/^-/, ''), encl = /^-/.test(h.lat), en = firstEn(h);
   const glue = (a, b) => encl ? `${a} ${b}${word}` : `${a} ${word === 'καί' ? 'καὶ' : word} ${b}`;
   for (let tries = 0; tries < 30 && nouns.length > 1; tries++) {
     const a = LC.pick(nouns), b = LC.pick(nouns); if (a === b || TL.normT(a.lat) === TL.normT(b.lat)) continue;
@@ -480,12 +491,19 @@ function qJoin(h, typed) {
     const fa = cellForms(ca)[0], fb = cellForms(cb)[0], bad = LC.shuffle(cellsOf(b).filter(c => !formsKey(c.f).includes(TL.normT(fb))))[0];
     if (!bad) continue;
     const fx = cellForms(bad)[0], right = glue(fa, fb);
+    /* the first word may have more than one reading (puellae: genitive, dative or nominative plural): any of them is right */
+    const reads = LC.uniq(allCells(a).filter(x => pKeys(x.f).includes(pkey(fa))).map(x => x.d));
+    const okForms = LC.uniq(allCells(b).filter(x => reads.includes(x.d)).flatMap(cellForms)), okKeys = new Set(okForms.map(f => TL.normT(f)));
+    if (okKeys.has(TL.normT(fx))) continue;
+    const rd = reads.join(' or ');
     const how = encl ? `${h.lat} goes on the end of the second word` : `${word} goes between the two words`;
     const q = { err: { kind: 'join' }, ask: `Join these with ${h.lat} (“${en}”), keeping both in the same case`, prompt: `${fa} + ${b.dict || b.lat}`, lat: true, answer: right, show: right,
-      explain: `${fa} is ${ca.d}, so ${b.lat} must be ${ca.d} too (${fb}), and ${how}: ${right}, “${a.en.split(/[,;]/)[0]} ${en} ${b.en.split(/[,;]/)[0]}”.`, topic: 'voc_conj', topicLabel: 'Joining words', showExplain: true };
+      explain: `${fa} is ${rd}, so ${b.lat} must match it (${okForms.join(' or ')}), and ${how}: ${right}, “${a.en.split(/[,;]/)[0]} ${en} ${b.en.split(/[,;]/)[0]}”.`, topic: 'voc_conj', topicLabel: 'Joining words', showExplain: true };
+    q.show = LC.uniq([right].concat(okForms.map(f => glue(fa, f)))).join(' or ');
     if (typed) {
       const norm = t => String(t).trim().split(/\s+/).map(x => TL.normT(x)).join(' ');
-      return Object.assign(q, { kind: 'type', greekInput: GR, check: t => norm(t) === norm(right) ? 'exact' : '' });
+      const goods = new Set(okForms.map(f => norm(glue(fa, f))).concat([norm(right)]));
+      return Object.assign(q, { kind: 'type', greekInput: GR, check: t => goods.has(norm(t)) ? 'exact' : '' });
     }
     const wrong = LC.uniq([encl ? `${fa}${word} ${fb}` : `καὶ ${fa} ${fb}`, glue(fa, fx), encl ? `${fa}${word} ${fx}` : `${fa} ${fb} ${word}`]).filter(x => x !== right);
     return Object.assign(q, { kind: 'mc', options: LC.shuffle([right].concat(wrong)), long: true });
@@ -574,6 +592,9 @@ function qSentence(n, v) {
   const v3 = one(vc, /^3rd person singular, present( indicative)?( active)?$/), v6 = one(vc, /^3rd person plural, present( indicative)?( active)?$/);
   const ven = /^I /.test(firstEn(v)) ? firstEn(v).slice(2) : '';
   if (!nom || !acc || !v3 || !v6 || !ven || TL.normT(nom) === TL.normT(acc)) return null;
+  /* res is also nominative plural, so "res portant" would be right too: choose another noun */
+  const readsOf = f => allCells(n).filter(x => pKeys(x.f).includes(pkey(f))).map(x => x.d);
+  if (readsOf(nom).some(d => /^nominative plural$|^accusative/.test(d)) || readsOf(acc).some(d => /^nominative/.test(d)) || !fullNoun(n)) return null;
   /* Greek nouns take the article */
   let an = '', aa = '';
   if (GR) { const art = HEADS().find(h => h.pos === 'article'), g = genderOf(n), ac = art ? cellsOf(art) : []; an = one(ac, new RegExp('^' + g + ' nominative singular$')); aa = one(ac, new RegExp('^' + g + ' accusative singular$')); if (!an || !aa) return null; }
@@ -1370,7 +1391,7 @@ function campDismiss() {
 }
 
 /* for automated checks only (?test in the address) */
-const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
+const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { qAgree, allCells, fullNoun, qSentence, ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
 setLevel(UI.loadSettings().level);
 setup();
 })();
