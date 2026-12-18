@@ -138,8 +138,9 @@ const needsReview = it => !!it && it.w > 0 && it.h.slice(-3) !== '111'; /* leave
    honorum (quaestor to censor) for pupils working at Scholarship level.
    Greek: from psilos (light-armed soldier) to strategos, then the offices
    of Athens.
-   Standards: one for each grammar point mastered (at least 20 answers on
-   it, and 80% right in the most recent 20 or so). Latin: a legion's
+   Standards: one for each grammar point mastered (80% right in the most
+   recent 20 answers on it, with no one word giving more than a quarter of
+   those 20: see mastered() below). Latin: a legion's
    standard; Greek: a city's coin.
    To change the theme, change the lists below.
    ===================================================================== */
@@ -170,11 +171,45 @@ function standardFor(topicId) {
   const name = STANDARDS[i % STANDARDS.length];
   return { name: GREEK ? name : 'Legio ' + name, short: name, kind: 'std' };
 }
-function mastered(days) {
-  const keys = Object.keys(days || {}).sort().reverse(); let r = 0, n = 0, all = 0;
-  Object.values(days || {}).forEach(v => { all += v[1]; });
-  for (const k of keys) { if (n >= 20) break; r += days[k][0]; n += days[k][1]; }
-  return all >= 20 && n >= 20 && r / n >= .8;
+/* Mastery is judged on the most recent answers that count. So that a pupil
+   cannot win a standard by drilling one, two or three words, no single word
+   may supply more than a quarter of them (5 of the 20): once a word has
+   supplied its share, its other answers are passed over and older answers
+   on other words are used instead. In practice that means at least 4
+   different words, with 80% right. */
+const MASTER_N = 20, MASTER_SHARE = 1 / 4, MASTER_RIGHT = .8, RECENT_KEEP = 100;
+const MASTER_PER_WORD = Math.floor(MASTER_N * MASTER_SHARE);
+function masteryCount(recent) {
+  const per = {}; let r = 0, n = 0;
+  for (let i = (recent || []).length - 1; i >= 0 && n < MASTER_N; i--) {
+    const [w, ok] = recent[i];
+    if ((per[w] = (per[w] || 0) + 1) > MASTER_PER_WORD) continue;
+    n++; if (ok) r++;
+  }
+  return { r, n, words: Object.keys(per).length };
+}
+function mastered(recent) {
+  const m = masteryCount(recent);
+  return m.n >= MASTER_N && m.r / m.n >= MASTER_RIGHT;
+}
+/* which word an answer is about: the dictionary word if the game says so,
+   otherwise the word the question names ("... of puella (girl)", "(amo, love)",
+   "(from regit)", "(κώμη, κώμης, ἡ)"), otherwise the word or form asked about */
+/* grammar points that are about only one, two or three words (sum; eo and possum; volo,
+   nolo and fero; is, ea, id; εἰμί): there the different forms count as different words */
+const FEW_WORD_TOPICS = ['v_sum', 'v_sumpast', 'v_irreg2', 'v_irreg3', 'pron2', 'v_eimi'];
+const ARTICLES = /^(ὁ|ἡ|τό|τὸ|οἱ|αἱ|τά|τὰ)\s+/;
+function wordOf(o, prompt) {
+  const clean = x => strip(x).toLowerCase().replace(/[“”"‘’'!?.,:;()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  if (FEW_WORD_TOPICS.includes(o.topic)) return clean(prompt);
+  const lem = o.lemma || (o.word && (o.word.lat || o.word.gk || o.word.head || o.word.lemma));
+  if (lem && typeof lem === 'string') return clean(lem);
+  const ask = strip(o.ask || '');
+  let m = ask.match(/\(from ([^\s(),]+)\)/) || ask.match(/\bof ([^\s(),?.:“”"]+)\s*[?(.:,]/);
+  if (m) return clean(m[1]);
+  m = ask.match(/\(([^()]*)\)/);
+  if (m) { const first = m[1].split(',')[0].trim().replace(ARTICLES, ''); if (first && !/\s/.test(first) && !/^\d+$/.test(first)) return clean(first); }
+  return clean(prompt);
 }
 /* small pictures */
 function rankSVG(i, kind, earned) {
@@ -234,7 +269,7 @@ function badgesHTML(s) {
     ${avHTML}${mapHTML}
     <p class="pg-note">Points: 1 for each right answer, 8 more when a word or form becomes secure, 25 more for each ${GREEK ? 'city' : 'standard'} won.</p>
     <h3>${GREEK ? 'Τάξεις' : 'Gradus'} <small>${GREEK ? 'the ranks, from light-armed soldier to general, then the offices of Athens' : 'the ranks, from recruit to legate, then the cursus honorum'}</small></h3><ol class="pg-ladder">${ladder}</ol>
-    <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each language point you master: at least 20 answers, with 80% right in your most recent 20</small></h3>
+    <h3>${GREEK ? 'Πόλεις' : 'Signa'} <small>${won.length} won · ${GREEK ? 'win a city' : 'win a legion’s standard'} for each language point you master: 80% right in your most recent 20 answers on it, from at least 4 different words (no one word counts for more than 5 of the 20)</small></h3>
     ${grid ? `<ul class="pg-stds">${grid}</ul>` : '<p class="pg-empty">None yet.</p>'}`;
 }
 
@@ -270,11 +305,13 @@ function record(o) {
   const bump = (o2, k) => { o2[k] = o2[k] || [0, 0]; o2[k][1]++; if (ok) o2[k][0]++; };
   bump(s.days, d);
   const tp = s.topics[topic] = s.topics[topic] || { l: topicLabel, d: {} }; tp.l = topicLabel; bump(tp.d, d);
+  /* the most recent answers on this grammar point, each with the word it was about, for the standards */
+  if (standardTopics().some(t => t.id === topic)) { tp.r = (tp.r || []).concat([[wordOf(o, prompt), ok ? 1 : 0]]).slice(-RECENT_KEEP); }
   termsIn(o.termText != null ? strip(o.termText) : strip(answer)).forEach(term => { const tm = s.terms[term] = s.terms[term] || { d: {} }; bump(tm.d, d); });
   /* a standard (Latin) or a city (Greek) for each grammar point mastered */
   s.std = s.std || {};
   let newStd = null;
-  if (ok && !s.std[topic] && standardTopics().some(t => t.id === topic) && mastered(tp.d)) {
+  if (ok && !s.std[topic] && standardTopics().some(t => t.id === topic) && mastered(tp.r)) {
     const b = standardFor(topic); s.std[topic] = { d, name: b.name, label: topicLabel }; s.xp += XP_STANDARD; newStd = Object.assign({ label: topicLabel }, b);
     /* its fact file unrolls on a scroll when the game is over */
     try { if (root.FactFiles) root.FactFiles.queue(b.short, topicLabel); else localStorage.setItem(KEY.replace('progress', 'scrolls'), JSON.stringify([{ s: b.short, l: topicLabel }])); } catch (e) {}
@@ -287,7 +324,7 @@ function record(o) {
 /* a question object from the shared question makers: { topic, topicLabel, ask, prompt, lat, answer, options, explain } */
 function recordQ(q, ok, given) {
   if (!q) return;
-  record({ ok, prompt: q.prompt, answer: q.answer, given, ask: q.ask, topic: q.topic, topicLabel: q.topicLabel, explain: q.explain, options: q.options, lat: q.lat });
+  record({ ok, prompt: q.prompt, answer: q.answer, given, ask: q.ask, topic: q.topic, topicLabel: q.topicLabel, explain: q.explain, options: q.options, lat: q.lat, lemma: q.lemma, word: q.word });
 }
 
 
@@ -1345,5 +1382,5 @@ function start() {
 if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
 root.Progress = { BADGES: { RANKS, STANDARDS, standardFor, standardTopics, rankSVG, stdSVG, XP_RIGHT, XP_SECURE, XP_STANDARD }, record, recordQ, gameOver, open: openProgress, review: openReview, load, GREEK, reviewList: () => reviewList(load()), clearOn, noxOn, rankNames: () => RANKS.map(r => r[1]),
-  patterns: () => activePatterns(load()).map(x => ({ key: x.key, title: x.word ? x.plain : x.title, tip: x.word ? strip(x.tip) : x.tip, n: x.p.n })), practisePattern, _diag: { featuresOf, ctxOf, slipKeys, trapKeys, describe } };
+  patterns: () => activePatterns(load()).map(x => ({ key: x.key, title: x.word ? x.plain : x.title, tip: x.word ? strip(x.tip) : x.tip, n: x.p.n })), practisePattern, _diag: { featuresOf, ctxOf, slipKeys, trapKeys, describe, wordOf, masteryCount, mastered } };
 })(window);

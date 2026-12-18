@@ -580,7 +580,7 @@ function infinitiveQuestion(cfg) {
     return mcq('v_inf', `Which is the present infinitive of ${v.lemma}?`, v.lemma, true, f, [pres[2], pres[4], (imperatives(v) || [])[0], ...others.slice(0, 2)].filter(Boolean), `${f}: “to ${v.e}”.`);
   }
   const wrongs = [cap(enTense(v.e, 'pres', 2)), cap(enTense(v.e, 'pres', 5)), 'to ' + (pick(vs.filter(x => x !== v)) || v).e];
-  return mcq('v_inf', 'What does this mean?', f, true, `to ${v.e}`, wrongs, `${f} is the present infinitive of ${v.lemma}.`);
+  return mcq('v_inf', 'What does this mean?', f, true, `to ${v.e}`, wrongs, `${f} is the present infinitive of ${v.lemma}.`, { lemma: v.lemma });
 }
 /* --- nouns --- */
 const NOUN_TOPIC = { n1f: n => declOf(n) === '1f', n1m: n => declOf(n) === '1m', n2: n => declOf(n) === 2, n3: n => declOf(n) === 3 };
