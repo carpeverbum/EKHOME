@@ -230,9 +230,9 @@ function cardHTML(card, o) {
   /* a special card shows its dictionary word, so the superlative or imperative is not given away */
   const pos = card.sp === 'sup' ? 'superlative card' : card.sp === 'comp' ? 'comparative card' : card.sp === 'imp' ? 'Rally! card' : POS_LABEL(h);
   const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : card.sp === 'comp' ? `“${compEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
-  return `<button class="card${card.sp ? ' special' : ''}${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
+  return `<button class="card${card.sp ? ' special' : ''}${o.scr ? ' scrambled' : ''}${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
     <span class="ctop"><span class="cicon" aria-hidden="true">${k.icon}</span><span class="crank" title="${card.sp ? 'Special card' : 'Rank ' + pips}">${pips}</span></span>
-    <span class="cword lat">${esc(h.lat)}</span>
+    <span class="cword lat">${o.scr ? '🌀 ' + esc(o.scr) : esc(h.lat)}</span>
     <span class="cpos">${esc(pos)}</span>
     ${o.meaning ? `<span class="cen">${esc0(en)}</span>` : ''}
     <span class="cwhat">${esc0(k.what(p, card.rank, card))}</span>
@@ -320,7 +320,7 @@ function qPrepCase(h) {
   if (cs.length !== 1) return null;
   const c = cs[0], en = String(h.en).replace(/\s*\(\+.*?\)/, '');
   const wrong = LC.shuffle(all.filter(x => x !== c && x !== 'nominative')).slice(0, 3);
-  return { kind: 'mc', ask: `Which case follows this preposition (“${en}”)?`, prompt: h.lat, lat: true, options: LC.shuffle([c].concat(wrong)), answer: c, show: `the ${c}`,
+  return { err: { kind: 'prep' }, kind: 'mc', ask: `Which case follows this preposition (“${en}”)?`, prompt: h.lat, lat: true, options: LC.shuffle([c].concat(wrong)), answer: c, show: `the ${c}`,
     explain: `${h.lat} meaning “${en}” is followed by the ${c}.`, topic: vocTopic(h), topicLabel: 'Prepositions and their cases', showExplain: true };
 }
 /* verbs that take a particular case: playing one also restores a little morale */
@@ -338,7 +338,7 @@ function qIdentify(h) {
     const wrong = LC.shuffle(LC.uniq(cells.filter(x => !right.has(x.d)).map(x => x.d))).slice(0, 3);
     if (wrong.length < 2) continue;
     const also = [...right].filter(d => d !== c.d);
-    return { kind: 'mc', ask: `${h.dict || h.lat} (“${h.en}”): what is this form?`, prompt: form, lat: true, options: LC.shuffle([c.d].concat(wrong)), answer: c.d, show: c.d, long: true,
+    return { err: { kind: 'form', d: c.d, pos: h.pos }, kind: 'mc', ask: `${h.dict || h.lat} (“${h.en}”): what is this form?`, prompt: form, lat: true, options: LC.shuffle([c.d].concat(wrong)), answer: c.d, show: c.d, long: true,
       explain: `${form} is the ${c.d}${also.length ? ` (it can also be the ${also.join(', or the ')})` : ''}.`, topic: h.pos === 'verb' ? 'tables:verb' : 'tables:noun', topicLabel: h.pos === 'verb' ? 'Verb tables' : 'Noun tables' };
   }
   return qChooseMeaning(h);
@@ -349,7 +349,7 @@ const tablesTopic = h => h.pos === 'verb' ? ['tables:verb', 'Verb tables'] : ['t
 function qMakeFrom(h, cells) {
   const pool = cells.filter(c => TL.normT(cellForms(c)[0]) !== TL.normT(h.lat) || LC.rnd(4) === 0);
   const c = LC.pick(pool.length ? pool : cells), [tp, tl] = tablesTopic(h);
-  return { kind: 'type', ask: `Type this form of ${h.pos === 'verb' ? h.lat : (h.dict || h.lat)} (“${h.en}”)`, prompt: c.d, lat: false, greekInput: GR, answer: c.f, show: c.f,
+  return { err: { kind: 'form', d: c.d, pos: h.pos }, kind: 'type', ask: `Type this form of ${h.pos === 'verb' ? h.lat : (h.dict || h.lat)} (“${h.en}”)`, prompt: c.d, lat: false, greekInput: GR, answer: c.f, show: c.f,
     check: t => TL.matchTarget(t, c.f) ? 'exact' : '', explain: `The ${c.d} of ${h.lat} is ${c.f}.`, topic: tp, topicLabel: tl };
 }
 function qMake(h) { return qMakeFrom(h, cellsOf(h)); }
@@ -370,7 +370,7 @@ function qAgree(adj, o) {
     const answers = LC.uniq(acells.filter(a => parses.some(d => a.d === g + ' ' + d)).flatMap(cellForms));
     if (!answers.length) continue;
     const main = acells.find(a => a.d === g + ' ' + c.d), ans = main ? cellForms(main)[0] : answers[0];
-    const q = { ask: o.ask || `Make ${name} (“${en}”) agree with this noun`, prompt: form, lat: true, answer: ans, show: answers.join(' or '), agree: true,
+    const q = { err: o.err || { kind: 'agree' }, ask: o.ask || `Make ${name} (“${en}”) agree with this noun`, prompt: form, lat: true, answer: ans, show: answers.join(' or '), agree: true,
       explain: `${form} (“${n.en}”) is ${g} ${parses.join(' or ')}, so ${name} becomes ${answers.join(' or ')}.`, topic: o.topic || 'tables:noun', topicLabel: o.topicLabel || 'Adjective agreement', showExplain: o.showExplain };
     if (o.mc) {
       const ak = new Set(answers.map(TL.normT));
@@ -383,7 +383,7 @@ function qAgree(adj, o) {
   return null;
 }
 /* the article: choose (rank I) or type (rank II and III) the article that goes with a noun */
-const qArticle = (h, mc) => qAgree(h, { ask: `Which form of the article goes with this noun?`, mc, topic: 'tables:noun', topicLabel: 'The article' }) || qChooseMeaning(h);
+const qArticle = (h, mc) => qAgree(h, { err: { kind: 'art' }, ask: `Which form of the article goes with this noun?`, mc, topic: 'tables:noun', topicLabel: 'The article' }) || qChooseMeaning(h);
 /* joining words (-que, -ve, καί): join two nouns, keeping them in the same case */
 function qJoin(h, typed) {
   const nouns = POOL.filter(x => x.pos === 'noun' && cellsOf(x).length), word = String(h.lat).replace(/^-/, ''), encl = /^-/.test(h.lat), en = firstEn(h);
@@ -395,7 +395,7 @@ function qJoin(h, typed) {
     if (!bad) continue;
     const fx = cellForms(bad)[0], right = glue(fa, fb);
     const how = encl ? `${h.lat} goes on the end of the second word` : `${word} goes between the two words`;
-    const q = { ask: `Join these with ${h.lat} (“${en}”), keeping both in the same case`, prompt: `${fa} + ${b.dict || b.lat}`, lat: true, answer: right, show: right,
+    const q = { err: { kind: 'join' }, ask: `Join these with ${h.lat} (“${en}”), keeping both in the same case`, prompt: `${fa} + ${b.dict || b.lat}`, lat: true, answer: right, show: right,
       explain: `${fa} is ${ca.d}, so ${b.lat} must be ${ca.d} too (${fb}), and ${how}: ${right}, “${a.en.split(/[,;]/)[0]} ${en} ${b.en.split(/[,;]/)[0]}”.`, topic: 'voc_conj', topicLabel: 'Joining words', showExplain: true };
     if (typed) {
       const norm = t => String(t).trim().split(/\s+/).map(x => TL.normT(x)).join(' ');
@@ -443,7 +443,7 @@ function qDegreeAgree(h, sup) {
   const form = sup ? supOf(h) : compOf(h), cells = degreeCells(form, sup);
   if (!cells.length) return null;
   const label = sup ? 'superlative' : 'comparative', en = sup ? 'very ' + firstEn(h) : compEn(h);
-  return qAgree(h, { cells, cases: degreeCases(), name: form, en, ask: `Make the ${label} ${form} (“${en}”) agree with this noun`, topic: 'comp', topicLabel: 'Comparatives and superlatives', showExplain: true });
+  return qAgree(h, { err: { kind: 'degree', sup }, cells, cases: degreeCases(), name: form, en, ask: `Make the ${label} ${form} (“${en}”) agree with this noun`, topic: 'comp', topicLabel: 'Comparatives and superlatives', showExplain: true });
 }
 /* the "Which is greater?" contest of degrees */
 function qDegrees() {
@@ -480,10 +480,48 @@ function qComp(h) {
 }
 /* recruiting a comparative or superlative asks for its dictionary form; playing one asks for it to agree with a noun */
 const specialQ = (c, play) => c.sp === 'imp' ? qImp(byId(c.id)) : ((play && qDegreeAgree(byId(c.id), c.sp === 'sup')) || (c.sp === 'sup' ? qSup(byId(c.id)) : qComp(byId(c.id))));
+/* ---------- a noun then a verb make a sentence: choose the Latin (or Greek) for it ---------- */
+const en3 = w => w === 'am' ? 'is' : w === 'have' ? 'has' : w === 'do' ? 'does' : w === 'go' ? 'goes' : /(s|sh|ch|x|z|o)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
+function qSentence(n, v) {
+  const nc = cellsOf(n), vc = cellsOf(v), one = (cells, re) => { const c = cells.find(x => re.test(x.d)); return c ? cellForms(c)[0] : ''; };
+  const nom = one(nc, /^nominative singular$/), acc = one(nc, /^accusative singular$/);
+  const v3 = one(vc, /^3rd person singular, present( indicative)?( active)?$/), v6 = one(vc, /^3rd person plural, present( indicative)?( active)?$/);
+  const ven = /^I /.test(firstEn(v)) ? firstEn(v).slice(2) : '';
+  if (!nom || !acc || !v3 || !v6 || !ven || TL.normT(nom) === TL.normT(acc)) return null;
+  /* Greek nouns take the article */
+  let an = '', aa = '';
+  if (GR) { const art = HEADS().find(h => h.pos === 'article'), g = genderOf(n), ac = art ? cellsOf(art) : []; an = one(ac, new RegExp('^' + g + ' nominative singular$')); aa = one(ac, new RegExp('^' + g + ' accusative singular$')); if (!an || !aa) return null; }
+  const ne = firstEn(n), the = /^[A-Z]/.test(ne) ? ne : 'The ' + ne, words = ven.split(' ');
+  const english = `${the} ${[en3(words[0])].concat(words.slice(1)).join(' ')}`;
+  const S = (a, f, vf) => `${a ? a + ' ' : ''}${f} ${vf}`, right = S(an, nom, v3);
+  return { kind: 'mc', ask: `🏰 Sentence bonus! Which is the ${LANG} for “${english}”?`, prompt: `${n.lat} + ${v.lat}`, lat: true,
+    options: LC.shuffle([right, S(aa, acc, v3), S(an, nom, v6), S(aa, acc, v6)]), answer: right, show: right, long: true, showExplain: true,
+    explain: `The subject is in the nominative (${an ? an + ' ' : ''}${nom}) and the verb is 3rd person singular to match it (${v3}).`, topic: 'tables:noun', topicLabel: 'Sentences: subject and verb' };
+}
+/* ---------- the rally: one question like one the pupil got wrong ---------- */
+function rallyQ(e) {
+  const others = (list, id) => { const o = list.filter(x => x.id !== id); return o.length ? o : list; };
+  let q = null;
+  if (e.kind === 'form') {
+    const ws = others(POOL.filter(w => w.pos === e.pos && cellsOf(w).some(c => c.d === e.d)), e.id), w = LC.pick(ws);
+    if (w) q = qMakeFrom(w, cellsOf(w).filter(c => c.d === e.d));
+  } else if (e.kind === 'agree') { const a = LC.pick(POOL.filter(h => h.pos === 'adjective' && inflects(h))); if (a) q = qAgree(a); }
+  else if (e.kind === 'degree') { const a = LC.pick(POOL.filter(h => h.pos === 'adjective' && (e.sup ? supOf(h) : compOf(h)))); if (a) q = qDegreeAgree(a, e.sup); }
+  else if (e.kind === 'art') { const a = HEADS().find(h => h.pos === 'article'); if (a) q = qArticle(a, false); }
+  else if (e.kind === 'prep') { const ps = others(POOL.filter(h => h.pos === 'preposition' && prepCases(h).length === 1), e.id); if (ps.length) q = qPrepCase(LC.pick(ps)); }
+  else if (e.kind === 'join') q = qJoin(byId(e.id), true);
+  else if (e.kind === 'degrees') q = qDegrees();
+  if (!q && byId(e.id)) q = qTypeMeaning(byId(e.id));
+  return q;
+}
+/* ---------- scrambled cards: identify a form (or type the word) to unscramble them ---------- */
+function qScrambled(h) { const q = inflects(h) ? qIdentify(h) : qTypeWord(h); q.ask = '🌀 Unscramble: ' + q.ask; return q; }
+const scrambleWord = w => { let a = [...w]; for (let k = 0; k < 6; k++) { a = LC.shuffle(a); if (a.join('') !== w) break; } return a.join(''); };
 /* the question for playing a card, by its rank (a boss's trial can change it) */
 function battleQ(card) {
   const h = byId(card.id);
   if (card.sp) return specialQ(card, true);
+  if (B && B.scr && B.scr.has(card)) return qScrambled(h);
   const T = B && B.F && B.F.trial;
   if (T && T.k === 'tense' && h.pos === 'verb') { const q = qMakeWhere(h, d => T.re.test(d) && !/subjunctive|passive/.test(d)); if (q) return Object.assign(q, { trial: true }); }
   if (T && T.k === 'case' && h.pos === 'noun') { const q = qMakeWhere(h, d => d.startsWith(T.c + ' ')); if (q) return Object.assign(q, { trial: true }); }
@@ -611,6 +649,8 @@ if (!SIDES[opt.side]) opt.side = Object.keys(SIDES)[0];
 const saveOpt = () => { try { localStorage.setItem(STORE + '-opts', JSON.stringify(opt)); } catch (e) {} };
 const miss = id => { if (RUN && !RUN.missed.includes(id)) RUN.missed.push(id); };
 const unmiss = id => { if (RUN) RUN.missed = RUN.missed.filter(x => x !== id); };
+/* what kind of question each mistake was, so a rally can ask a similar one */
+const noteErr = (id, q) => { if (!RUN) return; RUN.errs = (RUN.errs || []).concat([Object.assign({ id }, (q && q.err) || { kind: 'word' })]).slice(-30); };
 
 /* =====================================================================
    PICTURES: a commander's bust, a Roman or a Greek helmet
@@ -815,11 +855,12 @@ function foeFor(i) {
   const atk = Math.max(2, Math.round((3 + 2 * n) * D.atk));
   return { place: f[0], name: f[1], full: f[2], about: lap ? `back with a bigger army (round ${lap + 1})` : f[3], boss, hp, max: hp, block: 0, atk, step: 0,
     trial: boss ? trialFor(lap * BOSS.length + BOSS.indexOf(j)) : null,
-    plan: boss ? ['atk', 'big', 'fort', 'atk', 'big', 'atk'] : (n < 3 ? ['atk', 'atk', 'fort'] : ['atk', 'fort', 'atk', 'big']) };
+    plan: boss ? (n > 7 ? ['atk', 'scr', 'big', 'fort', 'atk', 'big'] : ['atk', 'big', 'fort', 'atk', 'big', 'atk']) : (n < 3 ? ['atk', 'atk', 'fort'] : ['atk', 'scr', 'fort', 'big']) };
 }
 function intentOf(F) {
   const k = F.plan[F.step % F.plan.length], blk = Math.round((3 + 2 * (RUN.floor + 1)) * ((DIFF[RUN.diff] || DIFF.normal).hp));
   if (k === 'atk') return { k, n: F.atk, text: `will attack for ${F.atk}`, icon: '⚔️' };
+  if (k === 'scr') return { k, n: Math.ceil(F.atk / 2), text: `will attack for ${Math.ceil(F.atk / 2)} and scramble 2 of your cards`, icon: '🌀' };
   if (k === 'big') return { k, n: Math.round(F.atk * 1.7), text: `is charging: will attack for ${Math.round(F.atk * 1.7)}`, icon: '💥' };
   return { k, n: blk, text: `will dig in (block ${blk}) and attack for ${Math.ceil(F.atk / 2)}`, icon: '🏰' };
 }
@@ -853,8 +894,11 @@ function drawCards(n) {
   }
 }
 function startTurn(msg, fx) {
-  B.turn++; B.orders = 3; B.block = 0; B.bNoun = 0; B.bVerb = 0; B.charge = 0; B.last = null; B.joinLeft = 0; B.joinP = 0;
+  B.turn++; B.orders = 3; B.block = 0; B.bNoun = 0; B.bVerb = 0; B.charge = 0; B.last = null; B.joinLeft = 0; B.joinP = 0; B.sentDone = false; B.sentence = null;
   drawCards(5 - B.hand.length);
+  /* a scrambling enemy jumbles some of the new hand */
+  B.scr = new Set(); B.scrW = new Map();
+  if (B.scrNext) { LC.shuffle(B.hand.filter(c => !c.sp)).slice(0, B.scrNext).forEach(c => { B.scr.add(c); B.scrW.set(c, scrambleWord(byId(c.id).lat)); }); B.scrNext = 0; }
   B.deal = true;
   render(msg, fx);
   if (B.F.trial && B.F.trial.deg) contest();
@@ -890,9 +934,9 @@ function render(msg, fx) {
     <section class="panel play">
       ${F.trial ? `<p class="trialbar small">📜 <b>Grammar trial:</b> ${esc0(F.trial.text)}</p>` : ''}
       <div class="row orders"><span class="ord">Orders left: ${'<i class="o on"></i>'.repeat(B.orders)}${'<i class="o"></i>'.repeat(Math.max(0, 3 - B.orders))}</span>
-        <span class="note">Draw pile ${B.draw.length} · used ${B.discard.length}${RUN.timer ? ` · ⏱ ${TIMER_SECS}s` : ''}</span><span class="spacer" style="flex:1"></span><button class="btn" id="end">End turn</button></div>
+        <span class="note">Draw pile ${B.draw.length} · used ${B.discard.length}${RUN.timer ? ` · ⏱ ${TIMER_SECS}s` : ''}</span><span class="spacer" style="flex:1"></span>${canRally() ? `<button class="btn" id="rally" title="Once a battle: answer one question like one you got wrong to win back up to ${RALLY} morale. It uses an order.">📣 Rally (+${RALLY} morale, 1 order)</button>` : ''}<button class="btn" id="end">End turn</button></div>
       <p class="note msg" id="msg" aria-live="polite">${esc0(msg || (B.orders ? 'Choose a card to play. You must answer a question on its word.' : 'No orders left: end your turn.'))}</p>
-      <div class="hand${B.deal ? ' deal' : ''}" id="hand">${B.hand.map((c, i) => cardHTML(c, { attr: `data-i="${i}"`, disabled: !B.orders || (COST[c.sp] && RUN.morale <= COST[c.sp]) })).join('')}</div>
+      <div class="hand${B.deal ? ' deal' : ''}" id="hand">${B.hand.map((c, i) => cardHTML(c, { scr: B.scr && B.scr.has(c) ? B.scrW.get(c) : '', attr: `data-i="${i}"`, disabled: !B.orders || (COST[c.sp] && RUN.morale <= COST[c.sp]) })).join('')}</div>
       <div id="q" class="bq"></div>
     </section>`;
   app.querySelectorAll('#hand .card').forEach((c, i) => c.style.setProperty('--d', i * .07 + 's'));
@@ -900,6 +944,7 @@ function render(msg, fx) {
   B.shown = { me: RUN.morale, foe: F.hp };
   requestAnimationFrame(() => requestAnimationFrame(() => app.querySelectorAll('.hp i[data-w]').forEach(i => { i.style.width = i.dataset.w + '%'; })));
   $('end').onclick = () => { if (!B.busy) foeTurn(); };
+  if ($('rally')) $('rally').onclick = rally;
   app.querySelectorAll('#hand .card').forEach(b => b.onclick = () => playCard(+b.dataset.i));
   if (!B.orders || !B.hand.length) $('end').classList.add('primary');
 }
@@ -923,14 +968,56 @@ function playCard(i) {
       fb.innerHTML += ' ' + esc0(msg);
     } else {
       if (!card.sp) { miss(h.id); B.log.push(h.id); }
+      noteErr(h.id, q);
       msg = `${cardWord(card)} lost its nerve: the order is wasted.`; fb.innerHTML += ' The order is wasted.';
     }
-    then(fb, ok, () => {
+    const carry = (msg, fx) => {
       B.busy = false;
       if (B.F.hp <= 0) { render(msg, fx); return later(won, 900); }
       if (!B.orders || !B.hand.length) { render(msg, fx); later(foeTurn, 900); return; }
       render(msg, fx);
+    };
+    then(fb, ok, () => {
+      const S = B.sentence; B.sentence = null;
+      if (!S || B.F.hp <= 0) return carry(msg, fx);
+      sentenceBonus(S, msg, fx, carry);
     }, 'Carry on');
+  }, { secs: RUN.timer ? TIMER_SECS : 0 });
+}
+/* a noun then a verb: choose the sentence they make, and dig in */
+const digIn = () => Math.round((3 + 2 * (RUN.floor + 1)) * ((DIFF[RUN.diff] || DIFF.normal).hp));
+function sentenceBonus(S, msg0, fx0, carry) {
+  const q = qSentence(byId(S.n), byId(S.v)); if (!q) return carry(msg0, fx0);
+  B.sentDone = true;
+  render(msg0, fx0); B.busy = true;
+  app.querySelectorAll('#hand .card, #end, #rally').forEach(b => { b.disabled = true; });
+  ask($('q'), q, (ok, fb) => {
+    const fx = { foe: [], me: [] }; let msg;
+    if (ok) { const n = digIn(); B.block += n; fx.me.push([`🏰 +${n}`, 'blk']); fx.meCls = 'guard'; msg = `🏰 A sentence! Your army digs in: +${n} block.`; }
+    else { noteErr(S.n, q); msg = 'Not this time: no sentence bonus.'; }
+    fb.innerHTML += ' ' + esc0(msg);
+    then(fb, ok, () => carry(msg, fx), 'Carry on');
+  }, { secs: RUN.timer ? TIMER_SECS : 0 });
+}
+/* the rally: once a battle, one order, one question like one you got wrong, up to 10 morale */
+const RALLY = 10;
+const canRally = () => B && !B.rallied && B.orders > 0 && RUN.morale < RUN.max && ((RUN.errs || []).length || RUN.missed.length);
+function rally() {
+  if (B.busy || !canRally()) return;
+  const errs = RUN.errs || [], e = errs.length ? errs[errs.length - 1] : { id: LC.pick(RUN.missed), kind: 'word' };
+  const q = rallyQ(e); if (!q) return;
+  q.ask = '📣 Rally (like one you got wrong): ' + q.ask;
+  B.busy = true; B.rallied = true;
+  app.querySelectorAll('#hand .card, #end, #rally').forEach(b => { b.disabled = true; });
+  ask($('q'), q, (ok, fb) => {
+    B.orders--;
+    const fx = { foe: [], me: [] }; let msg;
+    if (ok) {
+      const heal = Math.min(RALLY, RUN.max - RUN.morale); RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); fx.meCls = 'healed';
+      RUN.errs = errs.filter(x => x !== e); unmiss(e.id); msg = `📣 Your army rallies: +${heal} morale.`;
+    } else msg = '📣 The rally fails: the order is wasted.';
+    fb.innerHTML += ' ' + esc0(msg);
+    then(fb, ok, () => { B.busy = false; render(msg, fx); if (!B.orders || !B.hand.length) later(foeTurn, 900); }, 'Carry on');
   }, { secs: RUN.timer ? TIMER_SECS : 0 });
 }
 function hitFoe(n, fx) {
@@ -969,13 +1056,15 @@ function apply(card, swift) {
   if (k === 'art') { B.charge = Math.max(B.charge || 0, PCT[card.rank] / 100); fx.me.push([`🐎 ${PCT[card.rank]}%`, 'buff']); return out(`🐎 ${h.lat}: your next noun charges, attacking for ${PCT[card.rank]}% of its defence.`); }
   if (k === 'join') { B.orders += 1; B.joinLeft = 2; B.joinP = Math.max(B.joinP || 0, p); fx.me.push([`🪢 +${p}`, 'buff']); return out(`🪢 ${h.lat} joins your next two cards: free, and each of them gets +${p}.`); }
   if (k === 'verb') {
+    const prev = B.last;
+    if (prev && prev.k === 'noun' && prev.id != null && !B.sentDone) B.sentence = { n: prev.id, v: h.id };
     const boost = B.bVerb, n = (p + boost) * tri + jn; B.bVerb = 0; B.last = { k: 'verb', n: p + boost, w: h.lat };
     const vc = verbCase(h), heal = vc ? Math.min(CASE_HEAL[card.rank], RUN.max - RUN.morale) : 0;
     if (heal) { RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); }
     return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!${vc ? ` It takes the ${vc}: ${heal ? `+${heal} morale` : 'your morale is already full'}.` : ''}`);
   }
   if (k === 'noun') {
-    const boost = B.bNoun, n = (p + boost) * tri + jn; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; B.last = { k: 'noun', n: p + boost, w: h.lat };
+    const boost = B.bNoun, n = (p + boost) * tri + jn; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; B.last = { k: 'noun', n: p + boost, w: h.lat, id: h.id };
     let charge = '';
     if (B.charge) { const c = Math.round(n * B.charge); B.charge = 0; charge = T && T.k === 'tense' ? ' It charges, but only verbs can hurt this enemy.' : ` It charges: ${hitFoe(c, fx)}!`; }
     return out(`🛡️ ${h.lat} defends: +${n} block${boost ? ` (with +${boost} from your adjective)` : ''}.${charge}`);
@@ -1002,13 +1091,14 @@ function foeTurn() {
   F.block = 0;
   let dmg = I.k === 'fort' ? Math.ceil(F.atk / 2) : I.n;
   if (I.k === 'fort') { F.block = I.n; fx.foe.push([`🏰 +${I.n}`, 'blk']); }
+  if (I.k === 'scr') { B.scrNext = 2; fx.foe.push(['🌀', 'buff']); }
   const blocked = Math.min(B.block, dmg); dmg -= blocked;
   RUN.morale -= dmg;
   if (dmg) { fx.me.push([`-${dmg}`, 'dmg']); fx.meCls = 'hit'; } else fx.meCls = 'blocked';
   if (blocked) fx.me.push([`🛡️ ${blocked}`, 'blk']);
   fx.foeCls = 'lunge';
   F.step++;
-  const msg = `${I.icon} ${GR ? F.full : F.name} ${I.k === 'fort' ? `digs in (block ${I.n}) and attacks` : 'attacks'}: you lose ${dmg} morale${blocked ? ` (${blocked} blocked)` : ''}.`;
+  const msg = `${I.icon} ${GR ? F.full : F.name} ${I.k === 'fort' ? `digs in (block ${I.n}) and attacks` : I.k === 'scr' ? 'scrambles 2 of your cards and attacks' : 'attacks'}: you lose ${dmg} morale${blocked ? ` (${blocked} blocked)` : ''}.`;
   B.busy = false;
   if (RUN.morale <= 0) { RUN.morale = 0; B.hand = []; render(msg, fx); return later(lost, 1100); }
   startTurn(msg, fx);
@@ -1018,13 +1108,15 @@ function won() {
   const F = B.F;
   RUN.floor++;
   if (endless()) fame.endless = Math.max(fame.endless || 0, RUN.floor); else fame.best = Math.max(fame.best, RUN.floor);
+  /* a great battle won: the army grows (+10 most morale, and +10 morale now) */
+  const grow = F.boss ? 10 : 0; RUN.max += grow; RUN.morale += grow;
   const heal = 4; RUN.morale = Math.min(RUN.max, RUN.morale + heal);
   if (!endless() && RUN.floor >= 7) { fame.won++; saveFame(); return victory(); }
   saveFame();
   RUN.phase = 'camp'; RUN.done = []; saveRun();
   UI.topbar(TITLE, SUB);
   app.innerHTML = `<section class="panel result"><h2 class="pop">Victory at ${esc0(F.place)}!</h2>
-    <p>${esc(GR ? F.full : F.name)} is beaten. Your army recovers ${heal} morale (${RUN.morale} of ${RUN.max}).${endless() && RUN.floor >= (fame.endless || 0) ? ` <b>A new endless record: ${RUN.floor} battles!</b>` : ''}</p>
+    <p>${esc(GR ? F.full : F.name)} is beaten. ${grow ? `<b>Your army grows: most morale +${grow}.</b> ` : ''}Your army recovers ${heal + grow} morale (${RUN.morale} of ${RUN.max}).${endless() && RUN.floor >= (fame.endless || 0) ? ` <b>A new endless record: ${RUN.floor} battles!</b>` : ''}</p>
     ${towerHTML(RUN.side, RUN.floor, RUN.floor)}
     ${reviewHTML(B.log)}
     <div class="row end"><button class="btn primary big" id="nx">To camp</button></div></section>`;
@@ -1124,7 +1216,7 @@ function drill(card, count) {
     n++;
     app.innerHTML = `<section class="panel"><h2>Drill: ${esc(h.lat)} <span>question ${n} of 2 · towards rank ${['', 'I', 'II', 'III'][to]}</span></h2>
       <div class="recruit"><div class="rcard">${cardHTML(card, { disabled: true, cls: 'big' })}</div><div class="rq" id="q"></div></div></section>`;
-    ask($('q'), drillQ(h, to, n), (ok, fb) => { if (ok) right++; else miss(h.id); then(fb, ok, step, n < 2 ? 'Next question' : 'See the result'); });
+    const dq = drillQ(h, to, n); ask($('q'), dq, (ok, fb) => { if (ok) right++; else { miss(h.id); noteErr(h.id, dq); } then(fb, ok, step, n < 2 ? 'Next question' : 'See the result'); });
   };
   const finish = () => {
     const up = right === 2;

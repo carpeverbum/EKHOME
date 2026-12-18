@@ -155,3 +155,6 @@
 @media (prefers-reduced-motion: reduce) { .float, .side .bust svg, .hand.deal .card, .card.chosen, .card.joined, .pop, .bust.enter, .bust.bounce { animation: none !important; } .float { opacity: 1; } }
 /* typing the word itself: the cards are blurred so it cannot be copied */
 .blurcards .hand .card, .blurcards .rcard .card { filter: blur(7px); transition: filter .2s; }
+/* a card the enemy has scrambled */
+.card.scrambled { outline: 3px dashed #7048e8; outline-offset: -3px; }
+.card.scrambled .cword { letter-spacing: .08em; color: #7048e8; }
