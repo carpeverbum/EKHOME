@@ -298,7 +298,11 @@ function matchMeaning(t, en) {
   const a = TL.matchEnglish(t, en);
   if (a === 'exact') return a;
   const b = TL.matchEnglish(t, widen(en));
-  return b === 'exact' ? b : (a || b);
+  if (b === 'exact') return b;
+  /* "who? what?": any one of the meanings, whatever the punctuation */
+  const parts = String(en).replace(/\(.*?\)/g, ' ').split(/[,;?!…]+|\s\/\s|\bor\b/).map(x => x.trim()).filter(x => /[a-z]/i.test(x));
+  if (parts.some(x => TL.matchEnglish(t, x) === 'exact' || low(x) === low(t))) return 'exact';
+  return a || b;
 }
 /* how a meaning is shown: "4 (four)" */
 const showEn = en => /^\d+$/.test(String(en).trim()) ? `${en} (${numWords(+en)})` : en;
@@ -1391,7 +1395,7 @@ function campDismiss() {
 }
 
 /* for automated checks only (?test in the address) */
-const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { qAgree, allCells, fullNoun, qSentence, ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
+const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { matchMeaning, qAgree, allCells, fullNoun, qSentence, ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
 setLevel(UI.loadSettings().level);
 setup();
 })();
