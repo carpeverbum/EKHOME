@@ -553,7 +553,7 @@ function imperativeQuestion(cfg) {
   const cells = verbCells(v, { tenses: ['pres'] });
   if (rnd(2)) {
     const wrongs = [imp[1 - which], ...cells.map(x => x.f), v.irr ? v.inf : v.inf].filter(x => x !== f);
-    return mcq('v_imper', `Which Latin form means this order?`, en, false, f, wrongs, `${f} is the ${which ? 'plural' : 'singular'} imperative of ${v.lemma}.`);
+    return mcq('v_imper', `Which Latin form means this order?`, en, false, f, wrongs, `${f} is the ${which ? 'plural' : 'singular'} imperative of ${v.lemma}.`, { lemma: v.lemma });
   }
   const wrongs = [enOther, `${SUBJ[2]} ${v.e.s}`, `to ${v.e.base}`, `${SUBJ[4]} ${v.e.base}`];
   return mcq('v_imper', `What does this order mean? (${v.lemma})`, f + '!', true, en, wrongs, `${f} is the ${which ? 'plural' : 'singular'} imperative of ${v.lemma}.`);
@@ -572,10 +572,10 @@ function infinitiveQuestion(cfg, topic) {
   const cells = verbCells(v, { tenses: ['pres'] });
   if (rnd(2)) {
     const wrongs = verbs.filter(x => x !== v).map(x => `to ${x.e.base}`).slice(0, 20).concat([`${SUBJ[2]} ${v.e.s}`, `${cap(v.e.base)}!`]);
-    return mcq('v_inf', 'What does this infinitive mean?', v.inf, true, en, shuffle(wrongs), `${v.inf} is the present infinitive of ${v.lemma}: “${en}”.`);
+    return mcq('v_inf', 'What does this infinitive mean?', v.inf, true, en, shuffle(wrongs), `${v.inf} is the present infinitive of ${v.lemma}: “${en}”.`, { lemma: v.lemma });
   }
   const imp = imperatives(v) || [];
-  return mcq('v_inf', `Which Latin word means “${en}”?`, en, false, v.inf, [...cells.map(c => c.f), ...imp, v.lemma], `${v.inf} is the present infinitive of ${v.lemma}.`);
+  return mcq('v_inf', `Which Latin word means “${en}”?`, en, false, v.inf, [...cells.map(c => c.f), ...imp, v.lemma], `${v.inf} is the present infinitive of ${v.lemma}.`, { lemma: v.lemma });
 }
 function participleQuestion(cfg, topic) {
   const deps = on(cfg, 'v_dep') ? D.DEPONENTS : [];
@@ -646,7 +646,7 @@ function nounQuestion(cfg, topic, dir) {
     const en = enNoun(n, c.num);
     const why = `${c.f} is ${answer}, so it is the ${subj ? 'subject' : 'object'}.`;
     return mcq(topic, `In a sentence, is this word the subject or the object?`, c.f, true, subj ? `Subject (the ${en} doing the action)` : `Object (the ${en} receiving the action)`,
-      [subj ? `Object (the ${en} receiving the action)` : `Subject (the ${en} doing the action)`], why);
+      [subj ? `Object (the ${en} receiving the action)` : `Subject (the ${en} doing the action)`], why, { lemma: n.nom });
   }
   if (dir === 'toLat') {
     let wrong = cells.filter(x => x.f !== c.f).map(x => x.f);
