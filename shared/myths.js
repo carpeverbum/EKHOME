@@ -63,9 +63,10 @@ const SCROLL = (shut) => `<svg viewBox="0 0 64 64" aria-hidden="true" fill="none
 const CSS = `
 .door.my-tile { background: linear-gradient(180deg, #fff, #fbefd2); border-color: #d8a84a; cursor: pointer; font: inherit; color: inherit; width: 100%; }
 .door.my-tile .icon { color: #8a5a2a; }
+.door.my-tile { position: relative; }
+.door.my-tile .my-star { position: absolute; top: 6px; right: 14px; font-size: 1.1rem; line-height: 1; color: #f2a93b; text-shadow: 0 1px 0 #fff; }
+.door.my-tile.got .my-star { color: #2f9e44; }
 .door.my-tile .my-today { font-family: var(--f-display, Georgia, serif); font-size: .98rem; color: #7a2a10; line-height: 1.25; }
-.door.my-tile .my-cta { display: inline-block; margin-top: 4px; font-weight: 700; font-size: .85rem; color: #fff; background: #b8352b; border-radius: 999px; padding: 3px 12px; }
-.door.my-tile .my-cta.got { background: #2f9e44; }
 .door.my-tile .count { font-size: .82rem; color: var(--muted, #6b604c); }
 html.ek-nox .door.my-tile { background: #2e2616; }
 html.ek-nox .door.my-tile .my-today { color: #ffb48a; }
@@ -99,16 +100,16 @@ function addCSS() {
 }
 
 /* ---------------- the homepage tile ---------------- */
-function ctaText(got) { return got ? '✓ In your library: read again' : 'Read it and collect it'; }
 function countText() { return `${count()} of ${STORIES.length} collected · a new story every day`; }
 function tileHTML() {
   addCSS();
   const s = storyOfDay(); if (!s) return '';
   const got = has(s.id);
-  return `<button type="button" class="door my-tile" data-my-open="${esc(s.id)}" aria-label="${esc(WORD.head)}, ${esc(WORD.tileEn)}: ${esc(s.t)}. ${got ? 'In your library. Open to read it again.' : 'Open to read it and collect it.'}">
+  /* on the homepage: just the title, with a star (not yet collected) or a tick (collected) in the corner, like the famous person */
+  return `<button type="button" class="door my-tile${got ? ' got' : ''}" data-my-open="${esc(s.id)}" aria-label="${esc(WORD.head)}, ${esc(WORD.tileEn)}: ${esc(s.t)}. ${got ? 'In your library. Open to read it again.' : 'Open to read it and collect it.'} ${esc(countText())}">
+    <span class="my-star" aria-hidden="true">${got ? '✓' : '★'}</span>
     <span class="icon">${SCROLL(false)}</span><span class="name">${esc(WORD.tile)}</span><span class="latin">${esc(WORD.tileEn)}</span>
-    <span class="year">Myths and history</span><span class="my-today">${esc(s.t)}</span>
-    <span class="my-cta${got ? ' got' : ''}">${ctaText(got)}</span><span class="count">${countText()}</span></button>`;
+    <span class="year">Myths and history</span><span class="my-today">${esc(s.t)}</span></button>`;
 }
 
 /* ---------------- the story, on a scroll ---------------- */
@@ -138,8 +139,9 @@ function afterCollect(s, btn) {
   if (document.getElementById('pmHome')) btns.insertAdjacentHTML('afterbegin', `<a class="fx-btn go" href="${WORD.href}">See your library</a>`);
   const c = btns.querySelector('[data-fx-close]'); if (c) c.focus();
   document.querySelectorAll('.my-tile[data-my-open="' + s.id + '"]').forEach(el => {
-    const cta = el.querySelector('.my-cta'); if (cta) { cta.classList.add('got'); cta.textContent = ctaText(true); }
-    const ct = el.querySelector('.count'); if (ct) ct.textContent = countText();
+    el.classList.add('got');
+    const st = el.querySelector('.my-star'); if (st) st.textContent = '✓';
+    el.setAttribute('aria-label', el.getAttribute('aria-label').replace('Open to read it and collect it.', 'In your library. Open to read it again.').replace(/\d+ of \d+ collected/, count() + ' of ' + STORIES.length + ' collected'));
   });
   try { document.dispatchEvent(new CustomEvent('my-collected', { detail: s.id })); } catch (e) {}
 }
