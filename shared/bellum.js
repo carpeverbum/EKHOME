@@ -291,10 +291,68 @@ function matchMeaning(t, en) {
 }
 /* how a meaning is shown: "4 (four)" */
 const showEn = en => /^\d+$/.test(String(en).trim()) ? `${en} (${numWords(+en)})` : en;
-/* recruiting: type the meaning */
+/* other meanings a pupil may rightly give when recruiting (the word lists give only the main ones) */
+const ALSO = GR ? {
+  'Ἀθῆναι': 'Athenae', 'γῆ': 'ground, world, country', 'ἐπιστολή': 'message', 'μάχη': 'fight', 'φωνή': 'sound, language', 'ἀγορά': 'market, agora, market place', 'οἰκία': 'home', 'στρατιά': 'expedition',
+  'χώρα': 'land, countryside, region, territory', 'δεσπότης': 'lord, owner', 'ναύτης': 'seaman', 'ἀγρός': 'farm, land, country', 'Ἀθηναῖος': 'Athenian', 'ἄνθρωπος': 'person, human, human being, mankind',
+  'βάρβαροι': 'foreigner, barbarian, non-greeks', 'βίος': 'way of life, livelihood', 'δῆμος': 'the people, democracy, deme', 'λόγος': 'speech, story, account, reason, argument, statement', 'ὁδός': 'route, path',
+  'πολέμιοι': 'enemies, the enemy', 'δῶρον': 'reward, offering', 'τέκνον': 'son, daughter, offspring', 'νεανίας': 'youth', 'ξένος': 'foreigner, guest, guest-friend, host', 'στρατηγός': 'commander',
+  'βίβλος': 'papyrus', 'νόσος': 'sickness', 'ἔργον': 'task, action, job', 'τιμή': 'respect, price, value', 'χρόνος': 'period', 'ἆθλον': 'reward', 'ἀνήρ': 'male', 'γέρων': 'elder',
+  'ἡγεμών': 'commander, chief', 'κῆρυξ': 'messenger', 'ναῦς': 'boat', 'πόλις': 'city-state, state, town', 'φύλαξ': 'guardian', 'χρήματα': 'wealth, goods, things, property',
+  'ἀγαθός': 'brave, noble', 'δεινός': 'dreadful, clever, fearful, awful', 'κακός': 'evil, cowardly', 'καλός': 'good, noble, handsome, honourable', 'μῶρος': 'stupid, silly', 'φίλιος': 'friendly, dear',
+  'ἀνδρεῖος': 'courageous, manly', 'δίκαιος': 'fair, right', 'μακρός': 'tall, large', 'χαλεπός': 'hard, harsh', 'ἄλλος': 'else', 'ἕτοιμος': 'prepared', 'μέγιστος': 'biggest, largest',
+  'μόνος': 'sole, single', 'ὀλίγος': 'few', 'πλούσιος': 'wealthy', 'χρήσιμος': 'helpful', 'ἄγω': 'take, carry', 'βάλλω': 'hit, strike, shoot', 'ἔχω': 'possess', 'κολάζω': 'chastise',
+  'λαμβάνω': 'receive, seize, get', 'λέγω': 'tell, talk, mean', 'λύω': 'release, free, untie, undo, destroy', 'μένω': 'stay, wait', 'παιδεύω': 'teach', 'παύω': 'end, cease', 'στρατεύω': 'campaign, fight, serve',
+  'σῴζω': 'rescue, keep safe', 'ἀγγέλλω': 'tell', 'πείθω': 'convince', 'φεύγω': 'escape, run away, flee from', 'φυλάσσω': 'watch, protect, keep watch', 'ἀποθνῄσκω': 'perish', 'βαίνω': 'walk, come, step',
+  'ἦλθον': 'came, i came, went', 'ἐθέλω': 'want, am willing', 'καθίζω': 'sit down', 'κελεύω': 'command, tell, urge', 'λείπω': 'abandon, leave behind', 'παρασκευάζω': 'get ready', 'πάρειμι': 'am here, arrive',
+  'ἀλλά': 'however', 'εὐθύς': 'straightaway, straight away', 'γάρ': 'because, since, as', 'οὖν': 'so, then', 'ἐπεί': 'after, because', 'ὅτι': 'that, since',
+  'ἀγών': 'competition, game, games, fight', 'ἀρετή': 'virtue, goodness, bravery', 'βουλή': 'advice, will', 'γνώμη': 'judgement, purpose, intention', 'δίκη': 'trial, punishment, penalty, case, right',
+  'δόξα': 'glory, fame, belief', 'δύναμις': 'strength, force, ability', 'ἐκκλησία': 'meeting', 'ἑορτή': 'feast', 'ἡσυχία': 'silence, calm, rest', 'θόρυβος': 'noise, confusion, commotion',
+  'ἱερόν': 'shrine, sanctuary', 'ἱππεύς': 'cavalryman, horseman, knight', 'μισθός': 'reward, salary, fee', 'νόμος': 'rule, convention', 'πατρίς': 'homeland, country, native land', 'πλῆθος': 'multitude, quantity, majority, size, people',
+  'πόνος': 'work, labour, pain, suffering', 'πρᾶγμα': 'thing, business, deed, act', 'σῖτος': 'grain, bread', 'σωτηρία': 'rescue, preservation', 'τέλος': 'finish, result, goal, purpose', 'τέχνη': 'craft, method, trick',
+  'τύχη': 'chance', 'ὕβρις': 'insolence, pride, outrage, hubris', 'ψυχή': 'spirit, mind', 'ἀδικέω': 'injure, harm', 'ἀναχωρέω': 'withdraw', 'ἀποκρίνομαι': 'reply', 'βοάω': 'cry, call, cry out',
+  'γίγνομαι': 'am born, come into being, take place', 'γιγνώσκω': 'know, learn, recognise, find out', 'δηλόω': 'reveal, make clear, point out', 'δοκέω': 'seem good, appear', 'ἐάω': 'let, permit', 'ἐλαύνω': 'ride',
+  'ζητέω': 'look for, search for', 'ἡγέομαι': 'guide, consider, believe', 'θαυμάζω': 'marvel at, am amazed, am surprised', 'κρίνω': 'decide', 'μανθάνω': 'understand, realise', 'μέλλω': 'am going to, delay',
+  'νικάω': 'defeat, beat, win', 'νομίζω': 'believe', 'οἰκέω': 'dwell', 'οἶδα': 'know how', 'ὁράω': 'look, look at', 'πάσχω': 'experience, undergo', 'πορεύομαι': 'travel, go, proceed',
+  'πράσσω': 'act, manage, achieve, get on', 'πυνθάνομαι': 'enquire, inquire, hear, discover', 'τίθημι': 'set, lay', 'τρέπω': 'rout, turn round', 'τυγχάνω': 'happen to, chance, obtain', 'φαίνομαι': 'seem, am seen',
+  'φέρω': 'bear, endure', 'φημί': 'state, claim, assert', 'φιλέω': 'like, kiss', 'χαίρω': 'am happy, am glad, enjoy', 'ἄξιος': 'deserving, worth', 'ἅπας': 'every, the whole',
+  'δυνατός': 'able, strong, capable', 'ἐχθρός': 'hated, hateful', 'εὐδαίμων': 'prosperous, lucky, blessed, wealthy', 'ἡδύς': 'nice, delightful', 'ἱερός': 'holy', 'ἰσχυρός': 'powerful, mighty',
+  'λοιπός': 'the rest, left', 'μέγας': 'large, tall, mighty', 'παλαιός': 'aged', 'ῥᾴδιος': 'simple', 'ταχύς': 'fast, rapid', 'ἅμα': 'together, simultaneously', 'ἐνθάδε': 'hither', 'ἔπειτα': 'afterwards, after that',
+  'ὅμως': 'however, all the same, still, yet', 'πολλάκις': 'many times, frequently', 'σφόδρα': 'greatly, exceedingly', 'ὕστερον': 'afterwards'
+} : {
+  puella: 'young woman', femina: 'lady, wife', ancilla: 'maid, servant, slave girl, maidservant', nauta: 'seaman', agricola: 'peasant', insula: 'block of flats, apartment block', terra: 'earth, ground, country',
+  via: 'way, street, route, path, journey', villa: 'villa, country house, farmhouse, home', silva: 'forest', hasta: 'lance', epistula: 'message', fabula: 'play, tale', servus: 'servant',
+  dominus: 'lord, owner', magister: 'master, schoolmaster', vir: 'husband', ager: 'land, territory, farm', murus: 'city wall', templum: 'shrine', oppidum: 'small town', donum: 'present',
+  incola: 'resident, settler', domina: 'lady, lady of the house', patria: 'fatherland, homeland, native land', pecunia: 'cash', turba: 'mob, uproar, disturbance', unda: 'water, sea', captivus: 'captive',
+  libertus: 'ex-slave', nuntius: 'message, news', socius: 'companion, comrade, partner', liber: 'volume', locus: 'spot, position, region', auxilium: 'aid, assistance, support', caelum: 'heaven, the heavens',
+  consilium: 'idea, advice, decision, council, plot, scheme', periculum: 'risk, peril', proelium: 'fight', copiae: 'troops, supplies', arma: 'arms', mora: 'pause', dux: 'general, commander, guide',
+  homo: 'person, human, human being, mankind', comes: 'friend, comrade', parens: 'mother, father', hostes: 'enemies, the enemy, foe', clamor: 'shouting, noise, cry, uproar', vox: 'word, sound',
+  virtus: 'bravery, valour, virtue, goodness, excellence', urbs: 'rome', pars: 'share, side, direction, area', nomen: 'title, reputation, fame', iter: 'route, march, way', tempestas: 'weather, bad weather, time',
+  telum: 'javelin, weapon, missile, dart', custos: 'guardian', princeps: 'leader, emperor, first citizen, chief citizen', imperator: 'commander, emperor', gens: 'race, people, family, clan, nation',
+  opus: 'task, job, labour', res: 'matter, affair, business, event, situation, property', spes: 'expectation', fides: 'trust, loyalty, faithfulness, promise, honesty, belief', manus: 'band, group, gang',
+  impetus: 'charge, onslaught, assault', domus: 'home', bonus: 'kind, brave, nice', malus: 'evil, wicked', magnus: 'large, great, loud, tall', parvus: 'little, tiny, young', laetus: 'cheerful, glad, joyful, pleased',
+  fessus: 'weary, exhausted', miser: 'unhappy, wretched, poor, unfortunate', clarus: 'bright, clear, distinguished, loud, renowned', notus: 'known, famous, familiar', saevus: 'fierce, cruel, wild', validus: 'powerful, healthy, sturdy',
+  sacer: 'holy', meus: 'mine', noster: 'ours', fortis: 'strong, courageous', omnis: 'each, whole, the whole', tristis: 'unhappy, gloomy, sorrowful', facilis: 'simple', difficilis: 'hard',
+  nobilis: 'famous, well-known, noble-born, aristocratic', ingens: 'enormous, vast, immense, massive', audax: 'daring, reckless, rash', felix: 'happy, fortunate', sapiens: 'sensible', longus: 'tall',
+  ceteri: 'the others, others', primus: 'chief', celer: 'fast, swift, rapid', amo: 'like', porto: 'take, bring', voco: 'summon, call for, invite', specto: 'look at, look, watch over', oppugno: 'storm, assault',
+  neco: 'murder, slay', supero: 'defeat, beat, conquer, surpass, overpower', rogo: 'ask for, beg', aedifico: 'construct', clamo: 'call out, cry, shout out', festino: 'rush, hasten', habito: 'dwell, inhabit',
+  intro: 'go in, go into', habeo: 'hold, own, possess', moneo: 'advise, remind', teneo: 'keep, grasp, possess', terreo: 'scare, terrify', iubeo: 'command, tell', timeo: 'am afraid, am afraid of, dread',
+  maneo: 'stay, wait', respondeo: 'answer', rideo: 'smile, laugh at', dico: 'tell, speak', duco: 'take, bring, guide', lego: 'choose, gather', rego: 'govern, control', pono: 'put, set',
+  consumo: 'consume, use up, spend', discedo: 'leave, go away', capio: 'capture, seize', facio: 'do', cupio: 'desire, wish, long for', constituo: 'resolve', appropinquo: 'come near, draw near, approach',
+  libero: 'set free, release', narro: 'relate', nuntio: 'report', occupo: 'occupy, capture', servo: 'protect, keep, preserve, guard', colligo: 'gather, gather together', occido: 'slay',
+  trado: 'betray, surrender, hand down, pass on', vinco: 'defeat, beat, win', ruo: 'charge, fall', invenio: 'discover, come upon', accipio: 'accept, get, welcome', conspicio: 'notice, see, spot, catch sight',
+  fugio: 'run away, escape, flee from', impero: 'command', relinquo: 'abandon, leave behind', peto: 'make for, attack, ask for, beg, look for', cogo: 'compel, collect, gather', pello: 'drive away, push, beat, defeat',
+  credo: 'trust', contendo: 'hurry, strive, fight, contend', custodio: 'protect, watch over', interficio: 'murder, slay', cognosco: 'learn, get to know, recognise, discover', quaero: 'look for, ask, seek',
+  hortor: 'urge', miror: 'admire, am amazed at, am surprised', proficiscor: 'depart, set off, set out', patior: 'endure, allow, put up with', progredior: 'go forward, proceed', fero: 'endure',
+  quis: 'which', tum: 'next', deinde: 'next, afterwards', tamen: 'nevertheless, yet', itaque: 'therefore', igitur: 'so', quod: 'since, as', ut: 'so that, as, when', dum: 'until', sic: 'in this way, like this',
+  magnopere: 'very much, much', statim: 'at once, straightaway', tandem: 'finally', paene: 'nearly', vix: 'hardly, barely', frustra: 'without success', olim: 'once, one day, formerly',
+  per: 'along, throughout', prope: 'close to', de: 'concerning, from, of', propter: 'on account of', sub: 'beneath', super: 'over, on top of', circum: 'round', ante: 'in front of'
+};
+const alsoOf = h => ALSO[String(h.lat).replace(/[?;]$/, '')] || '';
+/* recruiting: type the meaning (any of its meanings) */
 function qTypeMeaning(h) {
-  const ens = sameHead(h).map(x => x.en);
-  return { kind: 'type', ask: `Type the English meaning of this ${POS_LABEL(h)}`, prompt: h.dict || h.lat, lat: true, english: true, answer: h.en, show: showEn(h.en),
+  const ens = sameHead(h).flatMap(x => [x.en].concat(alsoOf(x) ? alsoOf(x).split(/\s*,\s*/) : []));
+  return { kind: 'type', ask: `Type the English meaning of this ${POS_LABEL(h)}`, prompt: h.dict || h.lat, lat: true, english: true, answer: h.en, show: showEn(h.en) + (alsoOf(h) ? ` (also: ${alsoOf(h)})` : ''),
     check: t => { let best = ''; ens.forEach(e => { const m = matchMeaning(t, e); if (m === 'exact' || (m === 'close' && !best)) best = m; }); return best; },
     explain: `${h.dict || h.lat} means “${h.en}”.`, topic: vocTopic(h) };
 }
@@ -1279,7 +1337,7 @@ function campDismiss() {
 }
 
 /* for automated checks only (?test in the address) */
-const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
+const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
 setLevel(UI.loadSettings().level);
 setup();
 })();
