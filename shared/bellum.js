@@ -229,7 +229,7 @@ function cardHTML(card, o) {
   const pips = card.sp ? '★' : ['', 'I', 'II', 'III'][card.rank];
   /* a special card shows its dictionary word, so the superlative or imperative is not given away */
   const pos = card.sp === 'sup' ? 'superlative card' : card.sp === 'comp' ? 'comparative card' : card.sp === 'imp' ? 'Rally! card' : POS_LABEL(h);
-  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : card.sp === 'comp' ? `“${compEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : h.en;
+  const en = card.sp ? `${cardWord(card)} ${card.sp === 'sup' ? `“very ${firstEn(h)}”` : card.sp === 'comp' ? `“${compEn(h)}”` : `“${(impsOf(h)[0] || {}).en || h.en}”`}` : prepSenses(h).length ? prepSenses(h).map(x => x.en).join('; ') : h.en;
   return `<button class="card${card.sp ? ' special' : ''}${o.scr ? ' scrambled' : ''}${o.cls ? ' ' + o.cls : ''}" style="--kc:${k.colour}" ${o.attr || ''} ${o.disabled ? 'disabled' : ''}>
     <span class="ctop"><span class="cicon" aria-hidden="true">${k.icon}</span><span class="crank" title="${card.sp ? 'Special card' : 'Rank ' + pips}">${pips}</span></span>
     <span class="cword lat">${o.scr ? '🌀 ' + esc(o.scr) : esc(h.lat)}</span>
@@ -373,7 +373,35 @@ function qTypeWord(h) {
 /* prepositions: which case follows? ("in" meaning "into" takes the accusative) */
 const CASE_RE = [['accusative', /accusative|\bacc\b/i], ['genitive', /genitive|\bgen\b/i], ['dative', /dative|\bdat\b/i], ['ablative', /ablative|\babl\b/i]];
 const prepCases = h => CASE_RE.filter(([c, re]) => re.test((h.cls || '') + ' ' + (h.en || ''))).map(([c]) => c);
+/* a preposition with two meanings that take different cases (in: into + acc., in/on + abl.; διά, μετά) */
+const prepSenses = h => {
+  if (!h || h.pos !== 'preposition') return [];
+  const out = [];
+  HEADS().filter(x => x.pos === 'preposition' && x.en && TL.normT(x.lat) === TL.normT(h.lat)).forEach(x => { const cs = prepCases(x); if (cs.length === 1 && !out.some(o => o.c === cs[0])) out.push({ c: cs[0], en: String(x.en).replace(/\s*\(\+.*?\)/, '') }); });
+  return out.length >= 2 ? out : [];
+};
+const ALL_CASES = () => GR ? ['accusative', 'genitive', 'dative'] : ['accusative', 'genitive', 'dative', 'ablative'];
+/* rank I: which case can follow? (any of its cases is right) and, with follow, then: what does it mean with that case? */
+function qPrepCases(h, follow) {
+  const S = prepSenses(h), cs = S.map(x => x.c), all = ALL_CASES();
+  const both = S.map(x => `${h.lat} + ${x.c} means “${x.en}”`).join('; ');
+  const q = { err: { kind: 'prep' }, kind: 'mc', ask: `Which case can follow this preposition?`, prompt: h.lat, lat: true, options: LC.shuffle(all), accept: cs, answer: cs[0], show: cs.map(c => 'the ' + c).join(' or '),
+    explain: `${both}.`, topic: vocTopic(h), topicLabel: 'Prepositions and their cases', showExplain: true };
+  if (follow) q.next = c => {
+    const sense = S.find(x => x.c === c), others = LC.shuffle(LC.uniq(POOL.filter(x => x.pos === 'preposition' && TL.normT(x.lat) !== TL.normT(h.lat)).map(x => String(x.en).replace(/\s*\(\+.*?\)/, '')))).slice(0, 4 - S.length);
+    return { err: { kind: 'prep' }, kind: 'mc', ask: `Right! Now: what does ${h.lat} + ${c} mean?`, prompt: `${h.lat} + ${c}`, lat: true, options: LC.shuffle(S.map(x => x.en).concat(others)), answer: sense.en, show: sense.en,
+      explain: `${both}.`, topic: vocTopic(h), topicLabel: 'Prepositions and their cases', showExplain: true };
+  };
+  return q;
+}
+/* upgrading: translate the preposition with a given case (in + ablative: "in, on", not "into") */
+function qPrepTranslate(h) {
+  const S = prepSenses(h), x = LC.pick(S), both = S.map(y => `${h.lat} + ${y.c} means “${y.en}”`).join('; ');
+  return { err: { kind: 'prep' }, kind: 'type', ask: `Type the English meaning of ${h.lat} followed by the ${x.c}`, prompt: `${h.lat} + ${x.c}`, lat: true, english: true, answer: x.en, show: x.en, showExplain: true,
+    check: t => matchMeaning(t, x.en) === 'exact' ? 'exact' : '', explain: `${both}.`, topic: vocTopic(h), topicLabel: 'Prepositions and their cases' };
+}
 function qPrepCase(h) {
+  if (prepSenses(h).length) return qPrepCases(h, true);
   const cs = prepCases(h), all = GR ? ['nominative', 'accusative', 'genitive', 'dative'] : ['nominative', 'accusative', 'genitive', 'dative', 'ablative'];
   if (cs.length !== 1) return null;
   const c = cs[0], en = String(h.en).replace(/\s*\(\+.*?\)/, '');
@@ -586,12 +614,13 @@ function battleQ(card) {
   if (kindOf(h) === 'art') return qArticle(h, card.rank === 1);
   if (kindOf(h) === 'join') return qJoin(h, card.rank >= 2);
   if (card.rank >= 3 && inflects(h)) return rank3Q(h);
+  if (prepSenses(h).length) { if (card.rank >= 2) return LC.rnd(2) ? qPrepCases(h, true) : qPrepTranslate(h); if (LC.rnd(2)) return qPrepCases(h, false); }
   if (card.rank >= 2 && h.pos === 'preposition' && LC.rnd(2)) { const q = qPrepCase(h); if (q) return q; }
   if (card.rank >= 2) return inflects(h) ? qIdentify(h) : qTypeWord(h);
   return qChooseMeaning(h);
 }
 /* the questions for drilling a card up to the next rank */
-const drillQ = (h, toRank, n) => (h.pos === 'preposition' && n === 1 && qPrepCase(h)) || drillQ0(h, toRank);
+const drillQ = (h, toRank, n) => (prepSenses(h).length ? (n === 1 ? qPrepCases(h, true) : qPrepTranslate(h)) : null) || (h.pos === 'preposition' && n === 1 && qPrepCase(h)) || drillQ0(h, toRank);
 const drillQ0 = (h, toRank) => toRank === 3 || ['art', 'join'].includes(kindOf(h)) ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
 /* recruiting: type the meaning (the article and joining words: show you can use them) */
 const recruitQ = h => kindOf(h) === 'art' ? qArticle(h, true) : kindOf(h) === 'join' ? qJoin(h, false) : qTypeMeaning(h);
@@ -608,7 +637,11 @@ function ask(el, q, done, o) {
     el.innerHTML = UI.questionHTML(q);
     el.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (finished) return; finished = true;
+      const pick = q.options[+b.dataset.i];
+      if (q.accept && q.accept.includes(pick)) q.answer = pick;
       const ok = UI.markOptions(el, q, +b.dataset.i);
+      /* a two-part question: the second part decides */
+      if (ok && q.next) { cancelAnimationFrame(raf); return later(() => ask(el, q.next(pick), done, o), 700); }
       finish(ok, '', b.textContent.replace(/^[A-D1-4]/, ''));
     });
     if (window.innerWidth > 700) { const f = el.querySelector('.opt'); if (f) f.focus({ preventScroll: true }); }
