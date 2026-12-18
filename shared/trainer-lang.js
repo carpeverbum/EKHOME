@@ -150,7 +150,10 @@ function lev(a, b) {
 }
 /* returns 'exact', 'close' (a small spelling slip) or '' */
 function matchEnglish(typed, en) {
-  const t = normE(typed); if (!t) return '';
+  /* a number may be typed in figures: "8" for "eight" */
+  const tn = UI.numberIn(typed);
+  if (tn != null && String(en).replace(/\(.*?\)/g, ' ').split(/[,;\/]|\bor\b/).some(x => UI.numberIn(x) === tn)) return 'exact';
+  const t = normE(UI.digitsToWords(typed)); if (!t) return '';
   const S = sensesOf(en);
   if (S.includes(t)) return 'exact';
   /* "wait" for "wait for", "catch sight" for "catch sight of": a missing little word at the end */

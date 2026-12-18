@@ -443,6 +443,10 @@ function markRoot(e, typed, word) {
 /* What the root means: any key word of the meaning */
 const STOP = new Set(['the', 'and', 'for', 'with', 'from', 'into', 'onto', 'who', 'which', 'what', 'one', 'someone', 'something', 'thing', 'person', 'make', 'have', 'get', 'its', 'his', 'her', 'are', 'was', 'not', 'very']);
 function markMeaning(e, typed) {
+  /* a number may be typed in figures: "8" for octo (eight) */
+  const n = UI.numberIn(typed);
+  if (n != null && String(e.meaning).replace(/\(.*?\)/g, ' ').split(/[,;\/]|\bor\b/).some(x => UI.numberIn(x) === n)) return true;
+  typed = UI.digitsToWords(typed);
   const keys = String(e.meaning).toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter(k => k.length >= 3 && !STOP.has(k));
   const words = String(typed).toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
   if (!keys.length) return low(typed) === low(e.meaning);

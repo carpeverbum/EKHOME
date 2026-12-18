@@ -227,7 +227,29 @@ function tryOption(container, q, i, canPass) {
   return false;
 }
 /* typed answers: ignore case, accents, macrons and extra spaces */
-const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim().replace(/j/g, 'i');
+const norm = s => digitsToWords(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, '').replace(/\s+/g, ' ').trim().replace(/j/g, 'i');
+
+/* numbers typed as digits: "8" counts as "eight", "21" as "twenty one", "100" as "one hundred".
+   numberIn reads a whole answer as a number ("8", "eight", "twenty-one", "a hundred") or gives null;
+   digitsToWords turns every run of digits in a piece of text into words. */
+const NUM_ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const NUM_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function numWords(n) {
+  if (n < 20) return NUM_ONES[n];
+  if (n < 100) return NUM_TENS[Math.floor(n / 10)] + (n % 10 ? ' ' + NUM_ONES[n % 10] : '');
+  if (n < 1000) return NUM_ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' and ' + numWords(n % 100) : '');
+  if (n < 1000000) return numWords(Math.floor(n / 1000)) + ' thousand' + (n % 1000 ? (n % 1000 < 100 ? ' and ' : ' ') + numWords(n % 1000) : '');
+  return String(n);
+}
+const NUM_OF = new Map();
+for (let n = 0; n <= 1000; n++) { NUM_OF.set(numWords(n), n); NUM_OF.set(numWords(n).replace(/ and /, ' '), n); }
+[['a hundred', 100], ['hundred', 100], ['a thousand', 1000], ['thousand', 1000]].forEach(([w, n]) => NUM_OF.set(w, n));
+const digitsToWords = s => String(s).replace(/\d[\d,]*/g, d => { const n = +d.replace(/,/g, ''); return Number.isFinite(n) && n < 1000000 ? ' ' + numWords(n) + ' ' : d; });
+function numberIn(s) {
+  const t = String(s).toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[-–]/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^\d+$/.test(t)) return +t;
+  return NUM_OF.has(t) ? NUM_OF.get(t) : null;
+}
 
 function say(el, html, good) { el.innerHTML = html; el.className = 'feedback ' + (good === true ? 'good' : good === false ? 'bad' : ''); }
 function confetti() { /* a small celebration, no libraries */
@@ -239,6 +261,6 @@ function confetti() { /* a small celebration, no libraries */
   document.body.appendChild(c); setTimeout(() => c.remove(), 3800);
 }
 
-root.UI = { senseNow, senseRow, esc, latinDate, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
+root.UI = { numberIn, digitsToWords, numWords, senseNow, senseRow, esc, latinDate, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
   questionHTML, markOptions, tryOption, norm, say, confetti };
 })(window);
