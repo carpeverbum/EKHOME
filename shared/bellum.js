@@ -880,7 +880,7 @@ function camp() {
     <div class="campopts">
       ${opt3('rec', '📜', 'Recruit', `Three new recruits. Give each meaning to add it to your army.${sp ? ' One of them is a special card (a superlative or a Rally!).' : ''}`, true)}
       ${opt3('drill', '🏋️', 'Drill', `Train up to ${DRILLS} cards: two right answers on a card’s forms raise its rank.`, canDrill)}
-      ${opt3('rest', '🔥', 'Rest and revise', `${RUN.missed.length ? `Revise ${Math.min(5, RUN.missed.length)} word${RUN.missed.length === 1 ? '' : 's'} you got wrong.` : 'Revise four words from your army.'} Each right answer restores 5 morale.`, true)}
+      ${opt3('rest', '🔥', 'Rest and revise', bossNext() && RUN.morale < RUN.max ? `👑 A great battle is next: revise ${restWords().length} words, enough to refill your morale completely if you get them all right (+5 each).` : `${RUN.missed.length ? `Revise ${Math.min(5, RUN.missed.length)} word${RUN.missed.length === 1 ? '' : 's'} you got wrong.` : 'Revise four words from your army.'} Each right answer restores 5 morale.`, true)}
     </div>
     ${grand && RUN.done.length ? '<div class="row end" style="margin-top:12px"><button class="btn primary" id="march">March on to the next battle</button></div>' : ''}</section>
     <section class="panel"><h2>Your army <span>${RUN.deck.length} cards</span></h2><div class="hand small">${RUN.deck.map(c => cardHTML(c, { disabled: true, meaning: true })).join('')}</div>
@@ -940,13 +940,23 @@ function drill(card, count) {
   };
   step();
 }
+/* before a great battle, rest offers enough words to refill morale completely (if every answer is right) */
+const bossNext = () => RUN && BOSS.includes(RUN.floor % 7);
+function restWords() {
+  const missed = LC.shuffle(RUN.missed.slice()), army = LC.shuffle(RUN.deck.filter(c => !c.sp).map(c => c.id).filter(id => !missed.includes(id)));
+  if (!bossNext()) return missed.length ? missed.slice(0, 5) : army.slice(0, 4);
+  const need = Math.max(missed.length ? Math.min(5, missed.length) : 4, Math.ceil((RUN.max - RUN.morale) / 5));
+  const ids = missed.concat(army);
+  const more = LC.shuffle(POOL.map(h => h.id).filter(id => !ids.includes(id)));
+  return ids.concat(more).slice(0, need);
+}
 function campRest() {
-  const ids = RUN.missed.length ? LC.shuffle(RUN.missed).slice(0, 5) : LC.shuffle(RUN.deck.filter(c => !c.sp).map(c => c.id)).slice(0, 4);
+  const ids = restWords(), m0 = RUN.morale;
   let i = 0, got = 0;
   const step = () => {
-    if (i >= ids.length) {
+    if (i >= ids.length || (bossNext() && got && RUN.morale >= RUN.max)) {
       saveRun();
-      app.innerHTML = `<section class="panel result"><h2>Rested</h2><p>You got ${got} of ${ids.length} right, and your army recovers ${got * 5} morale (${RUN.morale} of ${RUN.max}).</p>
+      app.innerHTML = `<section class="panel result"><h2>Rested</h2><p>You got ${got} of ${i} right, and your army recovers ${RUN.morale - m0} morale (${RUN.morale} of ${RUN.max}).</p>
         <div class="row end"><button class="btn primary big" id="nx">Onwards!</button></div></section>`;
       $('nx').onclick = campNext; $('nx').focus({ preventScroll: true });
       return;
