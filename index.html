@@ -133,6 +133,7 @@ header { --side-w: min(300px, calc(50vw - 330px)); }
 <script src="shared/feriae.js"></script>
 <script src="shared/famous-romans.js"></script>
 <script src="shared/famous.js"></script>
+<script src="shared/derivatio.js"></script>
 <script src="shared/ending-wheel-mini.js" defer></script>
 <link rel="stylesheet" href="shared/hodie.css">
 <link rel="stylesheet" href="shared/teacher-tiles.css">
@@ -393,6 +394,7 @@ function viewHome() {
     <a class="door hd-daily" href="daily/"><span class="icon"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="32" r="12" fill="#ffd23f" stroke="#f0a830"/><path d="M32 6v8M32 50v8M6 32h8M50 32h8M13.6 13.6l5.7 5.7M44.7 44.7l5.7 5.7M13.6 50.4l5.7-5.7M44.7 19.3l5.7-5.7" stroke="#f7b733"/></svg></span><span class="name">Daily Challenge</span><span class="latin">Certamen Hodiernum</span><span class="count">Five questions, new every day</span></a>
     <div class="hd-famous"></div>
     ${window.Famous ? Famous.stoneHTML() : ''}
+    ${window.Derivatio ? Derivatio.stoneHTML() : ''}
     ${window.Myths ? Myths.tileHTML() : '<div class="hd-myth-slot" aria-hidden="true"></div>'}
     ${window.Famous ? Famous.seasonHTML() : ''}
   </div></section>`;
