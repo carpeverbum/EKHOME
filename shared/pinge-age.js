@@ -21,6 +21,13 @@
    The forms decks come with gestures on the board (point at yourself for
    "I", thumb over your shoulder for the past...).
 
+   Party games: besides drawing, acting and describing, a turn can be a
+   statue (freeze-frame) or Twenty Questions (yes-or-no questions only).
+   The setup screen also links to the Hangman and five-letter word games.
+
+   The Greek site uses this same file with its own words: see
+   greek/shared/pinge-age-greek.js, which sets window.PINGE_PACK.
+
    To add a word: add it to the lists below (nouns and verbs must also be
    in shared/latin-data.js). To add a Roman world card: add it to ROMAN.
    ===================================================================== */
@@ -29,7 +36,7 @@
 const $ = id => document.getElementById(id);
 const app = $('app');
 const D = LC.D, kit = LC.kit, esc = UI.esc, pick = LC.pick, shuffle = LC.shuffle, cap = LC.cap;
-const TITLE = 'Draw It, Act It', SUB = 'Pinge et Age · Roman Pictionary and charades for the whole class';
+const TITLE = 'Draw It, Act It';
 
 /* ---------- the words that can be drawn or acted ---------- */
 const NOUN_OK = `puella femina filia regina ancilla nauta agricola dea aqua cena insula via villa silva hasta epistula mensa servus dominus amicus
@@ -77,12 +84,14 @@ const DECKS = [
   { id: 'scenes', icon: '🎬', name: 'Little scenes', from: 0, about: 'a short sentence: “the girl sees the horse” is puella equum videt' },
   { id: 'roman', icon: '🏛️', name: 'Roman world and myths', from: 0, about: 'people, places and stories, guessed in English' }
 ];
-const DECK = Object.fromEntries(DECKS.map(d => [d.id, d]));
 const SHOWS = {
   draw: { icon: '🎨', name: 'Draw it', who: 'artist', rule: 'Draw it. No letters, no numbers, no talking.' },
   act: { icon: '🎭', name: 'Act it', who: 'actor', rule: 'Act it. No talking and no mouthing words.' },
   say: { icon: '🗣️', name: 'Describe it', who: 'describer', rule: 'Describe it in English without saying the word or any part of it.' },
-  latin: { icon: '🏛️', name: 'Describe it in Latin', who: 'describer', rule: 'Describe it in Latin only, without saying the word itself.' }
+  latin: { icon: '🏛️', name: 'Describe it in Latin', who: 'describer', rule: 'Describe it in Latin only, without saying the word itself.' },
+  statue: { icon: '🗿', name: 'Make a statue', who: 'sculptor', rule: 'Make a statue: freeze in a pose (pull in helpers from your team for a group statue). No moving, no talking.' },
+  twenty: { icon: '❓', name: 'Twenty questions', who: 'answerer', rule: 'Twenty questions: the team asks questions, and the pupil who knows the word may only answer yes or no.',
+    ruleHot: 'Twenty questions: the guesser asks questions, and their team may only answer yes or no.' }
 };
 const TENSE_NAME = { pres: 'present', impf: 'imperfect', fut: 'future', perf: 'perfect', plup: 'pluperfect' };
 /* gestures shown on the board for the forms decks */
@@ -93,13 +102,12 @@ const TENSE_SIGNS = { pres: 'point at the floor: now', impf: 'thumb over your sh
 
 /* ---------- settings ---------- */
 const opt = { decks: ['things', 'actions', 'roman'], style: 'team', show: 'mix', secs: 60, score: 'both', scores: true };
-try { Object.assign(opt, JSON.parse(localStorage.getItem('pinge-opts') || '{}')); } catch (e) {}
-const save = () => { try { localStorage.setItem('pinge-opts', JSON.stringify(opt)); } catch (e) {} };
+const OPT_KEY = window.PINGE_PACK ? 'pinge-opts-grc' : 'pinge-opts';
+try { Object.assign(opt, JSON.parse(localStorage.getItem(OPT_KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(OPT_KEY, JSON.stringify(opt)); } catch (e) {} };
 const level = () => UI.loadSettings().level === 'gcse' ? 'sch' : UI.loadSettings().level;
 const lvi = () => LC.lvIndex(level());
 const tier = () => LC.LEVEL[level()].tier;
-const decksNow = () => DECKS.filter(d => d.from <= lvi());
-const activeDecks = () => { const ok = decksNow().map(d => d.id), a = opt.decks.filter(x => ok.includes(x)); return a.length ? a : ['things', 'actions']; };
 /* the tenses for the "When did it happen?" and "Done to them" decks */
 const pastTenses = () => lvi() >= 3 ? ['impf', 'perf', 'fut', 'plup'] : ['impf', 'perf'];
 const sceneTenses = () => lvi() >= 3 ? ['pres', 'pres', 'impf', 'perf', 'fut'] : lvi() >= 2 ? ['pres', 'pres', 'impf', 'perf'] : ['pres'];
@@ -160,7 +168,8 @@ function scene() {
   const sF = LC.decline(S)[sn][0], sEn = 'the ' + (sn === 'pl' ? kit.enPlural(S) : S.en);
   const objs = nouns().filter(n => n !== S && n.k);
   let V = null, O = null;
-  if (Math.random() < .55) {
+  /* an animal subject only gets a verb of its own (the horse runs), not one like "asks" */
+  if (S.flags.includes('p') && Math.random() < .55) {
     const tv = shuffle(verbs(x => x.t && !x.dep && x.obj));
     for (const v of tv) { const ok = objs.filter(o => LC.fits(v, o)); if (ok.length) { V = v; O = pick(ok); break; } }
   }
@@ -177,12 +186,25 @@ function scene() {
 /* a card not used yet this game */
 function nextCard(deck) {
   let c, guard = 0;
-  do { c = makeCard(deck); } while ((G.used.has(c.lat + '|' + c.en) || !c.en) && ++guard < 40);
+  do { c = P.makeCard(deck); } while ((G.used.has(c.lat + '|' + c.en) || !c.en) && ++guard < 40);
   G.used.add(c.lat + '|' + c.en);
   c.deck = deck;
   c.words = c.roman ? 0 : c.lat.split(' ').length;
   return c;
 }
+
+/* ---------- the word pack: Latin here, or the Greek one from greek/shared/pinge-age-greek.js ---------- */
+const LATIN = {
+  lang: 'Latin', sub: 'Pinge et Age · Roman Pictionary and charades for the whole class', levels: LC.LEVELS, level, lvi, decks: DECKS, makeCard,
+  pastTenses, sceneTenses, tenseName: TENSE_NAME, tenseSigns: TENSE_SIGNS, describeFrom: 3, world: 'Roman world and myths',
+  yes: 'ita vero', no: 'minime',
+  ask: ['Estne homo? (Is it a person?)', 'Estne animal?', 'Estne deus aut dea?', 'Estne magnum?', 'Estne in villa?', 'Potestne volare? (Can it fly?)', 'Facitne hoc homo? (Is it something a person does?)'],
+  games: [{ href: '../anseres/', icon: '🪿', name: 'Save Rome from the Gauls!', about: 'Hangman, with the whole class on the board' }, { href: '../quinque/', icon: '🟩', name: 'Quinque Litterae', about: 'guess the five-letter Latin word' }]
+};
+const P = window.PINGE_PACK || LATIN;
+const DECK = Object.fromEntries(P.decks.map(d => [d.id, d]));
+const decksNow = () => P.decks.filter(d => d.from <= P.lvi());
+const activeDecks = () => { const ok = decksNow().map(d => d.id), a = opt.decks.filter(x => ok.includes(x)); return a.length ? a : ['things', 'actions']; };
 
 /* ---------- the gestures panel for the forms decks ---------- */
 function signsHTML(c) {
@@ -190,10 +212,29 @@ function signsHTML(c) {
   const rows = [];
   if (c.signs === 'commands') rows.push(['one person', 'point at one guesser and act it as a stern order'], ['more than one', 'sweep your arm across your team and act it as an order']);
   if (['persons', 'tenses', 'passive'].includes(c.signs)) rows.push(...PERSON_SIGNS);
-  if (c.signs === 'tenses' || c.signs === 'passive' || (c.signs === 'scenes' && lvi() >= 2)) (c.signs === 'tenses' ? pastTenses() : ['pres'].concat(pastTenses())).forEach(t => rows.push([TENSE_NAME[t], TENSE_SIGNS[t]]));
+  if (c.signs === 'tenses' || c.signs === 'passive' || (c.signs === 'scenes' && P.sceneTenses().length > 1)) (c.signs === 'tenses' ? P.pastTenses() : ['pres'].concat(P.pastTenses())).forEach(t => rows.push([P.tenseName[t], P.tenseSigns[t]]));
   if (c.signs === 'passive') rows.push(['done to them', 'be the one it happens to: you are carried, not carrying']);
   if (c.signs === 'scenes') rows.unshift(['how many words', 'hold up that many fingers, then tap a finger to show which word you are acting']);
   return `<div class="pa-signs"><div class="label">Signs everyone can use</div><dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`;
+}
+
+/* ---------- party-game helpers ---------- */
+const showName = k => k === 'latin' ? 'Describe it in ' + P.lang : SHOWS[k].name;
+function ruleOf(k) {
+  if (k === 'latin') return `Describe it in ${P.lang} only, without saying the word itself.`;
+  if (k === 'twenty' && opt.style === 'hot') return SHOWS.twenty.ruleHot;
+  return SHOWS[k].rule;
+}
+/* Twenty Questions: a counter for the questions asked, and some questions to ask in Latin or Greek */
+function twentyHTML() {
+  return `<div class="pa-twenty"><div><div class="pa-left"><span id="tw-n">20</span> questions left</div>
+      <div class="row" style="justify-content:center"><button class="btn big" id="tw-y">✔ Yes · <span class="lat">${esc(P.yes)}</span></button><button class="btn big" id="tw-x">✘ No · <span class="lat">${esc(P.no)}</span></button></div></div>
+    <div class="pa-ask"><div class="label">Try asking in ${P.lang}</div><ul>${P.ask.map(q => `<li class="lat">${esc(q)}</li>`).join('')}</ul></div></div>`;
+}
+function wireTwenty() {
+  let n = 20;
+  const go = () => { n--; $('tw-n').textContent = n; if (n <= 0) reveal(false, true); };
+  $('tw-y').onclick = go; $('tw-x').onclick = go;
 }
 
 /* ---------- the timer ---------- */
@@ -274,14 +315,14 @@ function cardHTML(c, opts) {
   const d = DECK[c.deck];
   const latFirst = !c.roman;
   const main = latFirst ? `<div class="pa-lat lat">${esc(c.lat)}</div><div class="pa-en">${esc(c.en)}</div>`
-    : `<div class="pa-lat">${esc(cap(c.en))}</div>${c.lat ? `<div class="pa-en">Latin: <i class="lat">${esc(c.lat)}</i></div>` : ''}`;
+    : `<div class="pa-lat">${esc(cap(c.en))}</div>${c.lat ? `<div class="pa-en">${P.lang}: <i class="lat">${esc(c.lat)}</i></div>` : ''}`;
   return `<div class="pa-card${opts.big ? ' big' : ''}"><div class="pa-deck">${d.icon} ${esc(d.name)}</div>${c.pic ? `<div class="pa-pic">${c.pic}</div>` : ''}${main}
     ${c.note ? `<div class="pa-note">${esc(c.note)}</div>` : ''}</div>`;
 }
 /* what the guessers may see: the category, and how many words for a phrase */
 function publicHTML(c) {
   const d = DECK[c.deck];
-  return `<div class="pa-public"><span class="pa-cat">${d.icon} ${esc(d.name)}</span>${c.words > 1 ? `<span class="pa-words">${c.words} words in Latin</span>` : ''}
+  return `<div class="pa-public"><span class="pa-cat">${d.icon} ${esc(d.name)}</span>${c.words > 1 ? `<span class="pa-words">${c.words} words in ${P.lang}</span>` : ''}
     ${c.tense && c.signs !== 'scenes' ? '' : ''}</div>`;
 }
 
@@ -302,33 +343,34 @@ function wireTeams() {
 /* ---------- setup ---------- */
 function setup() {
   Clock.stop(); document.onkeydown = null;
-  UI.topbar(TITLE, SUB);
-  const lv = level();
+  UI.topbar(TITLE, P.sub);
+  const lv = P.level();
   app.innerHTML = `<section class="panel"><h2>Level <span>the level decides the words and which decks you can use</span></h2>
-      <div class="chips" id="lv">${LC.LEVELS.map(l => `<button class="chip" data-v="${l.id}" aria-pressed="${l.id === lv}">${esc(l.name)}</button>`).join('')}</div>
-      <p class="lv-about">${esc(LC.LEVEL[lv].about)}</p></section>
+      <div class="chips" id="lv">${P.levels.map(l => `<button class="chip" data-v="${l.id}" aria-pressed="${l.id === lv}">${esc(l.name)}</button>`).join('')}</div>
+      <p class="lv-about">${esc(P.levels.find(l => l.id === lv).about)}</p></section>
     <section class="panel"><h2>Word decks <span>switch on as many as you like: each turn the team picks one, or takes a surprise</span></h2>
-      <div class="pa-decks" id="dk">${DECKS.map(d => { const ok = d.from <= lvi(), on = ok && activeDecks().includes(d.id);
+      <div class="pa-decks" id="dk">${P.decks.map(d => { const ok = d.from <= P.lvi(), on = ok && activeDecks().includes(d.id);
         return `<label class="pa-deckpick${ok ? '' : ' off'}"><input type="checkbox" data-d="${d.id}"${on ? ' checked' : ''}${ok ? '' : ' disabled'}>
-          <span class="ic">${d.icon}</span><span><b>${esc(d.name)}</b><br><span class="muted small">${ok ? esc(d.about) : `from ${esc(LC.LEVELS[d.from].name)}`}</span></span></label>`; }).join('')}</div>
+          <span class="ic">${d.icon}</span><span><b>${esc(d.name)}</b><br><span class="muted small">${ok ? esc(d.about) : `from ${esc(P.levels[d.from].name)}`}</span></span></label>`; }).join('')}</div>
       <p class="muted small" id="sample"></p></section>
     <section class="panel"><h2>How to play</h2>
       <div class="label">Who guesses?</div><div class="chips" id="st">
         <button class="chip" data-v="team" aria-pressed="${opt.style === 'team'}">One pupil draws or acts, their team guesses</button>
         <button class="chip" data-v="hot" aria-pressed="${opt.style === 'hot'}">Hot seat: the team acts, one pupil guesses</button></div>
       <p class="muted small" id="st-about"></p>
-      <div class="label">Draw, act or describe?</div><div class="chips" id="sh">${Object.keys(SHOWS).map(k => `<button class="chip" data-v="${k}" aria-pressed="${opt.show === k}">${SHOWS[k].icon} ${SHOWS[k].name}</button>`).join('')}
+      <div class="label">Draw, act or describe?</div><div class="chips" id="sh">${Object.keys(SHOWS).map(k => `<button class="chip" data-v="${k}" aria-pressed="${opt.show === k}">${SHOWS[k].icon} ${showName(k)}</button>`).join('')}
         <button class="chip" data-v="mix" aria-pressed="${opt.show === 'mix'}">🎲 A mixture (roll for each turn)</button></div>
       <div class="label">Time for each turn</div><div class="chips" id="sc">${[30, 60, 90, 120, 0].map(s => `<button class="chip" data-v="${s}" aria-pressed="${opt.secs === s}">${s ? s + ' seconds' : 'No clock'}</button>`).join('')}</div>
       <div class="label">To score, the guessers must say…</div><div class="chips" id="sco">
-        <button class="chip" data-v="both" aria-pressed="${opt.score === 'both'}">The Latin for 2 points, the English for 1</button>
-        <button class="chip" data-v="lat" aria-pressed="${opt.score === 'lat'}">The Latin only</button>
-        <button class="chip" data-v="any" aria-pressed="${opt.score === 'any'}">Latin or English</button></div>
-      <p class="muted small">Roman world and myths cards are guessed in English and always score in full.</p>
+        <button class="chip" data-v="both" aria-pressed="${opt.score === 'both'}">The ${P.lang} for 2 points, the English for 1</button>
+        <button class="chip" data-v="lat" aria-pressed="${opt.score === 'lat'}">The ${P.lang} only</button>
+        <button class="chip" data-v="any" aria-pressed="${opt.score === 'any'}">${P.lang} or English</button></div>
+      <p class="muted small">${esc(P.world)} cards are guessed in English and always score in full.</p>
       <div class="label">Scores</div><div class="chips" id="sk">
         <button class="chip" data-v="1" aria-pressed="${opt.scores}">Teams and scores</button><button class="chip" data-v="0" aria-pressed="${!opt.scores}">Just play (no scores)</button></div>
     </section>
     <section class="panel" id="teams"${opt.scores ? '' : ' hidden'}></section>
+    <section class="panel"><h2>More guessing games for the board</h2><div class="pa-links">${P.games.map(g => `<a class="pa-link" href="${g.href}?from=teacher"><span class="ic">${g.icon}</span><span><b>${esc(g.name)}</b><br><span class="muted small">${esc(g.about)}</span></span></a>`).join('')}</div></section>
     <div class="row end"><button class="btn" id="print">Print word cards</button><button class="btn primary big" id="go">Play</button></div>`;
   const getTeams = UI.teamSetup($('teams'), { min: 2, max: 4 });
   const chips = (id, key, f, after) => $(id).addEventListener('click', e => {
@@ -338,7 +380,7 @@ function setup() {
   const about = () => {
     $('st-about').textContent = opt.style === 'team'
       ? 'The class closes its eyes while the artist or actor reads the secret word on the board. If their team runs out of time, another team can steal the point.'
-      : 'A guesser sits with their back to the board. The word stays on the board, and their team acts or describes it until they guess. Drawing is not used in the hot seat.';
+      : 'A guesser sits with their back to the board. The word stays on the board, and their team acts, describes or makes a statue of it until they guess. Drawing is not used in the hot seat.';
     const s = []; const keep = G; G = { used: new Set() };
     activeDecks().forEach(d => { const c = nextCard(d); s.push(c.roman ? c.en : `${c.lat} (${c.en})`); });
     G = keep;
@@ -349,7 +391,7 @@ function setup() {
     const cb = e.target.closest('[data-d]'); if (!cb) return;
     let list = activeDecks().filter(x => x !== cb.dataset.d); if (cb.checked) list.push(cb.dataset.d);
     if (!list.length) { cb.checked = true; return; }
-    opt.decks = DECKS.map(d => d.id).filter(x => list.includes(x)); save(); about();
+    opt.decks = P.decks.map(d => d.id).filter(x => list.includes(x)); save(); about();
   });
   chips('st', 'style', v => v, about); chips('sh', 'show', v => v); chips('sc', 'secs', Number); chips('sco', 'score', v => v);
   chips('sk', 'scores', v => v === '1', () => { $('teams').hidden = !opt.scores; });
@@ -363,24 +405,24 @@ function setup() {
 
 /* ---------- a turn: choose how and which deck ---------- */
 function rollShow() {
-  const ks = opt.style === 'hot' ? ['act', 'say', 'latin'] : ['draw', 'act', 'say', 'latin'];
-  /* describing in Latin is for the older pupils */
-  const pool = lvi() >= 3 ? ks : ks.filter(k => k !== 'latin');
-  if (opt.show === 'mix') return pick(pool.concat(pool.filter(k => k !== 'latin')));
+  const ks = opt.style === 'hot' ? ['act', 'say', 'latin', 'statue'] : ['draw', 'act', 'say', 'latin', 'statue'];
+  /* describing in Latin (or Greek) is for the older pupils; Twenty Questions is chosen on purpose, not rolled */
+  const pool = P.lvi() >= P.describeFrom ? ks : ks.filter(k => k !== 'latin');
+  if (opt.show === 'mix') return pick(pool.concat(pool.filter(k => k !== 'latin' && k !== 'statue')));
   if (opt.style === 'hot' && opt.show === 'draw') return 'act';
   return opt.show;
 }
 function turn() {
   Clock.stop(); document.onkeydown = null;
-  UI.topbar(TITLE, SUB, { level: level() });
+  UI.topbar(TITLE, P.sub, { level: P.level() });
   const t = opt.scores ? G.teams[G.cur] : null;
   let show = rollShow(), deck = 'surprise';
-  const shows = opt.style === 'hot' ? ['act', 'say', 'latin'] : Object.keys(SHOWS);
+  const shows = (opt.style === 'hot' ? Object.keys(SHOWS).filter(k => k !== 'draw') : Object.keys(SHOWS)).filter(k => k !== 'latin' || P.lvi() >= P.describeFrom);
   const who = () => opt.style === 'hot' ? 'Choose a guesser to sit in the hot seat, with their back to the board.' : `Send up your ${SHOWS[show].who}.`;
   const render = () => {
     app.innerHTML = `${teamsHTML(G.cur)}<section class="panel pa-turn"><h2>${t ? UI.teamLabel(t) + ', your turn!' : 'Next turn!'}</h2>
       <p class="pa-who" id="who">${esc(who())}</p>
-      <div class="label">How</div><div class="chips" id="how">${shows.map(k => `<button class="chip" data-v="${k}" aria-pressed="${k === show}">${SHOWS[k].icon} ${SHOWS[k].name}</button>`).join('')}</div>
+      <div class="label">How</div><div class="chips" id="how">${shows.map(k => `<button class="chip" data-v="${k}" aria-pressed="${k === show}">${SHOWS[k].icon} ${showName(k)}</button>`).join('')}</div>
       <div class="label">Which deck?</div><div class="chips" id="deck"><button class="chip" data-v="surprise" aria-pressed="${deck === 'surprise'}">🎲 Surprise me</button>
         ${activeDecks().map(id => `<button class="chip" data-v="${id}" aria-pressed="${deck === id}">${DECK[id].icon} ${esc(DECK[id].name)}</button>`).join('')}</div>
       <div class="row" style="margin-top:16px"><span style="flex:1"></span><button class="btn primary big" id="go">${opt.style === 'hot' ? 'Show the word' : `Show the word to the ${SHOWS[show].who}`}</button></div>
@@ -408,15 +450,17 @@ function secret() {
 function play() {
   const c = G.card, t = opt.scores ? G.teams[G.cur] : null, hot = opt.style === 'hot', S = SHOWS[G.show];
   app.innerHTML = `${teamsHTML(G.cur)}<section class="panel pa-play">
-      <div class="pa-head"><div>${publicHTML(c)}<div class="pa-rule">${S.icon} ${esc(S.rule)}</div></div><div id="clock"></div></div>
+      <div class="pa-head"><div>${publicHTML(c)}<div class="pa-rule">${S.icon} ${esc(ruleOf(G.show))}</div></div><div id="clock"></div></div>
       ${hot ? `<div class="pa-hot"><div class="pa-shut small">🪑 Guesser: don’t turn round!</div>${cardHTML(c, { big: true })}</div>` : ''}
       ${G.show === 'draw' && !hot ? '<div id="board" class="pa-board"></div>' : ''}
-      ${signsHTML(c)}
+      ${G.show === 'twenty' ? twentyHTML() : ''}
+      ${G.show === 'twenty' ? '' : signsHTML(c)}
       <div class="row pa-actions">${hot ? '' : '<button class="btn" id="peek">Hold to peek at the word</button>'}<button class="btn" id="pass">Pass: new word</button>
         <span style="flex:1"></span><button class="btn" id="stop">Stop and show the answer</button><button class="btn primary big" id="got">Got it!</button></div>
     </section>`;
   wireTeams();
   if ($('board')) drawingBoard($('board'));
+  if (G.show === 'twenty') wireTwenty();
   if ($('peek')) {
     const pk = $('peek');
     const on = e => { e.preventDefault(); showPeek(true); }, off = () => showPeek(false);
@@ -447,7 +491,7 @@ function reveal(got, timeUp) {
     const full = VAL();
     const btns = (k, steal) => {
       const t = G.teams[k], lab = UI.teamLabel(t) + (steal ? ' (steals it)' : '');
-      if (opt.score === 'both' && !c.roman) return `<div class="pa-aw"><span class="nm">${lab}</span><button class="btn${k === cur ? ' primary' : ''}" data-k="${k}" data-v="2">Said the Latin +2</button><button class="btn" data-k="${k}" data-v="1">Said the English +1</button></div>`;
+      if (opt.score === 'both' && !c.roman) return `<div class="pa-aw"><span class="nm">${lab}</span><button class="btn${k === cur ? ' primary' : ''}" data-k="${k}" data-v="2">Said the ${P.lang} +2</button><button class="btn" data-k="${k}" data-v="1">Said the English +1</button></div>`;
       return `<div class="pa-aw"><span class="nm">${lab}</span><button class="btn${k === cur ? ' primary' : ''}" data-k="${k}" data-v="${full}">Got it +${full}</button></div>`;
     };
     /* in the hot seat only the guesser can score; otherwise another team can steal it */
@@ -483,7 +527,7 @@ function printCards() {
   const decks = activeDecks(), cards = [];
   for (let i = 0; i < 24; i++) cards.push(nextCard(decks[i % decks.length]));
   G = keep;
-  const lv = LC.LEVEL[level()].name;
+  const lv = P.levels.find(l => l.id === P.level()).name;
   const pages = [];
   for (let i = 0; i < cards.length; i += 12) pages.push(cards.slice(i, i + 12));
   $('sheet').innerHTML = pages.map(p => `<div class="pa-sheet"><h1>Draw It, Act It: word cards <span>${esc(lv)}</span></h1><div class="pa-grid">${p.map(c => {
