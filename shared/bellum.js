@@ -194,7 +194,7 @@ const compEn = h => COMP_EN[firstEn(h)] || 'more ' + firstEn(h);
    ===================================================================== */
 const MULT = [0, 1, 1.5, 2];
 const KIND = {
-  verb: { name: 'Verb', short: 'attack.', icon: '⚔️', colour: '#c0392b', what: p => `Attack for ${p}.` },
+  verb: { name: 'Verb', short: 'attack.', icon: '⚔️', colour: '#c0392b', what: (p, r, c) => { const vc = c && verbCase(byId(c.id)); return `Attack for ${p}.${vc ? ` Takes the ${vc}: +${CASE_HEAL[r]} morale.` : ''}`; } },
   noun: { name: 'Noun', short: 'defend.', icon: '🛡️', colour: '#2f6fb3', what: p => `Defend for ${p}.` },
   adj: { name: 'Adjective', short: 'make your next noun stronger.', icon: '✨', colour: '#2f9e44', what: p => `Your next noun defends for ${p} more.` },
   adv: { name: 'Adverb', short: 'make your next verb stronger.', icon: '🔥', colour: '#d9822b', what: p => `Your next verb attacks for ${p} more.` },
@@ -309,9 +309,26 @@ function qChooseMeaning(h) {
 /* rank II for words that do not change: type the Latin (or Greek) for the English */
 function qTypeWord(h) {
   const answers = LC.uniq(POOL.filter(x => x.pos === h.pos && TL.overlaps(x.en, h.en)).map(x => x.lat).concat([h.lat]));
-  return { kind: 'type', ask: `Type the ${LANG} ${POS_LABEL(h)} for`, prompt: showEn(h.en), lat: false, greekInput: GR, answer: h.lat, show: h.dict || h.lat,
+  return { kind: 'type', ask: `Type the ${LANG} ${POS_LABEL(h)} for`, prompt: showEn(h.en), lat: false, greekInput: GR, answer: h.lat, show: h.dict || h.lat, hide: true,
     check: t => TL.matchTarget(t, answers) ? 'exact' : '', explain: `${h.dict || h.lat} means “${h.en}”.`, topic: vocTopic(h) };
 }
+/* prepositions: which case follows? ("in" meaning "into" takes the accusative) */
+const CASE_RE = [['accusative', /accusative|\bacc\b/i], ['genitive', /genitive|\bgen\b/i], ['dative', /dative|\bdat\b/i], ['ablative', /ablative|\babl\b/i]];
+const prepCases = h => CASE_RE.filter(([c, re]) => re.test((h.cls || '') + ' ' + (h.en || ''))).map(([c]) => c);
+function qPrepCase(h) {
+  const cs = prepCases(h), all = GR ? ['nominative', 'accusative', 'genitive', 'dative'] : ['nominative', 'accusative', 'genitive', 'dative', 'ablative'];
+  if (cs.length !== 1) return null;
+  const c = cs[0], en = String(h.en).replace(/\s*\(\+.*?\)/, '');
+  const wrong = LC.shuffle(all.filter(x => x !== c && x !== 'nominative')).slice(0, 3);
+  return { kind: 'mc', ask: `Which case follows this preposition (“${en}”)?`, prompt: h.lat, lat: true, options: LC.shuffle([c].concat(wrong)), answer: c, show: `the ${c}`,
+    explain: `${h.lat} meaning “${en}” is followed by the ${c}.`, topic: vocTopic(h), topicLabel: 'Prepositions and their cases', showExplain: true };
+}
+/* verbs that take a particular case: playing one also restores a little morale */
+const VERB_CASE = GR
+  ? { 'πιστεύω': 'dative', 'ἕπομαι': 'dative', 'βοηθέω': 'dative', 'μάχομαι': 'dative', 'πείθομαι': 'dative', 'χράομαι': 'dative', 'ἀκούω': 'genitive', 'ἄρχω': 'genitive' }
+  : { credo: 'dative', impero: 'dative', persuadeo: 'dative', faveo: 'dative', resisto: 'dative', appropinquo: 'dative', pareo: 'dative', noceo: 'dative', placeo: 'dative', ignosco: 'dative', servio: 'dative', studeo: 'dative', confido: 'dative', diffido: 'dative', utor: 'ablative', fruor: 'ablative', potior: 'ablative', fungor: 'ablative', vescor: 'ablative', obliviscor: 'genitive', memini: 'genitive', misereor: 'genitive' };
+const verbCase = h => h && h.pos === 'verb' ? (VERB_CASE[String(h.lat).split(/[,\s]/)[0]] || (/takes the (dative|genitive|ablative)/i.exec(h.note || '') || [])[1] || '') : '';
+const CASE_HEAL = [0, 2, 4, 6];
 /* rank II: identify a form */
 function qIdentify(h) {
   const cells = cellsOf(h);
@@ -473,11 +490,13 @@ function battleQ(card) {
   if (kindOf(h) === 'art') return qArticle(h, card.rank === 1);
   if (kindOf(h) === 'join') return qJoin(h, card.rank >= 2);
   if (card.rank >= 3 && inflects(h)) return rank3Q(h);
+  if (card.rank >= 2 && h.pos === 'preposition' && LC.rnd(2)) { const q = qPrepCase(h); if (q) return q; }
   if (card.rank >= 2) return inflects(h) ? qIdentify(h) : qTypeWord(h);
   return qChooseMeaning(h);
 }
 /* the questions for drilling a card up to the next rank */
-const drillQ = (h, toRank) => toRank === 3 || ['art', 'join'].includes(kindOf(h)) ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
+const drillQ = (h, toRank, n) => (h.pos === 'preposition' && n === 1 && qPrepCase(h)) || drillQ0(h, toRank);
+const drillQ0 = (h, toRank) => toRank === 3 || ['art', 'join'].includes(kindOf(h)) ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
 /* recruiting: type the meaning (the article and joining words: show you can use them) */
 const recruitQ = h => kindOf(h) === 'art' ? qArticle(h, true) : kindOf(h) === 'join' ? qJoin(h, false) : qTypeMeaning(h);
 
@@ -486,6 +505,8 @@ const recruitQ = h => kindOf(h) === 'art' ? qArticle(h, true) : kindOf(h) === 'j
 function ask(el, q, done, o) {
   o = o || {};
   if (TEST) TEST.q = q;
+  /* typing the word itself: blur the cards so the answer cannot be copied */
+  app.classList.toggle('blurcards', !!q.hide);
   let finished = false, raf = 0, t0 = 0;
   if (q.kind === 'mc') {
     el.innerHTML = UI.questionHTML(q);
@@ -535,6 +556,7 @@ function ask(el, q, done, o) {
   }
   function finish(ok, close, given, late) {
     cancelAnimationFrame(raf);
+    app.classList.remove('blurcards');
     if (o.secs && !late) left = Math.max(0, 1 - (performance.now() - t0) / (o.secs * 1000));
     if (window.Progress) Progress.record({ ok, given, ask: q.ask, prompt: q.prompt, answer: q.show, lat: q.lat, explain: q.explain, topic: q.topic, topicLabel: q.topicLabel || topicLabel(q.topic) });
     if (RUN) { RUN.asked++; if (ok) RUN.right++; }
@@ -946,7 +968,12 @@ function apply(card, swift) {
   }
   if (k === 'art') { B.charge = Math.max(B.charge || 0, PCT[card.rank] / 100); fx.me.push([`🐎 ${PCT[card.rank]}%`, 'buff']); return out(`🐎 ${h.lat}: your next noun charges, attacking for ${PCT[card.rank]}% of its defence.`); }
   if (k === 'join') { B.orders += 1; B.joinLeft = 2; B.joinP = Math.max(B.joinP || 0, p); fx.me.push([`🪢 +${p}`, 'buff']); return out(`🪢 ${h.lat} joins your next two cards: free, and each of them gets +${p}.`); }
-  if (k === 'verb') { const boost = B.bVerb, n = (p + boost) * tri + jn; B.bVerb = 0; B.last = { k: 'verb', n: p + boost, w: h.lat }; return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!`); }
+  if (k === 'verb') {
+    const boost = B.bVerb, n = (p + boost) * tri + jn; B.bVerb = 0; B.last = { k: 'verb', n: p + boost, w: h.lat };
+    const vc = verbCase(h), heal = vc ? Math.min(CASE_HEAL[card.rank], RUN.max - RUN.morale) : 0;
+    if (heal) { RUN.morale += heal; fx.me.push([`+${heal}`, 'heal']); }
+    return out(`⚔️ ${h.lat} strikes: ${hitFoe(n, fx)}${boost ? ` (with +${boost} from your adverb)` : ''}!${vc ? ` It takes the ${vc}: ${heal ? `+${heal} morale` : 'your morale is already full'}.` : ''}`);
+  }
   if (k === 'noun') {
     const boost = B.bNoun, n = (p + boost) * tri + jn; B.bNoun = 0; B.block += n; fx.me.push([`+${n} 🛡️`, 'blk']); fx.meCls = 'guard'; B.last = { k: 'noun', n: p + boost, w: h.lat };
     let charge = '';
@@ -1082,7 +1109,7 @@ function campDrill(done) {
   done = done || 0;
   UI.topbar(TITLE, GR ? 'Γυμνασία · drill' : 'Exercitatio · drill');
   app.innerHTML = `<section class="panel"><h2>Drill <span>choose a card to train · ${done ? `${done} of ${DRILLS} drilled` : `up to ${DRILLS} cards`}</span></h2>
-    <p class="note">Rank I to II: identify forms of the word (words that do not change: type the ${LANG} for the English). Rank II to III: make forms of the word (adjectives: make them agree with a noun). You can drill up to ${DRILLS} cards in one visit. Two right answers raise a card’s rank, and each rank makes it stronger (×1.5, then ×2). Special cards cannot be drilled.</p>
+    <p class="note">Rank I to II: identify forms of the word (words that do not change: type the ${LANG} for the English, with the cards blurred; prepositions: also say which case follows). Rank II to III: make forms of the word (adjectives: make them agree with a noun). You can drill up to ${DRILLS} cards in one visit. Two right answers raise a card’s rank, and each rank makes it stronger (×1.5, then ×2). Special cards cannot be drilled.</p>
     <div class="hand">${RUN.deck.map((c, i) => { const can = c.rank < cardMax(c); return cardHTML(c, { attr: `data-i="${i}"`, disabled: !can, meaning: true, cls: can ? '' : 'maxed' }); }).join('')}</div>
     <div class="row end" style="margin-top:12px"><button class="btn" id="back">Back to camp</button></div></section>`;
   app.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { if (!RUN.done.includes('drill')) RUN.done.push('drill'); drill(RUN.deck[+b.dataset.i], done + 1); });
@@ -1097,7 +1124,7 @@ function drill(card, count) {
     n++;
     app.innerHTML = `<section class="panel"><h2>Drill: ${esc(h.lat)} <span>question ${n} of 2 · towards rank ${['', 'I', 'II', 'III'][to]}</span></h2>
       <div class="recruit"><div class="rcard">${cardHTML(card, { disabled: true, cls: 'big' })}</div><div class="rq" id="q"></div></div></section>`;
-    ask($('q'), drillQ(h, to), (ok, fb) => { if (ok) right++; else miss(h.id); then(fb, ok, step, n < 2 ? 'Next question' : 'See the result'); });
+    ask($('q'), drillQ(h, to, n), (ok, fb) => { if (ok) right++; else miss(h.id); then(fb, ok, step, n < 2 ? 'Next question' : 'See the result'); });
   };
   const finish = () => {
     const up = right === 2;

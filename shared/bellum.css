@@ -153,3 +153,5 @@
 .bust.bounce { animation: bounce 1s 2; }
 @keyframes bounce { 50% { transform: translateY(-14px); } }
 @media (prefers-reduced-motion: reduce) { .float, .side .bust svg, .hand.deal .card, .card.chosen, .card.joined, .pop, .bust.enter, .bust.bounce { animation: none !important; } .float { opacity: 1; } }
+/* typing the word itself: the cards are blurred so it cannot be copied */
+.blurcards .hand .card, .blurcards .rcard .card { filter: blur(7px); transition: filter .2s; }
