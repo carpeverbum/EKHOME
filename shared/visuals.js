@@ -369,6 +369,7 @@ var TILES = {
   'lost-kit-solo': ['day', [['helmet', 118, 60, 56], ['scutum', 168, 60, 50], ['magpie', 222, 48, 40]]],
   'gladiator': ['sand', [['scutum', 112, 62, 54], ['helmet', 168, 60, 52], ['sword', 222, 58, 46]]],
   'quiz-board': ['fresco', [['tessera', 128, 58, 62], ['question', 192, 58, 42]]],
+  'pinge-age': ['fresco', [['quill', 128, 58, 58], ['people', 192, 60, 52]]],
   'honeycomb': ['meadow', [['hex', 140, 58, 66], ['bee', 204, 44, 34]]],
   'auction': ['fresco', [['coins', 128, 60, 60], ['hammergavel', 190, 58, 52]]],
   'magister': ['fresco', [['desk', 150, 58, 70]]],
