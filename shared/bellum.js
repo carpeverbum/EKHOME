@@ -587,8 +587,11 @@ function newRun() {
    RECRUITING
    ===================================================================== */
 /* words to offer: some rarer ones from the top of the level, some common; words got wrong come back first */
+/* a word is in the army if a card with the same spelling is (so "in" (into) and "in" (in, on) count as one word) */
+const wordKey = h => TL.normT(h.lat);
+const armyKeys = () => new Set(RUN.deck.filter(c => !c.sp).map(c => wordKey(byId(c.id))));
 function offerWords(n, want) {
-  const inDeck = new Set(RUN.deck.filter(c => !c.sp).map(c => c.id));
+  const keys = armyKeys(), inDeck = { has: id => keys.has(wordKey(byId(id))) };
   const fresh = POOL.filter(h => !inDeck.has(h.id) && !RUN.seen.includes(h.id));
   const pool = fresh.length >= n ? fresh : POOL.filter(h => !inDeck.has(h.id));
   const out = [];
@@ -599,16 +602,17 @@ function offerWords(n, want) {
     let from = LC.rnd(5) < 2 && top.length ? top : pool;
     if (want && want.length) { const k = want[out.length % want.length]; const f = from.filter(h => kindOf(h) === k); if (f.length) from = f; else { const g = pool.filter(h => kindOf(h) === k); if (g.length) from = g; } }
     const h = LC.pick(from); if (!h) break;
-    if (!out.includes(h)) out.push(h);
+    if (!out.some(x => wordKey(x) === wordKey(h))) out.push(h);
     if (out.length >= pool.length) break;
   }
   return out;
 }
 /* a superlative or Rally! card to offer, if the level has reached them */
 function specialOffer() {
-  const opts = [];
-  if (taught('comp')) { const a = POOL.filter(h => h.pos === 'adjective' && supOf(h)); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); const c = POOL.filter(h => h.pos === 'adjective' && compOf(h)); if (c.length) opts.push({ sp: 'comp', h: LC.pick(c) }); }
-  if (taught('v_imper')) { const v = POOL.filter(h => h.pos === 'verb' && impsOf(h).length); if (v.length) opts.push({ sp: 'imp', h: LC.pick(v) }); }
+  const opts = [], have = new Set(RUN.deck.filter(c => c.sp).map(c => c.sp + ':' + wordKey(byId(c.id))));
+  const free = (sp, list) => list.filter(h => !have.has(sp + ':' + wordKey(h)));
+  if (taught('comp')) { const a = free('sup', POOL.filter(h => h.pos === 'adjective' && supOf(h))); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); const c = free('comp', POOL.filter(h => h.pos === 'adjective' && compOf(h))); if (c.length) opts.push({ sp: 'comp', h: LC.pick(c) }); }
+  if (taught('v_imper')) { const v = free('imp', POOL.filter(h => h.pos === 'verb' && impsOf(h).length)); if (v.length) opts.push({ sp: 'imp', h: LC.pick(v) }); }
   return opts.length ? LC.pick(opts) : null;
 }
 /* the start: recruit until the army has at least seven cards, two of them verbs */
@@ -632,7 +636,7 @@ function topUp() {
   const all = () => RUN.deck.concat(add), nVerbs = () => all().filter(c => cardKind(c) === 'verb').length;
   while (all().length < 6 || nVerbs() < 2) {
     const needVerb = nVerbs() < 2, low = POOL.reduce((m, y) => Math.min(m, y.tier), 9);
-    const h = LC.pick(POOL.filter(x => x.tier === low && (!needVerb || kindOf(x) === 'verb') && !all().some(c => c.id === x.id)));
+    const h = LC.pick(POOL.filter(x => x.tier === low && (!needVerb || kindOf(x) === 'verb') && !all().some(c => !c.sp && wordKey(byId(c.id)) === wordKey(x))));
     if (!h) break; add.push({ id: h.id, rank: 1 });
   }
   RUN.deck.push(...add);
