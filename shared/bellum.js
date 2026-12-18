@@ -121,7 +121,7 @@ const kindOf = h => {
 const PLAYABLE = h => h && h.en && h.lat && (!/^-/.test(h.lat) || h.pos === 'enclitic') && !/^\(/.test(h.en) && h.pos !== 'phrase';
 let POOL = [];
 const HEADS = () => E.headwords;
-function buildPool() { POOL = HEADS().filter(h => PLAYABLE(h) && h.tier <= TIER); }
+function buildPool() { POOL = HEADS().filter(h => PLAYABLE(h) && h.tier <= TIER); PRACTICE = null; }
 const byId = id => HEADS()[id];
 
 /* ---------- the forms of a word allowed at this level ---------- */
@@ -431,10 +431,10 @@ const VERB_CASE = GR
 const verbCase = h => h && h.pos === 'verb' ? (VERB_CASE[String(h.lat).split(/[,\s]/)[0]] || (/takes the (dative|genitive|ablative)/i.exec(h.note || '') || [])[1] || '') : '';
 const CASE_HEAL = [0, 2, 4, 6];
 /* rank II: identify a form */
-function qIdentify(h) {
+function qIdentify(h, only) {
   const cells = cellsOf(h);
   for (let tries = 0; tries < 12; tries++) {
-    const c = LC.pick(cells), form = LC.pick(String(c.f).split(/\s*\/\s*/)), fk = TL.normT(form);
+    const c = only ? LC.pick(only) : LC.pick(cells), form = LC.pick(String(c.f).split(/\s*\/\s*/)), fk = TL.normT(form);
     const right = new Set(cells.filter(x => formsKey(x.f).includes(fk)).map(x => x.d));
     const wrong = LC.shuffle(LC.uniq(cells.filter(x => !right.has(x.d)).map(x => x.d))).slice(0, 3);
     if (wrong.length < 2) continue;
@@ -638,6 +638,7 @@ function battleQ(card) {
   if (T && T.k === 'case' && h.pos === 'noun') { const q = qMakeWhere(h, d => d.startsWith(T.c + ' ')); if (q) return Object.assign(q, { trial: true }); }
   if (kindOf(h) === 'art') return qArticle(h, card.rank === 1);
   if (kindOf(h) === 'join') return qJoin(h, card.rank >= 2);
+  if (card.rank >= 2 && inflects(h) && LC.rnd(2) === 0) { const q = practiceQ(h, card.rank); if (q) return q; }
   if (card.rank >= 3 && inflects(h)) return rank3Q(h);
   if (prepSenses(h).length) { if (card.rank >= 2) return LC.rnd(2) ? qPrepCases(h, true) : qPrepTranslate(h); if (LC.rnd(2)) return qPrepCases(h, false); }
   if (card.rank >= 2 && h.pos === 'preposition' && LC.rnd(2)) { const q = qPrepCase(h); if (q) return q; }
@@ -880,14 +881,65 @@ function newRun() {
 /* words to offer: some rarer ones from the top of the level, some common; words got wrong come back first */
 /* a word is in the army if a card with the same spelling is (so "in" (into) and "in" (in, on) count as one word) */
 const wordKey = h => TL.normT(h.lat);
-const armyKeys = () => new Set(RUN.deck.filter(c => !c.sp).map(c => wordKey(byId(c.id))));
+/* every card counts, special ones too: relinquo as a verb card means no relinquo Rally! card, and the other way round */
+const armyKeys = () => new Set(RUN.deck.map(c => wordKey(byId(c.id))));
+/* ---------- across games on this device: words met before, and words the site says need practice ---------- */
+const MET_KEY = STORE + '-met';
+let MET = {};
+try { MET = JSON.parse(localStorage.getItem(MET_KEY) || '{}') || {}; } catch (e) { MET = {}; }
+const metOf = h => MET[wordKey(h)] || 0;
+function noteMet(h) { const k = wordKey(h); MET[k] = (MET[k] || 0) + 1; try { localStorage.setItem(MET_KEY, JSON.stringify(MET)); } catch (e) {} }
+/* recent mistakes anywhere on the site (Progressus meus): words, and forms of words */
+let PRACTICE = null;
+function practice() {
+  if (PRACTICE) return PRACTICE;
+  PRACTICE = { words: [], forms: [] };
+  let items = [];
+  try { items = Object.values((window.Progress && Progress.load().items) || {}); } catch (e) { items = []; }
+  /* still shaky: wrong in the last four tries */
+  const weak = items.filter(it => it.w && /0/.test(String(it.h || '').slice(-4))).sort((a, b) => (b.lw || b.ts || 0) - (a.lw || a.ts || 0)).slice(0, 60);
+  if (!weak.length) return PRACTICE;
+  const byKey = new Map(); POOL.forEach(h => { const k = wordKey(h); if (!byKey.has(k)) byKey.set(k, h); });
+  const head = x => TL.normT(String(x || '').replace(/<[^>]*>/g, ' ').split(/[,(]/)[0].trim());
+  const formIndex = new Map();
+  const formsOf = () => { if (!formIndex.size) POOL.filter(h => ['noun', 'verb', 'adjective', 'pronoun'].includes(h.pos)).forEach(h => cellsOf(h).forEach(c => pKeys(c.f).forEach(k => { if (!formIndex.has(k)) formIndex.set(k, []); formIndex.get(k).push({ id: h.id, c }); }))); return formIndex; };
+  weak.forEach(it => {
+    if (/^tables:/.test(it.t || '')) {
+      /* identify (prompt: form, answer: description) or make (prompt: description, answer: form) */
+      const [form, d] = CASE_OR_PERSON.test(it.a) ? [it.p, it.a] : [it.a, it.p];
+      const hits = formsOf().get(pkey(String(form).trim())) || [];
+      const hit = hits.find(x => String(d).includes(x.c.d)) || hits[0];
+      if (hit && !PRACTICE.forms.some(f => f.id === hit.id && f.d === hit.c.d)) PRACTICE.forms.push({ id: hit.id, d: hit.c.d });
+    } else {
+      const h = byKey.get(head(it.p)) || byKey.get(head(it.a));
+      if (h && !PRACTICE.words.includes(h.id)) PRACTICE.words.push(h.id);
+    }
+  });
+  return PRACTICE;
+}
+const CASE_OR_PERSON = /nominative|accusative|genitive|dative|ablative|vocative|person|singular|plural/i;
+/* a form this word needs practice on (rank II: identify it; rank III: make it) */
+function practiceQ(h, rank) {
+  const f = practice().forms.filter(x => x.id === h.id); if (!f.length) return null;
+  const want = LC.pick(f), cells = cellsOf(h).filter(c => c.d === want.d); if (!cells.length) return null;
+  if (rank >= 3) return Object.assign(qMakeFrom(h, cells), { practice: true });
+  const q = qIdentify(h, cells); return q && q.kind === 'mc' && q.answer === want.d ? Object.assign(q, { practice: true }) : null;
+}
 function offerWords(n, want) {
   const keys = armyKeys(), inDeck = { has: id => keys.has(wordKey(byId(id))) };
   const fresh = POOL.filter(h => !inDeck.has(h.id) && !RUN.seen.includes(h.id));
-  const pool = fresh.length >= n ? fresh : POOL.filter(h => !inDeck.has(h.id));
+  let pool = fresh.length >= n ? fresh : POOL.filter(h => !inDeck.has(h.id));
+  /* words met least in earlier games on this device come first (three times in four) */
+  const least = Math.min(...pool.map(metOf)), unmet = pool.filter(h => metOf(h) <= least);
+  if (unmet.length >= Math.max(n, 6) && LC.rnd(4) > 0) pool = unmet;
   const out = [];
   const back = RUN.missed.map(byId).filter(h => h && !inDeck.has(h.id) && pool.includes(h));
   if (back.length) out.push(LC.pick(back));
+  else {
+    /* a word the site says needs practice, now and then */
+    const pr = practice().words.map(byId).filter(h => h && !inDeck.has(h.id) && !RUN.seen.includes(h.id) && (!want || !want.length || want.includes(kindOf(h))));
+    if (pr.length && LC.rnd(2) === 0) out.push(LC.pick(pr));
+  }
   const top = pool.filter(h => h.tier === Math.max(...pool.map(x => x.tier)));
   while (out.length < n) {
     let from = LC.rnd(5) < 2 && top.length ? top : pool;
@@ -900,8 +952,8 @@ function offerWords(n, want) {
 }
 /* a superlative or Rally! card to offer, if the level has reached them */
 function specialOffer() {
-  const opts = [], have = new Set(RUN.deck.filter(c => c.sp).map(c => c.sp + ':' + wordKey(byId(c.id))));
-  const free = (sp, list) => list.filter(h => !have.has(sp + ':' + wordKey(h)));
+  const opts = [], have = armyKeys();
+  const free = (sp, list) => list.filter(h => !have.has(wordKey(h)));
   if (taught('comp')) { const a = free('sup', POOL.filter(h => h.pos === 'adjective' && supOf(h))); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); const c = free('comp', POOL.filter(h => h.pos === 'adjective' && compOf(h))); if (c.length) opts.push({ sp: 'comp', h: LC.pick(c) }); }
   if (taught('v_imper')) { const v = free('imp', POOL.filter(h => h.pos === 'verb' && impsOf(h).length)); if (v.length) opts.push({ sp: 'imp', h: LC.pick(v) }); }
   return opts.length ? LC.pick(opts) : null;
@@ -927,7 +979,7 @@ function topUp() {
   const all = () => RUN.deck.concat(add), nVerbs = () => all().filter(c => cardKind(c) === 'verb').length;
   while (all().length < 6 || nVerbs() < 2) {
     const needVerb = nVerbs() < 2, low = POOL.reduce((m, y) => Math.min(m, y.tier), 9);
-    const h = LC.pick(POOL.filter(x => x.tier === low && (!needVerb || kindOf(x) === 'verb') && !all().some(c => !c.sp && wordKey(byId(c.id)) === wordKey(x))));
+    const h = LC.pick(POOL.filter(x => x.tier === low && (!needVerb || kindOf(x) === 'verb') && !all().some(c => wordKey(byId(c.id)) === wordKey(x))));
     if (!h) break; add.push({ id: h.id, rank: 1 });
   }
   RUN.deck.push(...add);
@@ -939,6 +991,7 @@ function topUp() {
 function ready() { RUN.phase = 'floor'; RUN.done = []; saveRun(); floorIntro(); }
 function recruitOne(h, heading, next, sp) {
   if (!sp) RUN.seen.push(h.id);
+  noteMet(h);
   UI.topbar(TITLE, GR ? 'Κατάλογος · recruit your army' : 'Dilectus · recruit your army');
   const card = sp ? { id: h.id, rank: 1, sp } : { id: h.id, rank: 1 };
   app.innerHTML = `<section class="panel"><h2>${esc0(heading)}${sp ? ' <span>a special card!</span>' : ''}</h2>
@@ -1395,7 +1448,7 @@ function campDismiss() {
 }
 
 /* for automated checks only (?test in the address) */
-const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { matchMeaning, qAgree, allCells, fullNoun, qSentence, ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
+const TEST = /[?&]test\b/.test(location.search) ? (window.BellumTest = { setRun: r => { RUN = r; }, practice, practiceQ, offerWords, specialOffer, MET_KEY, matchMeaning, qAgree, allCells, fullNoun, qSentence, ALSO, qTypeMeaning, degreeCells, qDegrees, qJoin, qArticle, qDegreeAgree, kindOf, buildPool, setLevel, numVal, KIND }) : null;
 setLevel(UI.loadSettings().level);
 setup();
 })();
