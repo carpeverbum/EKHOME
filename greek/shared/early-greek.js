@@ -174,8 +174,12 @@ function trNamesQ(cfg, topic) {
 
 /* ======================= the alphabet ======================= */
 const A = GK.ALPHABET;
-const EN_OF = { 'κ': 'c (or k)', 'υ': 'y (u after α, ε, ο)', 'η': 'ē (long e)', 'ω': 'ō (long o)', 'ε': 'e (short e)', 'ο': 'o (short o)' };
+/* the answers are plain letters, so that a note in brackets never marks out the right one;
+   the note goes in the explanation instead */
+const EN_OF = { 'κ': 'c', 'υ': 'y', 'η': 'ē', 'ω': 'ō', 'ε': 'e', 'ο': 'o' };
+const EN_NOTE = { 'κ': ' (k is right too)', 'υ': ' (u after α, ε and ο)', 'η': ' (long e)', 'ω': ' (long o)', 'ε': ' (short e)', 'ο': ' (short o)' };
 const enOf = l => EN_OF[l.c] || l.tr;
+const enNote = l => enOf(l) + (EN_NOTE[l.c] || '');
 function abcNameQ(cfg, topic) {
   const l = pick(A), others = shuffle(A.filter(x => x !== l));
   const kind = pick(['name', 'name', 'which', 'which', 'case']);
@@ -193,10 +197,10 @@ function abcSoundQ(cfg, topic) {
   if (kind === 'look') {
     const k = pick(Object.keys(FAKE)), lk = A.find(x => x.c === k);
     return mcq(topic, 'This letter looks like an English one. Which English letter does it really stand for?', k, true, enOf(lk),
-      [FAKE[k]].concat(others.filter(x => x !== lk).map(enOf)), `${k} is ${lk.name}, written ${enOf(lk)} in English. It is not ${FAKE[k]}!`);
+      [FAKE[k]].concat(others.filter(x => x !== lk).map(enOf)), `${k} is ${lk.name}, written ${enNote(lk)} in English. It is not ${FAKE[k]}!`);
   }
   if (kind === 'en') return mcq(topic, 'How is this letter written in English letters?', Math.random() < 0.3 ? l.C : l.c, true, enOf(l),
-    others.filter(x => x.tr !== l.tr).map(enOf), `${l.c} (${l.name}) is written ${enOf(l)}: ${l.sound}.`);
+    others.filter(x => x.tr !== l.tr).map(enOf), `${l.c} (${l.name}) is written ${enNote(l)}: ${l.sound}.`);
   if (kind === 'say') return mcq(topic, 'Which letter makes this sound?', l.sound, false, l.c, others.map(x => x.c), `${l.c} (${l.name}): ${l.sound}.`);
   /* English letters to Greek: ignore the letters written the same way (ε/η both e, ο/ω both o) */
   const tr = l.tr.replace('ē', 'e').replace('ō', 'o');

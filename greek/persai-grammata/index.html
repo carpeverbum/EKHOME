@@ -54,20 +54,20 @@ const A = GK.ALPHABET, nameOf = c => (A.find(l => l.c === c.toLowerCase()) || {}
 const capOf = c => c !== c.toLowerCase() ? 'capital ' : '';
 /* easy, one way: a Greek letter that looks like an English one. [letter, what it really is, the traps] */
 const LOOK = [
-  ['η', 'ē (long e)', ['n', 'h']], ['ν', 'n', ['v', 'u']], ['υ', 'u or y', ['v', 'w']], ['ρ', 'r', ['p', 'q']],
-  ['χ', 'ch', ['x', 'k']], ['ω', 'ō (long o)', ['w', 'u']], ['γ', 'g', ['y', 'r']], ['ξ', 'x', ['z', 'ch']],
+  ['η', 'ē', ['n', 'h']], ['ν', 'n', ['v', 'u']], ['υ', 'y', ['v', 'w']], ['ρ', 'r', ['p', 'q']],
+  ['χ', 'ch', ['x', 'k']], ['ω', 'ō', ['w', 'u']], ['γ', 'g', ['y', 'r']], ['ξ', 'x', ['z', 'ch']],
   ['ζ', 'z', ['x', 's']], ['ψ', 'ps', ['w', 'ph']], ['φ', 'ph', ['th', 'ps']], ['θ', 'th', ['ph', 'o']],
   ['π', 'p', ['n', 'r']], ['ς', 's', ['c', 'g']], ['σ', 's', ['o', 'd']], ['ι', 'i', ['l', 'j']],
-  ['κ', 'k (or c)', ['x', 'h']], ['μ', 'm', ['u', 'n']], ['λ', 'l', ['y', 'a']], ['ε', 'e (short e)', ['ē (long e)', 's']], ['ο', 'o (short o)', ['ō (long o)', 'a']],
-  ['Ρ', 'r', ['p', 'b']], ['Η', 'ē (long e)', ['h', 'n']], ['Χ', 'ch', ['x', 'k']], ['Σ', 's', ['e', 'm']],
-  ['Ψ', 'ps', ['y', 'w']], ['Λ', 'l', ['a', 'v']], ['Δ', 'd', ['a', 'th']], ['Γ', 'g', ['r', 'f']], ['Π', 'p', ['n', 'h']], ['Ω', 'ō (long o)', ['u', 'w']]
+  ['κ', 'c', ['x', 'h']], ['μ', 'm', ['u', 'n']], ['λ', 'l', ['y', 'a']], ['ε', 'e', ['ē', 's']], ['ο', 'o', ['ō', 'a']],
+  ['Ρ', 'r', ['p', 'b']], ['Η', 'ē', ['h', 'n']], ['Χ', 'ch', ['x', 'k']], ['Σ', 's', ['e', 'm']],
+  ['Ψ', 'ps', ['y', 'w']], ['Λ', 'l', ['a', 'v']], ['Δ', 'd', ['a', 'th']], ['Γ', 'g', ['r', 'f']], ['Π', 'p', ['n', 'h']], ['Ω', 'ō', ['u', 'w']]
 ];
-const EN_FILL = ['a', 'b', 'd', 'e (short e)', 'g', 'k (or c)', 'l', 'm', 'n', 'p', 'r', 's', 't', 'th', 'ph', 'ch', 'ps', 'x', 'z', 'ō (long o)', 'ē (long e)'];
+const EN_FILL = ['a', 'b', 'd', 'e', 'g', 'c', 'l', 'm', 'n', 'p', 'r', 's', 't', 'th', 'ph', 'ch', 'ps', 'x', 'z', 'ō', 'ē'];
 /* easy, the other way: English letters, and the Greek letters that tempt */
 const REV = [
-  ['n', 'ν', ['η', 'υ', 'μ']], ['ē (long e)', 'η', ['ε', 'ν', 'ι']], ['e (short e)', 'ε', ['η', 'ς', 'ξ']], ['ō (long o)', 'ω', ['ο', 'ψ', 'υ']], ['o (short o)', 'ο', ['ω', 'σ', 'θ']],
+  ['n', 'ν', ['η', 'υ', 'μ']], ['ē', 'η', ['ε', 'ν', 'ι']], ['e', 'ε', ['η', 'ς', 'ξ']], ['ō', 'ω', ['ο', 'ψ', 'υ']], ['o', 'ο', ['ω', 'σ', 'θ']],
   ['x', 'ξ', ['χ', 'ζ', 'κ']], ['ch', 'χ', ['ξ', 'κ', 'ψ']], ['ps', 'ψ', ['φ', 'ω', 'π']], ['ph', 'φ', ['ψ', 'θ', 'π']], ['th', 'θ', ['φ', 'τ', 'ο']],
-  ['z', 'ζ', ['ξ', 'σ', 'ς']], ['r', 'ρ', ['π', 'γ', 'λ']], ['p', 'π', ['ρ', 'φ', 'ψ']], ['u or y', 'υ', ['ν', 'γ', 'ι']], ['g', 'γ', ['υ', 'ν', 'κ']],
+  ['z', 'ζ', ['ξ', 'σ', 'ς']], ['r', 'ρ', ['π', 'γ', 'λ']], ['p', 'π', ['ρ', 'φ', 'ψ']], ['y', 'υ', ['ν', 'γ', 'ι']], ['g', 'γ', ['υ', 'ν', 'κ']],
   ['s, at the end of a word', 'ς', ['σ', 'ζ', 'ξ']], ['s, at the start or in the middle of a word', 'σ', ['ς', 'ο', 'δ']], ['l', 'λ', ['ι', 'ν', 'δ']], ['m', 'μ', ['ν', 'υ', 'η']], ['d', 'δ', ['σ', 'λ', 'θ']]
 ];
 function letterQ() {
@@ -101,7 +101,10 @@ function spellQ(w) {
   const wr = GK.wrongGk(w);
   if (wr.length < 2) return null;
   const en = GK.translitLong(w);
-  return { kind: 'hard', ask: 'Which is this, spelt in Greek letters?', prompt: en + meaning(w), lat: false, optLat: true, answer: w, options: shuffle([w].concat(shuffle(wr).slice(0, 3))),
+  /* Level 1 is shown without accents: drop wrong answers that would then look the same as the right one, or as each other */
+  const seen = new Set([GK.noAccents(w)]), wrongs = shuffle(wr).filter(x => { const k = GK.noAccents(x); if (seen.has(k)) return false; seen.add(k); return true; });
+  if (wrongs.length < 2) return null;
+  return { kind: 'hard', ask: 'Which is this, spelt in Greek letters?', prompt: en + meaning(w), lat: false, optLat: true, answer: w, options: shuffle([w].concat(wrongs.slice(0, 3))),
     explain: `<b>${esc(en)}</b> = ${G(w)}. ē is η and ō is ω (e and o are ε and ο); th is θ, ph is φ, ch is χ; an h at the start is a rough breathing; σ at the end of a word is ς.` };
 }
 function maker() {
