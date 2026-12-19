@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Οἱ Πέρσαι · The alphabet edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/scenes/marathon.css">
+<link rel="stylesheet" href="../../shared/confusa.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<!-- ΟΙ ΠΕΡΣΑΙ · ΤΑ ΓΡΑΜΜΑΤΑ: the alphabet edition of the Persian Wars, for the
+     Alphabet area (../#grammata). The same battles as ../persai/, but the
+     look-alikes are LETTERS, not words:
+       easy   - a letter that looks like an English one (η is not n, ν is not v)
+       medium - read a Greek name or word in English letters; the wrong answers
+                are the classic slips (η read as n, a missed rough breathing...)
+       hard   - spell an English-letter word in Greek: ε or η, ο or ω, θ or τ,
+                which breathing, σ or ς, γγ.
+     The wrong answers come from early-greek.js (GK.wrongEn, GK.wrongGk), the
+     same as the transliteration questions in the other games.
+     The game itself is ../../shared/confusa-game.js, with this page's own question maker. -->
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../../shared/confusa-game.js"></script>
+<script>
+(function () {
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const uniq = a => [...new Set(a)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const G = s => `<b class="lat">${esc(s)}</b>`;
+const A = GK.ALPHABET, nameOf = c => (A.find(l => l.c === c.toLowerCase()) || {}).name || '';
+const capOf = c => c !== c.toLowerCase() ? 'capital ' : '';
+/* easy, one way: a Greek letter that looks like an English one. [letter, what it really is, the traps] */
+const LOOK = [
+  ['η', 'ē (long e)', ['n', 'h']], ['ν', 'n', ['v', 'u']], ['υ', 'u or y', ['v', 'w']], ['ρ', 'r', ['p', 'q']],
+  ['χ', 'ch', ['x', 'k']], ['ω', 'ō (long o)', ['w', 'u']], ['γ', 'g', ['y', 'r']], ['ξ', 'x', ['z', 'ch']],
+  ['ζ', 'z', ['x', 's']], ['ψ', 'ps', ['w', 'ph']], ['φ', 'ph', ['th', 'ps']], ['θ', 'th', ['ph', 'o']],
+  ['π', 'p', ['n', 'r']], ['ς', 's', ['c', 'g']], ['σ', 's', ['o', 'd']], ['ι', 'i', ['l', 'j']],
+  ['κ', 'k (or c)', ['x', 'h']], ['μ', 'm', ['u', 'n']], ['λ', 'l', ['y', 'a']], ['ε', 'e (short e)', ['ē (long e)', 's']], ['ο', 'o (short o)', ['ō (long o)', 'a']],
+  ['Ρ', 'r', ['p', 'b']], ['Η', 'ē (long e)', ['h', 'n']], ['Χ', 'ch', ['x', 'k']], ['Σ', 's', ['e', 'm']],
+  ['Ψ', 'ps', ['y', 'w']], ['Λ', 'l', ['a', 'v']], ['Δ', 'd', ['a', 'th']], ['Γ', 'g', ['r', 'f']], ['Π', 'p', ['n', 'h']], ['Ω', 'ō (long o)', ['u', 'w']]
+];
+const EN_FILL = ['a', 'b', 'd', 'e (short e)', 'g', 'k (or c)', 'l', 'm', 'n', 'p', 'r', 's', 't', 'th', 'ph', 'ch', 'ps', 'x', 'z', 'ō (long o)', 'ē (long e)'];
+/* easy, the other way: English letters, and the Greek letters that tempt */
+const REV = [
+  ['n', 'ν', ['η', 'υ', 'μ']], ['ē (long e)', 'η', ['ε', 'ν', 'ι']], ['e (short e)', 'ε', ['η', 'ς', 'ξ']], ['ō (long o)', 'ω', ['ο', 'ψ', 'υ']], ['o (short o)', 'ο', ['ω', 'σ', 'θ']],
+  ['x', 'ξ', ['χ', 'ζ', 'κ']], ['ch', 'χ', ['ξ', 'κ', 'ψ']], ['ps', 'ψ', ['φ', 'ω', 'π']], ['ph', 'φ', ['ψ', 'θ', 'π']], ['th', 'θ', ['φ', 'τ', 'ο']],
+  ['z', 'ζ', ['ξ', 'σ', 'ς']], ['r', 'ρ', ['π', 'γ', 'λ']], ['p', 'π', ['ρ', 'φ', 'ψ']], ['u or y', 'υ', ['ν', 'γ', 'ι']], ['g', 'γ', ['υ', 'ν', 'κ']],
+  ['s, at the end of a word', 'ς', ['σ', 'ζ', 'ξ']], ['s, at the start or in the middle of a word', 'σ', ['ς', 'ο', 'δ']], ['l', 'λ', ['ι', 'ν', 'δ']], ['m', 'μ', ['ν', 'υ', 'η']], ['d', 'δ', ['σ', 'λ', 'θ']]
+];
+function letterQ() {
+  if (Math.random() < 0.55) {
+    const [g, en, traps] = pick(LOOK);
+    const fill = shuffle(EN_FILL.filter(x => x !== en && !traps.includes(x)));
+    return { kind: 'easy', ask: 'This letter looks like an English one. What is it really?', prompt: g, lat: true, answer: en,
+      options: shuffle([en].concat(traps.slice(0, 2), fill).slice(0, 4)),
+      explain: `${G(g)} is ${capOf(g)}${esc(nameOf(g))}, written <b>${esc(en)}</b> in English letters${traps[0] && /^[a-z]$/.test(traps[0]) ? `. It only looks like ${esc(traps[0])}!` : '.'}` };
+  }
+  const [en, g, traps] = pick(REV);
+  return { kind: 'easy', ask: 'Which Greek letter is written like this in English?', prompt: en, lat: false, optLat: true, answer: g,
+    options: shuffle([g].concat(traps)),
+    explain: `<b>${esc(en)}</b> is ${G(g)} (${esc(nameOf(g))}). ${traps.slice(0, 2).map(t => `${G(t)} is ${esc(nameOf(t))}`).join(', ')}.` };
+}
+/* the words to read and spell: Greek names, and (at the second level) the Level 1 words */
+const NAMES = (LC.D.NAMES || []).map(r => r[0]);
+let WORDS = [];
+try { WORDS = GK.earlyWords({ level: 'l1', topics: [] }).filter(w => w.length >= 3); } catch (e) {}
+const meaning = w => { const m = GK.meaningOf ? GK.meaningOf(w) : ''; return m ? ` (${m})` : ''; };
+function readQ(w) {
+  const right = GK.translitStd(w), wr = GK.wrongEn(w);
+  if (wr.length < 2) return null;
+  /* the look-alike slips come first in the list: always use one of them */
+  const opts = uniq([right, wr[0]].concat(shuffle(wr.slice(1)))).slice(0, 4);
+  const nm = (LC.D.NAMES || []).find(r => r[0] === w), fam = nm && LC.D.ENGLISH_NAMES && LC.D.ENGLISH_NAMES[nm[1]] ? LC.D.ENGLISH_NAMES[nm[1]][0] : '';
+  return { kind: 'medium', ask: 'How is this written in English letters?', prompt: w, lat: true, answer: right, options: shuffle(opts),
+    explain: `${G(w)} = <b>${esc(right)}</b>${esc(meaning(w))}.${fam && fam.toLowerCase() !== right.toLowerCase() ? ` In English it is usually spelt ${esc(fam)}.` : ''} Watch out for η (ē, not n), ν (n, not v), ρ (r, not p) and the rough breathing (h).` };
+}
+function spellQ(w) {
+  const wr = GK.wrongGk(w);
+  if (wr.length < 2) return null;
+  const en = GK.translitLong(w);
+  return { kind: 'hard', ask: 'Which is this, spelt in Greek letters?', prompt: en + meaning(w), lat: false, optLat: true, answer: w, options: shuffle([w].concat(shuffle(wr).slice(0, 3))),
+    explain: `<b>${esc(en)}</b> = ${G(w)}. ē is η and ō is ω (e and o are ε and ο); th is θ, ph is φ, ch is χ; an h at the start is a rough breathing; σ at the end of a word is ς.` };
+}
+function maker() {
+  const sets = [], seen = new Set();
+  NAMES.concat(WORDS).forEach(w => { if (!seen.has(w)) { seen.add(w); sets.push({ i: sets.length, w: [{ lat: w }], name: NAMES.includes(w) }); } });
+  /* the set's own word first; if it has no good wrong answers, another word from the same pool */
+  let pool = sets;
+  const tryWord = (s, f) => { for (let k = 0; k < 10; k++) { const q = f(k ? pick(pool).w[0].lat : s.w[0].lat); if (q) return Object.assign(q, { set: s }); } return null; };
+  return {
+    sets, falsi: [], words: sets,
+    poolFor: lv => (pool = lv.id === 'names' ? sets.filter(s => s.name) : sets),
+    inflects: () => true,
+    easy: s => Object.assign(letterQ(), { set: s }),
+    medium: s => tryWord(s, readQ) || Object.assign(letterQ(), { set: s }),
+    hard: s => tryWord(s, spellQ),
+    falsoQ: () => letterQ()
+  };
+}
+window.GRAMMATA_MAKER = maker;
+/* Level 1 is printed without accents (noAccents leaves the ē and ō of the English letters alone) */
+window.GRAMMATA_SHOW = s => GK.noAccents(s);
+})();
+ConfusaGame({
+  engine: null, maker: window.GRAMMATA_MAKER,
+  title: 'Οἱ Πέρσαι', sub: 'The alphabet edition · drive back the Persians',
+  storeKey: 'greekGames-persai-grammata', latClass: 'lat', dictOf: h => h.dict,
+  show: s => window.GRAMMATA_SHOW(s),
+  levelLabel: 'What to read and spell', countLabel: 'words',
+  sourceHTML: 'The names are the gods, heroes and places from Questions 1 and 2 of the exam; the words are from the Level 1 list. Accents are left out, as in the Level 1 list.',
+  topic: 'grammata-persai', topicLabel: 'The alphabet: look-alike letters and spellings',
+  levels: [
+    { id: 'names', name: 'Letters and Greek names', tier: 1 },
+    { id: 'words', name: 'Letters, names and Level 1 words', tier: 2 }
+  ],
+  tiers: [
+    { id: 'easy', name: 'Ψιλοί', en: 'light-armed troops', short: 'Easy: look-alike letters (η is not n!)', about: 'a letter that looks like an English one: what is it really? Or which Greek letter is written x, ch, ps…?', dmg: 15, pts: 10 },
+    { id: 'medium', name: 'Ὁπλῖται', en: 'the hoplites', short: 'Medium: read it in English letters', about: 'a Greek name or word: how is it written in English letters? The wrong answers are the classic slips.', dmg: 25, pts: 20 },
+    { id: 'hard', name: 'Φάλαγξ', en: 'the phalanx charges', short: 'Hard: spell it in Greek letters', about: 'English letters into Greek: ε or η, ο or ω, τ or θ, which breathing, σ or ς?', dmg: 40, pts: 30 }
+  ],
+  player: { name: 'The Greek hoplites', art: 'hoplite', hp: 100, heal: 35, troops: 'hoplites' },
+  introFoe: 'xerxes',
+  introTitle: 'The Persians are coming! (The alphabet edition)',
+  introHTML: `<p>It is 490 BC. Darius, the Great King of Persia, rules the largest empire the world has ever seen. He has sent a fleet across the Aegean to punish Athens, and ten years later his son Xerxes will follow with an even greater army and navy.</p>
+    <p>You command the Greeks. Win each battle by telling apart the <b>look-alike letters</b>: η is not n, ν is not v and ρ is not p! Every right answer strikes the enemy, every wrong one lets them strike you. Can you save Greece?</p>`,
+  stages: [
+    { place: 'Marathon', short: 'Marathon', year: '490 BC', enemy: 'Persian archers', art: 'archer', scene: 'plain', hp: 60, atk: 12,
+      story: 'The Persians have landed on the plain of Marathon, not far from Athens. The Athenians and their friends from Plataea are outnumbered, and the Persian archers are drawing their bows.',
+      history: 'The Greeks charged at a run, so that the arrows did little harm, and won a famous victory. A later story says a runner carried the news all the way to Athens, which is where the marathon race gets its name.' },
+    { place: 'Thermopylae', short: 'Thermopylae', year: '480 BC', enemy: 'The Immortals', art: 'immortal', scene: 'pass', hp: 80, atk: 15,
+      story: 'Xerxes has invaded with a vast army. King Leonidas of Sparta holds the narrow pass of Thermopylae, between the mountains and the sea. Xerxes sends in his finest soldiers, the Immortals.',
+      history: 'The Greeks held the pass for two days. Then a local man showed the Persians a path over the mountain, and they came round behind. Leonidas sent most of the army away, and he and his 300 Spartans, with some allies, fought to the death.' },
+    { place: 'Artemisium', short: 'Artemisium', year: '480 BC', enemy: 'Phoenician marines', art: 'marine', scene: 'sea', hp: 80, atk: 15,
+      story: 'At the same time, out at sea, the Greek triremes face the Persian fleet. Phoenician marines stand ready to leap aboard your ships.',
+      history: 'The two fleets fought for three days, and storms wrecked many Persian ships. Neither side won, and when the news of Thermopylae arrived the Greek fleet sailed south to Salamis.' },
+    { place: 'Salamis', short: 'Salamis', year: '480 BC', enemy: 'Xerxes’ fleet', art: 'persianship', scene: 'sea', hp: 100, atk: 18,
+      story: 'Athens has been abandoned and burnt. Themistocles has tricked Xerxes into attacking the Greek fleet in the narrow straits of Salamis. Xerxes sits on a golden throne on the shore to watch.',
+      history: 'In the narrow water the big Persian fleet could not turn, and the Greek triremes rammed ship after ship. It was a great Greek victory, and Xerxes hurried home to Persia.' },
+    { place: 'Plataea', short: 'Plataea', year: '479 BC', enemy: 'Mardonius and the Persian cavalry', art: 'cavalry', scene: 'plain', hp: 130, atk: 22,
+      story: 'Xerxes has left his general Mardonius in Greece with the best of the army. The largest Greek army ever gathered, led by Pausanias of Sparta, marches out to meet him.',
+      history: 'The Spartans and the other Greeks broke the Persian army and Mardonius was killed. The Persians never invaded Greece again.' }
+  ],
+  triumphHTML: '<p>Greece is free! The Greeks dedicate a share of the spoils to the gods at Delphi and Olympia, and you have mastered the Greek alphabet.</p>',
+  t: {
+    vs: 'v.', begin: 'Εἰς μάχην! (Into battle!)', fight: 'Into battle!', choose: 'Choose your attack', nextBtn: 'Next attack',
+    victory: 'Νίκη!', victoryBtn: 'Νίκη!', marchOn: 'March on', defeat: 'Ἧττα!', defeatLine: 'Your hoplites are beaten and must retreat. Learn from the letters that caught you out and try again.',
+    triumph: 'Νενικήκαμεν! We have won!',
+    praise: ['Εὖ γε!', 'Καλῶς!', 'Ἄριστα!'], ouch: ['Οἴμοι!', 'Φεῦ!'],
+    whatMeans: 'What does this mean?', whichWord: 'Which Greek word means this?', falseFriend: 'False friend! What does it really mean?', doesNotMean: 'does not mean',
+    whatForm: 'What does this form mean?', fromWhich: 'Which word is this a form of?'
+  }
+});
+</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

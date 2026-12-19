@@ -35,6 +35,7 @@ const LC = root.LC, GK = root.GK;
 if (!LC || !GK || !LC.addTopics) return;
 const D = LC.D, pick = LC.pick, shuffle = LC.shuffle, uniq = a => [...new Set(a)];
 const NFD = s => String(s).normalize('NFD'), NFC = s => String(s).normalize('NFC');
+const aN = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 const orList = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
 function mcq(topic, ask, prompt, lat, answer, wrongs, explain, extra) {
   const ws = uniq(wrongs.filter(w => w && w !== answer));
@@ -65,7 +66,7 @@ const meaningOf = w => {
   const v = GK.VERBS.find(x => x.lemma === w); if (v) return 'I ' + v.en.split(',')[0];
   const a = GK.ADJ.find(x => x.lemma === w); if (a) return a.en.split(',')[0];
   const o = D.OTHER.find(r => r[0].split(',')[0].trim() === w); if (o) return o[1].split(',')[0];
-  const nm = NAMES.find(r => r[0] === w); if (nm) return 'a ' + nm[2];
+  const nm = NAMES.find(r => r[0] === w); if (nm) return aN(nm[2]);
   return '';
 };
 
@@ -164,10 +165,10 @@ function trNamesQ(cfg, topic) {
   if (Math.random() < 0.6) {
     const wrongs = shuffle(same).concat(shuffle(other)).map(x => ENGLISH_NAMES[x[1]][0]);
     return mcq(topic, 'Who or what is this? Choose the usual English spelling.', r[0], true, eng, wrongs.slice(0, 6),
-      `${r[0]} is ${r[1]} written letter by letter, and ${eng} in the usual English spelling (a ${r[2]}).`);
+      `${r[0]} is ${r[1]} written letter by letter, and ${eng} in the usual English spelling (${aN(r[2])}).`);
   }
   const wrongs = shuffle(same).concat(shuffle(other)).map(x => x[0]);
-  return mcq(topic, `Which Greek name is ${eng}?`, `${eng} (a ${r[2]})`, false, r[0], wrongs.slice(0, 6),
+  return mcq(topic, `Which Greek name is ${eng}?`, `${eng} (${aN(r[2])})`, false, r[0], wrongs.slice(0, 6),
     `${eng} is ${r[0]} (${r[1]} letter by letter).`);
 }
 

@@ -109,6 +109,8 @@ footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 0 
 .doors .door.presbeis { background: linear-gradient(180deg, #fff, #dfeaff); border-color: #7fa3d8; }
 .doors .door.pontes { background: linear-gradient(180deg, #fff, #dff4ee); border-color: #5fb3a1; }
 .doors .door.teacher { background: linear-gradient(180deg, #fff, #efe8ff); }
+.doors .door.grammata { background: linear-gradient(180deg, #fff, #fde3cf); border-color: #d0763e; }
+.doors .door.grammata .name { font-family: var(--f-greek, serif); }
 .effuge-intro { color: var(--muted); margin: -8px 0 18px; }
 
 /* the Daily Challenge and Derivations buttons, either side of the motto and date */
@@ -303,6 +305,77 @@ const ROOMS = [
   { href: 'effuge-odysseus/', emoji: '⛵', title: 'Odysseus’s Return', greek: 'ὁ τοῦ Ὀδυσσέως νόστος', tags: ['Any grammar'],
     about: 'Sail home to Ithaca before Poseidon’s storm catches you. Find a letter on every island to make the word that calms the sea.' },
 ];
+/* =====================================================================
+   ΤΑ ΓΡΑΜΜΑΤΑ (the alphabet): everything before translation begins, behind
+   its own door on the homepage (#grammata). The letters, breathings, spelling
+   and transliteration, and alphabet versions of the games.
+   'q' is added to the game's address. ?area=grammata gives a game its own saved
+   settings with only the alphabet grammar points on (see shared/ui.js), so it
+   never changes what a pupil has chosen for the ordinary game. ?set=names
+   puts the Greek names in the crosswords, word searches and hangman.
+   Class games ('teacher') show only once the teacher password is in.
+   ===================================================================== */
+const ABC_Q = 'area=grammata&lv=l1';
+const GRAMMATA = [
+  { href: 'alphabet/', group: 'learn', emoji: '🔤', title: 'The Alphabet', greek: 'τὰ γράμματα', tags: ['Solo', 'Letters'],
+    about: 'All 24 letters with their names and sounds, breathings and diphthongs. Then quiz yourself, race to put the letters in order, read Greek names, and learn to type on the Greek keyboard.' },
+  { href: 'transliteration/', group: 'learn', emoji: '✍️', title: 'Transliteration', greek: 'μεταγραφή', tags: ['Solo', 'CE Questions 1–2'],
+    about: 'Write Greek names in English letters, and English names in Greek letters, just as in Questions 1 and 2 of the exam.' },
+  { href: 'persai-grammata/', art: 'persai/', group: 'play', emoji: '🏺', title: 'The Persian Wars: the alphabet edition', greek: 'Οἱ Πέρσαι', tags: ['Solo', 'Look-alike letters'],
+    about: 'Drive back the Persians from Marathon to Plataea by telling apart the look-alike letters: η is not n, ν is not v and ρ is not p! Harder attacks: read names in English letters, then spell them in Greek.' },
+  { href: 'crossword/', q: 'set=names&mode=crossword', group: 'play', emoji: '✏️', title: 'Name Crosswords', greek: 'ὀνόματα χιαστά', tags: ['Solo', 'Spelling'],
+    about: 'The clues are gods, heroes and places in English letters: write them in Greek, with their breathings. A new crossword every time.' },
+  { href: 'word-search/', q: 'set=names&mode=search', group: 'play', emoji: '🔎', title: 'Name Word Searches', greek: 'ὀνόματα κρυπτά', tags: ['Solo', 'Spelling'],
+    about: 'Spell each name in Greek letters in your head, then find it hidden in the grid. Look out for ἁ and ἀ, not just α.' },
+  { href: 'seirenes/', q: 'set=names&mode=hangman', group: 'play', emoji: '⛵', title: 'Sail past the Sirens: names', greek: 'αἱ Σειρῆνες', tags: ['Solo', '2–4 players'],
+    about: 'Hangman with Odysseus, using Greek names: guess the letters before the ship drifts onto the Sirens’ rocks.' },
+  { href: 'chariot-race/', q: ABC_Q, group: 'play', emoji: '🐎', title: 'Chariot Race', greek: 'ἱππόδρομος', tags: ['2 players or vs computer'],
+    about: 'Race round the hippodrome at Olympia answering questions on letters, breathings and transliteration.' },
+  { href: 'labyrinth/', q: ABC_Q, group: 'play', emoji: '🐂', title: 'The Labyrinth', greek: 'λαβύρινθος', tags: ['1–2 players'],
+    about: 'Lead Theseus through the Labyrinth: each door has a letter, a word or a name on it. One wrong answer and the Minotaur finds you.' },
+  { href: 'oh-no-solo/', q: ABC_Q, group: 'play', emoji: '😱', title: 'Oh No! Solo', greek: 'οἴμοι!', tags: ['1 player vs the computer'],
+    about: 'Against Ἀλώπηξ the fox: pick a square and answer its alphabet question to win points, Double or Swap. Watch out for οἴμοι!' },
+  { href: 'pandoras-jar-solo/', q: ABC_Q, group: 'play', emoji: '🏺', title: 'Pandora’s Jar Solo', greek: 'ὁ τῆς Πανδώρας πίθος', tags: ['1 player vs the computer'],
+    about: 'Against Ἀλώπηξ the fox: answer a jar’s alphabet question, then keep it or give it away before you find out what is inside.' },
+  { href: 'lost-kit-solo/', q: ABC_Q, group: 'play', emoji: '🪖', title: 'Lost Kit Solo', greek: 'ποῦ ἐστι τὰ ὅπλα;', tags: ['1 player vs the computer'],
+    about: 'Against Ἀλώπηξ the fox: help Nikias find his kit by answering alphabet questions, but watch out for magpies.' },
+  { href: 'oh-no/', q: ABC_Q, group: 'class', emoji: '😱', title: 'Oh No!', greek: 'οἴμοι!', tags: ['Teacher-led', '2–4 teams'],
+    about: 'The class game with alphabet, breathing and transliteration questions behind every square.' },
+  { href: 'pandoras-jar/', q: ABC_Q, group: 'class', emoji: '🏺', title: 'Pandora’s Jar', greek: 'ὁ τῆς Πανδώρας πίθος', tags: ['Teacher-led', '2–4 teams'],
+    about: 'Pick a jar and answer its alphabet question, then keep it or give it away.' },
+  { href: 'lost-kit/', q: ABC_Q, group: 'class', emoji: '🪖', title: 'Lost Kit', greek: 'ποῦ ἐστι τὰ ὅπλα;', tags: ['Teacher-led', '2–4 teams'],
+    about: 'Help Nikias find his kit before the procession, with alphabet questions on every tile.' },
+  { href: 'quiz-board/', q: ABC_Q, group: 'class', emoji: '🧮', title: 'Quiz Board', greek: 'πίναξ', tags: ['Teacher-led', '2–4 teams'],
+    about: 'A category board whose categories are letter names, sounds, transliteration, breathings and spelling.' },
+  { href: 'honeycomb/', q: ABC_Q, group: 'class', emoji: '🐝', title: 'Honeycomb', greek: 'κηρίον', tags: ['Teacher-led', '2 teams'],
+    about: 'Win hexagons by answering alphabet questions. Make a path across the board to win.' },
+  { href: 'grave-robbers/', q: ABC_Q, group: 'class', emoji: '🪲', title: 'Grammar Grave Robbers', greek: 'φεῦγε ἐκ τῆς πυραμίδος!', tags: ['Teacher-led', 'Whole class'],
+    about: 'Answer the sphinx’s alphabet questions to escape the pyramid before the scarab beetles bite.' },
+];
+const GRAMMATA_GROUPS = [
+  { id: 'learn', title: 'Learn', sub: 'μάνθανε', about: 'Start here: the letters, their sounds, breathings, and writing Greek in English letters and back.' },
+  { id: 'play', title: 'Play with the alphabet', sub: 'παῖζε', about: 'The games you know, with letters, names and spellings instead of grammar. They keep their own settings, so your usual games stay as you left them.' },
+  { id: 'class', title: 'With the class', sub: 'ὁμοῦ', about: 'Class games for the board, set to the alphabet.' },
+];
+function grammataTile(g) {
+  const tags = g.tags.map(t => `<span class="tag${t === 'Solo' ? ' solo' : t === 'Teacher-led' ? ' teacher' : / players?|teams?|class|computer/.test(t) ? ' multi' : ''}">${esc(t)}</span>`).join('');
+  return `<a class="tile" data-tile="${esc(g.href + (g.q && g.q.includes('set=') ? g.q.replace(/.*mode=/, '#') : ''))}" href="${g.href}?${g.q ? g.q + '&amp;' : ''}from=grammata">
+    ${artHTML({ href: g.art || g.href, emoji: g.emoji })}
+    <div class="body"><h3>${esc(g.title)}</h3><div class="latin">${esc(g.greek)}</div><p>${esc(g.about)}</p><div class="tags">${tags}</div></div>
+  </a>`;
+}
+function viewGrammata() {
+  const teacher = isTeacher();
+  const sections = GRAMMATA_GROUPS.map(gr => {
+    const l = GRAMMATA.filter(g => g.group === gr.id);
+    if (gr.id === 'class' && !teacher) return `<section class="ygroup ygroup-class"><h3 class="ygroup-h">${gr.title} <small>${gr.sub}</small></h3><p class="ygroup-p">Teachers: enter the password on the <a href="#teacher">Στρατηγός</a> page to see the class games set to the alphabet.</p></section>`;
+    return `<section class="ygroup ygroup-${gr.id}"><h3 class="ygroup-h">${gr.title} <small>${gr.sub}</small></h3><p class="ygroup-p">${gr.about}</p>
+      <div class="grid">${l.map(grammataTile).join('')}</div></section>`;
+  }).join('');
+  return `<div class="crumbs"><a class="back" href="#">← All years</a><span class="icon">${ICONS.grammata}</span><h2>Τὰ γράμματα<small>the alphabet · before translation begins</small></h2></div>
+    <p class="effuge-intro">Everything you need before you start translating: the 24 letters, breathings, diphthongs, iota subscript, σ and ς, Greek punctuation, and writing Greek in English letters and back (Questions 1 and 2 of the exam). Then practise it all in the games.</p>
+    ${sections}`;
+}
 /* the tile's picture: a drawn scene from shared/visuals.js, or the emoji if that has not loaded */
 function artHTML(g) { const a = window.EK && EK.tile ? EK.tile(g.href) : ''; return a ? `<div class="art ek-has" aria-hidden="true">${a}</div>` : `<div class="art" aria-hidden="true">${g.emoji}</div>`; }
 function roomTile(r, from) {
@@ -316,6 +389,7 @@ function roomTile(r, from) {
 }
 
 const ICONS = {
+  grammata: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M8 12h40l8 8v32H8z" fill="#e9a66b" fill-opacity=".55"/><path d="M48 12v8h8"/><text x="13" y="44" font-family="Gentium Book Plus, serif" font-size="26" font-weight="700" fill="#8a3b12" stroke="none">αβ</text><path d="M14 50h28" stroke-width="1.6" opacity=".6"/></svg>',
   roots: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="32" cy="20" r="14" fill="#7fb35a" fill-opacity=".7"/><circle cx="20" cy="26" r="9" fill="#7fb35a" fill-opacity=".7"/><circle cx="44" cy="26" r="9" fill="#7fb35a" fill-opacity=".7"/><path d="M32 30v16" stroke-width="3"/><path d="M32 46l-12 10M32 46l12 10M32 46v12M26 51l-8 2M38 51l8 2" stroke="#8a5a2a"/><path d="M8 46h48" stroke="#a0723c" stroke-dasharray="3 3"/></svg>',
   pontes: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 24h56v6H4z" fill="#fff3d6"/><path d="M8 30v20h8v-8a8 8 0 0 1 16 0v8V42a8 8 0 0 1 16 0v8h8V30" fill="#f3dcb4"/><path d="M2 52h60" stroke="#2f7fc1"/><path d="M6 57q4-2 8 0t8 0 8 0 8 0 8 0 8 0 8 0" stroke="#2f7fc1" stroke-width="1.6"/><path d="M10 24v-5M20 24v-5M30 24v-5M40 24v-5M50 24v-5" stroke-width="1.8"/></svg>',
   presbeis: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 14h36a6 6 0 0 1 6 6v30H16a6 6 0 0 1-6-6z" fill="#fff3d6"/><path d="M10 14a6 6 0 0 1 6 6v24" /><path d="M22 24h22M22 31h22M22 38h14" stroke-width="1.8"/><circle cx="46" cy="46" r="10" fill="#b3261e" stroke="#7a1a14"/><path d="M41 46h10M46 41v10" stroke="#f6e7c8" stroke-width="2"/></svg>',
@@ -389,7 +463,9 @@ function viewHome() {
     ${window.Myths ? Myths.tileHTML() : '<div class="hd-myth-slot" aria-hidden="true"></div>'}
     ${window.Famous ? Famous.seasonHTML() : ''}
   </div></section>`;
-  return today + `<div class="doors">${doors}
+  return today + `<div class="doors">
+    <a class="door grammata" href="#grammata"><span class="icon">${ICONS.grammata}</span><span class="name">Τὰ γράμματα</span><span class="latin">the alphabet</span><span class="year">Start here · beginners</span><span class="count">Letters, breathings, spelling · ${GRAMMATA.filter(g => g.group !== 'class').length} activities</span></a>
+    ${doors}
     <a class="door ekphyge" href="#ekphyge"><span class="icon">${ICONS.ekphyge}</span><span class="name">ἔκφυγε!</span><span class="latin">escape!</span><span class="year">Escape rooms</span><span class="count">${ROOMS.length} rooms to escape</span></a>
     <a class="door presbeis" href="presbeis/"><span class="icon">${ICONS.presbeis}</span><span class="name">Οἱ πρέσβεις</span><span class="latin">the diplomats</span><span class="year">Latin + Greek · Years 5–8</span><span class="count">6 missions between Rome and Athens</span></a>
     <a class="door teacher" href="#teacher"><span class="icon">${TEACHER.icon}</span><span class="name">${TEACHER.rank}</span><span class="latin">${TEACHER.english}</span><span class="year">Teacher</span><span class="count"><span class="lockmark" aria-hidden="true">🔒</span> Class activities</span></a>
@@ -450,8 +526,8 @@ function viewTeacher() {
 function route() {
   const h = location.hash.slice(1), app = document.getElementById('app');
   const m = h.match(/^year([78])$/);
-  if (m || h === 'teacher' || h === 'ekphyge' || h === 'heortai') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
-  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'ekphyge' ? viewEkphyge() : h === 'heortai' && window.Feriae ? Feriae.hubHTML() : viewHome();
+  if (m || h === 'teacher' || h === 'ekphyge' || h === 'heortai' || h === 'grammata') { try { sessionStorage.setItem('greekGames-from', h); } catch (e) {} }
+  app.innerHTML = m ? viewYear(Number(m[1])) : h === 'teacher' ? viewTeacher() : h === 'ekphyge' ? viewEkphyge() : h === 'grammata' ? viewGrammata() : h === 'heortai' && window.Feriae ? Feriae.hubHTML() : viewHome();
   const f = document.getElementById('tform');
   if (f) {
     document.getElementById('tpw').focus();
@@ -498,6 +574,7 @@ HomeSubbar({ domum: '<a class="domum" href="#" title="Back to the Greek activiti
   return y ? { title: y.rank, sub: `Year ${y.n} · ${y.level} · ${y.english}` }
     : h === 'teacher' ? { title: TEACHER.rank, sub: 'Teacher · ' + TEACHER.english }
     : h === 'ekphyge' ? { title: 'ἔκφυγε!', sub: 'escape rooms' }
+    : h === 'grammata' ? { title: 'Τὰ γράμματα', sub: 'the alphabet · before translation begins' }
     : h === 'heortai' && window.Feriae ? { title: 'Ἑορταί', sub: 'festivals and seasons' } : null;
 } });
 </script>
@@ -505,7 +582,7 @@ HomeSubbar({ domum: '<a class="domum" href="#" title="Back to the Greek activiti
 <script src="../shared/tile-arrange.js"></script>
 <script>
 /* teachers can change the order of the tiles for every pupil: see shared/tile-arrange.js */
-TileArrange({ file: 'greek/shared/tile-order.js', verbaNova: 'verba-nova/', storeKey: 'greekGames-tileOrder', views: { home: 'the Greek homepage', year7: 'Ὁπλίτης (Year 7)', year8: 'Λοχαγός (Year 8)', ekphyge: 'ἔκφυγε! escape rooms' } });
+TileArrange({ file: 'greek/shared/tile-order.js', verbaNova: 'verba-nova/', storeKey: 'greekGames-tileOrder', views: { home: 'the Greek homepage', year7: 'Ὁπλίτης (Year 7)', year8: 'Λοχαγός (Year 8)', ekphyge: 'ἔκφυγε! escape rooms', grammata: 'Τὰ γράμματα (the alphabet)' } });
 </script>
 <script src="../shared/progress.js"></script>
 <script src="../shared/medal.js"></script>

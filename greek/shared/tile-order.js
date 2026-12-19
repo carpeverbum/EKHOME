@@ -2,5 +2,5 @@
    Written by the "Arrange these tiles" button, which teachers see on those pages
    once they have entered the teacher password. See shared/tile-arrange.js. */
 window.TILE_ORDER = {
-  "home": ["#year7","#year8","#ekphyge","derivatives/","#teacher","gephyrai/","presbeis/"]
+  "home": ["#grammata","#year7","#year8","#ekphyge","derivatives/","#teacher","gephyrai/","presbeis/"]
 };

@@ -114,11 +114,12 @@ function home() {
       <button class="mode" data-m="quiz"><span class="ic">❓</span><b>Letter quiz</b><span>Names, sounds, capitals and the letters that look like English ones but are not.</span></button>
       <button class="mode" data-m="race"><span class="ic">⏱️</span><b>Alphabet race</b><span>Tap the letters in order, from alpha to omega, as fast as you can.</span></button>
       <button class="mode" data-m="names"><span class="ic">🏛️</span><b>Read the names</b><span>Read Greek gods, heroes and places, and choose how they are written in English.</span></button>
+      <button class="mode" data-m="type"><span class="ic">⌨️</span><b>Type in Greek</b><span>Learn the Greek keyboard: type letters, then words, then names with their breathings.</span></button>
       ${GK.EARLY_TOPICS ? `<button class="mode" data-m="spell"><span class="ic">✒️</span><b>Breathings and spelling</b><span>Which breathing a word takes, the movable ν, σ and ς, iota subscript, diphthongs and Greek punctuation.</span></button>` : ''}
     </div></section>
     <section class="panel"><h2>Letters</h2><div class="chips" id="cp"><button class="chip" data-v="0" aria-pressed="${!opt.caps}">Small letters only</button><button class="chip" data-v="1" aria-pressed="${opt.caps}">Small letters and capitals</button></div></section>`;
   $('cp').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; opt.caps = c.dataset.v === '1'; saveOpt(); $('cp').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c)); });
-  app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ learn, quiz: () => startQuiz(), race: startRace, names: startNames, spell: () => startQuiz('spell') })[b.dataset.m]());
+  app.querySelectorAll('.mode').forEach(b => b.onclick = () => ({ learn, quiz: () => startQuiz(), race: startRace, names: startNames, type: startType, spell: () => startQuiz('spell') })[b.dataset.m]());
 }
 const back = () => `<div class="row end" style="margin-top:14px"><button class="btn" id="bk">Back to the menu</button></div>`;
 const wireBack = () => { $('bk').onclick = () => { document.onkeydown = null; clearInterval(G && G.timer); home(); }; };
@@ -278,6 +279,59 @@ function endNames() {
     <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="bk">Back to the menu</button></div></section>`;
   if (G.score >= 10) UI.confetti();
   $('again').onclick = startNames; wireBack();
+}
+/* ---------- type in Greek: learn the keyboard ---------- */
+/* 4 letters (by name), 4 words copied from the screen, then 4 names with their breathings */
+const TYPE_N = [4, 4, 4];
+const hasBreath = w => /[\u0313\u0314]/.test(w.normalize('NFD'));
+function typeTargets() {
+  const words = LC.shuffle((GK.earlyWords ? GK.earlyWords({ level: 'l1', topics: [] }) : []).filter(w => w.length >= 3 && w.length <= 7 && !hasBreath(w)));
+  const names = LC.shuffle(LC.D.NAMES.map(r => r[0]).filter(w => w.length <= 9 && hasBreath(w)));
+  const letters = LC.shuffle(A).slice(0, TYPE_N[0]);
+  return letters.map(l => ({ kind: 'letter', show: l.name, want: l.c, l }))
+    .concat(words.slice(0, TYPE_N[1]).map(w => ({ kind: 'word', show: GK.noAccents(w), want: GK.noAccents(w) })))
+    .concat(names.slice(0, TYPE_N[2]).map(w => ({ kind: 'name', show: GK.noAccents(w), want: GK.noAccents(w) })));
+}
+const typeNorm = s => GK.noAccents(UI.finalSigma(String(s).trim())).normalize('NFC');
+function startType() { G = { list: typeTargets(), n: 0, score: 0, start: Date.now(), missed: [], tries: 0 }; nextType(); }
+function nextType() {
+  UI.topbar('The Alphabet', SUB);
+  if (G.n >= G.list.length) return endType();
+  const t = G.list[G.n]; G.tries = 0;
+  const ask = t.kind === 'letter' ? `Type the letter <b>${UI.esc0(t.show)}</b>` : t.kind === 'word' ? 'Type this word' : 'Type this name, with its capital letter and its breathing';
+  const tip = t.kind === 'letter' ? 'Look at the small grey letter on each key: it is the English key to press.'
+    : t.kind === 'word' ? 'σ at the end of a word turns into ς by itself when you finish.'
+    : 'Hold Shift for a capital. Press [ for a rough breathing (῾) or ] for a smooth one (᾿) before or after the letter.';
+  app.innerHTML = `<div class="stats"><span>${t.kind === 'letter' ? 'Letter' : t.kind === 'word' ? 'Word' : 'Name'} <b>${G.n + 1}</b> / ${G.list.length}</span><span>Score <b>${G.score}</b></span></div>
+    <section class="panel"><div class="qbox"><div class="qask">${ask}</div>
+    <div class="qprompt">${t.kind === 'letter' ? `<b>${UI.esc0(t.show)}</b>` : `<span class="big" style="font-size:3rem">${UI.esc0(t.show)}</span>`}</div>
+    <form id="tf" class="row" style="justify-content:center;gap:10px"><input id="ti" class="lat" style="font-size:1.8rem;max-width:320px;text-align:center" aria-label="Type in Greek"><button class="btn primary" type="submit">Check</button></form>
+    <p class="muted small" style="text-align:center">${UI.esc0(tip)}</p>
+    <div class="feedback" id="fb"></div><div class="row" style="justify-content:center" id="nx"></div></div></section>${back()}`;
+  wireBack();
+  const inp = $('ti'); UI.greekInput(inp, { after: $('tf') }); inp.focus();
+  $('tf').onsubmit = e => {
+    e.preventDefault();
+    if (inp.disabled) return;
+    const got = typeNorm(inp.value), ok = got === typeNorm(t.want);
+    G.tries++;
+    if (!ok && G.tries < 2) { UI.say($('fb'), got ? `Not quite: you typed <span class="lat">${UI.esc0(got)}</span>. Have another go.` : 'Type it in the box first.', false); return; }
+    inp.disabled = true;
+    if (ok) G.score++; else G.missed.push(t.kind === 'letter' ? `${t.show}: ${t.want} (the ${Object.keys(UI.KEYMAP).find(k => UI.KEYMAP[k] === t.want)} key)` : t.want);
+    const key = t.kind === 'letter' ? ` It is on the <kbd>${Object.keys(UI.KEYMAP).find(k => UI.KEYMAP[k] === t.want)}</kbd> key.` : '';
+    UI.say($('fb'), ok ? `Right! <span class="lat">${UI.esc0(t.want)}</span>.${key}` : `The answer is <span class="lat">${UI.esc0(t.want)}</span>.${key}`, ok);
+    $('nx').innerHTML = `<button class="btn primary big" id="go">${G.n + 1 < G.list.length ? 'Next' : 'See results'}</button>`; $('go').focus();
+    $('go').onclick = () => { G.n++; nextType(); };
+  };
+}
+function endType() {
+  const secs = Math.round((Date.now() - G.start) / 1000);
+  app.innerHTML = `<section class="panel result"><h2>Τέλος!</h2><div class="score">${G.score} / ${G.list.length}</div><p>Time: ${secs} seconds.</p>
+    ${G.missed.length ? `<div class="review"><h3>Worth another look</h3><ul>${G.missed.map(m => `<li class="lat">${UI.esc0(m)}</li>`).join('')}</ul></div>` : ''}
+    <p class="muted">The Greek keyboard: most letters are on the English key that sounds the same. The odd ones out are <b>θ = u</b>, <b>ξ = j</b>, <b>ψ = c</b>, <b>ω = v</b>, <b>χ = x</b>, <b>η = h</b> and <b>ς = w</b>.</p>
+    <div class="row" style="justify-content:center"><button class="btn primary big" id="again">Play again</button><button class="btn" id="bk">Back to the menu</button></div></section>`;
+  if (G.score >= G.list.length - 1) UI.confetti();
+  $('again').onclick = startType; wireBack();
 }
 home();
 </script>

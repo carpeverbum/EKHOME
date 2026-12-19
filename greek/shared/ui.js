@@ -10,7 +10,13 @@
 const LC = root.LC, GK = root.GK;
 
 /* ---------- settings: level + grammar points + accents ---------- */
-const KEY = 'greekActivities-settings-v1';
+/* The Alphabet area (τὰ γράμματα, #grammata on the homepage) opens the games with
+   ?area=grammata&lv=l1&t=abc_name,…: there they keep settings of their own, so
+   playing the alphabet version never changes the grammar points a pupil has
+   chosen for the ordinary game. */
+const AREA = (function () { try { return new URLSearchParams(location.search).get('area') === 'grammata' ? 'grammata' : ''; } catch (e) { return ''; } })();
+const AREA_TOPICS = ['abc_name', 'abc_sound', 'tr_en', 'tr_gk', 'tr_names', 'or_breath', 'or_nu', 'or_spell'];
+const KEY = 'greekActivities-settings-v1' + (AREA ? '-' + AREA : '');
 function fromYear() { try { const f = new URLSearchParams(location.search).get('from') || sessionStorage.getItem('greekGames-from') || ''; return f === 'year8' ? 'l2' : f === 'year7' ? 'l1' : ''; } catch (e) { return ''; } }
 function loadSettings() {
   let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -68,9 +74,10 @@ function topbar(title, sub, cfg) {
   document.getElementById('top').innerHTML = `${DOMUM}<h1 class="brand">${GAME_ICON[title] ? `<span class="gicon" aria-hidden="true">${GAME_ICON[title]}</span>` : ''}${title}<small>${sub}</small></h1>${lv}<div class="spacer"></div>${LDATE()}`;
 }
 
+const areaDefaults = lv => LC.defaultTopics(lv).filter(id => LC.TOPIC[id] && ALWAYS(LC.TOPIC[id])).concat(AREA_TOPICS);
 function getCfg() {
   const s = loadSettings();
-  const topics = (s.topics[s.level] || LC.defaultTopics(s.level)).filter(t => LC.TOPIC[t]);
+  const topics = (s.topics[s.level] || (AREA ? areaDefaults(s.level) : LC.defaultTopics(s.level))).filter(t => LC.TOPIC[t]);
   return { level: s.level, topics: topics.length ? topics : LC.defaultTopics(s.level), sense: senseNow(s) };
 }
 /* Serious, silly or both kinds of made-up sentence (see LC.SENSES) */
@@ -98,7 +105,8 @@ const SENSE_TOPIC = t => ['s_svo', 's_imp', 's_inf'].includes(t.id);
 /* Render the chooser into el. opts.filter(topic) hides topics an activity cannot use. */
 function settingsPanel(el, opts) {
   opts = opts || {};
-  const filter = t => ALWAYS(t) || (opts.filter || (() => true))(t);
+  /* in the Alphabet area only the alphabet, transliteration and spelling points are offered */
+  const filter = t => ALWAYS(t) || ((!AREA || AREA_TOPICS.includes(t.id)) && (opts.filter || (() => true))(t));
   function render() {
     const s = loadSettings(), cfg = getCfg(), li = LC.lvIndex(cfg.level);
     /* the teacher-only GCSE level and grammar points appear only for a teacher, or once a teacher's link has chosen GCSE */
@@ -141,7 +149,8 @@ function settingsPanel(el, opts) {
     if (only) { const keep = getCfg().topics.filter(t => LC.TOPIC[t] && ALWAYS(LC.TOPIC[t])); setTopics(keep.concat([only.dataset.only])); }
     if (act) {
       const cfg = getCfg(), li = LC.lvIndex(cfg.level);
-      if (act.dataset.act === 'default') setTopics(LC.defaultTopics(cfg.level));
+      if (AREA) setTopics(areaDefaults(cfg.level));
+      else if (act.dataset.act === 'default') setTopics(LC.defaultTopics(cfg.level));
       else setTopics(LC.TOPICS.filter(t => LC.lvIndex(t.from) <= li).map(t => t.id));
     }
   });
@@ -346,6 +355,6 @@ function greekInput(input, opts) {
 }
 const KBD_HINT = 'Type with the keys shown on the Greek keyboard (u = θ, j = ξ, c = ψ, v = ω, x = χ). Accents are not needed; σ at the end of a word becomes ς by itself.';
 
-root.UI = { numberIn, digitsToWords, numWords, senseNow, senseRow, esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
+root.UI = { AREA, AREA_TOPICS, numberIn, digitsToWords, numWords, senseNow, senseRow, esc, esc0, gk, LDATE, DOMUM, topbar, settingsPanel, getCfg, cfgFor, loadSettings, saveSettings, showAccents, TEAM_THEMES, teamSetup, teamLabel, teamsBar, winnerLine,
   questionHTML, markOptions, tryOption, norm, matches, say, confetti, greekInput, KEYMAP: MAP, KEYROWS, breathe, finalSigma, KBD_HINT, latinDate: () => GK.greekDate(new Date()) };
 })(window);
