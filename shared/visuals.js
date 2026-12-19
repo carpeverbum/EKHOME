@@ -359,6 +359,8 @@ var TILES = {
   'battleships': ['sea', [['ship', 100, 58, 60], ['ship', 210, 62, 50]]],
   'trapdoor': ['stone', [['trapdoor', 150, 60, 72]]],
   'chariot-race': ['sand', [['chariot', 120, 62, 64], ['horse', 190, 62, 56]]],
+  'ludi-romani': ['sand', [['chariot', 108, 62, 60], ['wreath', 178, 54, 46], ['sword', 230, 60, 40]]],
+  'olympia': ['day', [['runner', 112, 60, 62], ['wreath', 186, 54, 50]]],
   'oh-no': ['fresco', [['question', 150, 56, 64]]],
   'grave-robbers': ['sand', [['pyramid', 130, 56, 76], ['scarab', 206, 74, 36]]],
   'mystery-box': ['night', [['box', 140, 62, 68], ['star', 196, 40, 24]]],
