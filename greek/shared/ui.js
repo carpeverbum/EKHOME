@@ -350,6 +350,21 @@ function greekInput(input, opts) {
     else if (b.dataset.m) mark(b.dataset.m);
     else if (b.dataset.b) { const a = input.selectionStart, z = input.selectionEnd; if (a !== z) { input.value = input.value.slice(0, a) + input.value.slice(z); input.setSelectionRange(a, a); } else if (a > 0) { const pre = [...input.value.slice(0, a)]; pre.pop(); const p = pre.join(''); input.value = p + input.value.slice(a); input.setSelectionRange(p.length, p.length); } input.dispatchEvent(new Event('input', { bubbles: true })); }
   });
+  /* phones and tablets: the on-screen Greek keyboard is enough, so the device's own keyboard
+     stays down (it would cover the Greek one). A key on the bottom row brings it up if wanted. */
+  const touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (touch) {
+    input.setAttribute('inputmode', 'none');
+    const last = kb.lastElementChild;
+    last.insertAdjacentHTML('beforeend', '<button type="button" class="gkk wide sys" data-sys="1" title="Use your phone’s own keyboard instead">⌨</button>');
+    kb.addEventListener('click', e => {
+      const b = e.target.closest('[data-sys]'); if (!b) return;
+      const own = input.getAttribute('inputmode') === 'none';
+      input.setAttribute('inputmode', own ? 'text' : 'none');
+      b.textContent = own ? 'αβγ' : '⌨'; b.title = own ? 'Back to the Greek keyboard only' : 'Use your phone’s own keyboard instead';
+      input.blur(); setTimeout(() => input.focus(), 50);
+    });
+  }
   (opts.after || input).insertAdjacentElement('afterend', kb);
   return kb;
 }
