@@ -255,7 +255,8 @@ ART.xerxes = () => wrap(person({ skin: '#c98e62', tunic: '#5a2a8a', trim: '#e6c1
    --------------------------------------------------------------------- */
 root.ConfusaGame = function (o) {
   const $ = id => document.getElementById(id), app = $('app');
-  const M = Maker(o);
+  /* o.maker: a page can bring its own question maker (the Greek alphabet edition does) */
+  const M = o.maker ? o.maker(o) : Maker(o);
   const LV = o.levels;
   const BEST = o.storeKey + '-best', LVKEY = o.storeKey + '-level';
   let lvId; try { lvId = localStorage.getItem(LVKEY); } catch (e) {}
@@ -290,9 +291,9 @@ root.ConfusaGame = function (o) {
       <h3>How to play</h3>
       <p>Each turn, choose your attack. The harder the question, the more damage you do and the more points you score. Get it wrong and the enemy strikes back.</p>
       <ul class="cf-tiers">${TIERS.map(t => `<li><b>${esc(t.name)}</b> <span class="muted">(${esc(t.en)})</span>: ${esc(t.about)} <span class="cf-tag">${t.dmg} damage · ${t.pts} points</span></li>`).join('')}</ul>
-      <div class="label">Words up to</div>
-      <div class="chips" id="lv">${LV.map((l, i) => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === lvId}">${esc(l.name)} <span class="muted small">(${counts[i]} sets)</span></button>`).join('')}</div>
-      <p class="muted small">The words come from the list of easily confused words in the revision booklet${M.falsi.length ? ', with the false friends' : ''}. Your teacher can add to it.${best() ? ` Your best score: <b>${best()}</b>.` : ''}</p>
+      <div class="label">${esc(o.levelLabel || 'Words up to')}</div>
+      <div class="chips" id="lv">${LV.map((l, i) => `<button class="chip" data-lv="${l.id}" aria-pressed="${l.id === lvId}">${esc(l.name)} <span class="muted small">(${counts[i]} ${esc(o.countLabel || 'sets')})</span></button>`).join('')}</div>
+      <p class="muted small">${o.sourceHTML || `The words come from the list of easily confused words in the revision booklet${M.falsi.length ? ', with the false friends' : ''}. Your teacher can add to it.`}${best() ? ` Your best score: <b>${best()}</b>.` : ''}</p>
       <div class="row"><button class="btn primary big" id="go">${esc(o.t.begin)}</button></div></section>`;
     $('lv').onclick = e => { const b = e.target.closest('[data-lv]'); if (!b) return; lvId = b.dataset.lv; try { localStorage.setItem(LVKEY, lvId); } catch (er) {} intro(); };
     $('go').onclick = start;
@@ -374,7 +375,7 @@ root.ConfusaGame = function (o) {
     const ok = q.options[i] === q.answer;
     $('turn').querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (q.options[k] === q.answer) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('dim'); });
     G.asked++;
-    if (root.Progress) try { root.Progress.record({ ok, prompt: q.prompt, answer: q.answer, given: q.options[i], ask: q.ask, topic: 'confusa', topicLabel: 'Easily confused words', options: q.options, lat: q.lat, explain: q.explain.replace(/<[^>]+>/g, '') }); } catch (e) {}
+    if (root.Progress) try { root.Progress.record({ ok, prompt: q.prompt, answer: q.answer, given: q.options[i], ask: q.ask, topic: o.topic || 'confusa', topicLabel: o.topicLabel || 'Easily confused words', options: q.options, lat: q.lat, explain: q.explain.replace(/<[^>]+>/g, '') }); } catch (e) {}
     if (ok) {
       G.right++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak);
       const bonus = G.streak >= 3 ? 5 : 0;

@@ -123,7 +123,8 @@ const SETS = GREEK ? [
   { id: 'v_all', group: 'Verbs', label: 'Every tense at this level', from: 'l1', kind: 'verb', tenses: null },
   { id: 'adj', group: 'Adjectives', label: 'Adjectives (-ος, -η, -ον and -ος, -α, -ον)', from: 'l1', kind: 'adj', topic: 'adj' },
   { id: 'mix', group: 'Vocabulary', label: 'Mixed: nouns, verbs and adjectives', from: 'l1', kind: 'mix' },
-  { id: 'small', group: 'Vocabulary', label: 'Little words: conjunctions, prepositions, adverbs and pronouns', from: 'l1', kind: 'small' }
+  { id: 'small', group: 'Vocabulary', label: 'Little words: conjunctions, prepositions, adverbs and pronouns', from: 'l1', kind: 'small' },
+  { id: 'names', group: 'The alphabet', label: 'Greek names: gods, heroes and places, spelt in Greek letters', from: 'l1', kind: 'names', topic: 'tr_gk' }
 ] : [
   { id: 'n1', group: 'Nouns', label: '1st declension nouns', from: 'y5', kind: 'noun', decl: [1] },
   { id: 'n2', group: 'Nouns', label: '2nd declension nouns', from: 'y5', kind: 'noun', decl: [2] },
@@ -145,6 +146,8 @@ const SETS = GREEK ? [
   { id: 'small', group: 'Vocabulary', label: 'Adverbs, conjunctions and prepositions', from: 'y5', kind: 'small' }
 ];
 const SET = Object.fromEntries(SETS.map(s => [s.id, s]));
+/* sets with one kind of clue only (no grammar forms): the little words, and the Greek names */
+const oneWay = set => set.kind === 'small' || set.kind === 'names';
 const setsNow = () => SETS.filter(s => atLeast(s.from));
 const curSet = () => { const s = SET[opt.set]; return s && atLeast(s.from) ? s : setsNow()[0]; };
 const CONJ = [['all', 'All'], ['1', '1st'], ['2', '2nd'], ['3', '3rd'], ['4', '4th'], ['5', 'Mixed (3½)']];
@@ -160,6 +163,9 @@ const CONJ = [['all', 'All'], ['1', '1st'], ['2', '2nd'], ['3', '3rd'], ['4', '4
   if (sets.length === 1) opt.set = sets[0];
   else if (sets.length > 1 && sets.every(s => /^v_/.test(s))) opt.set = 'v_all';
   else if (sets.length > 1 && sets.every(s => /^n/.test(s))) opt.set = 'nall';
+  if (SET[u.get('set')]) opt.set = u.get('set');
+  /* the Greek names are for the Alphabet area: opened from anywhere else, go back to the usual words */
+  else if (opt.set === 'names' && u.get('from') && u.get('from') !== 'grammata') opt.set = 'mix';
   if (MODES.includes(u.get('mode'))) opt.mode = u.get('mode');
 })();
 
@@ -178,7 +184,21 @@ function vocabClue(w) {
   if (!okLetters(g) || g.length < 2) return null;
   return { g, show: GREEK ? head : head, clue: w.en, kind: 'voc', lem: 'voc:' + g, topic: TL.topicOf(w), dict: w.dict, en: w.en, pos: w.pos };
 }
+/* the Greek names (CE Questions 1 and 2): the clue is the name in English letters, the answer the Greek */
+function namePool() {
+  const NM = LC.D.NAMES || [], EN = LC.D.ENGLISH_NAMES || {};
+  const long = w => GK.translitLong ? GK.translitLong(w) : GK.transliterate(w, true);
+  return shuffle(NM.map(r => {
+    const g = gridOf(r[0]); if (!okLetters(g) || g.length < 3) return null;
+    const lit = long(r[0]), fam = (EN[r[1]] || [])[0];
+    const plain = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const usual = fam && plain(fam) !== plain(lit) && plain(fam) !== plain(r[1]) ? ` (${fam})` : '';
+    const what = (/^[aeiou]/.test(r[2]) ? 'an ' : 'a ') + r[2];
+    return { g, show: r[0], clue: `${lit}${usual}, ${what}`, kind: 'voc', name: true, lem: 'nm:' + g, topic: 'tr_gk', en: `${fam || r[1]}, ${what}`, pos: 'name' };
+  }).filter(Boolean));
+}
 function acrossPool(set) {
+  if (set.kind === 'names') return namePool();
   let pos, test = null;
   if (set.kind === 'noun') { pos = ['noun'];
     if (set.decl) test = GREEK ? (w => set.decl.includes(w.sub.decl)) : (w => set.decl.map(String).includes(w.sub.decl)); }
@@ -513,8 +533,10 @@ function setup() {
   const later = SETS.filter(s => !atLeast(s.from));
   const across = opt.mode === 'crossword' ? 'Across clues' : 'Half the clues';
   const HMN = opt.mode === 'hangman';
-  const how = HMN ? `There are no clues: guess the hidden ${LANG} word letter by letter. ${STORY.how} Then win bonus points: what part of speech is it?${opt.hmWords === 'forms' && set.kind !== 'small' ? ' With forms of the words, say its case, number and gender, or its person, number and tense, for more.' : ''}`
-    : set.kind === 'small'
+  const how = HMN && set.kind === 'names' ? `There are no clues: guess the hidden Greek name letter by letter. ${STORY.how}`
+    : set.kind === 'names' ? 'All the clues are names of gods, heroes and places in English letters: spell them in Greek letters (ē is η, ō is ω, an h at the start is a rough breathing).'
+    : HMN ? `There are no clues: guess the hidden ${LANG} word letter by letter. ${STORY.how} Then win bonus points: what part of speech is it?${opt.hmWords === 'forms' && !oneWay(set) ? ' With forms of the words, say its case, number and gender, or its person, number and tense, for more.' : ''}`
+    : oneWay(set)
     ? `All the clues are vocabulary: English into ${LANG}.`
     : `<b>${across}</b> are vocabulary: English into ${LANG} (“${GREEK ? 'I loosen' : 'I capture'}” → <span class="lat">${GREEK ? 'λύω' : 'capio'}</span>). <b>${opt.mode === 'crossword' ? 'Down clues' : 'The rest'}</b> are grammar: the forms of the words (“3rd person plural, present tense of ${GREEK ? 'λύω' : 'facio'}” → <span class="lat">${GREEK ? 'λύουσι' : 'faciunt'}</span>).`;
   app.innerHTML = `<div class="pz-setup">
@@ -586,7 +608,7 @@ function newCrossword() {
 function drawCrossword() {
   const G = P.grid;
   const across = P.words.filter(w => w.dir === 'a'), down = P.words.filter(w => w.dir === 'd');
-  const small = P.set.kind === 'small';
+  const small = oneWay(P.set);
   const clueLi = w => `<li data-w="${P.words.indexOf(w)}" class="${w.solved ? 'solved' : ''}"><b>${w.num}</b> <span class="ct">${esc(w.clue)}</span> <span class="len">(${w.g.length})</span>${w.revealed || w.solved ? ` <span class="lat ans">${esc(w.show)}</span>` : ''}</li>`;
   app.innerHTML = `<div class="pz-head"><span class="pz-topic">${esc(P.set.label)}${!GREEK && P.set.kind === 'verb' && opt.conj !== 'all' ? ` · ${esc(CONJ.find(c => c[0] === opt.conj)[1])} conjugation` : ''}</span>
       <span class="muted small">${across.length} across · ${down.length} down</span></div>
@@ -613,8 +635,8 @@ function drawCrossword() {
         </div>
       </div>
       <div class="cw-clues">
-        <section><h3>Across <small>${small ? 'vocabulary' : `vocabulary: English into ${LANG}`}</small></h3><ol id="cwA">${across.map(clueLi).join('')}</ol></section>
-        <section><h3>Down <small>${small ? 'vocabulary' : 'grammar: give the form'}</small></h3><ol id="cwD">${down.map(clueLi).join('')}</ol></section>
+        <section><h3>Across <small>${P.set.kind === 'names' ? 'names: into Greek letters' : small ? 'vocabulary' : `vocabulary: English into ${LANG}`}</small></h3><ol id="cwA">${across.map(clueLi).join('')}</ol></section>
+        <section><h3>Down <small>${P.set.kind === 'names' ? 'names: into Greek letters' : small ? 'vocabulary' : 'grammar: give the form'}</small></h3><ol id="cwD">${down.map(clueLi).join('')}</ol></section>
       </div>
     </div>
     <div id="pzPrint" class="pz-print" aria-hidden="true"></div>`;
@@ -816,7 +838,7 @@ function newSearch() {
 }
 const COLOURS = ['#f2a93b', '#5b9be0', '#6fbf73', '#e2655a', '#b583e0', '#41b8b0', '#e889b5', '#c9a227'];
 function drawSearch() {
-  const N = S.N, small = S.set.kind === 'small';
+  const N = S.N, small = oneWay(S.set);
   const voc = S.words.filter(w => w.kind === 'voc'), gram = S.words.filter(w => w.kind !== 'voc');
   const li = w => `<li data-w="${S.words.indexOf(w)}" class="${w.found ? 'found' : ''}${w.shown ? ' shown' : ''}"><span class="ct">${esc(w.clue)}</span> <span class="len">(${w.g.length})</span> <span class="lat ans">${w.found || w.shown || opt.showWords ? esc(w.show) : ''}</span></li>`;
   const lists = small ? `<section><h3>Find the ${LANG} for these</h3><ol>${S.words.map(li).join('')}</ol></section>`
@@ -981,7 +1003,7 @@ function hmSetupPanels(set) {
   const play = hmPlay(), n = hmPlayers(), names = opt.hmNames || [];
   return `<section class="panel"><h2>Which words?</h2>
       <div class="chips" id="pzWords">${[['words', `The words as they are on the list (${GREEK ? 'λόγος, λύω' : 'puella, capio'})`], ['forms', `Challenge: forms of the words (${GREEK ? 'λόγους, λύουσι' : 'puellas, capiunt'})`]].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${(opt.hmWords === 'forms' ? 'forms' : 'words') === v}">${l}</button>`).join('')}</div>
-      <p class="muted small">${set.kind === 'small' ? 'Adverbs, conjunctions and prepositions do not change their endings, so these are always the words as they are on the list.' : 'Bonus points for every word you guess: 1 for its part of speech. In the challenge, 1 more for each of its case, number and gender (nouns and adjectives) or its person, number and tense (verbs).'}</p></section>
+      <p class="muted small">${set.kind === 'names' ? 'Names are always spelt as they are on the list. There is no bonus question: just spell the name.' : set.kind === 'small' ? 'Adverbs, conjunctions and prepositions do not change their endings, so these are always the words as they are on the list.' : 'Bonus points for every word you guess: 1 for its part of speech. In the challenge, 1 more for each of its case, number and gender (nouns and adjectives) or its person, number and tense (verbs).'}</p></section>
     <section class="panel"><h2>Who is playing?</h2>
       <div class="chips" id="pzPlay">${[['solo', '🙋 On my own'], ['players', '👥 2–4 players, taking turns'], ['class', '🏫 The whole class, on the board']].map(([v, l]) => `<button class="chip" data-v="${v}" aria-pressed="${play === v}">${l}</button>`).join('')}</div>
       ${play === 'players' ? `<div class="label">How many players?</div><div class="chips" id="pzPlayers">${[2, 3, 4].map(k => `<button class="chip" data-v="${k}" aria-pressed="${n === k}">${k}</button>`).join('')}</div>
@@ -991,7 +1013,7 @@ function hmSetupPanels(set) {
     </section>`;
 }
 function hangmanWords(set) {
-  const forms = opt.hmWords === 'forms' && set.kind !== 'small';
+  const forms = opt.hmWords === 'forms' && !oneWay(set);
   let pool = forms ? (downPool(set) || []) : acrossPool(set);
   if (!pool.length) pool = acrossPool(set);
   let list = pool.filter(c => c.g.length >= 4);
@@ -1081,7 +1103,7 @@ function drawHangman() {
   const rows = GREEK ? GREEK_ROWS : LATIN_ROWS;
   const who = hmWho();
   const li = (x, k) => `<li class="${x.over ? (x.solved ? 'solved' : 'revealed') : ''}${k === H.idx ? ' active' : ''}"><b>${k + 1}</b> ${x.over ? `<span class="lat ans">${esc(showForm(x.show))}</span>${x.pts ? ` <span class="hm-pts">+${x.pts}</span>` : ''}` : k === H.idx ? '<span class="ct">guessing now…</span>' : '<span class="ct muted">…</span>'}${multi ? ` <span class="hm-whose">${hmName(H.players[k % H.players.length])}</span>` : ''}</li>`;
-  app.innerHTML = `<div class="pz-head"><span class="pz-topic">${esc(H.set.label)}${opt.hmWords === 'forms' && H.set.kind !== 'small' ? ' · challenge' : ''}</span>
+  app.innerHTML = `<div class="pz-head"><span class="pz-topic">${esc(H.set.label)}${opt.hmWords === 'forms' && !oneWay(H.set) ? ' · challenge' : ''}</span>
       <span class="muted small">Word ${H.idx + 1} of ${N}</span></div>
     ${multi ? `<div class="hm-teams-bar">${UI.teamsBar(H.players, w.who)}</div>` : ''}
     <div class="cw-wrap hm-wrap${board ? ' hm-board' : ''}">
@@ -1180,6 +1202,7 @@ function endWord(won, gaveUp) {
   askPos();
 }
 function hmMeaning(w) {
+  if (w.name) return ` ${esc(w.show)} is ${esc(w.en)}.`;
   if (w.kind === 'voc') return ` ${esc(w.dict || w.show)} means “${esc(w.en)}”.`;
   return w.dict ? ` It comes from ${esc(w.dict)} (${esc(w.en)}).` : '';
 }
@@ -1300,14 +1323,14 @@ function printPuzzle(kind) {
   if (kind === 'crossword') {
     const grid = filled => `<div class="pp-cw" style="--cols:${P.W}">${P.grid.map((row, r) => row.map((c, k) => c ? `<div class="pc">${c.num ? `<span class="n">${c.num}</span>` : ''}${filled ? `<span class="l">${esc(shownLetter(r, k, c.ch))}</span>` : ''}</div>` : '<div class="pc blk"></div>').join('')).join('')}</div>`;
     const list = (dir, title) => `<section><h2>${title}</h2><ol>${P.words.filter(w => w.dir === dir).map(w => `<li value="${w.num}">${esc(w.clue)} (${w.g.length})</li>`).join('')}</ol></section>`;
-    const small = set.kind === 'small';
+    const small = oneWay(set);
     page1 = head + grid(false) + `<div class="pp-clues">${list('a', small ? 'Across' : `Across: English into ${LANG}`)}${list('d', small ? 'Down' : 'Down: grammar')}</div>`;
     page2 = `<div class="pp-head"><h1>Answers</h1></div>` + grid(true) + `<div class="pp-clues">${['a', 'd'].map(d => `<section><h2>${d === 'a' ? 'Across' : 'Down'}</h2><ol>${P.words.filter(w => w.dir === d).map(w => `<li value="${w.num}">${esc(w.show)}</li>`).join('')}</ol></section>`).join('')}</div>`;
   } else {
     const grid = mark => `<div class="pp-ws" style="--cols:${S.N}">${S.grid.map((row, r) => row.map((ch, c) => `<div class="pc${mark && S.words.some(w => w.cells.some(([rr, cc]) => rr === r && cc === c)) ? ' hit' : ''}">${esc(ch)}</div>`).join('')).join('')}</div>`;
     const voc = S.words.filter(w => w.kind === 'voc'), gram = S.words.filter(w => w.kind !== 'voc');
     const list = (ws, title) => ws.length ? `<section><h2>${title}</h2><ol>${ws.map(w => `<li>${esc(w.clue)} (${w.g.length})${opt.showWords ? ` <b>${esc(w.show)}</b>` : ''}</li>`).join('')}</ol></section>` : '';
-    page1 = head + grid(false) + `<div class="pp-clues">${set.kind === 'small' ? list(S.words, `Find the ${LANG}`) : list(voc, `Vocabulary: English into ${LANG}`) + list(gram, 'Grammar: find the form')}</div>`;
+    page1 = head + grid(false) + `<div class="pp-clues">${oneWay(set) ? list(S.words, `Find the ${LANG}`) : list(voc, `Vocabulary: English into ${LANG}`) + list(gram, 'Grammar: find the form')}</div>`;
     page2 = `<div class="pp-head"><h1>Answers</h1></div>` + grid(true) + `<div class="pp-clues"><section><ol>${S.words.map(w => `<li>${esc(w.clue)}: <b>${esc(w.show)}</b></li>`).join('')}</ol></section></div>`;
   }
   const ov = document.createElement('div'); ov.className = 'overlay';
