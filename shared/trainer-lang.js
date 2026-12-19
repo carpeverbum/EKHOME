@@ -14,7 +14,8 @@
    TL.POS           the parts of speech, with their sub-groups
    TL.matchTarget(typed, word)    is the typed Latin / Greek right?
    TL.matchEnglish(typed, en)     is the typed English right? (meanings,
-                                  ignoring "I", "to", "the", small slips)
+                                  ignoring "I", "to", "the", small slips,
+                                  and taking "stay" for "remain": SYN_GROUPS)
    House style: verbs are listed as "duco (3)", not with the infinitive,
    except where three or more principal parts are listed: then in full.
    ===================================================================== */
@@ -148,6 +149,32 @@ function lev(a, b) {
   for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
   return prev[n];
 }
+/* English words that mean the same, so a pupil who types "stay" for maneo
+   ("remain") is right. Only words that are fair answers wherever they appear:
+   add a group here (one line, base forms) and every typed-English check uses it. */
+const SYN_GROUPS = `
+remain stay | wait await | fear dread | big large great | small little tiny
+kill slay | begin start | finish end | build construct | reply answer respond
+hurry hasten rush | throw hurl fling | warn advise | order command | help aid assist
+save rescue | wound injure hurt | destroy demolish | want wish desire | hear listen
+conquer defeat | overcome overpower | hide conceal | climb ascend | collect gather
+choose select pick | try attempt | seize grab snatch | rule reign | terrify frighten scare
+frightened scared afraid | shout yell | storm tempest | ship boat | road street
+house home | money cash | crowd throng mob | anger rage fury | journey trip
+master lord | god deity | weapons arms | famous renowned celebrated | brave courageous
+happy glad joyful cheerful | tired weary | safe unharmed | beautiful pretty lovely
+quick fast swift rapid | quickly swiftly rapidly | often frequently | immediately instantly
+finally lastly | afterwards later | although though | wretched miserable | enemy foe
+sleep slumber | walk stroll | dinner meal | ask enquire inquire | leader chief
+`.trim().split(/[|\n]/).map(g => g.trim().split(/\s+/)).filter(g => g.length > 1);
+const SYN = {};
+SYN_GROUPS.forEach(g => g.forEach(w => { SYN[w] = uniq((SYN[w] || [w]).concat(g)); }));
+const synonymsOf = w => SYN[String(w).toLowerCase()] || [String(w).toLowerCase()];
+/* "stay" and "remain", "great city" and "big city": the same words, or words that mean the same */
+function sameMeaning(a, b) {
+  const A = normE(a).split(' '), B = normE(b).split(' ');
+  return !!A[0] && A.length === B.length && A.every((x, i) => x === B[i] || synonymsOf(x).includes(B[i]));
+}
 /* returns 'exact', 'close' (a small spelling slip) or '' */
 function matchEnglish(typed, en) {
   /* a number may be typed in figures: "8" for "eight" */
@@ -159,6 +186,7 @@ function matchEnglish(typed, en) {
   /* "wait" for "wait for", "catch sight" for "catch sight of": a missing little word at the end */
   if (S.some(s => s.startsWith(t + ' ') && /^(for|of|to|at|on|up|down|back|out|with)$/.test(s.slice(t.length + 1)))) return 'exact';
   if (S.some(s => s.replace(/ /g, '') === t.replace(/ /g, ''))) return 'exact';
+  if (S.some(s => sameMeaning(s, t))) return 'exact';
   if (S.some(s => (s.length >= 5 && lev(s, t) <= (s.length >= 9 ? 2 : 1)) || (t + 's' === s || s + 's' === t || t + 'es' === s || s + 'es' === t))) return 'close';
   return '';
 }
@@ -178,6 +206,6 @@ function freshLink() {
   return new URLSearchParams(location.search);
 }
 
-root.TL = { GREEK, LANG, POS, POS_OF, LISTS, levelTier, listsFor, words, fitsSub, matchTarget, matchEnglish, normT, normE, lev, overlaps, sensesOf, topicOf, isTeacher, freshLink,
+root.TL = { GREEK, LANG, POS, POS_OF, LISTS, levelTier, listsFor, words, fitsSub, matchTarget, matchEnglish, synonymsOf, sameMeaning, normT, normE, lev, overlaps, sensesOf, topicOf, isTeacher, freshLink,
   storeKey: name => (GREEK ? 'greekGames-' : 'latinGames-') + name };
 })(window);
