@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Athens vs Sparta · The alphabet edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@600;700&family=Gentium+Book+Plus:wght@400;700&display=swap">
+<link rel="stylesheet" href="../../shared/style.css">
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../shared/greek.css">
+<link rel="stylesheet" href="../../shared/bellum.css?v=6">
+<link rel="stylesheet" href="../../shared/scenes/hoplite-camp.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<meta name="theme-color" content="#18201f">
+<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Latin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<script src="../../shared/app.js" defer></script>
+</head>
+<body>
+<header class="topbar" id="top"></header>
+<main id="app"></main>
+<script src="../shared/greek-data.js"></script>
+<script src="../shared/greek-core.js"></script>
+<script src="../shared/ui.js"></script>
+<script src="../../shared/trainer-lang.js"></script>
+<script src="../../shared/grammar-terms.js"></script>
+<script src="../../shared/grammar-kinds.js"></script>
+<script src="../shared/early-greek.js"></script>
+<script src="../shared/lookup-greek.js"></script>
+<script>window.BELLUM_ABC = true; /* the alphabet edition: see the ALPHABET EDITION questions in shared/bellum.js */</script>
+<script src="../../shared/bellum.js?v=16"></script>
+<script src="../../shared/rules-panel.js"></script>
+<script>Rules.watch({ html: `<p><b>The alphabet edition.</b> The same war as Athens vs Sparta, but every question is about letters and spelling, not meanings or grammar.</p>
+<p><b>Recruit.</b> You are shown a Greek word. Type it in English letters (ē for η and ō for ω, or just e and o; an h for a rough breathing) and it joins your army as a card.</p>
+<ul><li><b>Rank I</b> cards: choose how the word is written in English letters. Watch out: η is not n, ν is not v, ρ is not p!</li>
+<li><b>Rank II</b> cards: you see the word in English letters. Choose the right Greek spelling: ε or η, ο or ω, τ or θ, which breathing, σ or ς?</li>
+<li><b>Rank III</b> cards: type the word in Greek letters, breathing and all. Press [ for a rough breathing and ] for a smooth one. Accents are not needed.</li></ul>
+<p>While you answer a question in English letters, your cards are blurred so you cannot copy the Greek from them.</p>
+<p><b>Your cards.</b> Every card is a Greek word, and what it does depends on the kind of word: <b>verbs</b> attack, <b>nouns</b> defend, <b>adjectives</b> make your next noun stronger and <b>adverbs</b> your next verb. <b>Conjunctions</b> give you an extra order, <b>prepositions</b> are free and draw more cards. Rarer words are stronger.</p>
+<p><b>Fight.</b> Each turn you draw five cards and have three orders. Click a card and answer its question to play it. A wrong answer wastes the order. At the end of your turn the enemy does what its sign says. Later enemies can 🌀 <b>scramble</b> your cards. Once a battle you can 📣 <b>Rally</b> to win back morale.</p>
+<p><b>Camp.</b> Between battles choose one thing: recruit three more words, drill up to three cards to a higher rank, or rest and revise the words you got wrong. You can also send weak cards home.</p>
+<p>Your war is saved on this device, separately from your ordinary Athens vs Sparta war.</p>` });</script>
+<script src="../../shared/progress.js"></script>
+<script src="../shared/redi.js"></script>
+</body>
+</html>

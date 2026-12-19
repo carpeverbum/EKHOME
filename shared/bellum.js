@@ -32,15 +32,18 @@
 (function () {
 'use strict';
 const GR = !!window.GK;
+/* the Greek alphabet edition (greek/athens-sparta-grammata/): the same war, but every question is about
+   letters and spelling, not meanings or forms. See the ALPHABET EDITION questions below. */
+const ABC = GR && !!window.BELLUM_ABC;
 const E = GR ? window.GL : window.LL;
 const LANG = GR ? 'Greek' : 'Latin';
 const $ = id => document.getElementById(id);
 const app = $('app');
 const esc = s => UI.esc(s);
 const esc0 = s => (UI.esc0 || UI.esc)(s);
-const STORE = TL.storeKey('bellum');
+const STORE = TL.storeKey(ABC ? 'bellum-grammata' : 'bellum');
 const TITLE = GR ? 'Athens vs Sparta' : 'Sulla vs Marius';
-const SUB = GR ? 'Πελοποννησιακὸς πόλεμος · recruit your words, win the war' : 'Bellum Civile · recruit your words, march on Rome';
+const SUB = ABC ? 'Πελοποννησιακὸς πόλεμος · the alphabet edition' : GR ? 'Πελοποννησιακὸς πόλεμος · recruit your words, win the war' : 'Bellum Civile · recruit your words, march on Rome';
 
 /* =====================================================================
    THE SIDES AND THE SEVEN BATTLES
@@ -121,7 +124,7 @@ const kindOf = h => {
 const PLAYABLE = h => h && h.en && h.lat && (!/^-/.test(h.lat) || h.pos === 'enclitic') && !/^\(/.test(h.en) && h.pos !== 'phrase';
 let POOL = [];
 const HEADS = () => E.headwords;
-function buildPool() { POOL = HEADS().filter(h => PLAYABLE(h) && h.tier <= TIER); PRACTICE = null; }
+function buildPool() { POOL = HEADS().filter(h => PLAYABLE(h) && h.tier <= TIER && (!ABC || (!['art', 'join'].includes(kindOf(h)) && /^[\u0370-\u03ff\u1f00-\u1fff]{2,}$/.test(abcWord(h))))); PRACTICE = null; }
 const byId = id => HEADS()[id];
 
 /* ---------- the forms of a word allowed at this level ---------- */
@@ -591,6 +594,7 @@ const specialQ = (c, play) => c.sp === 'imp' ? qImp(byId(c.id)) : ((play && qDeg
 /* ---------- a noun then a verb make a sentence: choose the Latin (or Greek) for it ---------- */
 const en3 = w => w === 'am' ? 'is' : w === 'have' ? 'has' : w === 'do' ? 'does' : w === 'go' ? 'goes' : /(s|sh|ch|x|z|o)$/.test(w) ? w + 'es' : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : w + 's';
 function qSentence(n, v) {
+  if (ABC) return null;
   const nc = cellsOf(n), vc = cellsOf(v), one = (cells, re) => { const c = cells.find(x => re.test(x.d)); return c ? cellForms(c)[0] : ''; };
   const nom = one(nc, /^nominative singular$/), acc = one(nc, /^accusative singular$/);
   const v3 = one(vc, /^3rd person singular, present( indicative)?( active)?$/), v6 = one(vc, /^3rd person plural, present( indicative)?( active)?$/);
@@ -611,6 +615,7 @@ function qSentence(n, v) {
 }
 /* ---------- the rally: one question like one the pupil got wrong ---------- */
 function rallyQ(e) {
+  if (ABC) return byId(e.id) ? abcQ(byId(e.id), 2) : abcQ(LC.pick(POOL), 1);
   const others = (list, id) => { const o = list.filter(x => x.id !== id); return o.length ? o : list; };
   let q = null;
   if (e.kind === 'form') {
@@ -628,9 +633,48 @@ function rallyQ(e) {
 /* ---------- scrambled cards: identify a form (or type the word) to unscramble them ---------- */
 function qScrambled(h) { const q = inflects(h) ? qIdentify(h) : qTypeWord(h); q.ask = '🌀 Unscramble: ' + q.ask; return q; }
 const scrambleWord = w => { let a = [...w]; for (let k = 0; k < 6; k++) { a = LC.shuffle(a); if (a.join('') !== w) break; } return a.join(''); };
+/* =====================================================================
+   THE ALPHABET EDITION: every question is about letters and spelling.
+     recruit  - type the word in English letters
+     rank I   - choose how it is written in English letters
+     rank II  - choose the right Greek spelling of the English letters
+     rank III - type it in Greek letters, breathing and all
+   The wrong answers are the classic slips (η read as n, ε for η, a missed
+   breathing...), from early-greek.js. For the questions written in English
+   letters the cards are blurred, so the answer cannot be copied from them.
+   ===================================================================== */
+const abcWord = h => String(h.lat).split(/[,\s]/)[0];
+const abcEn = h => GK.translitLong ? GK.translitLong(abcWord(h)) : GK.transliterate(abcWord(h), true);
+const abcTopic = 'tr_en';
+function abcSpread(right, wrongs, key) {
+  const seen = new Set([key(right)]), out = [];
+  LC.shuffle(wrongs).forEach(x => { const k = key(x); if (!seen.has(k)) { seen.add(k); out.push(x); } });
+  return out;
+}
+function abcRecruitQ(h) {
+  const w = abcWord(h);
+  return { kind: 'type', ask: 'Type this word in English letters', prompt: w, lat: true, english: true, placeholder: 'type it in English letters', answer: GK.translitStd(w), show: GK.translitStd(w),
+    check: t => GK.translitOK(t, w) ? 'exact' : '', explain: `${w} is written ${GK.translitStd(w)} in English letters.`, topic: abcTopic, err: { kind: 'abc' } };
+}
+function abcQ(h, rank) {
+  const w = abcWord(h), en = abcEn(h);
+  if (rank >= 3) return { kind: 'type', ask: 'Type this in Greek letters, with its breathing', prompt: en, lat: false, greekInput: true, hide: true, answer: w, show: w,
+    check: t => GK.noAccents(UI.finalSigma(String(t).trim())).normalize('NFC') === GK.noAccents(w).normalize('NFC') ? 'exact' : '',
+    explain: `${en} = ${w}.`, topic: 'tr_gk', err: { kind: 'abc' } };
+  if (rank === 2) {
+    const wr = abcSpread(w, GK.wrongGk(w), x => GK.noAccents(x));
+    if (wr.length >= 2) return { kind: 'mc', ask: 'Which is this, spelt in Greek letters?', prompt: en, lat: false, hide: true, options: LC.shuffle([w].concat(wr.slice(0, 3))), answer: w, show: w,
+      explain: `${en} = ${w}: ē is η, ō is ω, th is θ, ph is φ, ch is χ, and an h at the start is a rough breathing.`, topic: 'tr_gk', err: { kind: 'abc' } };
+  }
+  const right = GK.translitStd(w), wr = abcSpread(right, GK.wrongEn(w), x => x.toLowerCase());
+  if (wr.length < 2) return abcRecruitQ(h);
+  return { kind: 'mc', ask: 'How is this written in English letters?', prompt: w, lat: true, options: LC.shuffle([right].concat(wr.slice(0, 3))), answer: right, show: right, english: true,
+    explain: `${w} = ${right}. Watch out for η (ē, not n), ν (n, not v), ρ (r, not p) and the rough breathing (h).`, topic: abcTopic, err: { kind: 'abc' } };
+}
 /* the question for playing a card, by its rank (a boss's trial can change it) */
 function battleQ(card) {
   const h = byId(card.id);
+  if (ABC) { const q = abcQ(h, card.rank); if (B && B.scr && B.scr.has(card)) q.ask = '🌀 Unscramble: ' + q.ask; return q; }
   if (card.sp) return specialQ(card, true);
   if (B && B.scr && B.scr.has(card)) return qScrambled(h);
   const T = B && B.F && B.F.trial;
@@ -646,10 +690,10 @@ function battleQ(card) {
   return qChooseMeaning(h);
 }
 /* the questions for drilling a card up to the next rank */
-const drillQ = (h, toRank, n) => (prepSenses(h).length ? (n === 1 ? qPrepCases(h, true) : qPrepTranslate(h)) : null) || (h.pos === 'preposition' && n === 1 && qPrepCase(h)) || drillQ0(h, toRank);
+const drillQ = (h, toRank, n) => ABC ? abcQ(h, n === 2 ? toRank : Math.max(1, toRank - 1)) : (prepSenses(h).length ? (n === 1 ? qPrepCases(h, true) : qPrepTranslate(h)) : null) || (h.pos === 'preposition' && n === 1 && qPrepCase(h)) || drillQ0(h, toRank);
 const drillQ0 = (h, toRank) => toRank === 3 || ['art', 'join'].includes(kindOf(h)) ? rank3Q(h) : (inflects(h) ? qIdentify(h) : qTypeWord(h));
 /* recruiting: type the meaning (the article and joining words: show you can use them) */
-const recruitQ = h => kindOf(h) === 'art' ? qArticle(h, true) : kindOf(h) === 'join' ? qJoin(h, false) : qTypeMeaning(h);
+const recruitQ = h => ABC ? abcRecruitQ(h) : kindOf(h) === 'art' ? qArticle(h, true) : kindOf(h) === 'join' ? qJoin(h, false) : qTypeMeaning(h);
 
 /* ask a question in el; done(ok, feedbackEl, timeLeft 0–1) after the pupil answers.
    o.secs: a timer (a late answer counts as wrong) */
@@ -673,7 +717,7 @@ function ask(el, q, done, o) {
     if (window.innerWidth > 700) { const f = el.querySelector('.opt'); if (f) f.focus({ preventScroll: true }); }
   } else {
     el.innerHTML = `<div class="qbox"><div class="qask">${esc0(q.ask)}</div><div class="qprompt">${q.lat ? `<span class="lat">${esc(q.prompt)}</span>` : esc0(q.prompt)}</div>
-      <div class="answerrow"><input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.english ? 'type the English' : 'type the ' + LANG}" aria-label="Your answer"><button class="btn primary" id="chk">${o.button || 'Answer'}</button></div>
+      <div class="answerrow"><input class="typein" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.placeholder || (q.english ? 'type the English' : 'type the ' + LANG)}" aria-label="Your answer"><button class="btn primary" id="chk">${o.button || 'Answer'}</button></div>
       ${q.greekInput ? '<div class="kbdhint" id="kh">Accents are not needed.</div>' : ''}
       <div class="feedback" id="fb" role="status"></div></div>`;
     const inp = el.querySelector('#ans');
@@ -920,6 +964,7 @@ function practice() {
 const CASE_OR_PERSON = /nominative|accusative|genitive|dative|ablative|vocative|person|singular|plural/i;
 /* a form this word needs practice on (rank II: identify it; rank III: make it) */
 function practiceQ(h, rank) {
+  if (ABC) return null;
   const f = practice().forms.filter(x => x.id === h.id); if (!f.length) return null;
   const want = LC.pick(f), cells = cellsOf(h).filter(c => c.d === want.d); if (!cells.length) return null;
   if (rank >= 3) return Object.assign(qMakeFrom(h, cells), { practice: true });
@@ -952,6 +997,7 @@ function offerWords(n, want) {
 }
 /* a superlative or Rally! card to offer, if the level has reached them */
 function specialOffer() {
+  if (ABC) return null;
   const opts = [], have = armyKeys();
   const free = (sp, list) => list.filter(h => !have.has(wordKey(h)));
   if (taught('comp')) { const a = free('sup', POOL.filter(h => h.pos === 'adjective' && supOf(h))); if (a.length) opts.push({ sp: 'sup', h: LC.pick(a) }); const c = free('comp', POOL.filter(h => h.pos === 'adjective' && compOf(h))); if (c.length) opts.push({ sp: 'comp', h: LC.pick(c) }); }
@@ -983,7 +1029,7 @@ function topUp() {
     if (!h) break; add.push({ id: h.id, rank: 1 });
   }
   RUN.deck.push(...add);
-  app.innerHTML = `<section class="panel"><h2>Veterans join you</h2><p>These soldiers have come to help. Learn their meanings: you will need them in battle.</p>
+  app.innerHTML = `<section class="panel"><h2>Veterans join you</h2><p>These soldiers have come to help. ${ABC ? 'Learn how they are spelt' : 'Learn their meanings'}: you will need them in battle.</p>
     <div class="hand">${add.map(c => cardHTML(c, { meaning: true, disabled: true })).join('')}</div>
     <div class="row end"><button class="btn primary big" id="nx">Onwards!</button></div></section>`;
   $('nx').onclick = ready;
@@ -1023,7 +1069,7 @@ function foeFor(i) {
   const hp = Math.round((16 + 9 * n) * (boss ? 1.25 : 1) * D.hp);
   const atk = Math.max(2, Math.round((3 + 2 * n) * D.atk));
   return { place: f[0], name: f[1], full: f[2], about: lap ? `back with a bigger army (round ${lap + 1})` : f[3], boss, hp, max: hp, block: 0, atk, step: 0,
-    trial: boss ? trialFor(lap * BOSS.length + BOSS.indexOf(j)) : null,
+    trial: boss && !ABC ? trialFor(lap * BOSS.length + BOSS.indexOf(j)) : null,
     plan: boss ? (n > 7 ? ['atk', 'scr', 'big', 'fort', 'atk', 'big'] : ['atk', 'big', 'fort', 'atk', 'big', 'atk']) : (n < 3 ? ['atk', 'atk', 'fort'] : ['atk', 'scr', 'fort', 'big']) };
 }
 function intentOf(F) {
@@ -1424,7 +1470,7 @@ function campRest() {
     }
     const h = byId(ids[i++]);
     app.innerHTML = `<section class="panel"><h2>Rest and revise <span>word ${i} of ${ids.length} · morale ${RUN.morale} of ${RUN.max}</span></h2><div id="q"></div></section>`;
-    ask($('q'), qTypeMeaning(h), (ok, fb) => {
+    ask($('q'), ABC ? abcQ(h, 1 + LC.rnd(2)) : qTypeMeaning(h), (ok, fb) => {
       if (ok) { got++; RUN.morale = Math.min(RUN.max, RUN.morale + 5); unmiss(h.id); fb.innerHTML += ' +5 morale.'; }
       then(fb, ok, step, 'Next word');
     });
