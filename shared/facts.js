@@ -37,13 +37,13 @@ What was a block of flats in Rome called?|insula|domus|villa|atrium|Most Romans 
 What did Romans use to write on wax tablets?|a stilus|a quill|a pencil|a brush|The pointed end of the stilus wrote and the flat end rubbed out.|e
 What was the main room at the front of a Roman house, with a pool in the middle?|the atrium|the triclinium|the peristylium|the culina|The pool (impluvium) caught rainwater from an opening in the roof.|e
 What was the Roman dining room called?|triclinium|atrium|tablinum|culina|Romans ate lying on couches arranged on three sides of a table.|e
-What was a bulla?|a charm worn by a freeborn boy|a type of coin|a soldier's belt|a bread roll|A boy wore his bulla until he became a man and put on the toga virilis.|e
+What was a bulla?|a charm worn by a freeborn boy|a coin given to a bride|a belt worn by a soldier|a bread roll eaten at festivals|A boy wore his bulla until he became a man and put on the toga virilis.|e
 Who was the Roman goddess of the hearth, whose fire was kept by six priestesses?|Vesta|Venus|Juno|Ceres|The Vestal Virgins kept the sacred fire of Vesta burning in the Forum.|e
 Which Trojan hero escaped from Troy and, in Virgil's poem, travelled to Italy?|Aeneas|Odysseus|Hector|Achilles|Virgil's Aeneid tells how Aeneas founded the Roman race.|e
 Which two-faced god gave his name to January?|Janus|Jupiter|Juno|Saturn|Janus, god of doorways and beginnings, looked both forwards and backwards.|e
 Which month was named after Julius Caesar?|July|June|August|March|Quintilis was renamed Iulius in his honour.|e
 Which month was named after Augustus?|August|July|September|October|Sextilis was renamed Augustus in 8 BC.|e
-What did the Romans call the gods of the household?|Lares and Penates|Muses|Fates|Furies|Families made offerings at the lararium, a household shrine.|e
+What did the Romans call the gods of the household?|Lares and Penates|Muses and Graces|Fates and Furies|Titans and Giants|Families made offerings at the lararium, a household shrine.|e
 What is SPQR short for?|Senatus Populusque Romanus|Sumus Populi Romani|Senatus Pax Quies Roma|Salve, Populus Quirinus Romae|It means “the Senate and People of Rome”.|
 Who was the first Roman emperor?|Augustus|Julius Caesar|Nero|Romulus|Julius Caesar was dictator; his heir Octavian became the first emperor, Augustus, in 27 BC.|
 On what date was Julius Caesar murdered?|the Ides of March, 44 BC|the Kalends of January, 44 BC|the Nones of March, 50 BC|the Ides of May, 31 BC|He was stabbed by a group of senators including Brutus and Cassius.|
@@ -72,11 +72,11 @@ How many legions were there under Augustus, roughly?|28|8|100|280|Each legion ha
 What was the highest-ranking centurion in a legion called?|primus pilus|optio|aquilifer|signifer|The aquilifer carried the legion's eagle (aquila).|
 What did the aquilifer carry?|the legion's eagle|the general's shield|the pay chest|the trumpet|Losing the eagle was the greatest disgrace a legion could suffer.|
 Who was the chief priest of Rome?|the pontifex maximus|the flamen Dialis|the augur|the haruspex|Julius Caesar and later the emperors held this office.|
-What did an augur do?|read the will of the gods from birds|guard the city gates|collect taxes|train gladiators|Nothing important was done without first “taking the auspices”.|
+What did an augur do?|read the will of the gods from birds|guard the city gates at night|collect taxes from the provinces|train gladiators for the games|Nothing important was done without first “taking the auspices”.|
 What was the Roman festival in December when slaves and masters swapped places?|Saturnalia|Lupercalia|Floralia|Parentalia|Saturnalia was a time of feasting and present-giving.|
 What was garum?|a fish sauce|a type of bread|a gladiator's net|a wine jar|Romans used garum the way we use salt or ketchup.|
 Which road, the “queen of roads”, ran from Rome to the south of Italy?|the Via Appia|the Via Flaminia|the Via Sacra|Watling Street|It was begun in 312 BC by Appius Claudius.|
-What was an amphora used for?|storing and carrying wine or oil|lighting a room|writing letters|cooking bread|Amphorae had two handles and a pointed base.|
+What was an amphora used for?|storing and carrying wine or oil|lighting a room after dark|writing letters and accounts|baking bread in the oven|Amphorae had two handles and a pointed base.|
 What was the Roman name for York?|Eboracum|Londinium|Deva|Isca|The emperor Constantine was proclaimed emperor at Eboracum in AD 306.|
 What were the Roman numerals for 1,000 and 500?|M and D|C and L|D and M|X and V|C is 100, L is 50, X is 10 and V is 5.|e
 What does the Latin phrase “veni, vidi, vici” mean?|I came, I saw, I conquered|I saw, I came, I won|we came, we saw, we left|come, see, conquer|Julius Caesar said it after a very quick victory in 47 BC.|e
@@ -103,9 +103,9 @@ Who wrote the Iliad and the Odyssey?|Homer|Herodotus|Sophocles|Plato|The poems w
 How many years did it take Odysseus to get home after the Trojan War?|ten|one|three|twenty|He was away from Ithaca for twenty years in all: ten at Troy and ten on the way home.|e
 What was the name of Odysseus's island home?|Ithaca|Crete|Rhodes|Delos|His wife Penelope waited for him there.|e
 Which one-eyed giant did Odysseus blind?|Polyphemus|Cerberus|Argus|Typhon|Odysseus told him his name was “Nobody” (Οὖτις).|e
-What was the agora?|the market place and meeting place of a city|a Greek temple|a running race|a warship|The word survives in “agoraphobia”.|e
+What was the agora?|the market place and meeting place of a city|a temple on the top of a hill|a running race at the Olympic Games|a warship with a bronze ram|The word survives in “agoraphobia”.|e
 What was a hoplite?|a heavily armed foot soldier|a rower in a warship|a priest of Apollo|a slave who taught children|Hoplites fought in a close formation called the phalanx.|e
-What was a trireme?|a warship with three banks of oars|a three-headed dog|a type of temple|a three-day festival|Triremes won the battle of Salamis for Athens.|e
+What was a trireme?|a warship with three banks of oars|a three-headed dog guarding the Underworld|a temple with three rows of columns|a festival lasting three days|Triremes won the battle of Salamis for Athens.|e
 Where were the ancient Olympic Games held?|Olympia|Athens|Mount Olympus|Delphi|They were held every four years in honour of Zeus.|e
 Where was the famous oracle of Apollo?|Delphi|Olympia|Dodona|Corinth|The priestess there was called the Pythia.|e
 What was the Parthenon?|the temple of Athena on the Acropolis|the theatre of Dionysus|the market place of Athens|the palace of the king of Sparta|It was built in the 5th century BC under Pericles.|e
@@ -123,7 +123,7 @@ Which historian is called “the father of history”?|Herodotus|Thucydides|Xeno
 What does “democracy” mean in Greek?|rule by the people|rule by the best|rule by one man|rule by the few|It comes from δῆμος (people) and κράτος (power).|
 How were some Athenians sent away from the city for ten years by vote?|ostracism|exile by lot|a trial by jury|the ordeal|Citizens scratched names on pieces of pottery called ὄστρακα.|
 Who wrote the tragedy Oedipus the King?|Sophocles|Euripides|Aeschylus|Aristophanes|Aristophanes wrote comedies.|
-What was the chorus in a Greek play?|a group who sang and danced and commented on the story|the main actor|the audience|the stage scenery|In tragedy the chorus usually had twelve or fifteen members.|
+What was the chorus in a Greek play?|a group who sang and danced and commented on the story|the main actor, who played the hero|the audience sitting on the hillside|the painted scenery at the back of the stage|In tragedy the chorus usually had twelve or fifteen members.|
 What did Greek actors wear on their faces?|masks|face paint only|veils|helmets|All the actors were men, and masks let them play women and gods too.|e
 Who opened a jar and let all the evils out into the world?|Pandora|Persephone|Penelope|Psyche|Only hope was left inside.|e
 Who stole fire from the gods and gave it to humans?|Prometheus|Epimetheus|Atlas|Hermes|Zeus chained him to a rock as a punishment.|e
@@ -133,7 +133,7 @@ Which winged horse did Bellerophon ride?|Pegasus|Arion|Chiron|Xanthus|Pegasus sp
 What was the Greek word for a city-state?|πόλις|δῆμος|ἀγορά|οἶκος|Each πόλις had its own laws, army and gods.|
 What was the name for a Greek drinking party?|symposium|gymnasium|stadium|odeum|Guests drank wine mixed with water and talked, sang and played games.|
 How long was a stadion, the sprint race at Olympia?|about 200 metres|about 100 metres|about 400 metres|about 1,500 metres|Our word “stadium” comes from it.|
-What prize did a winner at the Olympic Games receive at Olympia?|a crown of olive leaves|a gold medal|a bag of silver|a bronze statue|Their home cities often gave them rich rewards as well.|e
+What prize did a winner at the Olympic Games receive at Olympia?|a crown of olive leaves|a gold medal on a ribbon|a bag of silver coins|a bronze statue of himself|Their home cities often gave them rich rewards as well.|e
 Which letters did the Greeks use for numbers?|the letters of their alphabet|Roman numerals|special number signs only|dots and lines|α΄ was 1, β΄ 2, ι΄ 10 and ρ΄ 100.|
 `);
 
