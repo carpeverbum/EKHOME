@@ -447,7 +447,9 @@ function markMeaning(e, typed) {
   const n = UI.numberIn(typed);
   if (n != null && String(e.meaning).replace(/\(.*?\)/g, ' ').split(/[,;\/]|\bor\b/).some(x => UI.numberIn(x) === n)) return true;
   typed = UI.digitsToWords(typed);
-  const keys = String(e.meaning).toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter(k => k.length >= 3 && !STOP.has(k));
+  const keys0 = String(e.meaning).toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[^a-z]+/).filter(k => k.length >= 3 && !STOP.has(k));
+  /* "stay" for maneo ("remain"): any word that means the same (TL.synonymsOf, in trainer-lang.js) */
+  const keys = [...new Set(keys0.flatMap(k => root.TL && root.TL.synonymsOf ? root.TL.synonymsOf(k) : [k]))];
   const words = String(typed).toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 3);
   if (!keys.length) return low(typed) === low(e.meaning);
   return words.some(w => keys.some(k => { const kk = k.slice(0, Math.max(4, k.length - 2)); return w.startsWith(kk) || (w.length >= 4 && k.startsWith(w)) || sameWord(w, k); }));
