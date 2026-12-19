@@ -218,14 +218,14 @@ const BREATH_FACTS = [
   ['Which words need a breathing?', 'every word that starts with a vowel, a diphthong or ρ', ['every word that starts with a consonant', 'only names of people and places', 'only words with an accent']],
   ['What sound does a rough breathing ( ῾ ) add?', 'h', ['no sound at all', 'a long vowel', 'an s at the end']],
   ['What sound does a smooth breathing ( ᾿ ) add?', 'no sound at all', ['h', 'a long vowel', 'a double letter']],
-  ['A word that starts with ρ always has…', 'a rough breathing (rh in English)', ['a smooth breathing', 'no breathing', 'a capital letter']],
-  ['A word that starts with υ always has…', 'a rough breathing (hy in English)', ['a smooth breathing', 'no breathing', 'an accent']],
+  ['A word that starts with ρ always has…', 'a rough breathing', ['a smooth breathing', 'no breathing', 'a capital letter'], 'In English it is written rh: ῥήτωρ, rhetor.'],
+  ['A word that starts with υ always has…', 'a rough breathing', ['a smooth breathing', 'no breathing', 'an accent'], 'In English it is written hy: ὕδωρ gives hydro-.'],
   ['When a word starts with a diphthong (αι, ει, οι, ου, αυ, ευ), where does the breathing go?', 'on the second vowel: οἰκία', ['on the first vowel: ὀικία', 'between the two vowels', 'at the end of the word']],
-  ['Where does the breathing go on a capital letter?', 'in front of it, at the top: Ἀ', ['on top of it, in the middle', 'after it', 'underneath it']]
+  ['Where does the breathing go on a capital letter?', 'in front of it, at the top', ['on top of it, in the middle', 'after it, at the top', 'underneath it'], 'For example Ἀ.']
 ];
 function breathQ(cfg, topic) {
   const k = pick(['fix', 'fix', 'fix', 'which', 'fact']);
-  if (k === 'fact') { const [q, a, w] = pick(BREATH_FACTS); return mcq(topic, q, 'Breathings', false, a, w, `${q} ${a[0].toUpperCase() + a.slice(1)}.`, { long: true }); }
+  if (k === 'fact') { const [q, a, w, more] = pick(BREATH_FACTS); return mcq(topic, q, 'Breathings', false, a, w, `${q} ${a[0].toUpperCase() + a.slice(1)}.${more ? ' ' + more : ''}`, { long: true }); }
   const words = headwords(cfg).concat(NAMES.map(r => r[0])).filter(isVowelStart);
   if (k === 'which') {
     const rough = words.filter(w => breathOf(w) === 'rough' && !/^[ρΡ]/.test(NFD(w))), smooth = words.filter(w => breathOf(w) === 'smooth');
@@ -247,14 +247,14 @@ const NU_SUBJ = [['οἱ δοῦλοι', 'the slaves'], ['οἱ ἄνθρωπο�
 const NU_VOWEL = ['ἐν τῇ ἀγορᾷ', 'ἐν τῇ οἰκίᾳ', 'ἐκ τῆς οἰκίας', 'εἰς τὴν ἀγοράν', 'ἀπὸ τοῦ ποταμοῦ', 'ἐν τῷ ἀγρῷ', 'ἀεί'];
 const NU_CONS = ['πρὸς τὴν οἰκίαν', 'διὰ τὸν πόλεμον', 'νῦν', 'τοὺς ἵππους', 'τοὺς δούλους', 'καὶ φεύγουσιν', 'πρὸς τὸν ποταμόν'];
 const NU_FACTS = [
-  ['When does a word like λύουσι(ν) add its ν?', 'before a word starting with a vowel, or at the end of a sentence', ['before a word starting with a consonant', 'only in questions', 'only after a plural subject']],
-  ['Why is the movable ν there?', 'so that two vowel sounds do not run into each other', ['to show the word is plural', 'to show the word is a verb', 'to make the word negative']],
-  ['What is the movable ν also called?', 'nu ephelkystikon (paragogic ν)', ['the iota subscript', 'the rough breathing', 'the final sigma']]
+  ['When does a word like λύουσι(ν) add its ν?', 'before a word starting with a vowel, or at the end of a sentence', ['before a word starting with a consonant, or in the middle of a sentence', 'only in questions, so that the question is clear', 'only after a plural subject, to show it is plural']],
+  ['Why is the movable ν there?', 'so that two vowel sounds do not run into each other', ['to show that the word is plural', 'to show that the word is a verb', 'to make the word mean the opposite']],
+  ['What is the movable ν also called?', 'nu ephelkystikon', ['the iota subscript', 'the rough breathing', 'the final sigma'], 'It is also called the paragogic ν.']
 ];
 function nuQ(cfg, topic) {
   const k = pick(['phrase', 'phrase', 'phrase', 'which', 'fact']);
   const regular = GK.VERBS.filter(v => v.p && !v.irr && v.tier === 0);
-  if (k === 'fact') { const [q, a, w] = pick(NU_FACTS); return mcq(topic, q, 'Movable ν', false, a, w, `${q} ${a[0].toUpperCase() + a.slice(1)}.`, { long: true }); }
+  if (k === 'fact') { const [q, a, w, more] = pick(NU_FACTS); return mcq(topic, q, 'Movable ν', false, a, w, `${q} ${a[0].toUpperCase() + a.slice(1)}.${more ? ' ' + more : ''}`, { long: true }); }
   if (k === 'which') {
     const v = pick(regular), F = GK.tenseForms(v, 'pres');
     const nuForms = [[F[5].replace('(ν)', ''), `${F[5].replace('(ν)', '')}(ν), the 3rd person plural of ${v.lemma}`], ['ἐστί', 'ἐστί(ν), “he, she, it is”'], ['εἰσί', 'εἰσί(ν), “they are”']];
@@ -270,14 +270,14 @@ function nuQ(cfg, topic) {
   return mcq(topic, `Which is written correctly? (${sEn} ${GK.enTense(v.e, 'pres', 5, '')}…)`, 'Movable ν', false, right, [wrong], why, { long: true });
 }
 const SPELL_FACTS = [
-  ['What does ; mean at the end of a Greek sentence?', 'it is a question mark (?)', ['it is a semicolon (;)', 'it is a full stop', 'it shows a command']],
-  ['What does a raised dot · mean in Greek?', 'a colon or semicolon (: or ;)', ['a question mark', 'a full stop', 'a missing letter']],
+  ['What does ; mean at the end of a Greek sentence?', 'it is a question mark (?)', ['it is a semicolon (;)', 'it is a full stop (.)', 'it is an exclamation mark (!)']],
+  ['What does a raised dot · mean in Greek?', 'a colon or semicolon (: or ;)', ['a question mark (?)', 'a full stop (.)', 'a comma (,)']],
   ['Which Greek mark is a question mark?', ';', ['?', '·', ',']],
   ['Which letters can have an iota subscript under them?', 'α, η and ω', ['ε and ο', 'every vowel', 'only ι']],
   ['Is an iota subscript said aloud?', 'no: it is written but not said', ['yes: it is said like ι', 'yes: it makes an h sound', 'only at the end of a word']],
-  ['How do you say γγ (as in ἄγγελος)?', 'ng (angelos)', ['gg', 'gn', 'y']],
+  ['How do you say γγ (as in ἄγγελος)?', 'ng', ['gg', 'gn', 'y'], 'ἄγγελος is said angelos.'],
   ['How do you say γκ?', 'nk', ['gk', 'ck', 'gy']],
-  ['Which words start with a capital letter in Greek?', 'names of people and places (and the start of a paragraph)', ['the first word of every sentence', 'every noun', 'every verb']],
+  ['Which words start with a capital letter in Greek?', 'names of people and places', ['the first word of every sentence', 'every noun', 'every verb'], 'The first word of a paragraph can have one too.'],
   ['Where is ς (final sigma) used?', 'at the end of a word', ['at the start of a word', 'in the middle of a word', 'only in names']],
   ['Which of these is a diphthong (two vowels said as one sound)?', '__diph__', []]
 ];
@@ -297,9 +297,9 @@ function spellQ(cfg, topic) {
     return mcq(topic, `Which is written correctly? (to / for the ${n.en.split(',')[0]})`, 'Iota subscript', false, phrase,
       [strip(phrase), `${strip(art)} ${dat}`, `${art} ${strip(dat)}`], `${phrase}: the dative singular has an iota subscript under its long vowel (ᾳ ῃ ῳ).`);
   }
-  const [q, a, w] = pick(SPELL_FACTS);
+  const [q, a, w, more] = pick(SPELL_FACTS);
   if (a === '__diph__') { const d = pick(['αι', 'ει', 'οι', 'ου', 'αυ', 'ευ']); return mcq(topic, q, 'Diphthongs', false, d, ['αε', 'οα', 'ιο', 'εο', 'ηα', 'ωι'], `${d} is a diphthong. The diphthongs are αι, ει, οι, ου, αυ, ευ (and ηυ, υι).`); }
-  return mcq(topic, q, 'Spelling and punctuation', false, a, w, `${q} ${a[0].toUpperCase() + a.slice(1)}.`, { long: true });
+  return mcq(topic, q, 'Spelling and punctuation', false, a, w, `${q} ${a[0].toUpperCase() + a.slice(1)}.${more ? ' ' + more : ''}`, { long: true });
 }
 
 /* ======================= verb endings on their own, with λύω ======================= */
